@@ -109,6 +109,7 @@ class DnsService
 
     public const ALLOWED_RECORD_TYPES = [
         'A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SOA', 'SRV', 'CAA', 'PTR', 'CERT', 'SSHFP', 'TLSA',
+        'HTTPS', 'SVCB',
     ];
 
     public function addRecord(
@@ -125,6 +126,7 @@ class DnsService
         if (! in_array($type, self::ALLOWED_RECORD_TYPES, true)) {
             throw new \Exception("Unsupported DNS record type: {$type}");
         }
+        $this->validateRecordValue($type, $value);
         $zone = htmlspecialchars($zone, ENT_QUOTES, 'utf-8');
         $record = htmlspecialchars($record, ENT_QUOTES, 'utf-8');
         $type = htmlspecialchars($type, ENT_QUOTES, 'utf-8');
@@ -308,6 +310,32 @@ class DnsService
                 array_map(fn ($r) => implode(',', $r['records']), $results)
             )) === 1 && ! empty($results[array_key_first($results)]['records']),
         ];
+    }
+
+    /**
+     * Validate an HTTPS or SVCB record value (RFC 9460).
+     * The value starts with a priority and a target, followed by optional service params.
+     */
+    private function validateRecordValue(string $type, string $value): void
+    {
+        if (! in_array($type, ['HTTPS', 'SVCB'], true)) {
+            return;
+        }
+
+        $parts = preg_split('/\s+/', trim($value)) ?: [];
+        if (count($parts) < 2) {
+            throw new \Exception("{$type} records need a priority and a target.");
+        }
+
+        $priority = $parts[0];
+        if (! ctype_digit($priority) || (int) $priority > 65535) {
+            throw new \Exception("{$type} priority must be a number between 0 and 65535.");
+        }
+
+        $target = rtrim($parts[1], '.');
+        if ($target !== '' && ! filter_var($target, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new \Exception("{$type} target must be a domain name or '.' for the zone apex.");
+        }
     }
 
     /**

@@ -169,7 +169,7 @@ class DomainController extends Controller
 
         $request->validate([
             'zone' => 'required|string',
-            'type' => 'required|string|in:A,AAAA,CNAME,MX,TXT,NS,SRV,CAA,PTR,CERT,SSHFP,TLSA,SOA',
+            'type' => 'required|string|in:'.implode(',', DnsService::ALLOWED_RECORD_TYPES),
             'value' => 'required|string',
             'ttl' => 'nullable|integer|min:60|max:86400',
             'priority' => 'nullable|integer|min:0|max:65535',
@@ -229,7 +229,7 @@ class DomainController extends Controller
 
         $request->validate([
             'zone' => 'required|string',
-            'type' => 'required|string|in:A,AAAA,CNAME,MX,TXT,NS,SRV,CAA,PTR,CERT,SSHFP,TLSA,SOA',
+            'type' => 'required|string|in:'.implode(',', DnsService::ALLOWED_RECORD_TYPES),
             'value' => 'required|string',
             'ttl' => 'nullable|integer|min:60|max:86400',
             'priority' => 'nullable|integer|min:0|max:65535',
