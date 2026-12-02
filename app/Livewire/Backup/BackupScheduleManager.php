@@ -4,7 +4,6 @@ namespace App\Livewire\Backup;
 
 use App\Models\BackupSchedule;
 use App\Models\Site;
-use App\Services\BackupService;
 use Livewire\Component;
 
 class BackupScheduleManager extends Component

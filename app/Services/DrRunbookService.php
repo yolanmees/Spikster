@@ -195,6 +195,7 @@ class DrRunbookService
     {
         try {
             \DB::select('SELECT 1');
+
             return ['status' => 'up', 'latency_ms' => 0];
         } catch (\Throwable) {
             return ['status' => 'down', 'error' => 'Connection failed'];
@@ -205,6 +206,7 @@ class DrRunbookService
     {
         try {
             \Cache::get('health-check');
+
             return ['status' => 'up'];
         } catch (\Throwable) {
             return ['status' => 'down', 'error' => 'Cache unavailable'];
@@ -215,6 +217,7 @@ class DrRunbookService
     {
         try {
             $failed = \DB::table('failed_jobs')->count();
+
             return ['status' => 'up', 'failed_jobs' => $failed];
         } catch (\Throwable) {
             return ['status' => 'down', 'error' => 'Queue unavailable'];
@@ -227,8 +230,10 @@ class DrRunbookService
         if ($uptime) {
             $seconds = (int) floor((float) explode(' ', $uptime)[0]);
             $days = floor($seconds / 86400);
+
             return "{$days}d";
         }
+
         return 'N/A';
     }
 }

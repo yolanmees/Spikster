@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 class VultrProvider implements CloudProviderInterface
 {
     protected string $token;
+
     protected string $apiBase = 'https://api.vultr.com/v2';
 
     public function __construct()
@@ -14,23 +15,29 @@ class VultrProvider implements CloudProviderInterface
         $this->token = config('providers.vultr.token', '');
     }
 
-    public function getName(): string { return 'Vultr'; }
+    public function getName(): string
+    {
+        return 'Vultr';
+    }
 
     public function listRegions(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/regions");
+
         return $response->successful() ? $response->json('regions') : [];
     }
 
     public function listSizes(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/plans");
+
         return $response->successful() ? $response->json('plans') : [];
     }
 
     public function listImages(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/os");
+
         return $response->successful() ? $response->json('os') : [];
     }
 
@@ -42,6 +49,7 @@ class VultrProvider implements CloudProviderInterface
             'os_id' => (int) $image,
             'hostname' => $name,
         ]);
+
         return $response->successful() ? $response->json('instance') : throw new \RuntimeException($response->body());
     }
 
@@ -55,6 +63,7 @@ class VultrProvider implements CloudProviderInterface
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])
             ->get("{$this->apiBase}/instances/{$providerId}");
+
         return $response->successful() ? $response->json('instance') : [];
     }
 
@@ -62,6 +71,7 @@ class VultrProvider implements CloudProviderInterface
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])
             ->post("{$this->apiBase}/instances/{$providerId}/reboot");
+
         return $response->successful();
     }
 }

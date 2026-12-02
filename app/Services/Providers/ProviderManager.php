@@ -31,6 +31,7 @@ class ProviderManager
         if (! isset($this->providers[$name])) {
             throw new \InvalidArgumentException("Provider '{$name}' is not registered");
         }
+
         return $this->providers[$name];
     }
 

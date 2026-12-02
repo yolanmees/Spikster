@@ -22,8 +22,8 @@ class ModuleAutoloadServiceProvider extends ServiceProvider
             }
 
             $moduleName = substr($withoutPrefix, 0, $slashPos);
-            $remainder  = substr($withoutPrefix, $slashPos + 1);
-            $file       = base_path('Modules/' . $moduleName . '/app/' . str_replace('\\', '/', $remainder) . '.php');
+            $remainder = substr($withoutPrefix, $slashPos + 1);
+            $file = base_path('Modules/'.$moduleName.'/app/'.str_replace('\\', '/', $remainder).'.php');
 
             if (is_file($file)) {
                 require_once $file;
@@ -38,7 +38,7 @@ class ModuleAutoloadServiceProvider extends ServiceProvider
             return;
         }
 
-        foreach (glob($modulesPath . '/*/module.json') as $manifestFile) {
+        foreach (glob($modulesPath.'/*/module.json') as $manifestFile) {
             $meta = json_decode(file_get_contents($manifestFile), true);
             if (! is_array($meta)) {
                 continue;

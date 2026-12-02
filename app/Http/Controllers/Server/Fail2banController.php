@@ -282,8 +282,9 @@ class Fail2banController extends Controller
                 'message' => $result['error'] ?? 'Failed to install fail2ban',
             ], 500);
         } catch (\Throwable $th) {
-            Log::error('Fail2ban deploy error: ' . $th->getMessage());
-            return response()->json(['message' => 'Failed to deploy fail2ban: ' . $th->getMessage()], 500);
+            Log::error('Fail2ban deploy error: '.$th->getMessage());
+
+            return response()->json(['message' => 'Failed to deploy fail2ban: '.$th->getMessage()], 500);
         }
     }
 }

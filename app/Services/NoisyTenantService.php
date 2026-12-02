@@ -112,11 +112,12 @@ class NoisyTenantService
             return 'CRITICAL: Average CPU exceeds 80%. Add more servers or redistribute sites.';
         }
         if ($avgCpu > 60) {
-            return 'WARNING: Average CPU at ' . round($avgCpu, 0) . '%. Plan for additional capacity soon.';
+            return 'WARNING: Average CPU at '.round($avgCpu, 0).'%. Plan for additional capacity soon.';
         }
         if ($serverCount === 0) {
             return 'No servers configured. Add at least one server to host sites.';
         }
+
         return 'OK: Resource usage within normal ranges.';
     }
 }

@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\EventServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Providers\ModuleAutoloadServiceProvider;
 use App\Providers\RouteServiceProvider;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\ServiceProvider;
@@ -234,7 +235,7 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\ModuleAutoloadServiceProvider::class,
+        ModuleAutoloadServiceProvider::class,
         AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         App\Providers\BroadcastServiceProvider::class,
