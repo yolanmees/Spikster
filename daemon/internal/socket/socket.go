@@ -310,6 +310,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "nginx config updated", nil
 
+	case "site.https-redirect":
+		if err := site.SetHttpsRedirect(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "https redirect updated", nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])
