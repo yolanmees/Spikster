@@ -367,12 +367,6 @@ parameters:
 			path: app/Jobs/FetchServerMetricsJob.php
 
 		-
-			message: '#^Parameter \#1 \$server of method App\\Services\\RemoteDaemonService\:\:send\(\) expects App\\Models\\Server, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/Ftp/TestFtpConnectionSSH.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: string$#'
 			identifier: match.unhandled
 			count: 1
@@ -534,11 +528,6 @@ parameters:
 			count: 1
 			path: app/Models/EmailQuotaUsage.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/FtpUser.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$license_type\.$#'
@@ -654,11 +643,6 @@ parameters:
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/AuditService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
@@ -798,11 +782,6 @@ parameters:
 			count: 1
 			path: app/Services/EmailService.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/FtpService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_cpu\.$#'

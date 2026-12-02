@@ -28,7 +28,7 @@ class AuditService
             'user_id' => Auth::id(),
             'event_type' => $eventType,
             'auditable_type' => $auditable ? get_class($auditable) : null,
-            'auditable_id' => $auditable?->id,
+            'auditable_id' => $auditable?->getKey(),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'description' => $description,
@@ -206,7 +206,7 @@ class AuditService
     public static function getRecentLogsForModel(Model $model, int $limit = 50): Collection
     {
         return AuditLog::where('auditable_type', get_class($model))
-            ->where('auditable_id', $model->id)
+            ->where('auditable_id', $model->getKey())
             ->orderBy('created_at', 'desc')
             ->limit($limit)
             ->get();

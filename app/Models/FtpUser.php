@@ -69,6 +69,7 @@ class FtpUser extends Model
         return $this->belongsTo(Site::class, 'site_id', 'site_id');
     }
 
+    /** @return BelongsTo<Server, $this> */
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class, 'server_id', 'server_id');
