@@ -85,18 +85,6 @@ parameters:
 			path: app/Http/Controllers/Server/MonitoringController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$database_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ServerController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ServerController.php
-
-		-
 			message: '#^Relation ''database'' is not found in App\\Models\\Wordpress model\.$#'
 			identifier: larastan.relationExistence
 			count: 1

@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
  * @deprecated Use App\Models\Database instead.
  *             Legacy model kept for backward compatibility.
  *             Will be removed in a future release.
+ *
+ * @property int $user_id
+ * @property string $database_name
  */
 class Userdatabase extends Model
 {
