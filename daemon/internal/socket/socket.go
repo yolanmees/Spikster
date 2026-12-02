@@ -160,6 +160,16 @@ func dispatch(req Request) (string, error) {
 		}
 		return "site deleted", nil
 
+	case "site.clone":
+		clone := site.CloneRequest{
+			SourceUsername: req.Params["source_username"],
+			SourceDBName:   req.Params["source_db_name"],
+			SourceBasepath: req.Params["source_basepath"],
+			Target:         siteFromParams(req.Params),
+		}
+		if err := site.Clone(clone); err != nil { return "", err }
+		return "site cloned", nil
+
 	case "site.update-php":
 		err := site.UpdatePHP(req.Params["username"], req.Params["old_php"], req.Params["new_php"])
 		if err != nil { return "", err }

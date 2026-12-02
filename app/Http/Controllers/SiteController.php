@@ -7,6 +7,7 @@ use App\Models\Server;
 use App\Models\Site;
 use App\Services\DaemonService;
 use App\Services\ServerService;
+use App\Services\SiteCloneService;
 use App\Services\SiteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -259,20 +260,7 @@ class SiteController extends Controller
         }
 
         $requestedDomain = strtolower($request->domain);
-        $conflict = false;
-        foreach ($server->allsites as $checksite) {
-            if ($checksite->domain === $requestedDomain) {
-                $conflict = true;
-                break;
-            }
-            foreach ($checksite->aliases as $alias) {
-                if ($alias->domain === $requestedDomain) {
-                    $conflict = true;
-                    break 2;
-                }
-            }
-        }
-        if ($conflict) {
+        if ($this->siteService->domainIsTaken($server, $requestedDomain)) {
             return response()->json([
                 'message' => __('spikster.site_domain_conflict_message'),
                 'errors' => __('spikster.site_domain_conflict'),
@@ -306,6 +294,148 @@ class SiteController extends Controller
             'server_ip' => $server->ip,
             'php' => $site->php,
             'basepath' => $site->basepath,
+        ]);
+    }
+
+    /**
+     * Clone an existing site into a new site with its own domain and database.
+     *
+     * @OA\Post(
+     *      path="/api/sites/{site_id}/clone",
+     *      summary="Clone a site",
+     *      tags={"Sites"},
+     *      description="Copy site files and database into a new site on the same server.",
+     *
+     *      @OA\Parameter(
+     *          name="Authorization",
+     *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+     *          required=true,
+     *          in="header",
+     *
+     *          @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *          name="site_id",
+     *          description="The id of the site to clone.",
+     *          required=true,
+     *          in="path",
+     *
+     *          @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *        required=true,
+     *
+     *        @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="domain", type="string", example="copy.example.com"),
+     *             @OA\Property(property="php", type="string", example="8.4"),
+     *             @OA\Property(property="basepath", type="string", example="/public"),
+     *             required={"domain"}
+     *        )
+     *     ),
+     *
+     *     @OA\Response(response=200, description="Site cloned"),
+     *     @OA\Response(response=400, description="Bad Request"),
+     *     @OA\Response(response=403, description="Unauthorized access error"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=409, description="Site domain conflict"),
+     *     @OA\Response(response=500, description="Daemon clone failed")
+     * )
+     */
+    public function clone(Request $request, string $site_id)
+    {
+        $source = Site::where('site_id', $site_id)->first();
+
+        if (! $source) {
+            return response()->json([
+                'message' => __('spikster.site_not_found_message'),
+                'errors' => __('spikster.site_not_found'),
+            ], 404);
+        }
+
+        $this->authorize('view', $source);
+        $this->authorize('create', Site::class);
+
+        $validator = Validator::make($request->all(), [
+            'domain' => 'required|string',
+            'php' => 'sometimes|string',
+            'basepath' => 'sometimes|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => __('spikster.bad_request'),
+                'errors' => $validator->errors()->getMessages(),
+            ], 400);
+        }
+
+        $php = $source->php;
+        if ($request->filled('php')) {
+            if (! in_array($request->php, config('spikster.phpvers'), true)) {
+                return response()->json([
+                    'message' => __('spikster.bad_request'),
+                    'errors' => __('spikster.invalid_php_version'),
+                ], 400);
+            }
+            $php = $request->php;
+        }
+
+        $basepath = $request->has('basepath') ? strtolower((string) $request->basepath) : (string) ($source->basepath ?? '');
+        if ($basepath !== '' && ! str_starts_with($basepath, '/')) {
+            return response()->json([
+                'message' => 'Invalid basepath.',
+                'errors' => 'basepath_must_start_with_slash',
+            ], 422);
+        }
+        if (str_contains($basepath, '..')) {
+            return response()->json([
+                'message' => 'Invalid basepath.',
+                'errors' => 'basepath_path_traversal',
+            ], 422);
+        }
+
+        $requestedDomain = strtolower($request->domain);
+        if (filter_var($requestedDomain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            return response()->json([
+                'message' => 'Invalid domain.',
+                'errors' => 'invalid_domain',
+            ], 400);
+        }
+        if ($this->siteService->domainIsTaken($source->server, $requestedDomain)) {
+            return response()->json([
+                'message' => __('spikster.site_domain_conflict_message'),
+                'errors' => __('spikster.site_domain_conflict'),
+            ], 409);
+        }
+
+        try {
+            $site = app(SiteCloneService::class)->clone($source, [
+                'domain' => $requestedDomain,
+                'php' => $php,
+                'basepath' => $basepath,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => __('spikster.server_connection_issue'),
+                'errors' => $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->json([
+            'site_id' => $site->site_id,
+            'domain' => $site->domain,
+            'username' => $site->username,
+            'password' => $site->password,
+            'database' => $site->username,
+            'database_username' => $site->username,
+            'database_password' => $site->database,
+            'server_id' => $source->server->server_id,
+            'php' => $site->php,
+            'basepath' => $site->basepath,
+            'cloned_from' => $source->site_id,
         ]);
     }
 

@@ -135,6 +135,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Sites
     Route::get('/sites', [SiteController::class, 'index']);
     Route::post('/sites', [SiteController::class, 'create'])->middleware('idempotency')->middleware('throttle:sensitive');
+    Route::post('/sites/{site_id}/clone', [SiteController::class, 'clone'])->middleware('idempotency')->middleware('throttle:sensitive');
     Route::patch('/sites/{site_id}', [SiteController::class, 'edit']);
     Route::delete('/sites/{site_id}', [SiteController::class, 'destroy']);
     Route::get('/sites/{site_id}', [SiteController::class, 'show']);
