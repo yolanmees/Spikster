@@ -36,7 +36,7 @@ class ModuleController extends Controller
 
         return response()->json([
             'success' => true,
-            'modules' => $modules->map(fn ($module) => [
+            'modules' => $modules->map(fn (Module $module) => [
                 'id' => $module->id,
                 'name' => $module->name,
                 'alias' => $module->alias,

@@ -7,26 +7,8 @@ parameters:
 			path: app/Console/Commands/DiagnoseModuleMenu.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$menu_location\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/DiagnoseModuleMenu.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/DiagnoseModuleMenu.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/DiagnoseModuleMenu.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:byLocation\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Console/Commands/DiagnoseModuleMenu.php
 
@@ -71,90 +53,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: app/Exceptions/Handler.php
-
-		-
-			message: '#^Call to function compact\(\) contains possibly undefined variable \$headers\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Http/Controllers/Api/FileManagerController.php
-
-		-
-			message: '#^Call to function compact\(\) contains possibly undefined variable \$pathContents\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Http/Controllers/Api/FileManagerController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\FileManagerController\:\:create\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/Api/FileManagerController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\FileManagerController\:\:update\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/Api/FileManagerController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/ModuleController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Module\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Api/ModuleController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/SiteHealthController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$error_message\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$event\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$response_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Api/WebhookController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
@@ -763,18 +661,6 @@ parameters:
 			path: app/Models/FtpUser.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$setting_type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Module.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$setting_value\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Models/Module.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_installed\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1333,32 +1219,8 @@ parameters:
 			path: app/Services/ModuleMenuManager.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dependency_type\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$requiredModule\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$required_package\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$required_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:checkSatisfied\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Services/ModuleRegistry.php
 
@@ -1371,6 +1233,12 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Match arm comparison between ''extension'' and ''extension'' is always true\.$#'
+			identifier: match.alwaysTrue
 			count: 1
 			path: app/Services/ModuleRegistry.php
 
