@@ -247,18 +247,6 @@ parameters:
 			path: app/Models/EmailQuotaUsage.php
 
 		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: app/Models/TrustedDevice.php
-
-		-
-			message: '#^Return type \(void\) of method App\\Models\\TrustedDevice\:\:touch\(\) should be compatible with return type \(bool\) of method Illuminate\\Database\\Eloquent\\Model\:\:touch\(\)$#'
-			identifier: method.childReturnType
-			count: 1
-			path: app/Models/TrustedDevice.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
 			identifier: property.notFound
 			count: 1
@@ -287,7 +275,6 @@ parameters:
 			identifier: varTag.misplaced
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
-
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
