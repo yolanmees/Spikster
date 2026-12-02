@@ -97,6 +97,16 @@
                                                 Edit
                                             </a>
                                             @if (!$site->isPanel())
+                                                <button
+                                                    wire:click="startClone('{{ $site->site_id }}')"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="startClone('{{ $site->site_id }}')"
+                                                    @click="open = false"
+                                                    type="button"
+                                                    class="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                                    <i data-lucide="copy" class="h-4 w-4 text-zinc-400"></i>
+                                                    Clone
+                                                </button>
                                                 <div class="my-1 h-px bg-zinc-100 dark:bg-zinc-800"></div>
                                                 <button
                                                     wire:click="confirmDelete('{{ $site->site_id }}')"
@@ -141,4 +151,42 @@
         confirm-action="delete"
         cancel-action="cancelDelete"
     />
+
+    @if($showCloneModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Clone site</h2>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Files and database are copied into a new site on the same server.</p>
+
+                <div class="mt-4 space-y-3">
+                    <div>
+                        <label for="clone-domain" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">New domain</label>
+                        <input id="clone-domain" type="text" wire:model="cloneDomain" placeholder="copy.example.com"
+                            class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+                        @error('cloneDomain') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="clone-php" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">PHP version</label>
+                        <select id="clone-php" wire:model="clonePhp"
+                            class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+                            @foreach(config('spikster.phpvers') as $version)
+                                <option value="{{ $version }}">PHP {{ $version }}</option>
+                            @endforeach
+                        </select>
+                        @error('clonePhp') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="mt-5 flex justify-end gap-2">
+                    <button wire:click="cancelClone" type="button"
+                        class="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">Cancel</button>
+                    <button wire:click="cloneSite" wire:loading.attr="disabled" wire:target="cloneSite" type="button"
+                        class="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200">
+                        <span wire:loading.remove wire:target="cloneSite">Clone site</span>
+                        <span wire:loading wire:target="cloneSite">Cloning...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

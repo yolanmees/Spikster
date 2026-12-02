@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Site;
 
+use App\Models\Site;
+use App\Services\SiteCloneService;
 use App\Services\SiteService;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -24,6 +27,14 @@ class SiteTable extends Component
     public $confirmingDeletion = false;
 
     public $siteToDelete = null;
+
+    public bool $showCloneModal = false;
+
+    public ?string $cloneSiteId = null;
+
+    public string $cloneDomain = '';
+
+    public string $clonePhp = '';
 
     public $polling = false;
 
@@ -106,6 +117,87 @@ class SiteTable extends Component
     {
         $this->confirmingDeletion = false;
         $this->siteToDelete = null;
+    }
+
+    /**
+     * Open the clone form for a site.
+     */
+    public function startClone(string $siteId, SiteService $siteService): void
+    {
+        $site = $siteService->getSiteById($siteId);
+
+        if (! $site) {
+            session()->flash('error', 'Site not found.');
+
+            return;
+        }
+
+        Gate::authorize('view', $site);
+        Gate::authorize('create', Site::class);
+
+        $this->cloneSiteId = $siteId;
+        $this->cloneDomain = '';
+        $this->clonePhp = $site->php;
+        $this->showCloneModal = true;
+    }
+
+    /**
+     * Close the clone form.
+     */
+    public function cancelClone(): void
+    {
+        $this->showCloneModal = false;
+        $this->cloneSiteId = null;
+        $this->cloneDomain = '';
+        $this->clonePhp = '';
+    }
+
+    /**
+     * Clone the selected site with a new domain.
+     */
+    public function cloneSite(SiteService $siteService): void
+    {
+        if (! $this->cloneSiteId) {
+            return;
+        }
+
+        $source = $siteService->getSiteById($this->cloneSiteId);
+
+        if (! $source) {
+            session()->flash('error', 'Site not found.');
+            $this->cancelClone();
+
+            return;
+        }
+
+        Gate::authorize('view', $source);
+        Gate::authorize('create', Site::class);
+
+        $this->validate([
+            'cloneDomain' => 'required|string|max:255',
+            'clonePhp' => 'required|string',
+        ]);
+
+        $domain = strtolower(trim($this->cloneDomain));
+        if (filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            session()->flash('error', 'Please enter a valid domain.');
+
+            return;
+        }
+
+        try {
+            $site = app(SiteCloneService::class)->clone($source, [
+                'domain' => $domain,
+                'php' => $this->clonePhp,
+            ]);
+
+            session()->flash('success', "Site cloned to {$site->domain}.");
+            $this->dispatch('site-cloned');
+            $this->cancelClone();
+            $this->resetPage();
+        } catch (\Throwable $e) {
+            session()->flash('error', 'Could not clone site: '.$e->getMessage());
+        }
     }
 
     /**
