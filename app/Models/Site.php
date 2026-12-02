@@ -31,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property bool $panel
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property-read Server $server
+ * @property-read Server|null $server
  * @property-read Collection<int, Alias> $aliases
  */
 class Site extends Model

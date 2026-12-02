@@ -133,22 +133,16 @@ parameters:
 			path: app/Http/Middleware/VerifyCsrfToken.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
 			count: 1
-			path: app/Jobs/Email/InstallRoundcubeSSH.php
+			path: app/Livewire/Backup/StorageLocationManager.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Server\:\:\$domain\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Jobs/FetchServerMetricsJob.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Livewire/Backup/StorageLocationManager.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\FtpUser\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\FtpUser\>\:\:\$ftp_user_id\.$#'
@@ -167,42 +161,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Livewire/Settings/UserManagement.php
-
-		-
-			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<0, 9999\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/BackupCode.php
-
-		-
-			message: '#^Match arm comparison between ''custom'' and ''custom'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 2
-			path: app/Models/BackupSchedule.php
-
-		-
-			message: '#^Match arm comparison between ''local'' and ''local'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/BackupStorageLocation.php
-
-		-
-			message: '#^Method App\\Models\\Deployment\:\:getDuration\(\) should return int\|null but returns float\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Deployment.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quota_mb\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/EmailQuotaUsage.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User2FASetting.php
 
 		-
 			message: '#^Call to an undefined method Psr\\Log\\LoggerInterface\:\:getLogger\(\)\.$#'
@@ -234,8 +192,3 @@ parameters:
 			count: 3
 			path: app/Services/PrivilegeEscalationGuardService.php
 
-		-
-			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/View/Components/Tabs.php

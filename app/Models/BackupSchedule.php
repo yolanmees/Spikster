@@ -10,6 +10,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $frequency
+ * @property int|null $hour
+ * @property int|null $day_of_week
+ * @property int|null $day_of_month
+ * @property string|null $cron_expression
+ * @property Carbon|null $next_run_at
+ */
 class BackupSchedule extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -80,15 +88,21 @@ class BackupSchedule extends Model
      */
     public function calculateNextRun(): void
     {
-        $nextRun = match ($this->frequency) {
-            'daily' => now()->setHour($this->hour)->setMinute(0)->setSecond(0)->addDay(),
-            'weekly' => now()->setHour($this->hour)->setMinute(0)->setSecond(0)
-                ->next($this->day_of_week ?? 0),
-            'monthly' => now()->setHour($this->hour)->setMinute(0)->setSecond(0)
-                ->setDay($this->day_of_month ?? 1)->addMonth(),
-            'custom' => $this->calculateFromCron(),
-            default => now()->addDay(),
-        };
+        $frequency = (string) $this->frequency;
+
+        if ($frequency === 'daily') {
+            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)->addDay();
+        } elseif ($frequency === 'weekly') {
+            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)
+                ->next($this->day_of_week ?? 0);
+        } elseif ($frequency === 'monthly') {
+            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)
+                ->setDay($this->day_of_month ?? 1)->addMonth();
+        } elseif ($frequency === 'custom') {
+            $nextRun = $this->calculateFromCron();
+        } else {
+            $nextRun = now()->addDay();
+        }
 
         $this->update(['next_run_at' => $nextRun]);
     }
@@ -117,13 +131,25 @@ class BackupSchedule extends Model
      */
     public function getScheduleDescription(): string
     {
-        return match ($this->frequency) {
-            'daily' => "Daily at {$this->hour}:00",
-            'weekly' => 'Weekly on '.$this->getDayName()." at {$this->hour}:00",
-            'monthly' => "Monthly on day {$this->day_of_month} at {$this->hour}:00",
-            'custom' => "Custom: {$this->cron_expression}",
-            default => 'Unknown frequency',
-        };
+        $frequency = (string) $this->frequency;
+
+        if ($frequency === 'custom') {
+            return "Custom: {$this->cron_expression}";
+        }
+
+        if ($frequency === 'daily') {
+            return "Daily at {$this->hour}:00";
+        }
+
+        if ($frequency === 'weekly') {
+            return 'Weekly on '.$this->getDayName()." at {$this->hour}:00";
+        }
+
+        if ($frequency === 'monthly') {
+            return "Monthly on day {$this->day_of_month} at {$this->hour}:00";
+        }
+
+        return 'Unknown frequency';
     }
 
     /**

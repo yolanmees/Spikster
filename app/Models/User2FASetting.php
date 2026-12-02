@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Crypt;
  * @property Carbon|null $enabled_at
  * @property Carbon|null $last_verified_at
  * @property Carbon|null $locked_until
+ * @property string|null $secret_key
  */
 class User2FASetting extends Model
 {
