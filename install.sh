@@ -216,7 +216,9 @@ server {
 }
 NGINX
 rm -f /etc/nginx/sites-enabled/default
-nginx -t 2>/dev/null && systemctl reload nginx
+nginx -t 2>/dev/null || err "Nginx configuration is invalid"
+systemctl enable nginx >/dev/null 2>&1 || true
+systemctl restart nginx || err "Could not start nginx"
 log "Nginx configured"
 
 # ─────────────────────────────────────────────────────────────────────────────
