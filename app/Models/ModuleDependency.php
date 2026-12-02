@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $id
+ * @property string $module_id
+ * @property string|null $required_module_id
+ * @property string|null $required_package
+ * @property string|null $required_version
+ * @property string $dependency_type
+ * @property bool $is_satisfied
+ * @property-read Module $module
+ * @property-read Module|null $requiredModule
+ */
 class ModuleDependency extends Model
 {
     use HasUuids;
@@ -23,11 +34,13 @@ class ModuleDependency extends Model
         'is_satisfied' => 'boolean',
     ];
 
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class);
     }
 
+    /** @return BelongsTo<Module, $this> */
     public function requiredModule(): BelongsTo
     {
         return $this->belongsTo(Module::class, 'required_module_id');

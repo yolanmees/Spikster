@@ -34,7 +34,7 @@ class Server extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'server_id',
@@ -55,7 +55,7 @@ class Server extends Model
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'id',
@@ -84,7 +84,7 @@ class Server extends Model
     /**
      * Get all sites for this server (excluding panel sites).
      *
-     * @return HasMany<Site>
+     * @return HasMany<Site, $this>
      */
     public function sites(): HasMany
     {
@@ -94,7 +94,7 @@ class Server extends Model
     /**
      * Get all sites for this server (including panel sites).
      *
-     * @return HasMany<Site>
+     * @return HasMany<Site, $this>
      */
     public function allsites(): HasMany
     {
@@ -104,7 +104,7 @@ class Server extends Model
     /**
      * Get all domains for this server.
      *
-     * @return HasMany<Domain>
+     * @return HasMany<Domain, $this>
      */
     public function domains(): HasMany
     {
@@ -114,7 +114,7 @@ class Server extends Model
     /**
      * Get all metrics for this server.
      *
-     * @return HasMany<ServerMetric>
+     * @return HasMany<ServerMetric, $this>
      */
     public function metrics(): HasMany
     {
@@ -132,7 +132,7 @@ class Server extends Model
     /**
      * Get all cron jobs for this server.
      *
-     * @return HasMany<CronJob>
+     * @return HasMany<CronJob, $this>
      */
     public function cronJobs(): HasMany
     {

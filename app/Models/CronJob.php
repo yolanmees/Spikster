@@ -29,7 +29,7 @@ class CronJob extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'server_id',
@@ -58,7 +58,7 @@ class CronJob extends Model
     /**
      * Get the server that owns the cron job.
      *
-     * @return BelongsTo<Server, CronJob>
+     * @return BelongsTo<Server, $this>
      */
     public function server(): BelongsTo
     {
@@ -68,7 +68,7 @@ class CronJob extends Model
     /**
      * Get the site that owns the cron job (if site-scoped).
      *
-     * @return BelongsTo<Site, CronJob>
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
@@ -78,7 +78,7 @@ class CronJob extends Model
     /**
      * Get all executions for this cron job.
      *
-     * @return HasMany<CronJobExecution>
+     * @return HasMany<CronJobExecution, $this>
      */
     public function executions(): HasMany
     {

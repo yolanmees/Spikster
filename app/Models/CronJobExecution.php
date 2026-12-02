@@ -29,7 +29,7 @@ class CronJobExecution extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'cron_job_id',
@@ -59,7 +59,7 @@ class CronJobExecution extends Model
     /**
      * Get the cron job that owns the execution.
      *
-     * @return BelongsTo<CronJob, CronJobExecution>
+     * @return BelongsTo<CronJob, $this>
      */
     public function cronJob(): BelongsTo
     {

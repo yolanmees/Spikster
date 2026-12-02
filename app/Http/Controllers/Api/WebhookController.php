@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Webhook;
 use App\Models\WebhookDelivery;
 use App\Services\WebhookService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -71,18 +72,20 @@ class WebhookController extends Controller
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
         }
 
-        $deliveries = $webhook->deliveries()
+        /** @var Collection<int, WebhookDelivery> $deliveryRows */
+        $deliveryRows = $webhook->deliveries()
             ->orderBy('created_at', 'desc')
             ->limit(20)
-            ->get()
-            ->map(fn (WebhookDelivery $d) => [
-                'id' => $d->id,
-                'event' => $d->event,
-                'status' => $d->status,
-                'response_code' => $d->response_code,
-                'error_message' => $d->error_message,
-                'created_at' => $d->created_at->diffForHumans(),
-            ]);
+            ->get();
+
+        $deliveries = $deliveryRows->map(fn (WebhookDelivery $d) => [
+            'id' => $d->id,
+            'event' => $d->event,
+            'status' => $d->status,
+            'response_code' => $d->response_code,
+            'error_message' => $d->error_message,
+            'created_at' => $d->created_at->diffForHumans(),
+        ]);
 
         return response()->json([
             'success' => true,

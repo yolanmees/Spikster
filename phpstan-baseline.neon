@@ -487,30 +487,6 @@ parameters:
 			path: app/Livewire/Settings/UserManagement.php
 
 		-
-			message: '#^Method App\\Models\\Alias\:\:site\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, App\\Models\\Alias\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, \$this\(App\\Models\\Alias\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Alias.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Alias\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Alias.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Alias\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Alias.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\AuditLog\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/AuditLog.php
-
-		-
 			message: '#^Match arm comparison between ''deleted'' and ''deleted'' is always true\.$#'
 			identifier: match.alwaysTrue
 			count: 1
@@ -547,48 +523,6 @@ parameters:
 			path: app/Models/BackupStorageLocation.php
 
 		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/CronJob.php
-
-		-
-			message: '#^Method App\\Models\\CronJob\:\:executions\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution, \$this\(App\\Models\\CronJob\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/CronJob.php
-
-		-
-			message: '#^Method App\\Models\\CronJob\:\:server\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Server, App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Server, \$this\(App\\Models\\CronJob\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/CronJob.php
-
-		-
-			message: '#^Method App\\Models\\CronJob\:\:site\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, \$this\(App\\Models\\CronJob\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/CronJob.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\CronJob\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/CronJob.php
-
-		-
-			message: '#^Method App\\Models\\CronJobExecution\:\:cronJob\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CronJob, App\\Models\\CronJobExecution\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CronJob, \$this\(App\\Models\\CronJobExecution\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/CronJobExecution.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\CronJobExecution\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/CronJobExecution.php
-
-		-
 			message: '#^Method App\\Models\\Deployment\:\:getDuration\(\) should return int\|null but returns float\.$#'
 			identifier: return.type
 			count: 1
@@ -601,56 +535,8 @@ parameters:
 			path: app/Models/EmailAccount.php
 
 		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAccount\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailAccount.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAccount\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailAccount.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAlias\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailAlias.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAutoresponder\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailAutoresponder.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailDkimKey\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailDkimKey.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailDkimKey\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailDkimKey.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailForwarder\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/EmailForwarder.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quota_mb\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Models/EmailQuotaUsage.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailQuotaUsage\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
 			count: 1
 			path: app/Models/EmailQuotaUsage.php
 
@@ -659,24 +545,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Models/FtpUser.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_installed\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/ModuleDependency.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/ModuleDependency.php
-
-		-
-			message: '#^Match arm comparison between ''extension'' and ''extension'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/ModuleDependency.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$license_type\.$#'
@@ -707,144 +575,6 @@ parameters:
 			identifier: match.alwaysTrue
 			count: 1
 			path: app/Models/ModuleWidget.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 2
-			path: app/Models/Server.php
-
-		-
-			message: '#^Method App\\Models\\Server\:\:allsites\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site, \$this\(App\\Models\\Server\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Method App\\Models\\Server\:\:cronJobs\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob, \$this\(App\\Models\\Server\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Method App\\Models\\Server\:\:domains\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain, \$this\(App\\Models\\Server\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Method App\\Models\\Server\:\:metrics\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric, \$this\(App\\Models\\Server\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Method App\\Models\\Server\:\:sites\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site, \$this\(App\\Models\\Server\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Server\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Server\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Server.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Method App\\Models\\Site\:\:aliases\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias, \$this\(App\\Models\\Site\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Method App\\Models\\Site\:\:cronJobs\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob, \$this\(App\\Models\\Site\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Method App\\Models\\Site\:\:domains\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain, \$this\(App\\Models\\Site\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Method App\\Models\\Site\:\:emailAccounts\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount, \$this\(App\\Models\\Site\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^Method App\\Models\\Site\:\:ftpUsers\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser, \$this\(App\\Models\\Site\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Site\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Site.php
-
-		-
-			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Site\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/Site.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
@@ -1219,12 +949,6 @@ parameters:
 			path: app/Services/ModuleMenuManager.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
 			message: '#^Function studly_case not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -1233,12 +957,6 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Match arm comparison between ''extension'' and ''extension'' is always true\.$#'
-			identifier: match.alwaysTrue
 			count: 1
 			path: app/Services/ModuleRegistry.php
 

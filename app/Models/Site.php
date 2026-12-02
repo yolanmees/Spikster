@@ -39,7 +39,7 @@ class Site extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'site_id',
@@ -66,7 +66,7 @@ class Site extends Model
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'id',
@@ -93,7 +93,7 @@ class Site extends Model
     /**
      * Get the server that owns the site.
      *
-     * @return BelongsTo<Server, Site>
+     * @return BelongsTo<Server, $this>
      */
     /**
      * Use site_id (UUID) as the route model binding key.
@@ -111,7 +111,7 @@ class Site extends Model
     /**
      * Get all aliases for this site.
      *
-     * @return HasMany<Alias>
+     * @return HasMany<Alias, $this>
      */
     public function aliases(): HasMany
     {
@@ -121,7 +121,7 @@ class Site extends Model
     /**
      * Get all domains for this site.
      *
-     * @return HasMany<Domain>
+     * @return HasMany<Domain, $this>
      */
     public function domains(): HasMany
     {
@@ -139,7 +139,7 @@ class Site extends Model
     /**
      * Get all cron jobs for this site.
      *
-     * @return HasMany<CronJob>
+     * @return HasMany<CronJob, $this>
      */
     public function cronJobs(): HasMany
     {
@@ -149,7 +149,7 @@ class Site extends Model
     /**
      * Get all email accounts for this site.
      *
-     * @return HasMany<EmailAccount>
+     * @return HasMany<EmailAccount, $this>
      */
     public function emailAccounts(): HasMany
     {
@@ -169,7 +169,7 @@ class Site extends Model
     /**
      * Get all FTP users for this site.
      *
-     * @return HasMany<FtpUser>
+     * @return HasMany<FtpUser, $this>
      */
     public function ftpUsers(): HasMany
     {
