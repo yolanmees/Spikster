@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -27,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property int $status
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read User|null $owner
  */
 class Server extends Model
 {
@@ -38,6 +40,7 @@ class Server extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'user_id',
         'server_id',
         'ip',
         'name',
@@ -72,6 +75,7 @@ class Server extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'user_id' => 'integer',
         'default' => 'boolean',
         'build' => 'integer',
         'status' => 'integer',
@@ -81,6 +85,16 @@ class Server extends Model
         'password' => 'encrypted',
         'database' => 'encrypted',
     ];
+
+    /**
+     * Get the user who owns this server.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     /**
      * Get all sites for this server (excluding panel sites).
