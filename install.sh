@@ -150,6 +150,7 @@ echo '{"WordPress": false}' > modules_statuses.json
 COMPOSER_ALLOW_SUPPRESS_POST_SCRIPTS=1 composer install --no-interaction --no-dev 2>/dev/null
 # Re-enable WordPress module after autoloader is built
 echo '{"WordPress": true}' > modules_statuses.json
+composer dump-autoload --no-interaction --no-dev 2>/dev/null
 log "Composer dependencies installed"
 
 # ─────────────────────────────────────────────────────────────────────────────
