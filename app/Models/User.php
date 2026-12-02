@@ -16,7 +16,7 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -27,7 +27,7 @@ class User extends Authenticatable
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -37,7 +37,7 @@ class User extends Authenticatable
     /**
      * The attributes that should be cast to native types.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
@@ -92,9 +92,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Site::class, 'user_site_access')
             ->withPivot('access_level', 'granted_by', 'granted_at', 'expires_at')
-            ->wherePivot(function ($query) {
-                $query->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
+            ->where(function ($query) {
+                $query->whereNull('user_site_access.expires_at')
+                    ->orWhere('user_site_access.expires_at', '>', now());
             });
     }
 

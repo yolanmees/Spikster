@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $basepath
  * @property string|null $repository
  * @property string|null $branch
+ * @property string|null $node_script
+ * @property int|null $node_status
  * @property string $php
  * @property string|null $supervisor
  * @property string|null $nginx
