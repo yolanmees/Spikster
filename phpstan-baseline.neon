@@ -534,11 +534,6 @@ parameters:
 			count: 1
 			path: app/Models/EmailQuotaUsage.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/FtpUser.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$license_type\.$#'
@@ -654,11 +649,6 @@ parameters:
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/AuditService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
@@ -798,11 +788,6 @@ parameters:
 			count: 1
 			path: app/Services/EmailService.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/FtpService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_cpu\.$#'
