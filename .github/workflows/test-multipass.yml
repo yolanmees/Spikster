@@ -63,10 +63,10 @@ jobs:
 
       - name: Reset preinstalled MySQL
         run: |
-          sudo systemctl stop mysql || true
-          sudo apt-get purge -y mysql-server mysql-server-8.0 mysql-server-core-8.0 >/dev/null 2>&1 || true
-          sudo rm -rf /var/lib/mysql /etc/mysql
-          sudo apt-get autoremove -y >/dev/null 2>&1 || true
+          sudo systemctl start mysql || true
+          sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket;" 2>/dev/null || \
+            sudo mysql -uroot -proot -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket;" 2>/dev/null || true
+          sudo mysql -e "SELECT 1" || exit 1
 
       - name: Run install.sh
         run: sudo bash install.sh
