@@ -205,24 +205,6 @@ parameters:
 			path: app/Livewire/Email/EditEmailAccount.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\EmailAccount\:\:\$quota_info\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Email/EmailAccountsTable.php
-
-		-
-			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Email/EmailAccountsTable.php
-
-		-
-			message: '#^Parameter \#1 \$account of method App\\Services\\EmailService\:\:updateEmailAccount\(\) expects App\\Models\\EmailAccount, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Livewire/Email/EmailAccountsTable.php
-
-		-
 			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -263,24 +245,6 @@ parameters:
 			identifier: parameterByRef.type
 			count: 1
 			path: app/Livewire/Settings/Cloudflare.php
-
-		-
-			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''hasRole'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Livewire/Settings/RoleManagement.php
-
-		-
-			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Livewire/Settings/RoleManagement.php
-
-		-
-			message: '#^Property Spatie\\Permission\\Models\\Role\:\:\$users_count is not writable\.$#'
-			identifier: assign.propertyReadOnly
-			count: 1
-			path: app/Livewire/Settings/RoleManagement.php
 
 		-
 			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''hasRole'' will always evaluate to true\.$#'
