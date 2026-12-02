@@ -79,18 +79,6 @@ parameters:
 			path: app/Http/Controllers/FileManagerController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_script\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/NodejsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/NodejsController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
@@ -113,18 +101,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Site/WordPressController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_script\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SiteController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SiteController.php
 
 		-
 			message: '#^PHPDoc type array of property App\\Http\\Kernel\:\:\$middleware is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Kernel\:\:\$middleware\.$#'
@@ -360,25 +336,6 @@ parameters:
 			count: 1
 			path: app/Models/EmailQuotaUsage.php
 
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$license_type\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/ModuleMarketplace.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$minimum_core_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/ModuleMarketplace.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$price\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Models/ModuleMarketplace.php
-
 		-
 			message: '#^Match arm comparison between ''auto'' and ''auto'' is always true\.$#'
 			identifier: match.alwaysTrue
@@ -402,30 +359,6 @@ parameters:
 			identifier: method.childReturnType
 			count: 1
 			path: app/Models/TrustedDevice.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Site,\$this\(App\\Models\\User\),Illuminate\\Database\\Eloquent\\Relations\\Pivot,string\>\:\:wherePivot\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|string, Closure given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/User.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
