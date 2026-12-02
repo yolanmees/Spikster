@@ -42,7 +42,7 @@ class RoleManagement extends Component
     {
         $user = Auth::user();
 
-        return (bool) ($user && method_exists($user, 'hasRole') && $user->hasRole(self::SUPER_ADMIN_ROLE));
+        return (bool) ($user && $user->hasRole(self::SUPER_ADMIN_ROLE));
     }
 
     public function render()
@@ -53,12 +53,8 @@ class RoleManagement extends Component
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%');
             })
-            ->get()
-            ->map(function ($role) {
-                $role->users_count = $role->users()->count();
-
-                return $role;
-            });
+            ->withCount('users')
+            ->get();
 
         // Manually paginate for better control
         $currentPage = request()->get('page', 1);
@@ -74,7 +70,7 @@ class RoleManagement extends Component
         $permissions = Permission::all()->groupBy(function ($permission) {
             $parts = explode('.', $permission->name);
 
-            return $parts[0] ?? 'other';
+            return $parts[0];
         });
 
         return view('livewire.settings.role-management', [

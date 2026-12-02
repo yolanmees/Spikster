@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailAccount;
 use App\Models\Site;
 use App\Services\EmailService;
 use Livewire\Attributes\On;
@@ -60,12 +61,14 @@ class EmailAccountsTable extends Component
             ->paginate(10);
 
         // Enrich accounts with quota usage
+        $quotaInfo = [];
         foreach ($accounts as $account) {
-            $account->quota_info = $emailService->getQuotaUsage($account);
+            $quotaInfo[$account->id] = $emailService->getQuotaUsage($account);
         }
 
         return view('livewire.email.email-accounts-table', [
             'accounts' => $accounts,
+            'quotaInfo' => $quotaInfo,
         ]);
     }
 
@@ -171,7 +174,7 @@ class EmailAccountsTable extends Component
     public function toggleActive(string $accountId, EmailService $emailService): void
     {
         try {
-            $account = $emailService->getEmailAccount($accountId);
+            $account = EmailAccount::find($accountId);
 
             if (! $account) {
                 session()->flash('error', 'Email account not found.');
@@ -179,11 +182,11 @@ class EmailAccountsTable extends Component
                 return;
             }
 
-            $emailService->updateEmailAccount($accountId, [
-                'is_active' => ! $account->is_active,
+            $emailService->updateEmailAccount($account, [
+                'is_active' => ! $account->active,
             ]);
 
-            session()->flash('success', 'Email account '.($account->is_active ? 'disabled' : 'enabled').' successfully.');
+            session()->flash('success', 'Email account '.($account->active ? 'disabled' : 'enabled').' successfully.');
 
             $this->dispatch('email-account-updated');
         } catch (\Exception $e) {
