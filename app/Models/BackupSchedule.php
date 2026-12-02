@@ -42,6 +42,8 @@ class BackupSchedule extends Model
 
     /**
      * Get the site that owns this schedule.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {

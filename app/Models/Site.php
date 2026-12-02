@@ -95,17 +95,17 @@ class Site extends Model
      *
      * @return BelongsTo<Server, $this>
      */
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Server::class);
+    }
+
     /**
      * Use site_id (UUID) as the route model binding key.
      */
     public function getRouteKeyName(): string
     {
         return 'site_id';
-    }
-
-    public function server(): BelongsTo
-    {
-        return $this->belongsTo(Server::class);
     }
 
     /**

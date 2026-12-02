@@ -265,7 +265,7 @@ class EmailService
      */
     public function generateSPFRecord(Site $site, array $config = []): string
     {
-        $ipAddresses = $config['ip_addresses'] ?? array_filter([$site->server?->ip]);
+        $ipAddresses = $config['ip_addresses'] ?? array_filter([$site->server()->first()?->ip]);
         $includeDomains = $config['include_domains'] ?? [];
         $policy = $config['policy'] ?? '~all';
 

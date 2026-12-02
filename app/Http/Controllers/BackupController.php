@@ -695,7 +695,7 @@ class BackupController extends Controller
         return response()->json([
             'success' => $success,
             'message' => $success ? 'Connection successful' : 'Connection failed',
-            'test_status' => $location->test_status,
+            'test_status' => $location->last_test_status,
             'last_test_at' => $location->last_test_at,
         ]);
     }
