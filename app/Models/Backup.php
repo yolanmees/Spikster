@@ -49,6 +49,8 @@ class Backup extends Model
 
     /**
      * Get the site that owns this backup.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
@@ -57,6 +59,8 @@ class Backup extends Model
 
     /**
      * Get the server where backup was created.
+     *
+     * @return BelongsTo<Server, $this>
      */
     public function server(): BelongsTo
     {
@@ -65,6 +69,8 @@ class Backup extends Model
 
     /**
      * Get the schedule that created this backup.
+     *
+     * @return BelongsTo<BackupSchedule, $this>
      */
     public function backupSchedule(): BelongsTo
     {

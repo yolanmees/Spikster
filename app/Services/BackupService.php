@@ -438,7 +438,7 @@ class BackupService
         $result = $location->testConnection();
 
         $location->last_test_at = Carbon::now();
-        $location->test_status = $result ? 'success' : 'failed';
+        $location->last_test_status = $result ? 'success' : 'failed';
         $location->save();
 
         Log::info('Storage connection tested', [

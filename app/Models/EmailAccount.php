@@ -54,6 +54,8 @@ class EmailAccount extends Model
 
     /**
      * Get the site that owns the email account.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
@@ -62,6 +64,8 @@ class EmailAccount extends Model
 
     /**
      * Get the aliases for the email account.
+     *
+     * @return HasMany<EmailAlias, $this>
      */
     public function aliases(): HasMany
     {
@@ -70,6 +74,8 @@ class EmailAccount extends Model
 
     /**
      * Get the autoresponder for the email account.
+     *
+     * @return HasOne<EmailAutoresponder, $this>
      */
     public function autoresponder(): HasOne
     {
@@ -78,6 +84,8 @@ class EmailAccount extends Model
 
     /**
      * Get the quota usage for the email account.
+     *
+     * @return HasOne<EmailQuotaUsage, $this>
      */
     public function quotaUsage(): HasOne
     {

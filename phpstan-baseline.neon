@@ -49,12 +49,6 @@ parameters:
 			path: app/Exceptions/Handler.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/BackupController.php
-
-		-
 			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -307,12 +301,6 @@ parameters:
 			path: app/Jobs/DeploySite.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/Email/CreateAliasSSH.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -341,24 +329,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Jobs/Email/SetupDKIMSSH.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/Email/UpdateAutoResponderSSH.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Jobs/Email/UpdateAutoResponderSSH.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/Email/UpdateAutoResponderSSH.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Server\:\:\$domain\.$#'
@@ -517,12 +487,6 @@ parameters:
 			path: app/Models/Deployment.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$used_mb\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Models/EmailAccount.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quota_mb\.$#'
 			identifier: property.notFound
 			count: 1
@@ -642,121 +606,6 @@ parameters:
 			identifier: varTag.misplaced
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
-
-
-		-
-			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$database\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
-			identifier: property.notFound
-			count: 15
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createDatabaseBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createFilesBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createFullBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createIncrementalBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:rotateBackups\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
-			identifier: property.notFound
-			count: 7
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCritical\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isWarning\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Method App\\Services\\EmailService\:\:setAutoresponder\(\) should return App\\Models\\EmailAutoresponder but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Parameter \#2 \$autoresponder of job class App\\Jobs\\Email\\UpdateAutoResponderSSH constructor expects App\\Models\\EmailAutoresponder in App\\Jobs\\Email\\UpdateAutoResponderSSH\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Parameter \#2 \$site of method App\\Services\\EmailService\:\:validateEmailDomain\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Server\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/EmailService.php
 
 
 		-

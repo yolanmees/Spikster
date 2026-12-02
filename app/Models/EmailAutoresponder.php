@@ -38,6 +38,8 @@ class EmailAutoresponder extends Model
 
     /**
      * Get the email account that owns the autoresponder.
+     *
+     * @return BelongsTo<EmailAccount, $this>
      */
     public function emailAccount(): BelongsTo
     {

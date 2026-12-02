@@ -22,6 +22,8 @@ class EmailAlias extends Model
 
     /**
      * Get the email account that owns the alias.
+     *
+     * @return BelongsTo<EmailAccount, $this>
      */
     public function emailAccount(): BelongsTo
     {

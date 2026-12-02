@@ -35,6 +35,8 @@ class EmailForwarder extends Model
 
     /**
      * Get the site that owns the forwarder.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
