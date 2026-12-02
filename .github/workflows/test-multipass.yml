@@ -58,6 +58,16 @@ jobs:
           lxd version 2>/dev/null || true
           lxc version 2>/dev/null || true
 
+      - name: Probe LXD network
+        run: |
+          sudo lxd init --auto
+          sudo lxc network set lxdbr0 ipv6.address none
+          sudo lxc launch ubuntu:24.04 lxd-network-probe
+          sleep 5
+          sudo lxc exec lxd-network-probe -- apt-get update -o Acquire::ForceIPv4=true || true
+          sudo lxc exec lxd-network-probe -- curl -sS -I --max-time 20 https://packages.sury.org/php/apt.gpg || true
+          sudo lxc delete lxd-network-probe --force || true
+
   register-workflow:
     name: Register workflow on v2-update
     runs-on: ubuntu-latest
