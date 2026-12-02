@@ -24,6 +24,43 @@ class DnsServiceTest extends TestCase
         $this->assertContains('TXT', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('SRV', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('CAA', DnsService::ALLOWED_RECORD_TYPES);
+        $this->assertContains('HTTPS', DnsService::ALLOWED_RECORD_TYPES);
+        $this->assertContains('SVCB', DnsService::ALLOWED_RECORD_TYPES);
+    }
+
+    public function test_service_binding_records_need_priority_and_target(): void
+    {
+        $this->assertStringContainsString('priority and a target', $this->recordError('HTTPS', '1'));
+        $this->assertStringContainsString('priority and a target', $this->recordError('SVCB', '2'));
+    }
+
+    public function test_service_binding_records_reject_bad_priority(): void
+    {
+        $this->assertStringContainsString('priority must be a number', $this->recordError('HTTPS', 'abc app.example.com.'));
+        $this->assertStringContainsString('priority must be a number', $this->recordError('SVCB', '65536 app.example.com.'));
+    }
+
+    public function test_service_binding_records_reject_bad_target(): void
+    {
+        $this->assertStringContainsString('target must be a domain name', $this->recordError('HTTPS', '1 bad_target.example.com.'));
+        $this->assertStringContainsString('target must be a domain name', $this->recordError('SVCB', '1 -bad-.example.com.'));
+    }
+
+    public function test_valid_service_binding_values_pass_validation(): void
+    {
+        $this->assertSame('Zone file not found.', $this->recordError('HTTPS', '1 . alpn="h2,h3"'));
+        $this->assertSame('Zone file not found.', $this->recordError('SVCB', '0 app.example.com. port=8443'));
+    }
+
+    private function recordError(string $type, string $value): string
+    {
+        try {
+            $this->service->addRecord('example.com', '@', $type, $value);
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+
+        return '';
     }
 
     public function test_add_zone_requires_zone_email_and_nameservers(): void

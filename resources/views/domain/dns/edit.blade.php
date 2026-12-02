@@ -45,6 +45,8 @@
                             <option value="TXT" {{ old('type', $dnsRecord->type) == 'TXT' ? 'selected' : '' }}>TXT - Text Record</option>
                             <option value="NS" {{ old('type', $dnsRecord->type) == 'NS' ? 'selected' : '' }}>NS - Name Server</option>
                             <option value="SRV" {{ old('type', $dnsRecord->type) == 'SRV' ? 'selected' : '' }}>SRV - Service Record</option>
+                            <option value="HTTPS" {{ old('type', $dnsRecord->type) == 'HTTPS' ? 'selected' : '' }}>HTTPS - HTTPS Service Binding</option>
+                            <option value="SVCB" {{ old('type', $dnsRecord->type) == 'SVCB' ? 'selected' : '' }}>SVCB - Service Binding</option>
                         </select>
                     </div>
 
@@ -68,6 +70,7 @@
                         <input type="text" name="value" id="value" value="{{ old('value', $dnsRecord->value) }}" required
                             class="mt-1.5 block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white">
                         <p class="mt-1 text-xs text-zinc-400">The value depends on the record type (IP address, domain name, or text)</p>
+                        <p class="mt-1 text-xs text-zinc-400">For HTTPS and SVCB use priority, target and optional params, for example <code class="font-mono">1 . alpn="h2,h3"</code></p>
                     </div>
 
                     <div class="sm:col-span-2">
