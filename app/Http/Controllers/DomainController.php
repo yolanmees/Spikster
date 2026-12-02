@@ -7,6 +7,7 @@ use App\Models\Domain;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\DaemonService;
+use App\Services\DnsConflictService;
 use App\Services\DnsService;
 use App\Services\DomainService;
 use Illuminate\Http\Request;
@@ -19,14 +20,18 @@ class DomainController extends Controller
 
     protected $daemonService;
 
+    protected $dnsConflictService;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
-        DaemonService $daemonService
+        DaemonService $daemonService,
+        DnsConflictService $dnsConflictService
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
         $this->daemonService = $daemonService;
+        $this->dnsConflictService = $dnsConflictService;
     }
 
     public function index()
@@ -175,6 +180,13 @@ class DomainController extends Controller
             'priority' => 'nullable|integer|min:0|max:65535',
         ]);
 
+        $conflict = $this->findRecordConflict($domain, $request->zone, $request->type, $request->value);
+        if ($conflict) {
+            session()->flash('error', 'DNS record conflict: '.$conflict);
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
         try {
             $dnsRecord = new DnsRecord;
             $dnsRecord->domain_id = $domain_id;
@@ -234,6 +246,13 @@ class DomainController extends Controller
             'ttl' => 'nullable|integer|min:60|max:86400',
             'priority' => 'nullable|integer|min:0|max:65535',
         ]);
+
+        $conflict = $this->findRecordConflict($domain, $request->zone, $request->type, $request->value, $dnsRecord->id);
+        if ($conflict) {
+            session()->flash('error', 'DNS record conflict: '.$conflict);
+
+            return redirect()->route('domain.show', $domain_id);
+        }
 
         try {
             // Store old values for zone rollback
@@ -302,5 +321,29 @@ class DomainController extends Controller
         }
 
         return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Check proposed record data against the records already stored for this domain.
+     */
+    private function findRecordConflict(
+        Domain $domain,
+        string $name,
+        string $type,
+        string $value,
+        int|string|null $excludeId = null
+    ): ?string {
+        $existing = $domain->dnsRecords()
+            ->get(['id', 'zone', 'type', 'value'])
+            ->toArray();
+
+        return $this->dnsConflictService->findConflict(
+            $existing,
+            $name,
+            $type,
+            $value,
+            $domain->domain,
+            $excludeId
+        );
     }
 }
