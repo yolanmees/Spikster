@@ -53,6 +53,9 @@
                 @livewire('site.https-redirect', ['site' => $site])
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                @livewire('site.maintenance-mode', ['site' => $site])
+            </div>
+            <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
                 <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">Generate or renew SSL certificates and reset service passwords.</p>
                 <div class="flex items-center gap-2 mb-3">
                     <button type="button" id="sitessl"

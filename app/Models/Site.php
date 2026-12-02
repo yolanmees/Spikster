@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deploy
  * @property bool $panel
  * @property bool $https_redirect
+ * @property bool $maintenance_mode
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Server|null $server
@@ -65,6 +66,7 @@ class Site extends Model
         'deploy',
         'panel',
         'https_redirect',
+        'maintenance_mode',
     ];
 
     /**
@@ -88,6 +90,7 @@ class Site extends Model
     protected $casts = [
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
+        'maintenance_mode' => 'boolean',
         'server_id' => 'integer',
         'password' => 'encrypted',
         'database' => 'encrypted',

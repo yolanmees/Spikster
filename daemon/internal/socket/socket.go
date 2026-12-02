@@ -316,6 +316,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "https redirect updated", nil
 
+	case "site.maintenance":
+		if err := site.SetMaintenanceMode(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "maintenance mode updated", nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])
