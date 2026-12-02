@@ -66,20 +66,20 @@
                                 </div>
                             </td>
                             <td class="hidden px-3 py-3.5 text-sm lg:table-cell">
-                                @if ($account->quota_info)
+                                @if (isset($quotaInfo[$account->id]))
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between text-xs">
                                             <span
-                                                class="text-gray-500 dark:text-gray-400">{{ $account->quota_info['used_formatted'] }}
-                                                / {{ $account->quota_info['quota_formatted'] }}</span>
+                                                class="text-gray-500 dark:text-gray-400">{{ $quotaInfo[$account->id]['used_formatted'] }}
+                                                / {{ $quotaInfo[$account->id]['quota_formatted'] }}</span>
                                             <span
-                                                class="font-medium {{ $account->quota_info['percentage'] >= 95 ? 'text-red-600' : ($account->quota_info['percentage'] >= 80 ? 'text-yellow-600' : 'text-green-600') }}">
-                                                {{ number_format($account->quota_info['percentage'], 1) }}%
+                                                class="font-medium {{ $quotaInfo[$account->id]['percentage'] >= 95 ? 'text-red-600' : ($quotaInfo[$account->id]['percentage'] >= 80 ? 'text-yellow-600' : 'text-green-600') }}">
+                                                {{ number_format($quotaInfo[$account->id]['percentage'], 1) }}%
                                             </span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                                            <div class="h-2 rounded-full transition-all {{ $account->quota_info['percentage'] >= 95 ? 'bg-red-600' : ($account->quota_info['percentage'] >= 80 ? 'bg-yellow-500' : 'bg-green-500') }}"
-                                                style="width: {{ min($account->quota_info['percentage'], 100) }}%">
+                                            <div class="h-2 rounded-full transition-all {{ $quotaInfo[$account->id]['percentage'] >= 95 ? 'bg-red-600' : ($quotaInfo[$account->id]['percentage'] >= 80 ? 'bg-yellow-500' : 'bg-green-500') }}"
+                                                style="width: {{ min($quotaInfo[$account->id]['percentage'], 100) }}%">
                                             </div>
                                         </div>
                                     </div>

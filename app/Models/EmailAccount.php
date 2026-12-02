@@ -7,8 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @property int $id
+ * @property int $site_id
+ * @property string $email
+ * @property string $password
+ * @property int $quota_mb
+ * @property bool $spam_filter
+ * @property float $spam_score
+ * @property bool $antivirus
+ * @property bool $active
+ * @property Carbon|null $last_login_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 class EmailAccount extends Model
 {
     use HasFactory;
