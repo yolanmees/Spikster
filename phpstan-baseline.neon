@@ -49,52 +49,16 @@ parameters:
 			path: app/Exceptions/Handler.php
 
 		-
-			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ConfController.php
-
-		-
-			message: '#^Parameter \#3 \$pad_string of function str_pad expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ConfController.php
-
-		-
 			message: '#^Relation ''users'' is not found in App\\Models\\Database model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/DatabaseController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:create\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/FileManagerController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:update\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/FileManagerController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Http/Controllers/Server/MonitoringController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$database_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ServerController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ServerController.php
 
 		-
 			message: '#^Relation ''database'' is not found in App\\Models\\Wordpress model\.$#'
@@ -253,24 +217,6 @@ parameters:
 			path: app/Livewire/Settings/UserManagement.php
 
 		-
-			message: '#^Match arm comparison between ''deleted'' and ''deleted'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/Backup.php
-
-		-
-			message: '#^Match arm comparison between ''files'' and ''files'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/Backup.php
-
-		-
-			message: '#^Method App\\Models\\Backup\:\:getDuration\(\) should return int\|null but returns float\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Backup.php
-
-		-
 			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<0, 9999\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -301,18 +247,6 @@ parameters:
 			path: app/Models/EmailQuotaUsage.php
 
 		-
-			message: '#^Match arm comparison between ''auto'' and ''auto'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/ModuleWidget.php
-
-		-
-			message: '#^Match arm comparison between ''full'' and ''full'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/ModuleWidget.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
 			identifier: property.notFound
 			count: 1
@@ -341,7 +275,6 @@ parameters:
 			identifier: varTag.misplaced
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
-
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'

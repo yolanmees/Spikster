@@ -84,12 +84,10 @@ class FileManagerController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return Response
      */
-    public function create()
+    public function create(): Response
     {
-        //
+        return response()->noContent();
     }
 
     /**
@@ -255,11 +253,10 @@ class FileManagerController extends Controller
      * Update the specified resource in storage.
      *
      * @param  int  $id
-     * @return Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): Response
     {
-        //
+        return response()->noContent();
     }
 
     /**
