@@ -44,7 +44,7 @@ class UserManagement extends Component
 
     private function isSuperAdmin(?User $user = null): bool
     {
-        return (bool) ($user && method_exists($user, 'hasRole') && $user->hasRole(self::SUPER_ADMIN_ROLE));
+        return (bool) ($user && $user->hasRole(self::SUPER_ADMIN_ROLE));
     }
 
     public function render()

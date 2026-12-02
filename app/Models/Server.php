@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $cron
  * @property bool $default
  * @property int|null $build
+ * @property string|null $domain
  * @property int $status
  * @property Carbon $created_at
  * @property Carbon $updated_at

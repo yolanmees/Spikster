@@ -2,9 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property-read Collection<int, DatabaseUser> $users
+ */
 class Database extends Model
 {
     use HasFactory;
@@ -15,7 +20,8 @@ class Database extends Model
         'database_name',
     ];
 
-    public function users()
+    /** @return BelongsToMany<DatabaseUser, $this> */
+    public function users(): BelongsToMany
     {
         return $this->belongsToMany(DatabaseUser::class, 'database_user_links', 'database_id', 'database_user_id');
     }

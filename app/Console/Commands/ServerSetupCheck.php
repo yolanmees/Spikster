@@ -59,7 +59,8 @@ class ServerSetupCheck extends Command
                     }
 
                     try {
-                        $server->build = file_get_contents('http://'.$server->ip.'/build_'.$server->server_id.'.php');
+                        $build = file_get_contents('http://'.$server->ip.'/build_'.$server->server_id.'.php');
+                        $server->build = $build === false ? 0 : (int) $build;
                     } catch (\Throwable $th) {
                         $server->build = 0;
                     }
