@@ -80,43 +80,43 @@ class Module extends Model
         return $this->belongsTo(User::class, 'installed_by');
     }
 
-    /** @return HasMany<ModuleSetting, $this, $this> */
+    /** @return HasMany<ModuleSetting, $this> */
     public function settings(): HasMany
     {
         return $this->hasMany(ModuleSetting::class);
     }
 
-    /** @return HasMany<ModuleDependency, $this, $this> */
+    /** @return HasMany<ModuleDependency, $this> */
     public function dependencies(): HasMany
     {
         return $this->hasMany(ModuleDependency::class);
     }
 
-    /** @return HasMany<ModuleDependency, $this, $this> */
+    /** @return HasMany<ModuleDependency, $this> */
     public function dependents(): HasMany
     {
         return $this->hasMany(ModuleDependency::class, 'required_module_id');
     }
 
-    /** @return HasMany<ModuleMenuItem, $this, $this> */
+    /** @return HasMany<ModuleMenuItem, $this> */
     public function menuItems(): HasMany
     {
         return $this->hasMany(ModuleMenuItem::class);
     }
 
-    /** @return HasMany<ModuleWidget, $this, $this> */
+    /** @return HasMany<ModuleWidget, $this> */
     public function widgets(): HasMany
     {
         return $this->hasMany(ModuleWidget::class);
     }
 
-    /** @return HasMany<ModuleHook, $this, $this> */
+    /** @return HasMany<ModuleHook, $this> */
     public function hooks(): HasMany
     {
         return $this->hasMany(ModuleHook::class);
     }
 
-    /** @return HasMany<ModulePermission, $this, $this> */
+    /** @return HasMany<ModulePermission, $this> */
     public function permissions(): HasMany
     {
         return $this->hasMany(ModulePermission::class);

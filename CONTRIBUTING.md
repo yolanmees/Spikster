@@ -4,7 +4,7 @@ Thank you for considering contributing to Spikster. We welcome contributions fro
 
 ## Requirements
 
-PHP 8.4 or newer is needed for the panel. `composer.lock` has packages that require PHP 8.4.1. Sites can still run on older PHP versions.
+PHP 8.4 or newer is needed for the panel. We commit `composer.lock` so installs use the same package versions. The lock has packages that require PHP 8.4.1. Sites can still run on older PHP versions.
 
 ## Getting Started
 

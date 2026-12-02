@@ -115,7 +115,7 @@ Most control panels are either expensive (Forge, RunCloud, Ploi charge monthly),
 
 ## Development
 
-The panel needs **PHP 8.4 or newer**. `composer.lock` contains packages that require PHP 8.4.1, so older runtimes cannot install the dependencies. CI runs the suite on PHP 8.4. Sites themselves may use older PHP versions.
+The panel needs **PHP 8.4 or newer**. Spikster is an app, so `composer.lock` is committed and installs use the exact versions in that file. The lock contains packages that require PHP 8.4.1, so older runtimes cannot install the dependencies. CI runs the suite on PHP 8.4. Sites themselves may use older PHP versions.
 
 ```bash
 composer install
