@@ -19,7 +19,7 @@ class MaintenanceModeTest extends TestCase
         $daemon = $this->createMock(DaemonService::class);
         $daemon->expects($this->once())
             ->method('setMaintenanceMode')
-            ->with($site->username, true)
+            ->with($site->username, true, [])
             ->willReturn(true);
         $this->app->instance(DaemonService::class, $daemon);
 

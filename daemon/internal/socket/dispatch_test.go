@@ -20,6 +20,18 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadMaintenanceBypassIp(t *testing.T) {
+	params := map[string]string{
+		"username":   "webuser",
+		"enabled":    "true",
+		"bypass_ips": "203.0.113.999",
+	}
+	_, err := dispatch(Request{Action: "site.maintenance", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid maintenance bypass IP") {
+		t.Errorf("dispatch(site.maintenance) error = %v, want invalid bypass IP", err)
+	}
+}
+
 func TestDispatchRejectsBadDomain(t *testing.T) {
 	params := map[string]string{
 		"username": "webuser",

@@ -2,20 +2,73 @@ package site
 
 import (
 	"fmt"
+	"net"
 	"os"
+	"sort"
 	"strings"
 )
 
 const (
-	maintenanceStart = "    # spikster-maintenance-start"
-	maintenanceEnd   = "    # spikster-maintenance-end"
-	maintenanceRule  = "    return 503 \"Service temporarily unavailable. Please try again later.\";"
+	maintenanceStart  = "    # spikster-maintenance-start"
+	maintenanceEnd    = "    # spikster-maintenance-end"
+	maintenanceGuard  = "    if ($spikster_maintenance_bypass = 0) {"
+	maintenanceReturn = "        return 503 \"Service temporarily unavailable. Please try again later.\";"
 )
 
-// applyMaintenanceMode adds or removes the 503 rule in every server block that
-// has a server_name. The markers make the edit repeatable and leave custom
-// directives outside the marked block untouched.
-func applyMaintenanceMode(config string, enabled bool) (string, bool) {
+// ParseBypassIps turns the comma separated daemon parameter into a sorted,
+// unique list of IP addresses. Anything that is not an IP is rejected so a
+// bad value can never reach the nginx config.
+func ParseBypassIps(raw string) ([]string, error) {
+	seen := make(map[string]bool)
+	ips := []string{}
+
+	for _, item := range strings.Split(raw, ",") {
+		ip := strings.TrimSpace(item)
+		if ip == "" {
+			continue
+		}
+		if net.ParseIP(ip) == nil {
+			return nil, fmt.Errorf("invalid maintenance bypass IP %q", ip)
+		}
+		if !seen[ip] {
+			seen[ip] = true
+			ips = append(ips, ip)
+		}
+	}
+
+	sort.Strings(ips)
+	return ips, nil
+}
+
+// maintenanceBlock builds the marked nginx block. A direct client IP in the
+// bypass list sets the flag to 1 and skips the 503 response. Proxy headers are
+// not used, so a client cannot spoof its way past maintenance mode.
+func maintenanceBlock(bypass []string) []string {
+	block := []string{
+		maintenanceStart,
+		"    set $spikster_maintenance_bypass 0;",
+	}
+
+	for _, ip := range bypass {
+		block = append(block,
+			fmt.Sprintf("    if ($remote_addr = %q) {", ip),
+			"        set $spikster_maintenance_bypass 1;",
+			"    }",
+		)
+	}
+
+	return append(block,
+		maintenanceGuard,
+		maintenanceReturn,
+		"    }",
+		maintenanceEnd,
+	)
+}
+
+// applyMaintenanceMode adds or replaces the 503 rule in every server block
+// that has a server_name. The markers make the edit repeatable and leave
+// custom directives outside the marked block untouched.
+func applyMaintenanceMode(config string, enabled bool, bypass []string) (string, bool) {
 	lines := strings.Split(config, "\n")
 
 	cleaned := make([]string, 0, len(lines))
@@ -40,7 +93,8 @@ func applyMaintenanceMode(config string, enabled bool) (string, bool) {
 		return base, base != config
 	}
 
-	out := make([]string, 0, len(cleaned)+8)
+	block := maintenanceBlock(bypass)
+	out := make([]string, 0, len(cleaned)+len(block))
 	inServer := false
 	depth := 0
 	inserted := false
@@ -57,7 +111,7 @@ func applyMaintenanceMode(config string, enabled bool) (string, bool) {
 		out = append(out, line)
 		if inServer {
 			if !inserted && strings.HasPrefix(trimmed, "server_name ") {
-				out = append(out, maintenanceStart, maintenanceRule, maintenanceEnd)
+				out = append(out, block...)
 				inserted = true
 			}
 			depth += strings.Count(line, "{") - strings.Count(line, "}")
@@ -74,7 +128,7 @@ func applyMaintenanceMode(config string, enabled bool) (string, bool) {
 // SetMaintenanceMode enables or disables the 503 page for a site. It validates
 // the username, checks the result with nginx -t and restores the old config if
 // that check fails.
-func SetMaintenanceMode(username string, enabled bool) error {
+func SetMaintenanceMode(username string, enabled bool, bypass []string) error {
 	if err := validateUsername(username); err != nil {
 		return err
 	}
@@ -83,7 +137,7 @@ func SetMaintenanceMode(username string, enabled bool) error {
 	if err != nil {
 		return err
 	}
-	updated, changed := applyMaintenanceMode(string(data), enabled)
+	updated, changed := applyMaintenanceMode(string(data), enabled, bypass)
 	if !changed {
 		return nil
 	}
