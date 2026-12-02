@@ -106,7 +106,7 @@ class CronService
                         'command' => $command,
                         'schedule' => $schedule,
                         'description' => $description,
-                        'enabled' => strpos($line, '#') !== 0,
+                        'enabled' => true,
                     ]);
                     $imported++;
                 }

@@ -358,7 +358,7 @@ class TwoFactorAuthService
             'is_enabled' => $this->has2FAEnabled($user),
             'enabled_at' => $user->twoFactorSettings?->enabled_at,
             'last_verified_at' => $user->twoFactorSettings?->last_verified_at,
-            'failed_attempts' => $user->twoFactorSettings?->failed_attempts ?? 0,
+            'failed_attempts' => $user->twoFactorSettings->failed_attempts ?? 0,
             'is_locked' => $user->twoFactorSettings?->isLocked() ?? false,
             'locked_until' => $user->twoFactorSettings?->locked_until,
             'backup_codes_remaining' => $user->backupCodes()->unused()->count(),

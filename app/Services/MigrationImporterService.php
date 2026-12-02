@@ -32,6 +32,12 @@ class MigrationImporterService
 
         foreach ($steps as $step) {
             if (isset($data[$step])) {
+                if ($step === 'preflight') {
+                    $this->preflight($data[$step]);
+
+                    continue;
+                }
+
                 $method = "import{$step}";
                 $this->$method($data[$step], $source);
             }
@@ -123,7 +129,7 @@ class MigrationImporterService
 
                 $site = Site::create([
                     'site_id' => 'ste_'.Str::random(16),
-                    'server_id' => $defaultServer?->id ?? 1,
+                    'server_id' => $defaultServer->id ?? 1,
                     'domain' => $domain,
                     'username' => $siteData['username'] ?? str_replace('.', '_', $domain),
                     'password' => $siteData['password'] ?? Str::random(24),

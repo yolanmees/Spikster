@@ -5,8 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 
+/**
+ * @property bool $is_enabled
+ * @property int $failed_attempts
+ * @property Carbon|null $enabled_at
+ * @property Carbon|null $last_verified_at
+ * @property Carbon|null $locked_until
+ */
 class User2FASetting extends Model
 {
     use HasUuids;

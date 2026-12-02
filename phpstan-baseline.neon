@@ -19,12 +19,6 @@ parameters:
 			path: app/Console/Commands/SecurityAuditCommand.php
 
 		-
-			message: '#^Relation ''twoFactorSettings'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/SecurityAuditCommand.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: mixed$#'
 			identifier: match.unhandled
 			count: 1
@@ -613,18 +607,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$failed_attempts\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User2FASetting.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$locked_until\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User2FASetting.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
 			identifier: property.notFound
 			count: 1
@@ -671,12 +653,6 @@ parameters:
 			identifier: varTag.misplaced
 			count: 1
 			path: app/Providers/RouteServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$value of method App\\Services\\AlertingService\:\:thresholdExceeded\(\) expects float, string given\.$#'
-			identifier: argument.type
-			count: 6
-			path: app/Services/AlertingService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
@@ -745,24 +721,6 @@ parameters:
 			path: app/Services/BackupService.php
 
 		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Services/CloudInitService.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 2
-			path: app/Services/CloudflareService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between int\<1, max\>\|false and 0 will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Services/CronService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\DatabaseUserLink\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DatabaseUserLink\>\:\:\$database\.$#'
 			identifier: property.notFound
 			count: 2
@@ -787,67 +745,7 @@ parameters:
 			path: app/Services/DatabaseService.php
 
 		-
-			message: '#^Variable \$daemon might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Services/DeploymentReleaseService.php
-
-		-
-			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/DeploymentService.php
-
-		-
-			message: '#^Property App\\Services\\DnsService\:\:\$namedConf is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: app/Services/DnsService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>domain" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>ip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/DomainService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$messages_count\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/EmailService.php
@@ -862,12 +760,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$used_mb\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Services/EmailService.php
 
 		-
@@ -901,18 +793,6 @@ parameters:
 			path: app/Services/EmailService.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>messages_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/EmailService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>used_mb" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/EmailService.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Server\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -923,60 +803,6 @@ parameters:
 			identifier: property.notFound
 			count: 6
 			path: app/Services/FtpService.php
-
-		-
-			message: '#^Call to an undefined method App\\Services\\MigrationImporterService\:\:importpreflight\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/MigrationImporterService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/MigrationImporterService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:hasPermission\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/ModuleMenuManager.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: app/Services/ModuleMenuManager.php
-
-		-
-			message: '#^Function studly_case not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 2
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Nwidart\\Modules\\Module\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/ModuleRegistry.php
-
-		-
-			message: '#^Parameter \#1 \$value of method App\\Services\\MonitoringService\:\:getMetricStatus\(\) expects float, string given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Services/MonitoringService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_cpu\.$#'
@@ -1015,64 +841,10 @@ parameters:
 			path: app/Services/PrivilegeEscalationGuardService.php
 
 		-
-			message: '#^Class App\\Services\\Providers\\AwsProvider not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Services/Providers/ProviderManager.php
-
-		-
-			message: '#^Class App\\Services\\Providers\\LinodeProvider not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Services/Providers/ProviderManager.php
-
-		-
-			message: '#^Parameter \#2 \$provider of method App\\Services\\Providers\\ProviderManager\:\:register\(\) expects App\\Services\\Providers\\CloudProviderInterface, App\\Services\\Providers\\AwsProvider given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Providers/ProviderManager.php
-
-		-
-			message: '#^Parameter \#2 \$provider of method App\\Services\\Providers\\ProviderManager\:\:register\(\) expects App\\Services\\Providers\\CloudProviderInterface, App\\Services\\Providers\\LinodeProvider given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Providers/ProviderManager.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Server\:\:\$user_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/ResellerDelegationService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SetupToken\:\:\$used_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/SetupWizardService.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SetupToken\:\:isExpired\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Services/SetupWizardService.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SetupToken\:\:markAsUsed\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/SetupWizardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$twoFactorSettings\.$#'
-			identifier: property.notFound
-			count: 7
-			path: app/Services/TwoFactorAuthService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>failed_attempts" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/TwoFactorAuthService.php
 
 		-
 			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'

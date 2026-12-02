@@ -350,9 +350,9 @@ class EmailService
 
         return [
             'quota_mb' => $account->quota_mb,
-            'used_mb' => $usage?->used_mb ?? 0,
+            'used_mb' => $usage->used_mb ?? 0,
             'percentage' => $account->getQuotaPercentage(),
-            'messages_count' => $usage?->messages_count ?? 0,
+            'messages_count' => $usage->messages_count ?? 0,
             'quota_warning' => $usage?->isWarning() ?? false,
             'quota_critical' => $usage?->isCritical() ?? false,
             'is_exceeded' => $account->isQuotaExceeded(),
@@ -429,7 +429,7 @@ class EmailService
             'total_forwarders' => $forwarders->count(),
             'total_quota_mb' => $accounts->sum('quota_mb'),
             'total_used_mb' => $accounts->with('quotaUsage')->get()
-                ->sum(fn ($a) => $a->quotaUsage?->used_mb ?? 0),
+                ->sum(fn ($a) => $a->quotaUsage->used_mb ?? 0),
             'accounts_over_quota' => $accounts->get()
                 ->filter(fn ($a) => $a->isQuotaExceeded())
                 ->count(),

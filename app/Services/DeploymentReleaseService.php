@@ -21,9 +21,9 @@ class DeploymentReleaseService
             'started_at' => now(),
         ]);
 
-        try {
-            $daemon = app(DaemonService::class);
+        $daemon = app(DaemonService::class);
 
+        try {
             // Create release directory
             $daemon->send('site.exec', ['command' => "mkdir -p {$releaseDir}"]);
 

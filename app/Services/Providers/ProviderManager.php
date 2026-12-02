@@ -13,12 +13,6 @@ class ProviderManager
         if (config('providers.vultr.token')) {
             $this->register('vultr', app(VultrProvider::class));
         }
-        if (config('providers.linode.token')) {
-            $this->register('linode', app(LinodeProvider::class));
-        }
-        if (config('providers.aws.token')) {
-            $this->register('aws', app(AwsProvider::class));
-        }
     }
 
     public function register(string $name, CloudProviderInterface $provider): void
