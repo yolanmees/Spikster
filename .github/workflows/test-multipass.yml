@@ -236,7 +236,7 @@ jobs:
 
   test-install-v2:
     name: Test install.sh on Ubuntu ${{ github.event.inputs.ubuntu_version }}
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.script == 'install.sh' && github.event.inputs.probe != 'true'
 
@@ -244,36 +244,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Multipass
-        run: |
-          brew install multipass
-          multipass version
+      - name: Initialize LXD
+        run: sudo lxd init --auto
 
-      - name: Wait for Multipass daemon
-        run: |
-          sleep 10
-          multipass list || true
-
-      - name: Launch Ubuntu VM
+      - name: Launch Ubuntu container
         id: vm
         run: |
           VM_NAME="spikster-install-${GITHUB_RUN_ID}"
           echo "vm_name=$VM_NAME" >> $GITHUB_OUTPUT
-          multipass launch "${{ github.event.inputs.ubuntu_version }}" \
-            --name "$VM_NAME" \
-            --cpus 2 \
-            --memory 4G \
-            --disk 20G \
-            --timeout 600
-          multipass info "$VM_NAME"
+          sudo lxc launch "ubuntu:${{ github.event.inputs.ubuntu_version }}" "$VM_NAME" \
+            -c security.privileged=true \
+            -c security.nesting=true \
+            -c limits.cpu=2 \
+            -c limits.memory=4GB
+          sleep 5
+          sudo lxc exec "$VM_NAME" -- systemctl is-system-running --wait
 
       - name: Transfer install.sh
         run: |
-          multipass transfer install.sh "${{ steps.vm.outputs.vm_name }}:/tmp/install.sh"
+          sudo lxc file push install.sh "${{ steps.vm.outputs.vm_name }}/tmp/install.sh"
 
       - name: Run install.sh
         run: |
-          multipass exec "${{ steps.vm.outputs.vm_name }}" -- sudo bash /tmp/install.sh
+          sudo lxc exec "${{ steps.vm.outputs.vm_name }}" -- sudo bash /tmp/install.sh
 
       - name: Wait for services
         run: sleep 60
@@ -281,21 +274,20 @@ jobs:
       - name: Check systemd units
         run: |
           VM="${{ steps.vm.outputs.vm_name }}"
-          PHP_UNIT=$(multipass exec "$VM" -- bash -c "grep -o 'php[0-9.]*-fpm.sock' /etc/nginx/sites-enabled/spikster-panel | head -1 | sed 's/.sock//'")
+          PHP_UNIT=$(sudo lxc exec "$VM" -- bash -c "grep -o 'php[0-9.]*-fpm.sock' /etc/nginx/sites-enabled/spikster-panel | head -1 | sed 's/.sock//'")
           echo "PHP unit: $PHP_UNIT"
           for unit in nginx mysql redis-server "$PHP_UNIT" spikster-daemon spikster-queue spikster-reverb; do
             echo "== $unit"
-            multipass exec "$VM" -- systemctl is-active "$unit" || exit 1
+            sudo lxc exec "$VM" -- systemctl is-active "$unit" || exit 1
           done
-          multipass exec "$VM" -- sudo test -S /var/run/spikster.sock
-          multipass exec "$VM" -- php -v
+          sudo lxc exec "$VM" -- sudo test -S /var/run/spikster.sock
+          sudo lxc exec "$VM" -- php -v
 
       - name: Test HTTP response
         run: |
           VM="${{ steps.vm.outputs.vm_name }}"
-          IP=$(multipass info "$VM" | grep IPv4 | awk '{print $2}')
           for i in {1..5}; do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://$IP/" || echo 000)
+            CODE=$(sudo lxc exec "$VM" -- curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1/" || echo 000)
             echo "Attempt $i: HTTP $CODE"
             if [ "$CODE" = "200" ] || [ "$CODE" = "301" ] || [ "$CODE" = "302" ]; then
               exit 0
@@ -307,21 +299,20 @@ jobs:
       - name: Save install log
         if: always()
         run: |
-          multipass exec "${{ steps.vm.outputs.vm_name }}" -- sudo journalctl -u spikster-daemon --no-pager > daemon.log || true
+          sudo lxc exec "${{ steps.vm.outputs.vm_name }}" -- sudo journalctl -u spikster-daemon --no-pager > daemon.log || true
 
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: install-v2-logs
+          name: install-v2-logs-${{ github.event.inputs.ubuntu_version }}
           path: daemon.log
           retention-days: 30
 
-      - name: Cleanup VM
+      - name: Cleanup container
         if: always()
         run: |
-          multipass delete "${{ steps.vm.outputs.vm_name }}" || true
-          multipass purge || true
+          sudo lxc delete "${{ steps.vm.outputs.vm_name }}" --force || true
 
   test-summary:
     name: Test Summary
