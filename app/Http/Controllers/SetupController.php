@@ -56,6 +56,7 @@ class SetupController extends Controller
         if (Server::count() === 0) {
             $serverIp = $request->getHttpHost() ?: (gethostbyname(gethostname()) !== gethostname() ? gethostbyname(gethostname()) : '127.0.0.1');
             Server::create([
+                'user_id' => $user?->id,
                 'server_id' => 'srv_'.Str::random(16),
                 'name' => gethostname() ?: 'Main Server',
                 'ip' => $serverIp ?: '127.0.0.1',
