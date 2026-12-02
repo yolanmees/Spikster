@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
  * @property array<int, string>|null $error_pages
+ * @property array<int, mixed>|null $redirects
  * @property bool $suspended
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -72,6 +73,7 @@ class Site extends Model
         'maintenance_mode',
         'maintenance_bypass_ips',
         'error_pages',
+        'redirects',
         'suspended',
     ];
 
@@ -99,6 +101,7 @@ class Site extends Model
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
         'error_pages' => 'array',
+        'redirects' => 'array',
         'suspended' => 'boolean',
         'server_id' => 'integer',
         'password' => 'encrypted',
