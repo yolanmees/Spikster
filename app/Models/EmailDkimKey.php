@@ -13,7 +13,7 @@ class EmailDkimKey extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'site_id',
@@ -27,7 +27,7 @@ class EmailDkimKey extends Model
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'private_key',

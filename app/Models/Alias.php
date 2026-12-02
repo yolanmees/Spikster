@@ -25,7 +25,7 @@ class Alias extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'alias_id',
@@ -36,7 +36,7 @@ class Alias extends Model
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'id',
@@ -58,7 +58,7 @@ class Alias extends Model
     /**
      * Get the site that owns the alias.
      *
-     * @return BelongsTo<Site, Alias>
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
