@@ -67,18 +67,6 @@ parameters:
 			path: app/Http/Controllers/DatabaseController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:create\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/FileManagerController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:update\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: app/Http/Controllers/FileManagerController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
