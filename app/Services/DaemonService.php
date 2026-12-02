@@ -300,6 +300,17 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    /**
+     * @param  array<int, string>  $pages  HTML body per HTTP status code.
+     */
+    public function setErrorPages(string $username, array $pages): bool
+    {
+        return $this->send('site.error-pages', [
+            'username' => $username,
+            'pages' => json_encode((object) $pages, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
     public function updateSiteDomain(string $username, string $oldDomain, string $newDomain): bool
     {
         return $this->send('site.update-domain', compact('username', 'oldDomain', 'newDomain'))['success'] ?? false;
