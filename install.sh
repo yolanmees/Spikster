@@ -226,6 +226,18 @@ log "Nginx configured"
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. Spikster daemon
 # ─────────────────────────────────────────────────────────────────────────────
+info "Building Spikster daemon..."
+if ! command -v go >/dev/null 2>&1; then
+    info "Installing Go toolchain..."
+    GO_ARCH=$(dpkg --print-architecture)
+    curl -fsSL "https://go.dev/dl/go1.22.10.linux-${GO_ARCH}.tar.gz" -o /tmp/go.tar.gz || err "Could not download the Go toolchain"
+    rm -rf /usr/local/go
+    tar -C /usr/local -xzf /tmp/go.tar.gz || err "Could not unpack the Go toolchain"
+    ln -sf /usr/local/go/bin/go /usr/local/bin/go
+fi
+( cd ${APP_DIR}/daemon && go build -o spikster-daemon ./cmd ) || err "Could not build the Spikster daemon"
+log "Daemon binary built"
+
 info "Installing Spikster daemon..."
 cp ${APP_DIR}/daemon/spikster-daemon /usr/local/bin/spikster
 chmod +x /usr/local/bin/spikster
@@ -244,23 +256,10 @@ cp ${APP_DIR}/daemon/systemd/spikster-daemon.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable spikster-daemon 2>/dev/null
 systemctl start spikster-daemon 2>/dev/null
-log "Spikster daemon running"
+log "Spikster daemon running (metrics on port 9273)"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 9. Spikster monitoring agent
-# ─────────────────────────────────────────────────────────────────────────────
-info "Installing monitoring agent..."
-cp ${APP_DIR}/spikster-agent/spikster-agent /usr/local/bin/spikster-agent
-chmod +x /usr/local/bin/spikster-agent
-id -u spikster &>/dev/null || useradd -r -s /bin/false spikster
-cp ${APP_DIR}/spikster-agent/spikster-agent.service /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable spikster-agent 2>/dev/null
-systemctl start spikster-agent 2>/dev/null
-log "Monitoring agent running (port 9273)"
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 10. Queue worker
+# 9. Queue worker
 # ─────────────────────────────────────────────────────────────────────────────
 info "Setting up queue worker..."
 cat > /etc/systemd/system/spikster-queue.service << 'QEOF'
@@ -289,7 +288,7 @@ echo "www-data ALL=(root) NOPASSWD: /usr/bin/fail2ban-client status*" > /etc/sud
 chmod 440 /etc/sudoers.d/spikster-fail2ban
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 11. Reverb WebSocket server
+# 10. Reverb WebSocket server
 # ─────────────────────────────────────────────────────────────────────────────
 info "Setting up Reverb WebSocket..."
 cat > /etc/systemd/system/spikster-reverb.service << 'REOF'
@@ -322,7 +321,7 @@ chmod 644 /etc/cron.d/spikster
 log "Metrics collection scheduled (every minute)"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 11. Cache & permissions
+# 12. Cache & permissions
 # ─────────────────────────────────────────────────────────────────────────────
 php artisan config:cache 2>/dev/null
 php artisan route:cache 2>/dev/null
@@ -330,7 +329,7 @@ chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 10. Generate setup URL
+# 13. Generate setup URL
 # ─────────────────────────────────────────────────────────────────────────────
 SETUP_TOKEN=$(php artisan spikster:setup-token 2>/dev/null | grep -o 'http.*' | head -1)
 [ -z "$SETUP_TOKEN" ] && SETUP_TOKEN="http://${IP}/setup/$(php artisan tinker --execute='echo App\Http\Controllers\SetupController::generateToken();' 2>/dev/null)"
