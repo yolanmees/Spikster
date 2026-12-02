@@ -317,7 +317,9 @@ func dispatch(req Request) (string, error) {
 		return "https redirect updated", nil
 
 	case "site.maintenance":
-		if err := site.SetMaintenanceMode(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+		bypass, err := site.ParseBypassIps(req.Params["bypass_ips"])
+		if err != nil { return "", err }
+		if err := site.SetMaintenanceMode(req.Params["username"], req.Params["enabled"] == "true", bypass); err != nil {
 			return "", err
 		}
 		return "maintenance mode updated", nil

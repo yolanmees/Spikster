@@ -272,11 +272,15 @@ class DaemonService
         ])['success'] ?? false;
     }
 
-    public function setMaintenanceMode(string $username, bool $enabled): bool
+    /**
+     * @param  list<string>  $bypassIps  Client IPs that may open the site during maintenance.
+     */
+    public function setMaintenanceMode(string $username, bool $enabled, array $bypassIps = []): bool
     {
         return $this->send('site.maintenance', [
             'username' => $username,
             'enabled' => $enabled ? 'true' : 'false',
+            'bypass_ips' => implode(',', $bypassIps),
         ])['success'] ?? false;
     }
 

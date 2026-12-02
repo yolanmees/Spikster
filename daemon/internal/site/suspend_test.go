@@ -67,12 +67,12 @@ func TestApplySuspensionRemovesRule(t *testing.T) {
 }
 
 func TestApplySuspensionRunsBeforeMaintenanceRule(t *testing.T) {
-	maintained, _ := applyMaintenanceMode(suspendVhost, true)
+	maintained, _ := applyMaintenanceMode(suspendVhost, true, nil)
 	got, _ := applySuspension(maintained, true)
-	if strings.Index(got, suspendRule) > strings.Index(got, maintenanceRule) {
+	if strings.Index(got, suspendRule) > strings.Index(got, maintenanceGuard) {
 		t.Fatalf("suspend rule must win over maintenance rule:\n%s", got)
 	}
-	if !strings.Contains(got, maintenanceRule) {
+	if !strings.Contains(got, maintenanceGuard) {
 		t.Fatalf("maintenance rule was lost:\n%s", got)
 	}
 }
