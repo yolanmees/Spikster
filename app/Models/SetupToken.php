@@ -14,4 +14,9 @@ class SetupToken extends Model
     {
         return ! $this->used && $this->expires_at->isFuture();
     }
+
+    public function markAsUsed(): void
+    {
+        $this->update(['used' => true]);
+    }
 }

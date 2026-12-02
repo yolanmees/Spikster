@@ -26,6 +26,8 @@ class Domain extends Model
 
     /**
      * Get the site that owns the domain.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
@@ -34,6 +36,8 @@ class Domain extends Model
 
     /**
      * Get the server for this domain.
+     *
+     * @return BelongsTo<Server, $this>
      */
     public function server(): BelongsTo
     {
@@ -42,6 +46,8 @@ class Domain extends Model
 
     /**
      * Get the DNS records for the domain.
+     *
+     * @return HasMany<DnsRecord, $this>
      */
     public function dnsRecords(): HasMany
     {

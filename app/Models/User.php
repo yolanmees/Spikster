@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -44,8 +45,10 @@ class User extends Authenticatable
 
     /**
      * Get the user's 2FA settings.
+     *
+     * @return HasOne<User2FASetting, $this>
      */
-    public function twoFactorSettings()
+    public function twoFactorSettings(): HasOne
     {
         return $this->hasOne(User2FASetting::class);
     }

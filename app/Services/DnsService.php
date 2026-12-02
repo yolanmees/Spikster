@@ -4,10 +4,6 @@ namespace App\Services;
 
 class DnsService
 {
-    public function __construct(
-        private string $namedConf = '/etc/bind/named.conf.local'
-    ) {}
-
     public function addZone(
         string $zone,
         string $email,

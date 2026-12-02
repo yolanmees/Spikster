@@ -24,21 +24,21 @@ class AlertingService
         $thresholds = config('monitoring.thresholds', []);
         $alerts = [];
 
-        if ($this->thresholdExceeded($metric->cpu_percent, $thresholds['cpu']['critical'] ?? 90)) {
+        if ($this->thresholdExceeded((float) $metric->cpu_percent, $thresholds['cpu']['critical'] ?? 90)) {
             $alerts[] = ['type' => 'cpu', 'severity' => 'critical', 'value' => $metric->cpu_percent, 'message' => "CPU usage critical: {$metric->cpu_percent}%"];
-        } elseif ($this->thresholdExceeded($metric->cpu_percent, $thresholds['cpu']['warning'] ?? 70)) {
+        } elseif ($this->thresholdExceeded((float) $metric->cpu_percent, $thresholds['cpu']['warning'] ?? 70)) {
             $alerts[] = ['type' => 'cpu', 'severity' => 'warning', 'value' => $metric->cpu_percent, 'message' => "CPU usage high: {$metric->cpu_percent}%"];
         }
 
-        if ($this->thresholdExceeded($metric->memory_percent, $thresholds['memory']['critical'] ?? 95)) {
+        if ($this->thresholdExceeded((float) $metric->memory_percent, $thresholds['memory']['critical'] ?? 95)) {
             $alerts[] = ['type' => 'memory', 'severity' => 'critical', 'value' => $metric->memory_percent, 'message' => "Memory usage critical: {$metric->memory_percent}%"];
-        } elseif ($this->thresholdExceeded($metric->memory_percent, $thresholds['memory']['warning'] ?? 80)) {
+        } elseif ($this->thresholdExceeded((float) $metric->memory_percent, $thresholds['memory']['warning'] ?? 80)) {
             $alerts[] = ['type' => 'memory', 'severity' => 'warning', 'value' => $metric->memory_percent, 'message' => "Memory usage high: {$metric->memory_percent}%"];
         }
 
-        if ($this->thresholdExceeded($metric->disk_percent, $thresholds['disk']['critical'] ?? 90)) {
+        if ($this->thresholdExceeded((float) $metric->disk_percent, $thresholds['disk']['critical'] ?? 90)) {
             $alerts[] = ['type' => 'disk', 'severity' => 'critical', 'value' => $metric->disk_percent, 'message' => "Disk usage critical: {$metric->disk_percent}%"];
-        } elseif ($this->thresholdExceeded($metric->disk_percent, $thresholds['disk']['warning'] ?? 80)) {
+        } elseif ($this->thresholdExceeded((float) $metric->disk_percent, $thresholds['disk']['warning'] ?? 80)) {
             $alerts[] = ['type' => 'disk', 'severity' => 'warning', 'value' => $metric->disk_percent, 'message' => "Disk usage high: {$metric->disk_percent}%"];
         }
 

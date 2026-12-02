@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleDependency;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Nwidart\Modules\Facades\Module as ModuleFacade;
 
 class ModuleRegistry
@@ -89,6 +90,7 @@ class ModuleRegistry
 
     public function register(string $alias): Module
     {
+        /** @var \Nwidart\Modules\Module|null $nwidartModule */
         $nwidartModule = ModuleFacade::find($alias);
 
         if (! $nwidartModule) {
@@ -223,6 +225,7 @@ class ModuleRegistry
         ];
 
         // Check if module files exist
+        /** @var \Nwidart\Modules\Module|null $nwidartModule */
         $nwidartModule = ModuleFacade::find($module->alias);
         if (! $nwidartModule) {
             $health['status'] = 'error';
@@ -237,7 +240,7 @@ class ModuleRegistry
         }
 
         // Check if service provider exists
-        $providerPath = $nwidartModule?->getPath().'/Providers/'.studly_case($module->alias).'ServiceProvider.php';
+        $providerPath = $nwidartModule?->getPath().'/Providers/'.Str::studly($module->alias).'ServiceProvider.php';
         if ($nwidartModule && ! File::exists($providerPath)) {
             $health['status'] = 'warning';
             $health['checks'][] = 'Service provider not found';

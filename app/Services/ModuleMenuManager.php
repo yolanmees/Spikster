@@ -20,17 +20,27 @@ class ModuleMenuManager
             ->withChildren()
             ->ordered();
 
+        /** @var Collection<int, ModuleMenuItem> $items */
         $items = $query->get();
 
         if ($checkPermissions) {
-            $items = $items->filter(fn ($item) => $item->hasPermission());
+            $items = $items->filter(function ($item) {
+                /** @var ModuleMenuItem $item */
+
+                return $item->hasPermission();
+            });
 
             // Filter children by permission
             $items->each(function ($item) {
-                if ($item->children) {
+                /** @var ModuleMenuItem $item */
+                if ($item->children->isNotEmpty()) {
                     $item->setRelation(
                         'children',
-                        $item->children->filter(fn ($child) => $child->hasPermission())
+                        $item->children->filter(function ($child) {
+                            /** @var ModuleMenuItem $child */
+
+                            return $child->hasPermission();
+                        })
                     );
                 }
             });

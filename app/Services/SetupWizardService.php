@@ -15,7 +15,7 @@ class SetupWizardService
     {
         $setupToken = SetupToken::where('token', $token)->first();
 
-        if (! $setupToken || $setupToken->isExpired() || $setupToken->used_at) {
+        if (! $setupToken || ! $setupToken->isValid() || $setupToken->used) {
             return ['valid' => false, 'completed_steps' => []];
         }
 
@@ -46,7 +46,7 @@ class SetupWizardService
     {
         $setupToken = SetupToken::where('token', $token)->firstOrFail();
 
-        if ($setupToken->isExpired() || $setupToken->used_at) {
+        if (! $setupToken->isValid() || $setupToken->used) {
             throw new \RuntimeException('Setup token is expired or already used.');
         }
 

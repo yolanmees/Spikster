@@ -8,7 +8,7 @@ class CloudInitService
 {
     public function generate(Server $server, array $options = []): string
     {
-        $sshKey = $options['ssh_key'] ?? file_get_contents('/etc/spikster/ssh_key.pub') ?? '';
+        $sshKey = $options['ssh_key'] ?? (file_get_contents('/etc/spikster/ssh_key.pub') ?: '');
 
         $yaml = "#cloud-config\n";
         $yaml .= "hostname: {$server->name}\n";

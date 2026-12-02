@@ -141,7 +141,7 @@ class MonitoringService
             'cpu' => [
                 'percent' => $metric->cpu_percent,
                 'cores' => $metric->cpu_cores,
-                'status' => $this->getMetricStatus($metric->cpu_percent, 'cpu'),
+                'status' => $this->getMetricStatus((float) $metric->cpu_percent, 'cpu'),
             ],
 
             'memory' => [
@@ -153,7 +153,7 @@ class MonitoringService
                 'cached' => $metric->memory_cached,
                 'buffers' => $metric->memory_buffers,
                 'formatted' => $metric->formatted_memory,
-                'status' => $this->getMetricStatus($metric->memory_percent, 'memory'),
+                'status' => $this->getMetricStatus((float) $metric->memory_percent, 'memory'),
             ],
 
             'disk' => [
@@ -162,7 +162,7 @@ class MonitoringService
                 'free' => $metric->disk_free,
                 'percent' => $metric->disk_percent,
                 'formatted' => $metric->formatted_disk,
-                'status' => $this->getMetricStatus($metric->disk_percent, 'disk'),
+                'status' => $this->getMetricStatus((float) $metric->disk_percent, 'disk'),
             ],
 
             'load' => [

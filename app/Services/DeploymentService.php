@@ -138,14 +138,14 @@ class DeploymentService
         $lines = explode("\n", trim($output));
 
         foreach ($lines as $line) {
-            if (empty(trim($line))) {
+            if (trim($line) === '') {
                 continue;
             }
 
             $parts = explode(' ', $line, 2);
             $commits[] = [
-                'hash' => $parts[0] ?? '',
-                'message' => $parts[1] ?? '',
+                'hash' => $parts[0],
+                'message' => $parts[1],
             ];
         }
 

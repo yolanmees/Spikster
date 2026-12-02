@@ -52,6 +52,21 @@ class PleskMigrationTest extends TestCase
         $this->assertTrue($result['passed']);
     }
 
+    public function test_import_handles_preflight_step(): void
+    {
+        $data = [
+            'preflight' => [
+                'sites' => [['domain' => 'brand-new.com', 'username' => 'brandnew']],
+            ],
+        ];
+
+        $result = $this->importer->import($data, 'plesk');
+
+        $this->assertTrue($result['completed']);
+        $this->assertSame(0, $result['success_count']);
+        $this->assertSame(0, $result['fail_count']);
+    }
+
     public function test_import_sites_creates_records(): void
     {
         $data = [
