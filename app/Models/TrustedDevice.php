@@ -49,13 +49,13 @@ class TrustedDevice extends Model
      */
     public function isExpired(): bool
     {
-        return $this->expires_at && $this->expires_at->isPast();
+        return $this->expires_at->isPast();
     }
 
     /**
      * Update the last used timestamp and extend expiration.
      */
-    public function touch($attribute = null): void
+    public function touch($attribute = null): bool
     {
         $this->update([
             'last_used_at' => now(),
@@ -63,8 +63,10 @@ class TrustedDevice extends Model
         ]);
 
         if ($attribute !== null) {
-            parent::touch($attribute);
+            return parent::touch($attribute);
         }
+
+        return true;
     }
 
     /**
