@@ -201,17 +201,17 @@ log "Database migrated and seeded"
 # 7. Nginx
 # ─────────────────────────────────────────────────────────────────────────────
 info "Configuring Nginx..."
-cat > /etc/nginx/sites-enabled/spikster-panel << 'NGINX'
+cat > /etc/nginx/sites-enabled/spikster-panel << NGINX
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
     server_name _;
     root /var/www/spikster/public;
     index index.php index.html;
-    location / { try_files $uri /index.php?$query_string; }
+    location / { try_files \$uri /index.php?\$query_string; }
     location ~ \.php$ {
         fastcgi_pass unix:/var/run/php/php${PHP_SOCK_VER}-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_FILENAME \$realpath_root\$fastcgi_script_name;
         include fastcgi_params;
     }
     location ~ /\.(?!well-known).* { deny all; }
