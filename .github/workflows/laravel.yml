@@ -1,6 +1,7 @@
 name: Laravel
 
 on:
+  workflow_dispatch:
   push:
     branches: [ master, develop, laravel-12, v2-update ]
   pull_request:
