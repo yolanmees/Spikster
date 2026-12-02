@@ -80,7 +80,7 @@ class ConfController extends Controller
 
         $script = Storage::get('cipi/host_nodejs.conf');
         $script = str_replace('???USER???', $site->username, $script);
-        $script = str_replace('???PORT???', str_pad($site->id, 4, 0, STR_PAD_RIGHT), $script);
+        $script = str_replace('???PORT???', str_pad((string) $site->id, 4, '0', STR_PAD_RIGHT), $script);
         $script = str_replace('???DOMAIN???', $site->domain, $script);
 
         return response($script)->withHeaders(['Content-Type' => 'text/plain']);
