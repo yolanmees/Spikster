@@ -340,6 +340,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "site suspension updated", nil
 
+	case "site.error-pages":
+		pages, err := site.ParseErrorPages(req.Params["pages"])
+		if err != nil { return "", err }
+		if err := site.SetErrorPages(req.Params["username"], pages); err != nil {
+			return "", err
+		}
+		return "error pages updated", nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])

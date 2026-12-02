@@ -11,8 +11,9 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"domain":   "example.com",
 		"php":      "8.3",
 		"command":  "id",
+		"pages":    `{}`,
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.maintenance", "site.suspend", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.maintenance", "site.suspend", "site.error-pages", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)
@@ -29,6 +30,17 @@ func TestDispatchRejectsBadMaintenanceBypassIp(t *testing.T) {
 	_, err := dispatch(Request{Action: "site.maintenance", Params: params})
 	if err == nil || !strings.Contains(err.Error(), "invalid maintenance bypass IP") {
 		t.Errorf("dispatch(site.maintenance) error = %v, want invalid bypass IP", err)
+	}
+}
+
+func TestDispatchRejectsBadErrorPageStatus(t *testing.T) {
+	params := map[string]string{
+		"username": "webuser",
+		"pages":    `{"403":"not allowed"}`,
+	}
+	_, err := dispatch(Request{Action: "site.error-pages", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid error page status") {
+		t.Errorf("dispatch(site.error-pages) error = %v, want invalid status", err)
 	}
 }
 
