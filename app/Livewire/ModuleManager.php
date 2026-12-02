@@ -179,8 +179,8 @@ class ModuleManager extends Component
     public function render()
     {
         return view('livewire.module-manager', [
-            'modules' => $this->modules,
-            'categories' => $this->categories,
+            'modules' => $this->getModulesProperty(),
+            'categories' => $this->getCategoriesProperty(),
         ]);
     }
 }

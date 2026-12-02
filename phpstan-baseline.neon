@@ -193,18 +193,6 @@ parameters:
 			path: app/Livewire/Ftp/FtpUsersTable.php
 
 		-
-			message: '#^Access to an undefined property App\\Livewire\\ModuleManager\:\:\$categories\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/ModuleManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Livewire\\ModuleManager\:\:\$modules\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/ModuleManager.php
-
-		-
 			message: '#^Parameter &\$content by\-ref type of method App\\Livewire\\Settings\\Cloudflare\:\:setEnvValue\(\) expects string, string\|null given\.$#'
 			identifier: parameterByRef.type
 			count: 1
