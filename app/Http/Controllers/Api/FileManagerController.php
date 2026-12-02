@@ -295,6 +295,7 @@ class FileManagerController extends Controller
 
         try {
             unlink($pathName);
+
             return response()->json(
                 [
                     'status' => true,

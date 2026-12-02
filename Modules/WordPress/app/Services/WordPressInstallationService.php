@@ -30,8 +30,8 @@ class WordPressInstallationService
             }
 
             // Create database and user
-            $dbName     = 'wp_'.Str::random(8);
-            $dbUser     = 'user_'.Str::random(8);
+            $dbName = 'wp_'.Str::random(8);
+            $dbUser = 'user_'.Str::random(8);
             $dbPassword = Str::random(16);
 
             $databaseResponse = $this->databaseService->createDatabase($dbName, $data['site_id']);
@@ -58,10 +58,10 @@ class WordPressInstallationService
 
             // Step 1 — install WP files + wp-config.php via daemon
             $filesResult = $this->daemon->send($server, 'wordpress.install-files', [
-                'username'    => $site->username,
-                'path'        => $path,
-                'db_name'     => $dbName,
-                'db_user'     => $dbUser,
+                'username' => $site->username,
+                'path' => $path,
+                'db_name' => $dbName,
+                'db_user' => $dbUser,
                 'db_password' => $dbPassword,
             ]);
 
@@ -73,18 +73,18 @@ class WordPressInstallationService
             }
 
             // Step 2 — run wp core install via daemon
-            $url   = $data['url'] ?? 'https://'.$site->domain.'/'.trim($data['path'], '/');
+            $url = $data['url'] ?? 'https://'.$site->domain.'/'.trim($data['path'], '/');
             $email = $data['admin_email'] ?? 'admin@'.$site->domain;
 
             $coreResult = $this->daemon->send($server, 'wordpress.core-install', [
-                'username'    => $site->username,
-                'path'        => $path,
-                'url'         => $url,
-                'title'       => $data['title'] ?? $site->domain,
-                'admin_user'  => $data['username'],
-                'admin_pass'  => $data['password'],
+                'username' => $site->username,
+                'path' => $path,
+                'url' => $url,
+                'title' => $data['title'] ?? $site->domain,
+                'admin_user' => $data['username'],
+                'admin_pass' => $data['password'],
                 'admin_email' => $email,
-                'locale'      => $data['locale'] ?? 'en_US',
+                'locale' => $data['locale'] ?? 'en_US',
             ]);
 
             if (! ($coreResult['success'] ?? false)) {
@@ -96,26 +96,26 @@ class WordPressInstallationService
 
             // Save installation record
             $installation = WordPressInstallation::create([
-                'site_id'          => $data['site_id'],
-                'path'             => $data['path'],
-                'url'              => $url,
-                'admin_username'   => $data['username'],
-                'admin_password'   => $data['password'],
-                'database_id'      => $databaseResponse['database']->id,
+                'site_id' => $data['site_id'],
+                'path' => $data['path'],
+                'url' => $url,
+                'admin_username' => $data['username'],
+                'admin_password' => $data['password'],
+                'database_id' => $databaseResponse['database']->id,
                 'database_user_id' => $userResponse['user']->id,
-                'locale'           => $data['locale'] ?? 'en_US',
-                'auto_update'      => $data['auto_update'] ?? false,
-                'status'           => 'active',
-                'installed_at'     => now(),
+                'locale' => $data['locale'] ?? 'en_US',
+                'auto_update' => $data['auto_update'] ?? false,
+                'status' => 'active',
+                'installed_at' => now(),
             ]);
 
             return [
-                'success'      => true,
-                'message'      => "WordPress installed successfully at {$path}",
+                'success' => true,
+                'message' => "WordPress installed successfully at {$path}",
                 'installation' => $installation,
                 'db_credentials' => [
-                    'name'     => $dbName,
-                    'user'     => $dbUser,
+                    'name' => $dbName,
+                    'user' => $dbUser,
                     'password' => $dbPassword,
                 ],
             ];
@@ -136,15 +136,15 @@ class WordPressInstallationService
     public function uninstall(WordPressInstallation $installation): array
     {
         try {
-            $site   = $installation->site;
+            $site = $installation->site;
             $server = $site->server;
-            $path   = $installation->getFullPath();
+            $path = $installation->getFullPath();
 
             // Remove files via daemon
             $result = $this->daemon->send($server, 'wordpress.uninstall-files', ['path' => $path]);
             if (! ($result['success'] ?? false)) {
                 Log::warning('WordPress file removal failed', [
-                    'path'  => $path,
+                    'path' => $path,
                     'error' => $result['error'] ?? '',
                 ]);
             }
@@ -162,7 +162,7 @@ class WordPressInstallationService
 
         } catch (\Exception $e) {
             Log::error('WordPress uninstallation failed', [
-                'error'           => $e->getMessage(),
+                'error' => $e->getMessage(),
                 'installation_id' => $installation->id,
             ]);
 

@@ -198,10 +198,10 @@ class Module extends Model
      */
     public function scopeCompatibleWith($query, string $panelVersion)
     {
-        return $query->where(function ($q) use ($panelVersion) {
+        return $query->where(function ($q) {
             // Modules without a constraint are assumed compatible
             $q->whereNull('metadata->panel_version_constraint')
-              ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.panel_version_constraint')) IS NULL");
+                ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.panel_version_constraint')) IS NULL");
         });
     }
 }

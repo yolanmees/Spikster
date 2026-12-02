@@ -74,6 +74,7 @@ class CertificateRenewalService
             return $success;
         } catch (\Throwable $e) {
             Log::error("Certificate renewal failed for {$site->domain}: {$e->getMessage()}");
+
             return false;
         }
     }
@@ -84,6 +85,7 @@ class CertificateRenewalService
         if (! $lastRenewal) {
             return true;
         }
+
         return now()->diffInHours($lastRenewal) > 24;
     }
 }

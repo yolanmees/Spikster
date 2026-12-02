@@ -30,7 +30,7 @@ class DeploymentReleaseService
             // Clone repo into release directory
             if ($site->repository) {
                 $daemon->send('site.exec', [
-                    'command' => "git clone --branch ".escapeshellarg($branch)." ".escapeshellarg($site->repository)." {$releaseDir}",
+                    'command' => 'git clone --branch '.escapeshellarg($branch).' '.escapeshellarg($site->repository)." {$releaseDir}",
                 ]);
             }
 

@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Server;
 use App\Models\ServerMetric;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class ServerMetricsController extends Controller
 {
@@ -38,7 +36,10 @@ class ServerMetricsController extends Controller
             ->get(['server_id', 'cpu_percent', 'memory_percent', 'disk_percent']);
 
         $result = [];
-        $cpuSum = 0; $memSum = 0; $diskSum = 0; $count = $metrics->count();
+        $cpuSum = 0;
+        $memSum = 0;
+        $diskSum = 0;
+        $count = $metrics->count();
 
         foreach ($serverIds as $uuid => $intId) {
             $m = $metrics->firstWhere('server_id', $intId);

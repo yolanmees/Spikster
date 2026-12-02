@@ -38,7 +38,7 @@ class FileIntegrityService
         }
         file_put_contents($path, json_encode($baseline, JSON_PRETTY_PRINT));
 
-        Log::info("Integrity baseline generated for {$site->domain}: ".count($baseline)." files");
+        Log::info("Integrity baseline generated for {$site->domain}: ".count($baseline).' files');
 
         return ['generated' => true, 'files_count' => count($baseline)];
     }
@@ -90,7 +90,7 @@ class FileIntegrityService
             }
         }
 
-        Log::info("Integrity check for {$site->domain}: ".count($changes)." changes found");
+        Log::info("Integrity check for {$site->domain}: ".count($changes).' changes found');
 
         return [
             'verified' => empty($changes),

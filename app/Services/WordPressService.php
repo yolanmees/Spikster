@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 class WordPressService
 {
     protected $databaseService;
+
     protected $daemon;
 
     public function __construct(DatabaseService $databaseService, DaemonService $daemon)
@@ -27,8 +28,8 @@ class WordPressService
             }
 
             // Create database and user
-            $dbName = 'wp_' . Str::random(8);
-            $dbUser = 'user_' . Str::random(8);
+            $dbName = 'wp_'.Str::random(8);
+            $dbUser = 'user_'.Str::random(8);
             $dbPassword = Str::random(16);
 
             $databaseResponse = $this->databaseService->createDatabase($dbName, $site_id);
@@ -80,7 +81,7 @@ BASH;
 
             $result = $this->daemon->send('site.deploy-script', [
                 'username' => $site->username,
-                'script'   => $script,
+                'script' => $script,
             ]);
 
             $output = $result['output'] ?? '';
@@ -89,7 +90,7 @@ BASH;
             if (! ($result['success'] ?? false) || ! str_contains($output, 'WP_DONE')) {
                 return [
                     'success' => false,
-                    'message' => 'WordPress installation failed: ' . ($result['error'] ?? $output ?: 'unknown error'),
+                    'message' => 'WordPress installation failed: '.($result['error'] ?? $output ?: 'unknown error'),
                 ];
             }
 
@@ -104,23 +105,23 @@ BASH;
             $wordpress->save();
 
             return [
-                'success'    => true,
-                'message'    => "WordPress deployed successfully! Database: {$dbName}",
-                'wordpress'  => $wordpress,
-                'db_name'    => $dbName,
-                'db_user'    => $dbUser,
+                'success' => true,
+                'message' => "WordPress deployed successfully! Database: {$dbName}",
+                'wordpress' => $wordpress,
+                'db_name' => $dbName,
+                'db_user' => $dbUser,
                 'db_password' => $dbPassword,
             ];
 
         } catch (\Exception $e) {
-            Log::error('WordPress deployment exception: ' . $e->getMessage(), [
-                'path'    => $path,
+            Log::error('WordPress deployment exception: '.$e->getMessage(), [
+                'path' => $path,
                 'site_id' => $site_id,
             ]);
 
             return [
                 'success' => false,
-                'message' => 'WordPress deployment failed: ' . $e->getMessage(),
+                'message' => 'WordPress deployment failed: '.$e->getMessage(),
             ];
         }
     }

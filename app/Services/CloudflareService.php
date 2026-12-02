@@ -2,13 +2,15 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class CloudflareService
 {
     protected string $baseUrl = 'https://api.cloudflare.com/client/v4';
+
     protected ?string $apiToken = null;
+
     protected ?string $accountId = null;
 
     public function __construct()
@@ -24,7 +26,7 @@ class CloudflareService
 
     protected function request(string $method, string $path, array $data = []): array
     {
-        $url = $this->baseUrl . $path;
+        $url = $this->baseUrl.$path;
         $response = Http::withToken($this->apiToken)
             ->withHeaders(['Content-Type' => 'application/json'])
             ->$method($url, $data);
@@ -59,6 +61,7 @@ class CloudflareService
         $parts = explode('.', $domain);
         if (count($parts) > 2) {
             $parent = implode('.', array_slice($parts, -2));
+
             return $this->findZone($parent);
         }
 
@@ -75,6 +78,7 @@ class CloudflareService
 
         if (! empty($result['success']) && ! empty($result['result'])) {
             Cache::forget('cloudflare.zones');
+
             return $result['result'];
         }
 
@@ -83,12 +87,13 @@ class CloudflareService
 
     // ─── DNS Records ─────────────────────────────────
 
-    public function listDnsRecords(string $zoneId, string $type = null): array
+    public function listDnsRecords(string $zoneId, ?string $type = null): array
     {
         $params = '?per_page=100';
         if ($type) {
             $params .= "&type={$type}";
         }
+
         return $this->request('get', "/zones/{$zoneId}/dns_records{$params}")['result'] ?? [];
     }
 
@@ -108,12 +113,14 @@ class CloudflareService
     public function updateDnsRecord(string $zoneId, string $recordId, array $data): ?array
     {
         $result = $this->request('put', "/zones/{$zoneId}/dns_records/{$recordId}", $data);
+
         return ! empty($result['success']) ? $result['result'] : null;
     }
 
     public function deleteDnsRecord(string $zoneId, string $recordId): bool
     {
         $result = $this->request('delete', "/zones/{$zoneId}/dns_records/{$recordId}");
+
         return ! empty($result['success']);
     }
 

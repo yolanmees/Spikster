@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Server;
 use App\Models\Site;
 
 /**
@@ -49,10 +48,10 @@ class DeploymentService
                 'message' => 'Dry run completed',
                 'commands' => [
                     "git pull origin {$site->branch}",
-                    "composer install --no-dev --optimize-autoloader",
-                    "php artisan migrate --force",
-                    "php artisan cache:clear",
-                    "npm install && npm run build",
+                    'composer install --no-dev --optimize-autoloader',
+                    'php artisan migrate --force',
+                    'php artisan cache:clear',
+                    'npm install && npm run build',
                     "systemctl reload php{$site->php}-fpm",
                     "chown {$site->username}:{$site->username}",
                 ],

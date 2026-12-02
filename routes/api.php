@@ -17,20 +17,20 @@ use App\Http\Controllers\Server\MonitoringController;
 use App\Http\Controllers\Server\PackagesController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\ServerMetricsController;
-use Illuminate\Http\Request;
-use App\Models\Server;
-use App\Models\Site;
 use App\Http\Controllers\Site\AliasController;
 use App\Http\Controllers\Site\CredentialController;
 use App\Http\Controllers\Site\MailQueueController;
 use App\Http\Controllers\Site\MailStatusController;
 use App\Http\Controllers\Site\SshKeyController;
 use App\Http\Controllers\SiteController;
+use App\Models\Server;
+use App\Models\Site;
 use App\Services\DomainService;
 use App\Services\DrRunbookService;
 use App\Services\FileIntegrityService;
 use App\Services\NoisyTenantService;
 use App\Services\UptimeService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -151,17 +151,17 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/aliases', [AliasController::class, 'store']);
     Route::delete('/sites/{site_id}/aliases/{alias_id}', [AliasController::class, 'destroy']);
 
-        // Site Health
-        Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
-        Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
+    // Site Health
+    Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
+    Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
 
-        // File Integrity
-        Route::post('/sites/{site_id}/integrity/baseline', fn (string $site_id, FileIntegrityService $integrity) => response()->json(
-            $integrity->generateBaseline(Site::where('site_id', $site_id)->firstOrFail())
-        ));
-        Route::get('/sites/{site_id}/integrity/verify', fn (string $site_id, FileIntegrityService $integrity) => response()->json(
-            $integrity->verify(Site::where('site_id', $site_id)->firstOrFail())
-        ));
+    // File Integrity
+    Route::post('/sites/{site_id}/integrity/baseline', fn (string $site_id, FileIntegrityService $integrity) => response()->json(
+        $integrity->generateBaseline(Site::where('site_id', $site_id)->firstOrFail())
+    ));
+    Route::get('/sites/{site_id}/integrity/verify', fn (string $site_id, FileIntegrityService $integrity) => response()->json(
+        $integrity->verify(Site::where('site_id', $site_id)->firstOrFail())
+    ));
 
     // Deployments
     Route::post('/sites/{site_id}/deploy', [DeployController::class, 'deploy'])->middleware('idempotency');

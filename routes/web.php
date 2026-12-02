@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\FileManagerController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
+use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
 use App\Models\Site;
 use Illuminate\Support\Facades\Route;
@@ -84,7 +84,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         return view('ftp.index', ['site' => $site]);
     })->name('ftp.index');
 
-        // Module Management
+    // Module Management
     Route::prefix('modules')->name('modules.')->group(function () {
         Route::get('/', [ModuleController::class, 'index'])->name('index');
         Route::get('/{module}', [ModuleController::class, 'show'])->name('show');

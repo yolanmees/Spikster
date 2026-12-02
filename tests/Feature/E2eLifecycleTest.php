@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Backup;
 use App\Models\Database;
-use App\Models\DatabaseUser;
-use App\Models\EmailAccount;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
@@ -18,6 +16,7 @@ class E2eLifecycleTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private string $token;
 
     protected function setUp(): void

@@ -26,6 +26,7 @@ class MonitoringCheckCommand extends Command
 
         if ($servers->isEmpty()) {
             $this->warn('No servers found.');
+
             return 0;
         }
 
