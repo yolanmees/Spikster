@@ -14,18 +14,18 @@ class NoisyTenantService
             ->selectRaw('AVG(cpu_percent) as avg_cpu, MAX(cpu_percent) as max_cpu, AVG(memory_percent) as avg_memory, MAX(memory_percent) as max_memory, AVG(disk_percent) as avg_disk')
             ->first();
 
-        if (! $agg || $agg->avg_cpu === null) {
+        if (! $agg || $agg->getAttribute('avg_cpu') === null) {
             return [];
         }
 
         return [
             'server_id' => $server->server_id,
             'server_name' => $server->name,
-            'avg_cpu' => round((float) $agg->avg_cpu, 2),
-            'max_cpu' => round((float) $agg->max_cpu, 2),
-            'avg_memory' => round((float) $agg->avg_memory, 2),
-            'max_memory' => round((float) $agg->max_memory, 2),
-            'avg_disk' => round((float) $agg->avg_disk, 2),
+            'avg_cpu' => round((float) $agg->getAttribute('avg_cpu'), 2),
+            'max_cpu' => round((float) $agg->getAttribute('max_cpu'), 2),
+            'avg_memory' => round((float) $agg->getAttribute('avg_memory'), 2),
+            'max_memory' => round((float) $agg->getAttribute('max_memory'), 2),
+            'avg_disk' => round((float) $agg->getAttribute('avg_disk'), 2),
             'sites_count' => $server->sites_count ?? $server->sites()->count(),
         ];
     }
