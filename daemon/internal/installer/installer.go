@@ -68,7 +68,7 @@ func Install(component string, resume bool) {
 		return
 	}
 
-	fmt.Println("🚀 Installing Spikster...\n")
+	fmt.Println("🚀 Installing Spikster...")
 	for _, name := range defaultOrder {
 		if resume {
 			if _, done := state.Installed[name]; done {
@@ -134,14 +134,14 @@ func Update(component string) {
 		return
 	}
 	state := loadState()
-	fmt.Println("🔄 Updating all components...\n")
+	fmt.Println("🔄 Updating all components...")
 	for name := range state.Installed {
 		Repair(name)
 	}
 }
 
 func Doctor() {
-	fmt.Println("🩺 Spikster health check\n")
+	fmt.Println("🩺 Spikster health check")
 	allOk := true
 	for name, factory := range registry {
 		c := factory()

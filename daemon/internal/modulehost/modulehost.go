@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yolanmees/spikster/daemon/internal/socketpath"
 )
 
 // Manifest is the parsed daemon/manifest.json for a module.
@@ -111,7 +113,7 @@ func Dispatch(action string, params map[string]string) (string, error) {
 		Action: action,
 		Params: params,
 		API: APIContext{
-			Socket: "/var/run/spikster.sock",
+			Socket: socketpath.Path(),
 			Token:  token,
 		},
 	}

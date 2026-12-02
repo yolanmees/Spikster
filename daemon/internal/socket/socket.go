@@ -21,9 +21,8 @@ import (
 	"github.com/yolanmees/spikster/daemon/internal/ftp"
 	"github.com/yolanmees/spikster/daemon/internal/site"
 	"github.com/yolanmees/spikster/daemon/internal/modulehost"
+	"github.com/yolanmees/spikster/daemon/internal/socketpath"
 )
-
-const socketPath = "/var/run/spikster.sock"
 
 type Request struct {
 	Action string            `json:"action"`
@@ -38,14 +37,15 @@ type Response struct {
 
 func Start() {
 	modulehost.LoadModules("/var/www/html/Modules")
-	os.Remove(socketPath)
-	l, err := net.Listen("unix", socketPath)
+	path := socketpath.Path()
+	os.Remove(path)
+	l, err := net.Listen("unix", path)
 	if err != nil {
 		log.Fatal("Failed to start socket:", err)
 	}
 	defer l.Close()
-	os.Chmod(socketPath, 0660)
-	fmt.Println("spikster daemon listening on", socketPath)
+	os.Chmod(path, 0660)
+	fmt.Println("spikster daemon listening on", path)
 
 	for {
 		conn, err := l.Accept()

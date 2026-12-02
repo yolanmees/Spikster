@@ -3,6 +3,7 @@ package site
 import (
 	"fmt"
 	"regexp"
+	"strings"
 )
 
 // reUsername allows only lowercase letters, digits and underscores, max 32 chars.
@@ -23,8 +24,8 @@ func ValidateSite(s Site) error {
 	if s.DBName != "" && !reDBName.MatchString(s.DBName) {
 		return fmt.Errorf("invalid db name %q: must be 2-64 chars, start with letter, only [a-zA-Z0-9_]", s.DBName)
 	}
-	if s.Domain != "" && !reDomain.MatchString(s.Domain) {
-		return fmt.Errorf("invalid domain %q", s.Domain)
+	if s.Domain != "" {
+		return validateDomain(s.Domain)
 	}
 	return nil
 }
@@ -33,6 +34,23 @@ func ValidateSite(s Site) error {
 func validateUsername(u string) error {
 	if !reUsername.MatchString(u) {
 		return fmt.Errorf("invalid username %q: must be 2-32 chars, lowercase, start with letter, only [a-z0-9_]", u)
+	}
+	return nil
+}
+
+// validateDomain checks a domain used in nginx configs and certbot calls.
+func validateDomain(domain string) error {
+	if domain == "" || !reDomain.MatchString(domain) {
+		return fmt.Errorf("invalid domain %q", domain)
+	}
+	return nil
+}
+
+// validatePassword checks a value passed to chpasswd on stdin. A newline or
+// colon would let one request change a second account password.
+func validatePassword(pass string) error {
+	if pass == "" || strings.ContainsAny(pass, "\n\r:") {
+		return fmt.Errorf("invalid password: empty or contains newline or colon")
 	}
 	return nil
 }
