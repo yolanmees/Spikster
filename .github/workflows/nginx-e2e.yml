@@ -1,0 +1,22 @@
+name: Nginx e2e
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ v2-update ]
+  pull_request:
+    branches: [ v2-update ]
+
+jobs:
+  error-pages:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: daemon/go.mod
+        cache-dependency-path: daemon/go.sum
+    - name: Run nginx error page e2e
+      env:
+        CONTAINER_ENGINE: docker
+      run: tests/e2e/nginx-error-pages/run.sh
