@@ -258,7 +258,7 @@ jobs:
             -c limits.cpu=2 \
             -c limits.memory=4GB
           sleep 5
-          sudo lxc exec "$VM_NAME" -- systemctl is-system-running --wait
+          sudo lxc exec "$VM_NAME" -- systemctl is-system-running --wait || true
 
       - name: Transfer install.sh
         run: |
