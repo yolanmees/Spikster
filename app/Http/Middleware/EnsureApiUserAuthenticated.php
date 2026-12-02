@@ -47,7 +47,7 @@ class EnsureApiUserAuthenticated
                 newValues: [
                     'method' => $request->method(),
                     'path' => $request->path(),
-                    'token_name' => $request->user()?->currentAccessToken()?->name ?? 'unknown',
+                    'token_name' => $request->user()->currentAccessToken()->name,
                 ],
             );
         }

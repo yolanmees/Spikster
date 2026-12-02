@@ -101,6 +101,7 @@ class StorageLocationManager extends Component
                 'password' => $this->configPassword,
                 'path' => $this->configPath,
             ],
+            default => [],
         };
 
         $data = [

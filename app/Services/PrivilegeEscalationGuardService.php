@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 class PrivilegeEscalationGuardService
 {
@@ -10,7 +11,12 @@ class PrivilegeEscalationGuardService
     {
         $issues = [];
 
-        if ($actor->id === $target->id && $newRole !== $target->roles->first()?->name) {
+        /** @var Role|null $targetRoleModel */
+        $targetRoleModel = $target->roles->first();
+        /** @var Role|null $actorRoleModel */
+        $actorRoleModel = $actor->roles->first();
+
+        if ($actor->id === $target->id && $newRole !== $targetRoleModel?->name) {
             $issues[] = 'Users cannot change their own role (prevents accidental self-lockout)';
         }
 
@@ -18,8 +24,8 @@ class PrivilegeEscalationGuardService
             $issues[] = 'Only Super Admins can modify other Super Admin roles';
         }
 
-        $actorRole = $actor->roles->first()?->name;
-        $targetRole = $target->roles->first()?->name;
+        $actorRole = $actorRoleModel?->name;
+        $targetRole = $targetRoleModel?->name;
         $hierarchy = ['Super Admin' => 4, 'Admin' => 3, 'Reseller' => 2, 'Customer' => 1];
 
         if (($hierarchy[$actorRole] ?? 0) <= ($hierarchy[$targetRole] ?? 0) && $actorRole !== $targetRole) {

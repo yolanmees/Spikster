@@ -47,7 +47,7 @@ class Cloudflare extends Component
 
         // Write to .env
         $envFile = base_path('.env');
-        $content = file_get_contents($envFile);
+        $content = (string) file_get_contents($envFile);
 
         $this->setEnvValue($content, 'CLOUDFLARE_API_TOKEN', $this->apiToken);
         $this->setEnvValue($content, 'CLOUDFLARE_ACCOUNT_ID', $this->accountId);
@@ -62,7 +62,8 @@ class Cloudflare extends Component
     {
         $pattern = "/^{$key}=.*/m";
         if (preg_match($pattern, $content)) {
-            $content = preg_replace($pattern, "{$key}={$value}", $content);
+            $updated = preg_replace($pattern, "{$key}={$value}", $content);
+            $content = $updated ?? $content;
         } else {
             $content .= "\n{$key}={$value}";
         }

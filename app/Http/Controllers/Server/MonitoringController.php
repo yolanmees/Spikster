@@ -93,7 +93,7 @@ class MonitoringController extends Controller
                     $scanData['summary']['cron_jobs_found'] ?? 0,
                     $scanData['summary']['startup_files_found'] ?? 0,
                 ]),
-                'scanned_by' => auth()->user()?->email ?? 'system',
+                'scanned_by' => (auth()->user() ? auth()->user()->email : null) ?? 'system',
                 'scanned_at' => now(),
             ]);
 
@@ -105,7 +105,7 @@ class MonitoringController extends Controller
                 'status' => 'failed',
                 'findings' => ['error' => $e->getMessage()],
                 'findings_count' => 0,
-                'scanned_by' => auth()->user()?->email ?? 'system',
+                'scanned_by' => (auth()->user() ? auth()->user()->email : null) ?? 'system',
                 'scanned_at' => now(),
             ]);
 

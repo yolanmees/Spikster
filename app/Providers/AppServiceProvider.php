@@ -35,7 +35,12 @@ class AppServiceProvider extends ServiceProvider
     protected function pushLoggingProcessor(): void
     {
         try {
-            $logger = Log::driver()->getLogger();
+            $logger = Log::driver();
+
+            if (! method_exists($logger, 'pushProcessor')) {
+                return;
+            }
+
             $logger->pushProcessor(function ($record) {
                 try {
                     $request = app(Request::class);

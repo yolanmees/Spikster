@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @property int $ftp_user_id
+ */
 class FtpUser extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;

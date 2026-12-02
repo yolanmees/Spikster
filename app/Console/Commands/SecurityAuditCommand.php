@@ -456,6 +456,7 @@ class SecurityAuditCommand extends Command
                 'PASS' => "\x1b[32mPASS\x1b[0m",
                 'WARN' => "\x1b[33mWARN\x1b[0m",
                 'FAIL' => "\x1b[31mFAIL\x1b[0m",
+                default => "\x1b[33mWARN\x1b[0m",
             };
 
             $this->line("  {$icon}  {$result['check']}");

@@ -119,6 +119,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'vite_port' => env('VITE_PORT', 5173),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*
