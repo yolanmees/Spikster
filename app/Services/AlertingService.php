@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Server;
 use App\Models\ServerMetric;
-use App\Models\Webhook;
 use Illuminate\Support\Facades\Log;
 
 class AlertingService
@@ -62,6 +61,7 @@ class AlertingService
         foreach (Server::active()->get() as $server) {
             $results[$server->server_id] = $this->checkAndAlert($server);
         }
+
         return $results;
     }
 

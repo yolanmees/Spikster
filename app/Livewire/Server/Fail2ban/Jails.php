@@ -10,15 +10,19 @@ use Livewire\Component;
 class Jails extends Component
 {
     public $server_id;
+
     public $server;
-    public $jails      = [];
+
+    public $jails = [];
+
     public $statistics = [];
-    public $isLoading  = true;
+
+    public $isLoading = true;
 
     public function mount($server_id)
     {
         $this->server_id = $server_id;
-        $this->server    = Server::where('server_id', $server_id)->first();
+        $this->server = Server::where('server_id', $server_id)->first();
         $this->loadJails();
         $this->loadStatistics();
     }
@@ -26,10 +30,10 @@ class Jails extends Component
     public function loadJails()
     {
         try {
-            $service     = app(Fail2banService::class);
+            $service = app(Fail2banService::class);
             $this->jails = $service->getJails($this->server);
         } catch (\Throwable $e) {
-            session()->flash('error', 'Failed to load jails: ' . $e->getMessage());
+            session()->flash('error', 'Failed to load jails: '.$e->getMessage());
         } finally {
             $this->isLoading = false;
         }
@@ -38,7 +42,7 @@ class Jails extends Component
     public function loadStatistics()
     {
         try {
-            $service          = app(Fail2banService::class);
+            $service = app(Fail2banService::class);
             $this->statistics = $service->getStatistics($this->server);
         } catch (\Throwable) {
             // silently fail

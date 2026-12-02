@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Server;
 use App\Models\Site;
 use App\Services\CloudflareService;
 use Illuminate\Console\Command;
@@ -9,18 +10,21 @@ use Illuminate\Console\Command;
 class CloudflareSync extends Command
 {
     protected $signature = 'cloudflare:sync {--dry-run : Show what would be done without making changes}';
+
     protected $description = 'Sync all panel sites with Cloudflare DNS';
 
     public function handle(CloudflareService $cloudflare): int
     {
         if (! $cloudflare->isConfigured()) {
             $this->error('Cloudflare not configured. Set CLOUDFLARE_API_TOKEN in .env');
+
             return 1;
         }
 
-        $server = \App\Models\Server::first();
+        $server = Server::first();
         if (! $server) {
             $this->error('No server configured');
+
             return 1;
         }
 
@@ -36,6 +40,7 @@ class CloudflareSync extends Command
             if ($dryRun) {
                 $this->line("  [DRY-RUN] Would sync {$domain} → {$serverIp}");
                 $synced++;
+
                 continue;
             }
 
@@ -46,6 +51,7 @@ class CloudflareSync extends Command
 
                 if (! $zone) {
                     $this->warn("    Could not create zone for {$domain}");
+
                     continue;
                 }
 
@@ -53,7 +59,7 @@ class CloudflareSync extends Command
                 $records = $cloudflare->listDnsRecords($zone['id'], 'CNAME');
                 $hasWww = false;
                 foreach ($records as $rec) {
-                    if ($rec['name'] === 'www.' . $domain) {
+                    if ($rec['name'] === 'www.'.$domain) {
                         $hasWww = true;
                         break;
                     }
@@ -61,18 +67,18 @@ class CloudflareSync extends Command
 
                 if (! $hasWww) {
                     $cloudflare->createDnsRecord($zone['id'], 'CNAME', 'www', $domain);
-                    $this->line("    Added www CNAME");
+                    $this->line('    Added www CNAME');
                 }
 
                 $this->info("    ✅ {$domain} synced");
                 $synced++;
             } catch (\Exception $e) {
-                $this->error("    ❌ {$domain}: " . $e->getMessage());
+                $this->error("    ❌ {$domain}: ".$e->getMessage());
             }
         }
 
         $this->newLine();
-        $this->info("Done! {$synced} sites synced" . ($dryRun ? ' (dry-run)' : ''));
+        $this->info("Done! {$synced} sites synced".($dryRun ? ' (dry-run)' : ''));
 
         return 0;
     }

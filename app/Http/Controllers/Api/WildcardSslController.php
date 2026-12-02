@@ -38,7 +38,7 @@ class WildcardSslController extends Controller
             $result = $this->daemonService->send('site.wildcard-ssl-dns', [
                 'username' => $site->username,
                 'domain' => $domain,
-                'wildcard_domain' => "*.".$domain,
+                'wildcard_domain' => '*.'.$domain,
                 'dns_provider' => $request->input('dns_provider'),
                 'api_token' => $request->input('api_token'),
             ]);

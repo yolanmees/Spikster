@@ -35,6 +35,7 @@ class ReinstallServerCommand extends Command
             $this->info('Reinstallation completed successfully.');
         } catch (\Throwable $e) {
             $this->error("Reinstallation failed: {$e->getMessage()}");
+
             return 1;
         }
 

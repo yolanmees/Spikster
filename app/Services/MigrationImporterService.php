@@ -17,7 +17,9 @@ use Illuminate\Support\Str;
 class MigrationImporterService
 {
     protected array $importLog = [];
+
     protected int $successCount = 0;
+
     protected int $failCount = 0;
 
     public function import(array $data, string $source = 'plesk'): array
@@ -55,7 +57,9 @@ class MigrationImporterService
                     'name' => 'required|string',
                 ])->passes();
                 $checks["server_{$i}"] = $valid;
-                if (! $valid) $allPassed = false;
+                if (! $valid) {
+                    $allPassed = false;
+                }
             }
         }
 
@@ -65,7 +69,9 @@ class MigrationImporterService
                     'domain' => 'required|string',
                 ])->passes();
                 $checks["site_{$i}"] = $valid;
-                if (! $valid) $allPassed = false;
+                if (! $valid) {
+                    $allPassed = false;
+                }
             }
         }
 
@@ -75,7 +81,9 @@ class MigrationImporterService
                     'name' => 'required|string',
                 ])->passes();
                 $checks["database_{$i}"] = $valid;
-                if (! $valid) $allPassed = false;
+                if (! $valid) {
+                    $allPassed = false;
+                }
             }
         }
 
@@ -109,6 +117,7 @@ class MigrationImporterService
 
                 if (Site::where('domain', $domain)->exists()) {
                     $this->log('skip', "Domain {$domain} already exists");
+
                     continue;
                 }
 
@@ -149,6 +158,7 @@ class MigrationImporterService
                 $site = Site::where('domain', $dbData['site_domain'] ?? '')->first();
                 if (! $site) {
                     $this->log('skip', "No site found for database {$dbData['name']}");
+
                     continue;
                 }
 
@@ -264,7 +274,7 @@ class MigrationImporterService
                 'dns_records' => $dnsCount,
                 'mailboxes' => $mailCount,
             ],
-            'warning' => empty($conflicts) ? null : "Domain conflicts detected: ".implode(', ', $conflicts),
+            'warning' => empty($conflicts) ? null : 'Domain conflicts detected: '.implode(', ', $conflicts),
         ];
     }
 }

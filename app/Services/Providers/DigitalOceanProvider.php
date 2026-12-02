@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 class DigitalOceanProvider implements CloudProviderInterface
 {
     protected string $token;
+
     protected string $apiBase = 'https://api.digitalocean.com/v2';
 
     public function __construct()
@@ -14,23 +15,29 @@ class DigitalOceanProvider implements CloudProviderInterface
         $this->token = config('providers.digitalocean.token', '');
     }
 
-    public function getName(): string { return 'DigitalOcean'; }
+    public function getName(): string
+    {
+        return 'DigitalOcean';
+    }
 
     public function listRegions(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/regions");
+
         return $response->successful() ? $response->json('regions') : [];
     }
 
     public function listSizes(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/sizes");
+
         return $response->successful() ? $response->json('sizes') : [];
     }
 
     public function listImages(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/images", ['type' => 'distribution']);
+
         return $response->successful() ? $response->json('images') : [];
     }
 
@@ -42,6 +49,7 @@ class DigitalOceanProvider implements CloudProviderInterface
             'size' => $size,
             'image' => $image,
         ]);
+
         return $response->successful() ? $response->json('droplet') : throw new \RuntimeException($response->body());
     }
 
@@ -53,6 +61,7 @@ class DigitalOceanProvider implements CloudProviderInterface
     public function getServer(string $providerId): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/droplets/{$providerId}");
+
         return $response->successful() ? $response->json('droplet') : [];
     }
 

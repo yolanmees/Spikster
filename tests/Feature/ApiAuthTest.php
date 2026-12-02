@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -63,7 +64,7 @@ class ApiAuthTest extends TestCase
     public function test_unauthorized_user_gets_403(): void
     {
         $this->withoutExceptionHandling();
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
+        $this->expectException(AuthorizationException::class);
 
         $customer = User::factory()->create()->assignRole('Customer');
         $token = $customer->createToken('test')->plainTextToken;

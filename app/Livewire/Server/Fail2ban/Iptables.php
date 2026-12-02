@@ -10,22 +10,27 @@ use Livewire\Component;
 class Iptables extends Component
 {
     public $server_id;
+
     public $server;
+
     public $iptables;
+
     public $selectedJail = 'all';
+
     public $searchIp = '';
 
     public function mount($server_id)
     {
         $this->server_id = $server_id;
-        $this->server    = Server::where('server_id', $server_id)->first();
-        $this->iptables  = $this->getIptables();
+        $this->server = Server::where('server_id', $server_id)->first();
+        $this->iptables = $this->getIptables();
     }
 
     public function getIptables()
     {
         try {
             $service = app(Fail2banService::class);
+
             return $service->getBannedIps($this->server);
         } catch (\Throwable) {
             return [];
@@ -42,7 +47,7 @@ class Iptables extends Component
     {
         try {
             $service = app(Fail2banService::class);
-            $result  = $service->unbanIp($this->server, $ip, $jail);
+            $result = $service->unbanIp($this->server, $ip, $jail);
 
             if ($result) {
                 session()->flash('success', "IP {$ip} unbanned successfully.");
@@ -51,7 +56,7 @@ class Iptables extends Component
                 session()->flash('error', "Failed to unban IP {$ip}.");
             }
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error: ' . $e->getMessage());
+            session()->flash('error', 'Error: '.$e->getMessage());
         }
     }
 
@@ -64,11 +69,11 @@ class Iptables extends Component
         $filtered = $this->iptables;
 
         if ($this->selectedJail !== 'all') {
-            $filtered = array_filter($filtered, fn($ip) => isset($ip[1]) && $ip[1] === $this->selectedJail);
+            $filtered = array_filter($filtered, fn ($ip) => isset($ip[1]) && $ip[1] === $this->selectedJail);
         }
 
         if (! empty($this->searchIp)) {
-            $filtered = array_filter($filtered, fn($ip) => isset($ip[0]) && str_contains($ip[0], $this->searchIp));
+            $filtered = array_filter($filtered, fn ($ip) => isset($ip[0]) && str_contains($ip[0], $this->searchIp));
         }
 
         return $filtered;

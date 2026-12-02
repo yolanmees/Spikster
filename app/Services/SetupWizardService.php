@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\SetupToken;
 use App\Models\Server;
+use App\Models\SetupToken;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;

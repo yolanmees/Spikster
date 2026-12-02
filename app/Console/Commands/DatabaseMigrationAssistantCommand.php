@@ -30,6 +30,7 @@ class DatabaseMigrationAssistantCommand extends Command
 
         if (! $sourceHost) {
             $this->error('Source database connection is required. Use --source-host.');
+
             return 1;
         }
 
@@ -41,7 +42,8 @@ class DatabaseMigrationAssistantCommand extends Command
         exec("mysql --host={$sourceHost} --port={$sourcePort} --user={$sourceUser} --password={$sourcePass} -e 'SELECT 1' 2>&1", $testOutput, $testCode);
 
         if ($testCode !== 0) {
-            $this->error("Connection failed: " . implode("\n", $testOutput));
+            $this->error('Connection failed: '.implode("\n", $testOutput));
+
             return 1;
         }
 
@@ -66,6 +68,7 @@ class DatabaseMigrationAssistantCommand extends Command
         if ($dryRun) {
             $this->info('Dry run: No changes made.');
             $this->table(['Database', 'Action'], array_map(fn ($db) => [$db, 'Would be imported'], $databases));
+
             return 0;
         }
 
@@ -91,6 +94,7 @@ class DatabaseMigrationAssistantCommand extends Command
 
                 if ($dumpCode !== 0) {
                     $this->error("Dump failed for {$db}");
+
                     continue;
                 }
 

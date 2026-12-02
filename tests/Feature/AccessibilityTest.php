@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Tests\TestCase;
 
 class AccessibilityTest extends TestCase
@@ -20,7 +21,7 @@ class AccessibilityTest extends TestCase
 
     public function test_dashboard_has_main_landmark(): void
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $response = $this->actingAs($user)->get('/dashboard');
         $response->assertStatus(200);
     }

@@ -11,16 +11,27 @@ class CreateBackupSchedule extends Component
     public Site $site;
 
     public $name = '';
+
     public $type = 'full';
+
     public $frequency = 'daily';
+
     public $time = '02:00';
+
     public $day_of_week = null;
+
     public $day_of_month = null;
+
     public $cron_expression = '';
+
     public $storage_locations = ['local'];
+
     public $is_encrypted = false;
+
     public $retention_count = 10;
+
     public $retention_days = 30;
+
     public $is_active = true;
 
     public $isSubmitting = false;
