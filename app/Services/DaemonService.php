@@ -280,6 +280,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setSuspended(string $username, bool $suspended): bool
+    {
+        return $this->send('site.suspend', [
+            'username' => $username,
+            'enabled' => $suspended ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     public function updateSiteDomain(string $username, string $oldDomain, string $newDomain): bool
     {
         return $this->send('site.update-domain', compact('username', 'oldDomain', 'newDomain'))['success'] ?? false;

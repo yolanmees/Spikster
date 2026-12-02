@@ -322,6 +322,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "maintenance mode updated", nil
 
+	case "site.suspend":
+		if err := site.SetSuspended(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "site suspension updated", nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])
