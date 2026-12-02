@@ -118,9 +118,10 @@ func createDirs(s Site) error {
 	return nil
 }
 
+const welcomeHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Coming Soon</title><style>body{font-family:sans-serif;margin:3rem}h1{font-size:3rem}p{color:#777;font-size:1.5rem}</style></head><body><h1>Coming Soon</h1><p><script>document.write(window.location.hostname)</script></p></body></html>`
+
 func writeWelcome(s Site) error {
-	html := `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Coming Soon</title><style>body{font-family:sans-serif;margin:3rem}h1{font-size:3rem}p{color:#777;font-size:1.5rem}</style></head><body><h1>Coming Soon</h1><p><script>document.write(window.location.hostname)</script></p></body></html>`
-	return os.WriteFile(filepath.Join(s.WebRoot(), "index.php"), []byte(html), 0644)
+	return os.WriteFile(filepath.Join(s.WebRoot(), "index.php"), []byte(welcomeHTML), 0644)
 }
 
 var nginxTpl = `server {
