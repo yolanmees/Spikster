@@ -193,48 +193,6 @@ parameters:
 			path: app/Http/Middleware/VerifyCsrfToken.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$branch\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Parameter \#1 \$site of class App\\Notifications\\SiteDeployFailedNotification constructor expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Jobs/DeploySite.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\DeploymentService\:\:deploySite\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/DeploySite.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1

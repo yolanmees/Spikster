@@ -32,6 +32,9 @@ class Deployment extends Model
         'completed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Site, $this>
+     */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class, 'site_id', 'site_id');
@@ -42,6 +45,7 @@ class Deployment extends Model
         return $this->belongsTo(Server::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -54,7 +54,7 @@ class DeploySite implements ShouldQueue
             } else {
                 $this->deployment->markAsFailed($result['error'] ?? 'Unknown error');
 
-                $site->server->user?->notify(new SiteDeployFailedNotification(
+                $this->deployment->user?->notify(new SiteDeployFailedNotification(
                     $site,
                     $result['error'] ?? null,
                     $site->branch
@@ -69,7 +69,7 @@ class DeploySite implements ShouldQueue
             $this->deployment->markAsFailed($e->getMessage());
 
             try {
-                $site->server->user?->notify(new SiteDeployFailedNotification(
+                $this->deployment->user?->notify(new SiteDeployFailedNotification(
                     $site,
                     $e->getMessage(),
                     $site->branch
