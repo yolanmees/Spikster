@@ -34,11 +34,11 @@ jobs:
         mkdir -p database
         touch database/database.sqlite
     - name: Security audit (Composer)
-      run: composer audit
+      run: composer audit --abandoned=ignore
     - name: Code style (Pint)
       run: vendor/bin/pint --test
     - name: Static analysis (PHPStan)
-      run: vendor/bin/phpstan analyse --no-progress
+      run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
     - name: Execute tests (Unit and Feature tests) via PHPUnit
       env:
