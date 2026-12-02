@@ -20,7 +20,7 @@ class OwnershipPolicyTest extends TestCase
         $server = Server::factory()->create();
         $server->user_id = $user->id;
 
-        $policy = new ServerPolicy();
+        $policy = new ServerPolicy;
 
         $this->assertTrue($policy->view($user, $server));
         $this->assertTrue($policy->update($user, $server));
@@ -33,7 +33,7 @@ class OwnershipPolicyTest extends TestCase
         $server = Server::factory()->create();
         $server->user_id = $other->id;
 
-        $this->assertFalse((new ServerPolicy())->view($user, $server));
+        $this->assertFalse((new ServerPolicy)->view($user, $server));
     }
 
     public function test_owner_without_permission_can_view_site(): void
@@ -44,8 +44,8 @@ class OwnershipPolicyTest extends TestCase
         $site = Site::factory()->forServer($server)->create();
         $site->setRelation('server', $server);
 
-        $this->assertTrue((new SitePolicy())->view($user, $site));
-        $this->assertTrue((new SitePolicy())->update($user, $site));
+        $this->assertTrue((new SitePolicy)->view($user, $site));
+        $this->assertTrue((new SitePolicy)->update($user, $site));
     }
 
     public function test_non_owner_without_permission_cannot_view_site(): void
@@ -57,7 +57,7 @@ class OwnershipPolicyTest extends TestCase
         $site = Site::factory()->forServer($server)->create();
         $site->setRelation('server', $server);
 
-        $this->assertFalse((new SitePolicy())->view($user, $site));
+        $this->assertFalse((new SitePolicy)->view($user, $site));
     }
 
     public function test_panel_site_cannot_be_deleted_by_owner(): void
@@ -68,6 +68,6 @@ class OwnershipPolicyTest extends TestCase
         $site = Site::factory()->forServer($server)->panel()->create();
         $site->setRelation('server', $server);
 
-        $this->assertFalse((new SitePolicy())->delete($user, $site));
+        $this->assertFalse((new SitePolicy)->delete($user, $site));
     }
 }
