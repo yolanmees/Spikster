@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property bool $panel
  * @property bool $https_redirect
  * @property bool $maintenance_mode
+ * @property bool $suspended
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Server|null $server
@@ -67,6 +68,7 @@ class Site extends Model
         'panel',
         'https_redirect',
         'maintenance_mode',
+        'suspended',
     ];
 
     /**
@@ -91,6 +93,7 @@ class Site extends Model
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
         'maintenance_mode' => 'boolean',
+        'suspended' => 'boolean',
         'server_id' => 'integer',
         'password' => 'encrypted',
         'database' => 'encrypted',
@@ -190,6 +193,14 @@ class Site extends Model
     public function isPanel(): bool
     {
         return $this->panel === true;
+    }
+
+    /**
+     * Check if this site is suspended.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended === true;
     }
 
     /**
