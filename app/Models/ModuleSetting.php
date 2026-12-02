@@ -5,7 +5,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property string $module_id
+ * @property string $setting_key
+ * @property string|null $setting_value
+ * @property string $setting_type
+ * @property bool $is_encrypted
+ * @property bool $is_visible
+ * @property string|null $group_name
+ * @property int $order_index
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 class ModuleSetting extends Model
 {
     use HasUuids;

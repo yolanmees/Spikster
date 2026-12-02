@@ -29,6 +29,7 @@ class Webhook extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<WebhookDelivery, $this> */
     public function deliveries(): HasMany
     {
         return $this->hasMany(WebhookDelivery::class);

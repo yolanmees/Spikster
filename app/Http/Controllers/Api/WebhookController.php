@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Webhook;
+use App\Models\WebhookDelivery;
 use App\Services\WebhookService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -74,7 +75,7 @@ class WebhookController extends Controller
             ->orderBy('created_at', 'desc')
             ->limit(20)
             ->get()
-            ->map(fn ($d) => [
+            ->map(fn (WebhookDelivery $d) => [
                 'id' => $d->id,
                 'event' => $d->event,
                 'status' => $d->status,

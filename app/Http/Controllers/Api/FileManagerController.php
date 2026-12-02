@@ -72,6 +72,9 @@ class FileManagerController extends Controller
         $path = request('site-uuid');
         $queryPath = $_SERVER['QUERY_STRING'];
 
+        $pathContents = [];
+        $headers = [];
+
         extract($fileManager->fetchServerContents($params, $path, $queryPath));
 
         return response()->json(
@@ -90,7 +93,7 @@ class FileManagerController extends Controller
      */
     public function create()
     {
-        //
+        return response()->noContent();
     }
 
     /**
@@ -259,7 +262,7 @@ class FileManagerController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        return response()->noContent();
     }
 
     /**

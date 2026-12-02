@@ -19,7 +19,7 @@ class SiteFactory extends Factory
      */
     public function definition(): array
     {
-        $domain = $this->faker->domainName();
+        $domain = $this->faker->unique()->domainName();
         $username = 'u'.Str::random(7);
 
         return [
