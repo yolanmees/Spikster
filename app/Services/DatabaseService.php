@@ -160,7 +160,7 @@ class DatabaseService
     public function unlinkDatabaseUser($linkId, $siteId): array
     {
         $pdo = $this->pdoConnect();
-        $link = DatabaseUserLink::with(['database', 'databaseUser'])->find($linkId);
+        $link = DatabaseUserLink::with(['database', 'databaseUser'])->whereKey($linkId)->first();
 
         if (! $link) {
             return ['success' => false, 'message' => 'Link not found.'];

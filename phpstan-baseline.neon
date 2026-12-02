@@ -705,30 +705,6 @@ parameters:
 			path: app/Services/BackupService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\DatabaseUserLink\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DatabaseUserLink\>\:\:\$database\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/DatabaseService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\DatabaseUserLink\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DatabaseUserLink\>\:\:\$databaseUser\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/DatabaseService.php
-
-		-
-			message: '#^Relation ''database'' is not found in App\\Models\\DatabaseUserLink model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/DatabaseService.php
-
-		-
-			message: '#^Relation ''databaseUser'' is not found in App\\Models\\DatabaseUserLink model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/DatabaseService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
 			identifier: property.notFound
 			count: 1
@@ -782,36 +758,6 @@ parameters:
 			count: 1
 			path: app/Services/EmailService.php
 
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_cpu\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/NoisyTenantService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_disk\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/NoisyTenantService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_memory\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/NoisyTenantService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$max_cpu\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/NoisyTenantService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$max_memory\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/NoisyTenantService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
