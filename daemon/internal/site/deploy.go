@@ -144,7 +144,7 @@ func DeployHistory(username string, count int) (string, error) {
 		return "", err
 	}
 	siteRoot := filepath.Join("/home", username, "git")
-	out, err := runAs(username, "git", "-C", siteRoot, "log", fmt.Sprintf("--oneline", "-%d", count))
+	out, err := runAs(username, "git", "-C", siteRoot, "log", "--oneline", fmt.Sprintf("-%d", count))
 	if err != nil {
 		return "", fmt.Errorf("git log: %s: %w", strings.TrimSpace(out), err)
 	}

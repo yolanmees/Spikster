@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+
+	"github.com/yolanmees/spikster/daemon/internal/sqlutil"
 )
 
 type MySQL struct{}
@@ -42,11 +44,13 @@ func setupSpiksterDBUser() error {
 		}
 	}
 
+	user := sqlutil.String("spikster")
+	host := sqlutil.String("localhost")
 	sql := fmt.Sprintf(
-		"CREATE USER IF NOT EXISTS 'spikster'@'localhost' IDENTIFIED BY '%s'; "+
-			"GRANT CREATE, DROP, ALTER, INDEX, SELECT, INSERT, UPDATE, DELETE, REFERENCES ON *.* TO 'spikster'@'localhost'; "+
+		"CREATE USER IF NOT EXISTS %s@%s IDENTIFIED BY %s; "+
+			"GRANT CREATE, DROP, ALTER, INDEX, SELECT, INSERT, UPDATE, DELETE, REFERENCES ON *.* TO %s@%s; "+
 			"FLUSH PRIVILEGES;",
-		dbPass,
+		user, host, sqlutil.String(dbPass), user, host,
 	)
 	return runCmd([]string{"mysql", "-uroot", "-e", sql})
 }

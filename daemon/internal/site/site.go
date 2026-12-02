@@ -9,6 +9,8 @@ import (
 	"strings"
 	"text/template"
 	"time"
+
+	"github.com/yolanmees/spikster/daemon/internal/sqlutil"
 )
 
 type Site struct {
@@ -69,6 +71,9 @@ func Create(s Site) error {
 }
 
 func Delete(s Site) error {
+	if err := ValidateSite(s); err != nil {
+		return err
+	}
 	// Best-effort cleanup of config files; ignore "not found" errors
 	for _, f := range []string{
 		fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", s.Username),
@@ -179,6 +184,9 @@ func writeNginxConfig(s Site) error {
 }
 
 func WriteCustomNginxConfig(s Site) error {
+	if err := validateUsername(s.Username); err != nil {
+		return err
+	}
 	custom := fmt.Sprintf("/etc/nginx/spikster/%s.conf", s.Username)
 	content := "# Custom nginx rules — edit freely\n"
 	if s.NginxConfig != "" {
@@ -194,6 +202,9 @@ func WriteCustomNginxConfig(s Site) error {
 }
 
 func WritePHPPool(s Site) error {
+	if err := validateUsername(s.Username); err != nil {
+		return err
+	}
 	return writeTpl(fmt.Sprintf("/etc/php/%s/fpm/pool.d/%s.conf", s.PHP, s.Username), phpPoolTpl, s)
 }
 
@@ -206,15 +217,19 @@ func ReloadNginx() error {
 }
 
 func createDatabase(s Site) error {
+	db := sqlutil.Identifier(s.DBName)
+	user := sqlutil.String(s.Username)
+	host := sqlutil.String("localhost")
 	sql := fmt.Sprintf(
-		"CREATE DATABASE IF NOT EXISTS `%s`; CREATE USER IF NOT EXISTS '%s'@'localhost' IDENTIFIED WITH mysql_native_password BY '%s'; GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'localhost' WITH GRANT OPTION; FLUSH PRIVILEGES;",
-		s.DBName, s.Username, s.DBPass, s.DBName, s.Username,
+		"CREATE DATABASE IF NOT EXISTS %s; CREATE USER IF NOT EXISTS %s@%s IDENTIFIED WITH mysql_native_password BY %s; GRANT ALL PRIVILEGES ON %s.* TO %s@%s WITH GRANT OPTION; FLUSH PRIVILEGES;",
+		db, user, host, sqlutil.String(s.DBPass), db, user, host,
 	)
 	return runWithDBPass(s.DBRoot, sql)
 }
 
 func dropDatabase(s Site) error {
-	sql := fmt.Sprintf("DROP DATABASE IF EXISTS `%s`; DROP USER IF EXISTS '%s'@'localhost'; FLUSH PRIVILEGES;", s.DBName, s.Username)
+	sql := fmt.Sprintf("DROP DATABASE IF EXISTS %s; DROP USER IF EXISTS %s@%s; FLUSH PRIVILEGES;",
+		sqlutil.Identifier(s.DBName), sqlutil.String(s.Username), sqlutil.String("localhost"))
 	return runWithDBPass(s.DBRoot, sql)
 }
 
@@ -286,6 +301,9 @@ func writeTpl(path, tmpl string, data interface{}) error {
 
 // UpdatePHP switches a site to a different PHP version
 func UpdatePHP(username, oldPHP, newPHP string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	oldPool := fmt.Sprintf("/etc/php/%s/fpm/pool.d/%s.conf", oldPHP, username)
 	newPool := fmt.Sprintf("/etc/php/%s/fpm/pool.d/%s.conf", newPHP, username)
 	nginxConf := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", username)
@@ -315,6 +333,12 @@ func UpdatePHP(username, oldPHP, newPHP string) error {
 
 // UpdateDomain changes the server_name in the nginx config
 func UpdateDomain(username, oldDomain, newDomain string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
+	if err := validateDomain(newDomain); err != nil {
+		return err
+	}
 	nginxConf := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", username)
 	if err := replaceInFile(nginxConf, "server_name "+oldDomain+";", "server_name "+newDomain+";"); err != nil {
 		return err
@@ -324,6 +348,9 @@ func UpdateDomain(username, oldDomain, newDomain string) error {
 
 // UpdateBasepath rewrites the nginx root directive
 func UpdateBasepath(username, newBasepath string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	nginxConf := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", username)
 
 	// Validate — block path traversal
@@ -359,6 +386,12 @@ func UpdateBasepath(username, newBasepath string) error {
 
 // EnableSSL runs certbot for a domain and enables HTTP/2
 func EnableSSL(username, domain string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
+	if err := validateDomain(domain); err != nil {
+		return err
+	}
 	steps := []struct {
 		name string
 		fn   func() error
@@ -431,6 +464,12 @@ var aliasTpl = `server {
 `
 
 func CreateAlias(a Alias) error {
+	if err := validateUsername(a.Username); err != nil {
+		return err
+	}
+	if err := validateDomain(a.Domain); err != nil {
+		return err
+	}
 	available := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", a.Domain)
 	if err := writeTpl(available, aliasTpl, a); err != nil {
 		return err
@@ -445,12 +484,18 @@ func CreateAlias(a Alias) error {
 }
 
 func DeleteAlias(domain string) error {
+	if err := validateDomain(domain); err != nil {
+		return err
+	}
 	os.Remove(fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", domain))
 	os.Remove(fmt.Sprintf("/etc/nginx/sites-available/%s.conf", domain))
 	return reloadService("nginx")
 }
 
 func EnableAliasSSL(domain string) error {
+	if err := validateDomain(domain); err != nil {
+		return err
+	}
 	steps := []struct {
 		name string
 		fn   func() error
@@ -478,6 +523,12 @@ func EnableAliasSSL(domain string) error {
 // ─── Site passwords ───────────────────────────────────────────────────────────
 
 func UpdateUserPassword(username, password string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
+	if err := validatePassword(password); err != nil {
+		return err
+	}
 	cmd := exec.Command("chpasswd")
 	cmd.Stdin = strings.NewReader(username + ":" + password + "\n")
 	out, err := cmd.CombinedOutput()
@@ -488,13 +539,17 @@ func UpdateUserPassword(username, password string) error {
 }
 
 func UpdateDBPassword(username, _, newPass string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	// Use spikster admin user (stored in /etc/spikster/db.pass) to change the password.
 	// Never pass passwords as CLI args (visible in ps aux).
 	rootPass, err := readDBRootPass()
 	if err != nil {
 		return fmt.Errorf("read db.pass: %w", err)
 	}
-	sql := fmt.Sprintf("ALTER USER '%s'@'%%%%' IDENTIFIED BY '%s'; FLUSH PRIVILEGES;", username, newPass)
+	sql := fmt.Sprintf("ALTER USER %s@%s IDENTIFIED BY %s; FLUSH PRIVILEGES;",
+		sqlutil.String(username), sqlutil.String("localhost"), sqlutil.String(newPass))
 	return runWithDBPass(rootPass, sql)
 }
 
@@ -515,6 +570,9 @@ type SupervisorConfig struct {
 }
 
 func UpdateSupervisor(username, script string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	// Validate script to prevent config injection
 	if script != "" {
 		if strings.ContainsAny(script, ";&|`$(){}[]!<>#~\n\r\\\"'") {
@@ -576,6 +634,9 @@ func SetPHPCLI(version string) error {
 // ─── Deploy script ────────────────────────────────────────────────────────────
 
 func WriteDeployScript(username, content string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	path := fmt.Sprintf("/home/%s/git/deploy.sh", username)
 	if err := os.WriteFile(path, []byte(content), 0750); err != nil {
 		return err
@@ -585,9 +646,12 @@ func WriteDeployScript(username, content string) error {
 
 // ─── Execute command as user ────────────────────────────────────────────
 func ExecCommand(username, command string) (string, error) {
+	if err := validateUsername(username); err != nil {
+		return "", err
+	}
 	// Create a temporary script
 	tmpFile := fmt.Sprintf("/tmp/spikster_exec_%s_%d.sh", username, time.Now().UnixNano())
-	script := fmt.Sprintf("#!/bin/bash\nsu - %s -c %s\n", username, shellEscape(command))
+	script := fmt.Sprintf("#!/bin/bash\nsu - %s -c %s\n", shellEscape(username), shellEscape(command))
 	if err := os.WriteFile(tmpFile, []byte(script), 0700); err != nil {
 		return "", fmt.Errorf("failed to write exec script: %w", err)
 	}
@@ -610,6 +674,9 @@ func shellEscape(s string) string {
 // ─── Spikster user password reset ─────────────────────────────────────────────
 
 func ResetSpiksterPassword(newPass string) error {
+	if err := validatePassword(newPass); err != nil {
+		return err
+	}
 	cmd := exec.Command("chpasswd")
 	cmd.Stdin = strings.NewReader("spikster:" + newPass + "\n")
 	out, err := cmd.CombinedOutput()
@@ -683,6 +750,9 @@ func EnablePanelSSL(domain string) error {
 // ─── Node.js ──────────────────────────────────────────────────────────────────
 
 func SetupNodejs(username string, port int, script string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	// Validate script name to prevent command injection
 	if script == "" || strings.ContainsAny(script, ";&|`$(){}[]!<>#~'\"\n\r\\") {
 		return fmt.Errorf("invalid script name: %q", script)
@@ -698,5 +768,8 @@ func SetupNodejs(username string, port int, script string) error {
 }
 
 func StopNodejs(username string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
 	return run("su", "-", username, "-c", fmt.Sprintf("pm2 delete %s", username))
 }
