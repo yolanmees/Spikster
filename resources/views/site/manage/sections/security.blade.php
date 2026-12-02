@@ -62,6 +62,9 @@
                 @livewire('site.error-pages', ['site' => $site])
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                @livewire('site.redirects', ['site' => $site])
+            </div>
+            <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
                 @livewire('site.suspension', ['site' => $site])
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">

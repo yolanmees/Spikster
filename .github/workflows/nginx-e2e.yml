@@ -20,3 +20,16 @@ jobs:
       env:
         CONTAINER_ENGINE: docker
       run: tests/e2e/nginx-error-pages/run.sh
+
+  redirects:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: daemon/go.mod
+        cache-dependency-path: daemon/go.sum
+    - name: Run nginx redirects e2e
+      env:
+        CONTAINER_ENGINE: docker
+      run: tests/e2e/nginx-redirects/run.sh

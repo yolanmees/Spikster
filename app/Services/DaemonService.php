@@ -311,6 +311,17 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    /**
+     * @param  list<array{source: string, target: string, type: int}>  $rules
+     */
+    public function setRedirects(string $username, array $rules): bool
+    {
+        return $this->send('site.redirects', [
+            'username' => $username,
+            'redirects' => json_encode($rules, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
     public function updateSiteDomain(string $username, string $oldDomain, string $newDomain): bool
     {
         return $this->send('site.update-domain', compact('username', 'oldDomain', 'newDomain'))['success'] ?? false;
