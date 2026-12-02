@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
+use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\SiteHealthController;
@@ -266,6 +267,12 @@ Route::middleware(['api.unified-auth'])->prefix('sites/{site_id}')->group(functi
 
     // FTP Statistics
     Route::get('/ftp/statistics', [FtpController::class, 'getSiteStatistics']);
+});
+
+// Custom error pages per site
+Route::middleware(['api.unified-auth'])->prefix('sites/{site_id}/error-pages')->group(function () {
+    Route::get('/', [ErrorPagesController::class, 'index']);
+    Route::put('/', [ErrorPagesController::class, 'update']);
 });
 
 // Two-Factor Authentication (2FA)

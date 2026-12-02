@@ -82,7 +82,39 @@ class ErrorPagesServiceTest extends TestCase
         $service = new ErrorPagesService($daemon);
 
         $this->expectException(\InvalidArgumentException::class);
-        $service->save($site, [403 => 'forbidden']);
+        $service->save($site, [418 => 'teapot']);
+    }
+
+    public function test_new_statuses_are_accepted_and_sorted(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('setErrorPages')
+            ->with($site->username, [
+                403 => '<h1>Forbidden</h1>',
+                502 => '<h1>Bad gateway</h1>',
+                503 => '<h1>Down</h1>',
+                504 => '<h1>Timeout</h1>',
+            ])
+            ->willReturn(true);
+
+        $service = new ErrorPagesService($daemon);
+        $pages = [
+            504 => '<h1>Timeout</h1>',
+            403 => '<h1>Forbidden</h1>',
+            503 => '<h1>Down</h1>',
+            502 => '<h1>Bad gateway</h1>',
+        ];
+
+        $this->assertTrue($service->save($site, $pages));
+        $this->assertSame([403, 502, 503, 504], array_keys($site->fresh()->error_pages));
+        $this->assertSame([
+            403 => '<h1>Forbidden</h1>',
+            502 => '<h1>Bad gateway</h1>',
+            503 => '<h1>Down</h1>',
+            504 => '<h1>Timeout</h1>',
+        ], ErrorPagesService::pages($site->fresh()));
     }
 
     public function test_oversized_page_is_rejected_before_daemon_call(): void
@@ -123,7 +155,7 @@ class ErrorPagesServiceTest extends TestCase
 
     public function test_pages_ignores_invalid_stored_data(): void
     {
-        $site = Site::factory()->create(['error_pages' => [403 => 'old', 404 => 'missing']]);
+        $site = Site::factory()->create(['error_pages' => [418 => 'old', 404 => 'missing']]);
 
         $this->assertSame([404 => 'missing'], ErrorPagesService::pages($site));
     }

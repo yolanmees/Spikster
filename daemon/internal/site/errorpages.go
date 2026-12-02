@@ -17,9 +17,12 @@ const (
 )
 
 var allowedErrorStatuses = map[string]bool{
+	"403": true,
 	"404": true,
 	"500": true,
+	"502": true,
 	"503": true,
+	"504": true,
 }
 
 // These paths are variables so tests can use temporary directories.

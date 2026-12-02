@@ -43,6 +43,25 @@ func TestApplyErrorPagesAddsDirectivesToServerBlock(t *testing.T) {
 	}
 }
 
+func TestApplyErrorPagesAddsNewStatuses(t *testing.T) {
+	pages := map[string]string{
+		"403": "<h1>Forbidden</h1>",
+		"502": "<h1>Bad gateway</h1>",
+		"504": "<h1>Timeout</h1>",
+	}
+	got, _ := applyErrorPages(errorPagesVhost, "webuser", pages)
+	for _, want := range []string{
+		"error_page 403 /__spikster_error/403.html;",
+		"error_page 502 /__spikster_error/502.html;",
+		"error_page 504 /__spikster_error/504.html;",
+		"alias /home/webuser/.spikster/errors/504.html;",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in config:\n%s", want, got)
+		}
+	}
+}
+
 func TestApplyErrorPagesAddsDirectivesToTlsBlock(t *testing.T) {
 	config := errorPagesVhost + `server {
     listen 443 ssl;
@@ -105,11 +124,11 @@ func TestApplyErrorPagesLeavesOtherDirectives(t *testing.T) {
 }
 
 func TestParseErrorPages(t *testing.T) {
-	pages, err := ParseErrorPages(`{"404":"missing","500":"<h1>error</h1>"}`)
+	pages, err := ParseErrorPages(`{"404":"missing","500":"<h1>error</h1>","403":"no","502":"bad","504":"slow"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if pages["500"] != "<h1>error</h1>" || len(pages) != 2 {
+	if pages["500"] != "<h1>error</h1>" || pages["504"] != "slow" || len(pages) != 5 {
 		t.Fatalf("pages = %v", pages)
 	}
 
@@ -125,7 +144,7 @@ func TestParseErrorPagesRejectsBadInput(t *testing.T) {
 		raw  string
 		want string
 	}{
-		{"unknown status", `{"403":"no"}`, "invalid error page status"},
+		{"unknown status", `{"418":"no"}`, "invalid error page status"},
 		{"empty page", `{"404":""}`, "is empty"},
 		{"too large", `{"404":"` + strings.Repeat("x", maxErrorPageBytes+1) + `"}`, "is too large"},
 		{"bad json", `{oops}`, "invalid error pages JSON"},
@@ -174,7 +193,7 @@ func TestSetErrorPagesValidatesInputBeforeWriting(t *testing.T) {
 	if err := SetErrorPages("bad;user", map[string]string{"404": "missing"}); err == nil || !strings.Contains(err.Error(), "invalid username") {
 		t.Fatalf("error = %v, want invalid username", err)
 	}
-	if err := SetErrorPages("webuser", map[string]string{"403": "no"}); err == nil || !strings.Contains(err.Error(), "invalid error page status") {
+	if err := SetErrorPages("webuser", map[string]string{"418": "no"}); err == nil || !strings.Contains(err.Error(), "invalid error page status") {
 		t.Fatalf("error = %v, want invalid status", err)
 	}
 }

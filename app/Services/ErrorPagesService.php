@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 class ErrorPagesService
 {
     /** @var list<int> */
-    public const STATUSES = [404, 500, 503];
+    public const STATUSES = [403, 404, 500, 502, 503, 504];
 
     public const MAX_BYTES = 65536;
 
