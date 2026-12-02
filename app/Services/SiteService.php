@@ -52,10 +52,32 @@ class SiteService
     }
 
     /**
+     * Check whether a domain is used by a site or alias on a server.
+     */
+    public function domainIsTaken(Server $server, string $domain): bool
+    {
+        foreach ($server->allsites as $checksite) {
+            if ($checksite->domain === $domain) {
+                return true;
+            }
+
+            foreach ($checksite->aliases as $alias) {
+                if ($alias->domain === $domain) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Create a new site.
      */
     public function createSite(array $data): Site
     {
+        $creationStart = microtime(true);
+
         Log::info('SiteService: starting site creation', [
             'domain' => $data['domain'] ?? 'unknown',
             'server_id' => $data['server_id'] ?? 'unknown',
@@ -127,6 +149,12 @@ class SiteService
             'db_root' => config('spikster.db_root_pass'),
             'php' => $data['php'],
             'basepath' => $data['basepath'],
+            'nginx_config' => $data['nginx'] ?? '',
+            'php_memory_limit' => $data['php_memory_limit'] ?? '',
+            'php_upload_max_size' => $data['php_upload_max_filesize'] ?? '',
+            'php_max_execution_time' => $data['php_max_execution_time'] ?? '',
+            'php_max_input_vars' => $data['php_max_input_vars'] ?? '',
+            'php_post_max_size' => $data['php_post_max_size'] ?? '',
         ];
 
         Log::info('SiteService: calling daemon to provision site', [
@@ -217,7 +245,7 @@ class SiteService
         Log::info('SiteService: site creation completed successfully', [
             'site_id' => $site->site_id,
             'domain' => $site->domain,
-            'total_elapsed_ms' => round((microtime(true) - LARAVEL_START) * 1000),
+            'total_elapsed_ms' => round((microtime(true) - $creationStart) * 1000),
         ]);
 
         return $site;

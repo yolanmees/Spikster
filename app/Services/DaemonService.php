@@ -218,6 +218,14 @@ class DaemonService
         return $this->send('site.create', $params)['success'] ?? false;
     }
 
+    /**
+     * Copy web files and the database of an existing site into a new site.
+     */
+    public function cloneSite(array $params): bool
+    {
+        return $this->send('site.clone', $params)['success'] ?? false;
+    }
+
     public function deleteSite(array $params): bool
     {
         return $this->send('site.delete', $params)['success'] ?? false;
