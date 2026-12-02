@@ -65,14 +65,14 @@ class EmailAutoresponderManager extends Component
             abort(404, 'Email account not found');
         }
 
-        $this->autoresponder = $this->account->autoresponder()->active()->first();
+        $this->autoresponder = $this->account->autoresponder()->currentlyActive()->first();
+        $this->is_active = (bool) $this->autoresponder?->enabled;
 
         if ($this->autoresponder) {
             $this->subject = $this->autoresponder->subject;
             $this->message = $this->autoresponder->message;
             $this->start_date = $this->autoresponder->start_date?->format('Y-m-d');
             $this->end_date = $this->autoresponder->end_date?->format('Y-m-d');
-            $this->is_active = $this->autoresponder->is_active;
         }
     }
 
@@ -94,7 +94,7 @@ class EmailAutoresponderManager extends Component
             $this->message = $this->autoresponder->message;
             $this->start_date = $this->autoresponder->start_date?->format('Y-m-d');
             $this->end_date = $this->autoresponder->end_date?->format('Y-m-d');
-            $this->is_active = $this->autoresponder->is_active;
+            $this->is_active = (bool) $this->autoresponder->enabled;
         } else {
             // Set defaults for new autoresponder
             $this->start_date = now()->format('Y-m-d');
@@ -123,12 +123,12 @@ class EmailAutoresponderManager extends Component
         $this->validate();
 
         try {
-            $emailService->setAutoresponder($this->accountId, [
+            $emailService->setAutoresponder($this->account, [
                 'subject' => $this->subject,
                 'message' => $this->message,
                 'start_date' => $this->start_date,
                 'end_date' => $this->end_date,
-                'is_active' => $this->is_active,
+                'enabled' => $this->is_active,
             ]);
 
             session()->flash('success', $this->autoresponder ? 'Autoresponder updated successfully.' : 'Autoresponder created successfully.');
@@ -152,12 +152,12 @@ class EmailAutoresponderManager extends Component
         }
 
         try {
-            $emailService->setAutoresponder($this->accountId, [
+            $emailService->setAutoresponder($this->account, [
                 'subject' => $this->autoresponder->subject,
                 'message' => $this->autoresponder->message,
                 'start_date' => $this->autoresponder->start_date,
                 'end_date' => $this->autoresponder->end_date,
-                'is_active' => false,
+                'enabled' => false,
             ]);
 
             session()->flash('success', 'Autoresponder disabled successfully.');

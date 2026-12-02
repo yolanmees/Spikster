@@ -54,10 +54,18 @@ class EditEmailAccount extends Component
             abort(404, 'Email account not found');
         }
 
+        $this->syncFromAccount();
+    }
+
+    /**
+     * Copy account flags into the form fields.
+     */
+    private function syncFromAccount(): void
+    {
         $this->quota_mb = $this->account->quota_mb;
-        $this->enable_spam_filter = $this->account->enable_spam_filter;
-        $this->enable_virus_scan = $this->account->enable_virus_scan;
-        $this->is_active = $this->account->is_active;
+        $this->enable_spam_filter = $this->account->spam_filter;
+        $this->enable_virus_scan = $this->account->antivirus;
+        $this->is_active = $this->account->active;
     }
 
     /**
@@ -78,16 +86,17 @@ class EditEmailAccount extends Component
         try {
             $data = [
                 'quota_mb' => $this->quota_mb,
-                'enable_spam_filter' => $this->enable_spam_filter,
-                'enable_virus_scan' => $this->enable_virus_scan,
-                'is_active' => $this->is_active,
+                'spam_filter' => $this->enable_spam_filter,
+                'antivirus' => $this->enable_virus_scan,
+                'active' => $this->is_active,
             ];
 
             if ($this->password) {
                 $data['password'] = $this->password;
             }
 
-            $emailService->updateEmailAccount($this->accountId, $data);
+            $emailService->updateEmailAccount($this->account, $data);
+            $this->syncFromAccount();
 
             session()->flash('success', 'Email account updated successfully.');
 
@@ -104,10 +113,7 @@ class EditEmailAccount extends Component
      */
     public function resetForm(): void
     {
-        $this->quota_mb = $this->account->quota_mb;
-        $this->enable_spam_filter = $this->account->enable_spam_filter;
-        $this->enable_virus_scan = $this->account->enable_virus_scan;
-        $this->is_active = $this->account->is_active;
+        $this->syncFromAccount();
         $this->reset(['password', 'password_confirmation']);
         $this->resetValidation();
     }

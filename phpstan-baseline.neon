@@ -151,42 +151,6 @@ parameters:
 			path: app/Livewire/Backup/StorageLocationManager.php
 
 		-
-			message: '#^Method App\\Services\\EmailService\:\:createForwarder\(\) invoked with 1 parameter, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: app/Livewire/Email/CreateEmailForwarder.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\EmailService\:\:createForwarder\(\) expects App\\Models\\Site, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Livewire/Email/CreateEmailForwarder.php
-
-		-
-			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Email/EditEmailAccount.php
-
-		-
-			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Email/EmailAutoresponderManager.php
-
-		-
-			message: '#^Parameter \#1 \$site of method App\\Services\\EmailService\:\:setupDKIM\(\) expects App\\Models\\Site, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Livewire/Email/EmailDkimManager.php
-
-		-
-			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Email/EmailQuotaManager.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\FtpUser\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\FtpUser\>\:\:\$ftp_user_id\.$#'
 			identifier: property.notFound
 			count: 2

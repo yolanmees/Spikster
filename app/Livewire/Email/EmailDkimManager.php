@@ -60,7 +60,7 @@ class EmailDkimManager extends Component
         $this->isSettingUpDkim = true;
 
         try {
-            $dkimKey = $emailService->setupDKIM($this->site->id);
+            $emailService->setupDKIM($this->site);
 
             session()->flash('success', 'DKIM setup initiated. The DNS record will be available shortly.');
 
