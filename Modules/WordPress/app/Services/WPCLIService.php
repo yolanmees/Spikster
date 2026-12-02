@@ -23,28 +23,28 @@ class WPCLIService
     {
         try {
             $server = $installation->site->server;
-            $path   = $installation->getFullPath();
+            $path = $installation->getFullPath();
 
             $result = $this->daemon->send($server, 'wordpress.cli', [
                 'username' => $installation->site->username,
-                'path'     => $path,
-                'command'  => $command,
+                'path' => $path,
+                'command' => $command,
             ]);
 
             return [
                 'success' => $result['success'] ?? false,
-                'output'  => $result['output'] ?? '',
+                'output' => $result['output'] ?? '',
             ];
 
         } catch (\Exception $e) {
             Log::error('WP-CLI command failed', [
                 'command' => $command,
-                'error'   => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return [
                 'success' => false,
-                'output'  => $e->getMessage(),
+                'output' => $e->getMessage(),
             ];
         }
     }
@@ -70,14 +70,14 @@ class WPCLIService
                     'slug' => $themeData['name'],
                 ],
                 [
-                    'name'             => $themeData['title'] ?? $themeData['name'],
-                    'version'          => $themeData['version'] ?? 'Unknown',
-                    'author'           => $themeData['author'] ?? null,
-                    'description'      => $themeData['description'] ?? null,
-                    'is_active'        => ($themeData['status'] === 'active'),
-                    'status'           => $themeData['status'],
+                    'name' => $themeData['title'] ?? $themeData['name'],
+                    'version' => $themeData['version'] ?? 'Unknown',
+                    'author' => $themeData['author'] ?? null,
+                    'description' => $themeData['description'] ?? null,
+                    'is_active' => ($themeData['status'] === 'active'),
+                    'status' => $themeData['status'],
                     'update_available' => isset($themeData['update']) && $themeData['update'] !== 'none' ? $themeData['update'] : null,
-                    'last_checked'     => now(),
+                    'last_checked' => now(),
                 ]
             );
         }
@@ -106,14 +106,14 @@ class WPCLIService
                     'slug' => $pluginData['name'],
                 ],
                 [
-                    'name'             => $pluginData['title'] ?? $pluginData['name'],
-                    'version'          => $pluginData['version'] ?? 'Unknown',
-                    'author'           => $pluginData['author'] ?? null,
-                    'description'      => $pluginData['description'] ?? null,
-                    'is_active'        => ($pluginData['status'] === 'active'),
-                    'status'           => $pluginData['status'],
+                    'name' => $pluginData['title'] ?? $pluginData['name'],
+                    'version' => $pluginData['version'] ?? 'Unknown',
+                    'author' => $pluginData['author'] ?? null,
+                    'description' => $pluginData['description'] ?? null,
+                    'is_active' => ($pluginData['status'] === 'active'),
+                    'status' => $pluginData['status'],
                     'update_available' => isset($pluginData['update']) && $pluginData['update'] !== 'none' ? $pluginData['update'] : null,
-                    'last_checked'     => now(),
+                    'last_checked' => now(),
                 ]
             );
         }
@@ -130,8 +130,8 @@ class WPCLIService
 
         if (! $result['success']) {
             return [
-                'success'         => true,
-                'has_update'      => false,
+                'success' => true,
+                'has_update' => false,
                 'current_version' => $installation->version,
             ];
         }
@@ -139,8 +139,8 @@ class WPCLIService
         $updates = json_decode($result['output'], true);
         if (empty($updates) || ! is_array($updates)) {
             return [
-                'success'         => true,
-                'has_update'      => false,
+                'success' => true,
+                'has_update' => false,
                 'current_version' => $installation->version,
             ];
         }
@@ -148,10 +148,10 @@ class WPCLIService
         $latestVersion = $updates[0]['version'] ?? null;
 
         return [
-            'success'         => true,
-            'has_update'      => ! empty($latestVersion),
+            'success' => true,
+            'has_update' => ! empty($latestVersion),
             'current_version' => $installation->version,
-            'new_version'     => $latestVersion,
+            'new_version' => $latestVersion,
         ];
     }
 
@@ -233,7 +233,7 @@ class WPCLIService
         } else {
             Log::warning('Could not extract WP version from WP-CLI output', [
                 'installation_id' => $installation->id,
-                'output'          => $result['output'] ?? '',
+                'output' => $result['output'] ?? '',
             ]);
         }
     }

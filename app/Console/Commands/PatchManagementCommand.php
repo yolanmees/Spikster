@@ -28,6 +28,7 @@ class PatchManagementCommand extends Command
 
         if ($servers->isEmpty()) {
             $this->warn('No active servers found.');
+
             return 0;
         }
 
@@ -44,18 +45,18 @@ class PatchManagementCommand extends Command
                         'package' => 'unattended-upgrades',
                     ]);
 
-                    $this->line("  → Security updates applied");
+                    $this->line('  → Security updates applied');
 
                     if ($reboot) {
                         $daemon->send($server, 'server.exec', [
                             'command' => 'if [ -f /var/run/reboot-required ]; then reboot; fi',
                         ]);
-                        $this->line("  → Reboot requested");
+                        $this->line('  → Reboot requested');
                     }
                 }
 
                 $results[$server->name] = ['status' => 'checked', 'packages' => $result['output'] ?? 'unknown'];
-                $this->line("  ✓ Done");
+                $this->line('  ✓ Done');
             } catch (\Throwable $e) {
                 $results[$server->name] = ['status' => 'failed', 'error' => $e->getMessage()];
                 $this->error("  ✗ {$e->getMessage()}");

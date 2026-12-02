@@ -9,12 +9,16 @@ use Livewire\Component;
 class Tools extends Component
 {
     public Site $site;
+
     public array $detection = [];
+
     public bool $detected = false;
 
     // Artisan
     public string $artisanCommand = '';
+
     public string $artisanOutput = '';
+
     public array $quickCommands = [
         'cache:clear',
         'config:clear',
@@ -29,14 +33,17 @@ class Tools extends Component
 
     // .env
     public string $envContent = '';
+
     public bool $editingEnv = false;
 
     // Log
     public string $logContent = '';
+
     public int $logLines = 50;
 
     // Maintenance
     public bool $maintenanceMode = false;
+
     public string $maintenanceSecret = '';
 
     // Queue
@@ -55,7 +62,9 @@ class Tools extends Component
 
     public function runArtisan(SiteToolsService $tools)
     {
-        if (empty($this->artisanCommand)) return;
+        if (empty($this->artisanCommand)) {
+            return;
+        }
 
         $this->artisanOutput = '';
         $result = $tools->artisan($this->site, $this->artisanCommand);
@@ -95,7 +104,7 @@ class Tools extends Component
 
     public function toggleMaintenance(SiteToolsService $tools)
     {
-        $down = !$this->maintenanceMode;
+        $down = ! $this->maintenanceMode;
         $secret = $down ? $this->maintenanceSecret : '';
         $result = $tools->maintenanceMode($this->site, $down, $secret);
         $this->maintenanceMode = $down;

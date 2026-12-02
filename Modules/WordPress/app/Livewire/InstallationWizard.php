@@ -105,8 +105,9 @@ class InstallationWizard extends Component
             ]);
 
             if (! ($result['success'] ?? false)) {
-                session()->flash('error', 'Installation failed: ' . ($result['message'] ?? 'unknown error'));
+                session()->flash('error', 'Installation failed: '.($result['message'] ?? 'unknown error'));
                 $this->isInstalling = false;
+
                 return;
             }
 

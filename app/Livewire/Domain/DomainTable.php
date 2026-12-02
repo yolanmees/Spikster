@@ -82,5 +82,4 @@ class DomainTable extends Component
             $this->sortDirection = 'asc';
         }
     }
-
 }

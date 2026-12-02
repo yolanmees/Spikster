@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Server;
+use App\Models\ServerMetric;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -84,7 +85,7 @@ class ChaosTestingService
     {
         if ($server) {
             // Inject a fake metric with high CPU
-            \App\Models\ServerMetric::create([
+            ServerMetric::create([
                 'server_id' => $server->id,
                 'cpu_percent' => 99.9,
                 'cpu_cores' => 1,
@@ -109,7 +110,7 @@ class ChaosTestingService
         return [
             'scenario' => 'high_cpu_load',
             'status' => 'simulated',
-            'message' => 'High CPU metric injected' . ($server ? " for {$server->name}" : ''),
+            'message' => 'High CPU metric injected'.($server ? " for {$server->name}" : ''),
             'expected_behavior' => 'AlertingService should detect threshold breach and send alert',
             'recovery' => 'Next normal metric collection will clear the alert',
         ];

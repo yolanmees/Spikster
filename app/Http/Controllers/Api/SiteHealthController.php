@@ -29,12 +29,12 @@ class SiteHealthController extends Controller
         $results[] = $this->checkDiskUsage($site);
 
         $passed = count(array_filter($results, fn ($r) => $r['status'] === 'pass'));
-        $failed  = count(array_filter($results, fn ($r) => $r['status'] === 'fail'));
+        $failed = count(array_filter($results, fn ($r) => $r['status'] === 'fail'));
 
         return response()->json([
             'success' => true,
             'summary' => "{$passed} passed, {$failed} failed",
-            'checks'  => $results,
+            'checks' => $results,
         ]);
     }
 
@@ -50,24 +50,24 @@ class SiteHealthController extends Controller
             $duration = round((microtime(true) - $start) * 1000);
 
             return [
-                'check'  => 'HTTP Endpoint',
+                'check' => 'HTTP Endpoint',
                 'status' => $response->successful() ? 'pass' : 'warn',
                 'detail' => "{$site->domain} responded with {$response->status()} in {$duration}ms",
             ];
         } catch (\Throwable $e) {
             try {
-                $start    = microtime(true);
+                $start = microtime(true);
                 $response = Http::timeout(10)->get("http://{$site->domain}");
                 $duration = round((microtime(true) - $start) * 1000);
 
                 return [
-                    'check'  => 'HTTP Endpoint',
+                    'check' => 'HTTP Endpoint',
                     'status' => $response->successful() ? 'warn' : 'fail',
                     'detail' => "{$site->domain} responded with {$response->status()} in {$duration}ms (no HTTPS)",
                 ];
             } catch (\Throwable $e2) {
                 return [
-                    'check'  => 'HTTP Endpoint',
+                    'check' => 'HTTP Endpoint',
                     'status' => 'fail',
                     'detail' => "Cannot reach {$site->domain}: {$e2->getMessage()}",
                 ];
@@ -81,13 +81,13 @@ class SiteHealthController extends Controller
             $status = $this->daemon->status($service);
 
             return [
-                'check'  => ucfirst($service),
+                'check' => ucfirst($service),
                 'status' => str_contains($status, 'running') || str_contains($status, 'active') ? 'pass' : 'fail',
                 'detail' => $status,
             ];
         } catch (\Throwable $e) {
             return [
-                'check'  => ucfirst($service),
+                'check' => ucfirst($service),
                 'status' => 'warn',
                 'detail' => "Cannot check {$service}: {$e->getMessage()}",
             ];
@@ -106,7 +106,7 @@ class SiteHealthController extends Controller
         try {
             $result = $this->daemon->send('site.deploy-script', [
                 'username' => $site->username,
-                'script'   => "df / | awk 'NR==2{print $5}'",
+                'script' => "df / | awk 'NR==2{print $5}'",
             ]);
 
             if (isset($result['output'])) {
@@ -114,20 +114,20 @@ class SiteHealthController extends Controller
                 $percent = (int) ($matches[1] ?? 0);
 
                 return [
-                    'check'  => 'Disk Usage',
+                    'check' => 'Disk Usage',
                     'status' => $percent > 90 ? 'fail' : ($percent > 80 ? 'warn' : 'pass'),
                     'detail' => "{$percent}% used",
                 ];
             }
 
             return [
-                'check'  => 'Disk Usage',
+                'check' => 'Disk Usage',
                 'status' => 'warn',
                 'detail' => 'Could not determine disk usage',
             ];
         } catch (\Throwable $e) {
             return [
-                'check'  => 'Disk Usage',
+                'check' => 'Disk Usage',
                 'status' => 'warn',
                 'detail' => "Cannot check disk: {$e->getMessage()}",
             ];

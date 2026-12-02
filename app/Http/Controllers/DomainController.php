@@ -14,7 +14,9 @@ use Illuminate\Http\Request;
 class DomainController extends Controller
 {
     protected $domainService;
+
     protected $dnsService;
+
     protected $daemonService;
 
     public function __construct(

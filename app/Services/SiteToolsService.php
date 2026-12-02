@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Site;
-use Illuminate\Support\Facades\Log;
 
 class SiteToolsService
 {
@@ -17,7 +16,7 @@ class SiteToolsService
     public function detect(Site $site): array
     {
         $root = $this->getRoot($site);
-        $public = $root . '/public';
+        $public = $root.'/public';
 
         $result = [
             'type' => 'unknown',
@@ -99,6 +98,7 @@ class SiteToolsService
             'username' => $site->username,
             'path' => "{$root}/.env",
         ]);
+
         return $result['content'] ?? null;
     }
 
@@ -110,7 +110,8 @@ class SiteToolsService
             'path' => "{$root}/.env",
             'content' => $content,
         ]);
-        return ($result['success'] ?? false);
+
+        return $result['success'] ?? false;
     }
 
     public function tailLog(Site $site, int $lines = 50): array
@@ -120,6 +121,7 @@ class SiteToolsService
             'username' => $site->username,
             'command' => "tail -{$lines} {$root}/storage/logs/laravel.log 2>/dev/null || echo 'No log file found'",
         ]);
+
         return [
             'content' => $result['output'] ?? 'Unable to read log',
             'path' => "{$root}/storage/logs/laravel.log",
@@ -146,6 +148,7 @@ class SiteToolsService
             'username' => $site->username,
             'command' => "cd {$root} && php artisan queue:monitor 2>&1 | head -10",
         ]);
+
         return $result['output'] ?? 'No queue information available';
     }
 
@@ -156,6 +159,7 @@ class SiteToolsService
             'username' => $site->username,
             'command' => "cd {$root} && php artisan schedule:list 2>&1",
         ]);
+
         return $result['output'] ?? 'No scheduled tasks';
     }
 
@@ -165,6 +169,7 @@ class SiteToolsService
         if (str_ends_with($root, '/public')) {
             $root = dirname($root);
         }
+
         return rtrim($root, '/');
     }
 
@@ -174,6 +179,7 @@ class SiteToolsService
             'username' => $site->username,
             'command' => "test -f {$path} && echo '1' || echo '0'",
         ]);
+
         return trim($result['output'] ?? '') === '1';
     }
 
@@ -183,6 +189,7 @@ class SiteToolsService
             'username' => $site->username,
             'command' => "cd {$root} && php artisan schedule:list 2>&1 | head -5 || true",
         ]);
+
         return ! empty(trim($result['output'] ?? ''));
     }
 }

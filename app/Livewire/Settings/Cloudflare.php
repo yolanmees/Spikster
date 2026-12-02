@@ -8,9 +8,13 @@ use Livewire\Component;
 class Cloudflare extends Component
 {
     public string $apiToken = '';
+
     public string $accountId = '';
+
     public array $zones = [];
+
     public bool $configured = false;
+
     public string $statusMessage = '';
 
     public function mount(CloudflareService $cloudflare)
@@ -26,9 +30,9 @@ class Cloudflare extends Component
         if ($this->configured) {
             try {
                 $this->zones = $cloudflare->listZones();
-                $this->statusMessage = count($this->zones) . ' zones found in Cloudflare';
+                $this->statusMessage = count($this->zones).' zones found in Cloudflare';
             } catch (\Exception $e) {
-                $this->statusMessage = 'Connection failed: ' . $e->getMessage();
+                $this->statusMessage = 'Connection failed: '.$e->getMessage();
                 $this->configured = false;
             }
         }

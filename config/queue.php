@@ -1,5 +1,9 @@
 <?php
 
+use App\Jobs\CreateSiteJob;
+use App\Jobs\DeploySite;
+use App\Jobs\FetchServerMetricsJob;
+
 return [
 
     /*
@@ -97,18 +101,18 @@ return [
     */
 
     'job_tuning' => [
-        \App\Jobs\FetchServerMetricsJob::class => [
+        FetchServerMetricsJob::class => [
             'retry_after' => 30,
             'max_attempts' => 3,
             'backoff' => [5, 15, 30],
             'unique_for' => 60,
         ],
-        \App\Jobs\DeploySite::class => [
+        DeploySite::class => [
             'retry_after' => 600,
             'max_attempts' => 1,
             'backoff' => [],
         ],
-        \App\Jobs\CreateSiteJob::class => [
+        CreateSiteJob::class => [
             'retry_after' => 300,
             'max_attempts' => 2,
             'backoff' => [30, 120],

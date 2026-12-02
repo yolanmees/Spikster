@@ -24,9 +24,11 @@ class Fail2banService
             if (! ($result['success'] ?? false)) {
                 return [];
             }
+
             return $this->parseFailbanOutput($result['output'] ?? '');
         } catch (\Throwable $e) {
-            Log::error('Fail2ban getBannedIps error: ' . $e->getMessage());
+            Log::error('Fail2ban getBannedIps error: '.$e->getMessage());
+
             return [];
         }
     }
@@ -44,12 +46,16 @@ class Fail2banService
 
             $jails = [];
             foreach ($jailNames as $name) {
-                if (empty($name)) continue;
+                if (empty($name)) {
+                    continue;
+                }
                 $jails[] = $this->getJailStatus($server, $name);
             }
+
             return $jails ?: [['name' => 'sshd', 'current_banned' => 0, 'total_banned' => 0, 'current_failed' => 0, 'total_failed' => 0]];
         } catch (\Throwable $e) {
-            Log::error('Fail2ban getJails error: ' . $e->getMessage());
+            Log::error('Fail2ban getJails error: '.$e->getMessage());
+
             return [];
         }
     }
@@ -64,16 +70,16 @@ class Fail2banService
             $output = $result['output'] ?? '';
 
             preg_match('/Currently failed:\s*(\d+)/i', $output, $cf);
-            preg_match('/Total failed:\s*(\d+)/i',     $output, $tf);
+            preg_match('/Total failed:\s*(\d+)/i', $output, $tf);
             preg_match('/Currently banned:\s*(\d+)/i', $output, $cb);
-            preg_match('/Total banned:\s*(\d+)/i',     $output, $tb);
+            preg_match('/Total banned:\s*(\d+)/i', $output, $tb);
 
             return [
-                'name'           => $jail,
-                'current_failed' => (int)($cf[1] ?? 0),
-                'total_failed'   => (int)($tf[1] ?? 0),
-                'current_banned' => (int)($cb[1] ?? 0),
-                'total_banned'   => (int)($tb[1] ?? 0),
+                'name' => $jail,
+                'current_failed' => (int) ($cf[1] ?? 0),
+                'total_failed' => (int) ($tf[1] ?? 0),
+                'current_banned' => (int) ($cb[1] ?? 0),
+                'total_banned' => (int) ($tb[1] ?? 0),
             ];
         } catch (\Throwable) {
             return ['name' => $jail, 'current_banned' => 0, 'total_banned' => 0, 'current_failed' => 0, 'total_failed' => 0];
@@ -90,9 +96,10 @@ class Fail2banService
         }
         try {
             $result = $this->daemon->send('fail2ban.ban', ['ip' => $ip, 'jail' => $jail]);
+
             return $result['success'] ?? false;
         } catch (\Throwable $e) {
-            Log::error('Fail2ban banIp error: ' . $e->getMessage());
+            Log::error('Fail2ban banIp error: '.$e->getMessage());
             throw $e;
         }
     }
@@ -107,9 +114,10 @@ class Fail2banService
         }
         try {
             $result = $this->daemon->send('fail2ban.unban', ['ip' => $ip, 'jail' => $jail ?? '']);
+
             return $result['success'] ?? false;
         } catch (\Throwable $e) {
-            Log::error('Fail2ban unbanIp error: ' . $e->getMessage());
+            Log::error('Fail2ban unbanIp error: '.$e->getMessage());
             throw $e;
         }
     }
@@ -121,7 +129,7 @@ class Fail2banService
     {
         return array_values(array_filter(
             $this->getBannedIps($server),
-            fn($b) => ($b[0] ?? '') === $ip
+            fn ($b) => ($b[0] ?? '') === $ip
         ));
     }
 
@@ -135,9 +143,10 @@ class Fail2banService
         }
         try {
             $result = $this->daemon->send('fail2ban.whitelist', ['ip' => $ip]);
+
             return $result['success'] ?? false;
         } catch (\Throwable $e) {
-            Log::error('Fail2ban whitelistIp error: ' . $e->getMessage());
+            Log::error('Fail2ban whitelistIp error: '.$e->getMessage());
             throw $e;
         }
     }
@@ -157,9 +166,10 @@ class Fail2banService
     {
         try {
             $status = $this->daemon->status('fail2ban');
+
             return [
-                'active'  => str_contains($status, 'active') || str_contains($status, 'running'),
-                'status'  => $status,
+                'active' => str_contains($status, 'active') || str_contains($status, 'running'),
+                'status' => $status,
             ];
         } catch (\Throwable) {
             return ['active' => false, 'status' => 'unknown'];
@@ -172,18 +182,19 @@ class Fail2banService
     public function getStatistics(Server $server): array
     {
         try {
-            $jails       = $this->getJails($server);
+            $jails = $this->getJails($server);
             $totalBanned = 0;
-            $totalBans   = 0;
+            $totalBans = 0;
             foreach ($jails as $jail) {
                 $totalBanned += $jail['current_banned'] ?? 0;
-                $totalBans   += $jail['total_banned']   ?? 0;
+                $totalBans += $jail['total_banned'] ?? 0;
             }
+
             return [
-                'total_jails'      => count($jails),
-                'jails_active'     => count($jails),
+                'total_jails' => count($jails),
+                'jails_active' => count($jails),
                 'total_banned_ips' => $totalBanned,
-                'total_bans'       => $totalBans,
+                'total_bans' => $totalBans,
             ];
         } catch (\Throwable) {
             return ['total_jails' => 0, 'jails_active' => 0, 'total_banned_ips' => 0, 'total_bans' => 0];
@@ -198,9 +209,10 @@ class Fail2banService
         try {
             $result = $this->daemon->send('site.deploy-script', [
                 'username' => 'root',
-                'script'   => "tail -{$lines} /var/log/fail2ban.log 2>/dev/null || echo 'Log not found'",
+                'script' => "tail -{$lines} /var/log/fail2ban.log 2>/dev/null || echo 'Log not found'",
             ]);
             $output = $result['output'] ?? '';
+
             return array_filter(explode("\n", trim($output)));
         } catch (\Throwable) {
             return [];
@@ -214,6 +226,7 @@ class Fail2banService
     {
         try {
             $result = $this->daemon->send('restart', ['service' => 'fail2ban']);
+
             return $result['success'] ?? false;
         } catch (\Throwable) {
             return false;
@@ -239,7 +252,7 @@ class Fail2banService
         if (str_starts_with($output, '[')) {
             preg_match_all("/'([^']+)':\s*\[([^\]]*)\]/", $output, $jailMatches, PREG_SET_ORDER);
             foreach ($jailMatches as $match) {
-                $jail     = $match[1];
+                $jail = $match[1];
                 $ipString = $match[2];
                 preg_match_all("/'([^']+)'/", $ipString, $ipMatches);
                 foreach ($ipMatches[1] as $ip) {
@@ -248,6 +261,7 @@ class Fail2banService
                     }
                 }
             }
+
             return $ips;
         }
 
