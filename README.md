@@ -122,6 +122,12 @@ composer install
 php artisan test
 ```
 
+The daemon error page flow has an end to end test with a real nginx binary. It runs in a container, so no local nginx is needed:
+
+```bash
+tests/e2e/nginx-error-pages/run.sh
+```
+
 ---
 
 ## Contributing
