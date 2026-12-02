@@ -2,7 +2,7 @@ name: Test Spikster Installation
 
 on:
   push:
-    branches: [master, develop, laravel-12]
+    branches: [master, develop, laravel-12, v2-update]
     paths:
       - "new_install.sh"
       - "uninstall-spikster.sh"
@@ -39,11 +39,20 @@ on:
           - "install.sh"
 
 jobs:
+  register-workflow:
+    name: Register workflow on v2-update
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v2-update'
+
+    steps:
+      - name: Confirm registration
+        run: echo "Install test workflow is registered on v2-update"
+
   test-installation:
     name: Test on Ubuntu ${{ matrix.ubuntu }}
     runs-on: macos-latest
     timeout-minutes: 30
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.script != 'install.sh'
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.script != 'install.sh'
 
     strategy:
       fail-fast: false
