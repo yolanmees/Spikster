@@ -316,7 +316,7 @@ class RemoteDaemonService
     }
 
     /**
-     * @return array{private_key: string, public_key: string}|array{}
+     * @return array{PrivateKey: string, PublicKey: string}|array{}
      */
     public function setupDKIM(Server $server, string $domain, string $selector): array
     {

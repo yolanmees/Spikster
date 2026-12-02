@@ -35,8 +35,8 @@ class SetupDKIMSSH implements ShouldQueue
             }
 
             $this->dkimKey->update([
-                'private_key' => $keys['PrivateKey'] ?? $keys['private_key'] ?? '',
-                'public_key' => $keys['PublicKey'] ?? $keys['public_key'] ?? '',
+                'private_key' => $keys['PrivateKey'],
+                'public_key' => $keys['PublicKey'],
                 'active' => true,
             ]);
 
