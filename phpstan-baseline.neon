@@ -253,24 +253,6 @@ parameters:
 			path: app/Livewire/Settings/UserManagement.php
 
 		-
-			message: '#^Match arm comparison between ''deleted'' and ''deleted'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/Backup.php
-
-		-
-			message: '#^Match arm comparison between ''files'' and ''files'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/Backup.php
-
-		-
-			message: '#^Method App\\Models\\Backup\:\:getDuration\(\) should return int\|null but returns float\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Backup.php
-
-		-
 			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<0, 9999\> given\.$#'
 			identifier: argument.type
 			count: 1
