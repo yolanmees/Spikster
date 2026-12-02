@@ -44,34 +44,53 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq software-properties-common curl gnupg ca-certificates lsb-release >/dev/null 2>&1
 
-# Detect best available PHP version (prefer 8.4, fall back to 8.3, then sury for 8.5)
+# BEGIN PHP VERSION DETECTION
+# Pure decision logic, no external commands. Tests source this block.
+# choose_php_version <codename> <native versions...>
+# Prints "<source> <version>" or returns 1 when no supported version exists.
+choose_php_version() {
+    local codename="$1" native
+    shift
+    native=" $* "
+
+    # Native 8.4 is the best match for the panel baseline.
+    if [[ "$native" == *" 8.4 "* ]]; then
+        echo "native 8.4"
+        return 0
+    fi
+
+    # Ubuntu 22.04 and 24.04 ship 8.3 in native repos. Use sury for 8.4
+    # instead of installing an older PHP for the panel.
+    case "$codename" in
+        jammy|noble|resolute)
+            echo "sury 8.4"
+            return 0
+            ;;
+    esac
+
+    # Other distros keep the old fallback.
+    if [[ "$native" == *" 8.3 "* ]]; then
+        echo "native 8.3"
+        return 0
+    fi
+    return 1
+}
+# END PHP VERSION DETECTION
+
 DISTRO_CODENAME=$(lsb_release -sc)
-PHP_PKG_VER=""
-# Try native repos first (Ubuntu 25.10+ has 8.4)
+NATIVE_PHP_VERSIONS=""
 for VER in 8.4 8.3; do
-    if apt-cache show php${VER}-fpm >/dev/null 2>&1; then
-        PHP_PKG_VER=$VER
-        info "Using PHP ${PHP_PKG_VER} from native repos"
-        break
-    fi
+    apt-cache show php${VER}-fpm >/dev/null 2>&1 && NATIVE_PHP_VERSIONS="${NATIVE_PHP_VERSIONS} ${VER}"
 done
-# If not found natively, try sury.org (22.04 jammy → 8.5)
-if [ -z "$PHP_PKG_VER" ]; then
-    SURY_CODENAMES="jammy noble resolute"
-    if echo "$SURY_CODENAMES" | grep -qw "$DISTRO_CODENAME"; then
-        curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --yes --dearmor -o /usr/share/keyrings/sury-php.gpg 2>/dev/null
-        echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${DISTRO_CODENAME} main" > /etc/apt/sources.list.d/sury-php.list
-        apt-get update -qq
-        for VER in 8.5 8.4 8.3; do
-            if apt-cache show php${VER}-fpm >/dev/null 2>&1; then
-                PHP_PKG_VER=$VER
-                info "Using PHP ${PHP_PKG_VER} from sury.org"
-                break
-            fi
-        done
-    fi
+PHP_CHOICE=$(choose_php_version "$DISTRO_CODENAME" $NATIVE_PHP_VERSIONS) || err "Could not find PHP 8.4 for ${DISTRO_CODENAME}"
+read -r PHP_SOURCE PHP_PKG_VER <<< "$PHP_CHOICE"
+if [ "$PHP_SOURCE" = "sury" ]; then
+    curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --yes --dearmor -o /usr/share/keyrings/sury-php.gpg 2>/dev/null
+    echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${DISTRO_CODENAME} main" > /etc/apt/sources.list.d/sury-php.list
+    apt-get update -qq
+    apt-cache show php${PHP_PKG_VER}-fpm >/dev/null 2>&1 || err "PHP 8.4 is not available from sury for ${DISTRO_CODENAME}"
 fi
-[ -z "$PHP_PKG_VER" ] && err "Could not find PHP 8.3+ in any repo for ${DISTRO_CODENAME}"
+info "Using PHP ${PHP_PKG_VER} from ${PHP_SOURCE} repos"
 PHP_SOCK_VER=$PHP_PKG_VER
 
 apt-get install -y -qq nginx mysql-server redis-server git curl wget unzip openssl expect >/dev/null 2>&1
@@ -182,17 +201,17 @@ log "Database migrated and seeded"
 # 7. Nginx
 # ─────────────────────────────────────────────────────────────────────────────
 info "Configuring Nginx..."
-cat > /etc/nginx/sites-enabled/spikster-panel << 'NGINX'
+cat > /etc/nginx/sites-enabled/spikster-panel << NGINX
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
     server_name _;
     root /var/www/spikster/public;
     index index.php index.html;
-    location / { try_files $uri /index.php?$query_string; }
+    location / { try_files \$uri /index.php?\$query_string; }
     location ~ \.php$ {
         fastcgi_pass unix:/var/run/php/php${PHP_SOCK_VER}-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_FILENAME \$realpath_root\$fastcgi_script_name;
         include fastcgi_params;
     }
     location ~ /\.(?!well-known).* { deny all; }
@@ -207,6 +226,18 @@ log "Nginx configured"
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. Spikster daemon
 # ─────────────────────────────────────────────────────────────────────────────
+info "Building Spikster daemon..."
+if ! command -v go >/dev/null 2>&1; then
+    info "Installing Go toolchain..."
+    GO_ARCH=$(dpkg --print-architecture)
+    curl -fsSL "https://go.dev/dl/go1.22.10.linux-${GO_ARCH}.tar.gz" -o /tmp/go.tar.gz || err "Could not download the Go toolchain"
+    rm -rf /usr/local/go
+    tar -C /usr/local -xzf /tmp/go.tar.gz || err "Could not unpack the Go toolchain"
+    ln -sf /usr/local/go/bin/go /usr/local/bin/go
+fi
+( cd ${APP_DIR}/daemon && go build -o spikster-daemon ./cmd ) || err "Could not build the Spikster daemon"
+log "Daemon binary built"
+
 info "Installing Spikster daemon..."
 cp ${APP_DIR}/daemon/spikster-daemon /usr/local/bin/spikster
 chmod +x /usr/local/bin/spikster
@@ -225,23 +256,10 @@ cp ${APP_DIR}/daemon/systemd/spikster-daemon.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable spikster-daemon 2>/dev/null
 systemctl start spikster-daemon 2>/dev/null
-log "Spikster daemon running"
+log "Spikster daemon running (metrics on port 9273)"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 9. Spikster monitoring agent
-# ─────────────────────────────────────────────────────────────────────────────
-info "Installing monitoring agent..."
-cp ${APP_DIR}/spikster-agent/spikster-agent /usr/local/bin/spikster-agent
-chmod +x /usr/local/bin/spikster-agent
-id -u spikster &>/dev/null || useradd -r -s /bin/false spikster
-cp ${APP_DIR}/spikster-agent/spikster-agent.service /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable spikster-agent 2>/dev/null
-systemctl start spikster-agent 2>/dev/null
-log "Monitoring agent running (port 9273)"
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 10. Queue worker
+# 9. Queue worker
 # ─────────────────────────────────────────────────────────────────────────────
 info "Setting up queue worker..."
 cat > /etc/systemd/system/spikster-queue.service << 'QEOF'
@@ -270,7 +288,7 @@ echo "www-data ALL=(root) NOPASSWD: /usr/bin/fail2ban-client status*" > /etc/sud
 chmod 440 /etc/sudoers.d/spikster-fail2ban
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 11. Reverb WebSocket server
+# 10. Reverb WebSocket server
 # ─────────────────────────────────────────────────────────────────────────────
 info "Setting up Reverb WebSocket..."
 cat > /etc/systemd/system/spikster-reverb.service << 'REOF'
@@ -303,7 +321,7 @@ chmod 644 /etc/cron.d/spikster
 log "Metrics collection scheduled (every minute)"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 11. Cache & permissions
+# 12. Cache & permissions
 # ─────────────────────────────────────────────────────────────────────────────
 php artisan config:cache 2>/dev/null
 php artisan route:cache 2>/dev/null
@@ -311,7 +329,7 @@ chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 10. Generate setup URL
+# 13. Generate setup URL
 # ─────────────────────────────────────────────────────────────────────────────
 SETUP_TOKEN=$(php artisan spikster:setup-token 2>/dev/null | grep -o 'http.*' | head -1)
 [ -z "$SETUP_TOKEN" ] && SETUP_TOKEN="http://${IP}/setup/$(php artisan tinker --execute='echo App\Http\Controllers\SetupController::generateToken();' 2>/dev/null)"
