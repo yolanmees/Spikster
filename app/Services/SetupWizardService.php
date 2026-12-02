@@ -73,6 +73,7 @@ class SetupWizardService
     protected function createInitialServer(SetupToken $token, array $data): array
     {
         $server = Server::create([
+            'user_id' => $this->getAdminOwnerId(),
             'server_id' => 'srv_'.Str::random(16),
             'name' => $data['name'] ?? 'Main Server',
             'ip' => $data['ip'],
@@ -84,6 +85,20 @@ class SetupWizardService
         ]);
 
         return ['step' => 'server', 'completed' => true, 'server_id' => $server->server_id];
+    }
+
+    /**
+     * Find the admin who ran the setup steps.
+     */
+    protected function getAdminOwnerId(): ?int
+    {
+        $admin = User::role('Super Admin')->first() ?? User::query()->first();
+
+        if (! $admin) {
+            return null;
+        }
+
+        return $admin->id;
     }
 
     protected function enablePanelSsl(SetupToken $token, array $data): array
