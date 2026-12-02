@@ -37,8 +37,27 @@ on:
         options:
           - "new_install.sh"
           - "install.sh"
+      probe:
+        description: "Probe Linux runner capabilities"
+        required: false
+        default: "false"
 
 jobs:
+  probe-runner:
+    name: Probe Linux runner
+    runs-on: ubuntu-latest
+    if: github.event.inputs.probe == 'true'
+
+    steps:
+      - name: Check virtualization tools
+        run: |
+          echo "lxd: $(command -v lxd || true)"
+          echo "lxc: $(command -v lxc || true)"
+          echo "docker: $(command -v docker || true)"
+          echo "kvm: $(test -e /dev/kvm && echo yes || echo no)"
+          lxd version 2>/dev/null || true
+          lxc version 2>/dev/null || true
+
   register-workflow:
     name: Register workflow on v2-update
     runs-on: ubuntu-latest
@@ -52,7 +71,7 @@ jobs:
     name: Test on Ubuntu ${{ matrix.ubuntu }}
     runs-on: macos-latest
     timeout-minutes: 30
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.script != 'install.sh'
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.script != 'install.sh' && github.event.inputs.probe != 'true'
 
     strategy:
       fail-fast: false
@@ -219,7 +238,7 @@ jobs:
     name: Test install.sh on Ubuntu ${{ github.event.inputs.ubuntu_version }}
     runs-on: macos-latest
     timeout-minutes: 40
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.script == 'install.sh'
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.script == 'install.sh' && github.event.inputs.probe != 'true'
 
     steps:
       - name: Checkout code
