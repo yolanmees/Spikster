@@ -68,14 +68,12 @@ class CreateEmailForwarder extends Component
         $this->validate();
 
         try {
-            // For catch-all, source should be "*"
-            $source = $this->is_catch_all ? '*' : $this->source;
+            // The service stores catch all forwarders as @domain.
+            $source = $this->is_catch_all ? '@'.$this->site->domain : $this->source;
 
-            $emailService->createForwarder([
-                'site_id' => $this->site->id,
+            $emailService->createForwarder($this->site, [
                 'source' => $source,
                 'destination' => $this->destination,
-                'is_catch_all' => $this->is_catch_all,
                 'keep_copy' => $this->keep_copy,
             ]);
 

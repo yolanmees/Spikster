@@ -50,7 +50,7 @@ class EmailQuotaManager extends Component
             abort(404, 'Email account not found');
         }
 
-        $this->quotaUsage = $emailService->getQuotaUsage($this->accountId);
+        $this->quotaUsage = $emailService->getQuotaUsage($this->account);
         $this->newQuota = $this->account->quota_mb;
     }
 
@@ -87,7 +87,7 @@ class EmailQuotaManager extends Component
         $this->validate();
 
         try {
-            $emailService->updateEmailAccount($this->accountId, [
+            $emailService->updateEmailAccount($this->account, [
                 'quota_mb' => $this->newQuota,
             ]);
 

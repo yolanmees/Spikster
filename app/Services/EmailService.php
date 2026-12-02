@@ -122,6 +122,14 @@ class EmailService
     }
 
     /**
+     * Find an email account by its id.
+     */
+    public function getEmailAccount(int|string $accountId): ?EmailAccount
+    {
+        return EmailAccount::find($accountId);
+    }
+
+    /**
      * Delete email account.
      */
     public function deleteEmailAccount(EmailAccount $account): bool
@@ -150,7 +158,7 @@ class EmailService
             throw new ValidationException($validator);
         }
 
-        // Validate source domain
+        // A source starting with @ is a catch all for that domain.
         if (! str_starts_with($data['source'], '@')) {
             // Not a catch-all, validate full email
             if (! $this->validateEmailDomain($data['source'], $site)) {
@@ -347,16 +355,36 @@ class EmailService
     public function getQuotaUsage(EmailAccount $account): array
     {
         $usage = $account->quotaUsage;
+        $usedMb = $usage->used_mb ?? 0;
+        $availableMb = max($account->quota_mb - $usedMb, 0);
 
         return [
             'quota_mb' => $account->quota_mb,
-            'used_mb' => $usage->used_mb ?? 0,
+            'used_mb' => $usedMb,
             'percentage' => $account->getQuotaPercentage(),
             'messages_count' => $usage->messages_count ?? 0,
             'quota_warning' => $usage?->isWarning() ?? false,
             'quota_critical' => $usage?->isCritical() ?? false,
             'is_exceeded' => $account->isQuotaExceeded(),
+            'available_mb' => $availableMb,
+            'used_formatted' => $this->formatQuotaMb($usedMb),
+            'quota_formatted' => $this->formatQuotaMb($account->quota_mb),
+            'available_formatted' => $this->formatQuotaMb($availableMb),
+            'is_warning' => $usage?->isWarning() ?? false,
+            'is_critical' => $usage?->isCritical() ?? false,
         ];
+    }
+
+    /**
+     * Format a quota in megabytes for display.
+     */
+    private function formatQuotaMb(int $mb): string
+    {
+        if ($mb >= 1024) {
+            return number_format($mb / 1024, 2).' GB';
+        }
+
+        return number_format($mb).' MB';
     }
 
     /**
