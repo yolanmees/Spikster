@@ -301,18 +301,6 @@ parameters:
 			path: app/Models/EmailQuotaUsage.php
 
 		-
-			message: '#^Match arm comparison between ''auto'' and ''auto'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/ModuleWidget.php
-
-		-
-			message: '#^Match arm comparison between ''full'' and ''full'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Models/ModuleWidget.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 1

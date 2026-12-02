@@ -6,6 +6,13 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * The enum columns are read as plain strings so the class helpers keep
+ * their fallback for values that are not in the current enum.
+ *
+ * @property string $width
+ * @property string $height
+ */
 class ModuleWidget extends Model
 {
     use HasUuids;
