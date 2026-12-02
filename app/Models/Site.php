@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $nginx
  * @property string|null $deploy
  * @property bool $panel
+ * @property bool $https_redirect
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Server|null $server
@@ -63,6 +64,7 @@ class Site extends Model
         'nginx',
         'deploy',
         'panel',
+        'https_redirect',
     ];
 
     /**
@@ -85,6 +87,7 @@ class Site extends Model
      */
     protected $casts = [
         'panel' => 'boolean',
+        'https_redirect' => 'boolean',
         'server_id' => 'integer',
         'password' => 'encrypted',
         'database' => 'encrypted',

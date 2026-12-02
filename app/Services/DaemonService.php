@@ -264,6 +264,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setHttpsRedirect(string $username, bool $enabled): bool
+    {
+        return $this->send('site.https-redirect', [
+            'username' => $username,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     public function updateSiteDomain(string $username, string $oldDomain, string $newDomain): bool
     {
         return $this->send('site.update-domain', compact('username', 'oldDomain', 'newDomain'))['success'] ?? false;
