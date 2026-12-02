@@ -367,12 +367,6 @@ parameters:
 			path: app/Jobs/FetchServerMetricsJob.php
 
 		-
-			message: '#^Parameter \#1 \$server of method App\\Services\\RemoteDaemonService\:\:send\(\) expects App\\Models\\Server, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/Ftp/TestFtpConnectionSSH.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: string$#'
 			identifier: match.unhandled
 			count: 1
