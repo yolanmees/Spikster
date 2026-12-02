@@ -131,10 +131,13 @@ http_get /__spikster_error/404.html /tmp/http-internal
 check 'internal error URI is not public' status_is /tmp/http-internal 404
 
 printf '%s\n' '--- update error pages ---'
-check 'socket updates pages' send_pages '{"404":"<h1>E2E second</h1>","503":"<h1>E2E down</h1>"}'
+check 'socket updates pages' send_pages '{"404":"<h1>E2E second</h1>","403":"<h1>E2E denied</h1>","502":"<h1>E2E bad gateway</h1>","503":"<h1>E2E down</h1>","504":"<h1>E2E timeout</h1>"}'
 check 'nginx accepts the updated config' nginx -t
 check 'updated page is served' wait_for_body /nope 'E2E second' /tmp/http-second
 check '503 page is written' grep -Fq 'E2E down' /home/webuser/.spikster/errors/503.html
+check '403 page is written' grep -Fq 'E2E denied' /home/webuser/.spikster/errors/403.html
+check '502 page is written' grep -Fq 'E2E bad gateway' /home/webuser/.spikster/errors/502.html
+check '504 page is written' grep -Fq 'E2E timeout' /home/webuser/.spikster/errors/504.html
 
 printf '%s\n' '--- failed nginx test rolls back ---'
 cp "$VHOST" /tmp/config.good
@@ -146,7 +149,7 @@ cp /tmp/config.good "$VHOST"
 nginx -s reload
 
 printf '%s\n' '--- input validation ---'
-expect_socket_failure 'unknown status is rejected' '{"403":"not allowed"}' 'invalid error page status'
+expect_socket_failure 'unknown status is rejected' '{"418":"not allowed"}' 'invalid error page status'
 check 'rejected input leaves the vhost alone' cmp -s /tmp/config.good "$VHOST"
 
 printf '%s\n' '--- remove error pages ---'

@@ -9,6 +9,12 @@
 
     <div class="space-y-3">
         <label class="block">
+            <span class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">403 Forbidden</span>
+            <textarea wire:model="page403" rows="3" maxlength="65536"
+                class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                placeholder="<!DOCTYPE html><html><body><h1>Access denied</h1></body></html>"></textarea>
+        </label>
+        <label class="block">
             <span class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">404 Not Found</span>
             <textarea wire:model="page404" rows="3" maxlength="65536"
                 class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
@@ -21,10 +27,22 @@
                 placeholder="<!DOCTYPE html><html><body><h1>Something went wrong</h1></body></html>"></textarea>
         </label>
         <label class="block">
+            <span class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">502 Bad Gateway</span>
+            <textarea wire:model="page502" rows="3" maxlength="65536"
+                class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                placeholder="<!DOCTYPE html><html><body><h1>Bad gateway</h1></body></html>"></textarea>
+        </label>
+        <label class="block">
             <span class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">503 Service Unavailable</span>
             <textarea wire:model="page503" rows="3" maxlength="65536"
                 class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                 placeholder="<!DOCTYPE html><html><body><h1>We will be back soon</h1></body></html>"></textarea>
+        </label>
+        <label class="block">
+            <span class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">504 Gateway Timeout</span>
+            <textarea wire:model="page504" rows="3" maxlength="65536"
+                class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                placeholder="<!DOCTYPE html><html><body><h1>Gateway timeout</h1></body></html>"></textarea>
         </label>
     </div>
 
