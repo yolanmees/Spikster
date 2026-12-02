@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $used_mb
+ * @property-read EmailAccount $emailAccount
+ */
 class EmailQuotaUsage extends Model
 {
     use HasFactory;
@@ -60,11 +64,13 @@ class EmailQuotaUsage extends Model
      */
     public function getPercentageAttribute(): float
     {
-        if ($this->emailAccount->quota_mb === 0) {
+        $quota = $this->emailAccount->quota_mb;
+
+        if ($quota === 0) {
             return 0; // Unlimited
         }
 
-        return round(($this->used_mb / $this->emailAccount->quota_mb) * 100, 2);
+        return round(($this->used_mb / $quota) * 100, 2);
     }
 
     /**

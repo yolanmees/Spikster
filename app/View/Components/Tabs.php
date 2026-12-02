@@ -21,6 +21,9 @@ class Tabs extends Component
      */
     public function render(): View|Closure|string
     {
-        return view('components.tabs');
+        /** @var view-string $name */
+        $name = 'components.tabs';
+
+        return view($name);
     }
 }

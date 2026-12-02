@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Email;
 
+use App\Models\Server;
 use App\Models\Site;
 use App\Services\RemoteDaemonService;
 use Illuminate\Bus\Queueable;
@@ -28,7 +29,7 @@ class InstallRoundcubeSSH implements ShouldQueue
     {
         $server = $this->site->server;
 
-        if (! $server) {
+        if (! $server instanceof Server) {
             throw new \RuntimeException('Server not found for site');
         }
 

@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $type
+ * @property array<string, mixed>|null $config
+ * @property string|null $last_test_status
+ */
 class BackupStorageLocation extends Model
 {
     use HasFactory, HasUuids;
