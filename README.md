@@ -26,7 +26,7 @@ It handles everything a PHP developer needs: sites, databases, SSL, queues, DNS,
 ## Features
 
 - **One-command install** — full LEMP stack up and running in minutes
-- **Multi-PHP support** — run PHP 8.1, 8.2, 8.3, 8.4 side by side
+- **Multi-PHP support** — run sites on PHP 8.1, 8.2, 8.3 or 8.4 side by side (panel baseline: PHP 8.4)
 - **Site management** — create, configure and deploy PHP/Laravel/WordPress sites
 - **Free SSL** — automatic Let's Encrypt certificates for all your domains
 - **Database management** — MySQL databases and users via UI
@@ -47,6 +47,7 @@ It handles everything a PHP developer needs: sites, databases, SSL, queues, DNS,
 > [!IMPORTANT]
 > Requires a fresh **Ubuntu 22.04, 24.04 or 25.10** VPS with at least 1 vCPU, 1GB RAM and 10GB disk.
 > Make sure ports **22, 80 and 443** are open.
+> The panel itself runs on **PHP 8.4** (baseline). Sites can use PHP 8.1 to 8.4 side by side.
 
 SSH into your server as root and run:
 
@@ -70,7 +71,8 @@ Open the **Setup URL** to create your admin account. Your server is already conn
 | Component | Version |
 |-----------|---------|
 | nginx | 1.18+ |
-| PHP-FPM | 8.1, 8.2, 8.3, 8.4 |
+| Panel PHP | 8.4 (baseline) |
+| PHP-FPM for sites | 8.1, 8.2, 8.3, 8.4 |
 | MySQL | 8.x / 9.x |
 | Redis | 7+ |
 | Composer | 2 |
@@ -108,6 +110,17 @@ Most control panels are either expensive (Forge, RunCloud, Ploi charge monthly),
 - [ ] App marketplace (WordPress, n8n, etc.)
 - [ ] Backup to S3 / Cloudflare R2
 - [ ] Mobile-friendly UI
+
+---
+
+## Development
+
+The panel needs **PHP 8.4 or newer**. `composer.lock` contains packages that require PHP 8.4.1, so older runtimes cannot install the dependencies. CI runs the suite on PHP 8.4. Sites themselves may use older PHP versions.
+
+```bash
+composer install
+php artisan test
+```
 
 ---
 

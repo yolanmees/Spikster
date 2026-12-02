@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\Ftp\TestFtpConnectionSSH;
 use App\Models\FtpUser;
 use App\Models\Site;
 use Illuminate\Support\Collection;

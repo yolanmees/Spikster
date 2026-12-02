@@ -1,0 +1,1495 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/DiagnoseModuleMenu.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$menu_location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DiagnoseModuleMenu.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DiagnoseModuleMenu.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DiagnoseModuleMenu.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:byLocation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/DiagnoseModuleMenu.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Console/Commands/SecurityAuditCommand.php
+
+		-
+			message: '#^Relation ''twoFactorSettings'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/SecurityAuditCommand.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Console/Commands/SelfCheckCommand.php
+
+		-
+			message: '#^Property App\\Models\\Server\:\:\$build \(int\|null\) does not accept string\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Console/Commands/ServerSetupCheck.php
+
+		-
+			message: '#^Parameter \#1 \$bytes of method App\\Console\\Commands\\SupportBundleCommand\:\:formatBytes\(\) expects int, float\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/SupportBundleCommand.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Exceptions\\Handler\:\:\$dontFlash is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Exceptions\\Handler\:\:\$dontFlash\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Exceptions\\Handler\:\:\$dontReport is not covariant with PHPDoc type array\<int, class\-string\<Throwable\>\> of overridden property Illuminate\\Foundation\\Exceptions\\Handler\:\:\$dontReport\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$headers\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/Api/FileManagerController.php
+
+		-
+			message: '#^Call to function compact\(\) contains possibly undefined variable \$pathContents\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/Api/FileManagerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\FileManagerController\:\:create\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Controllers/Api/FileManagerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\FileManagerController\:\:update\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Controllers/Api/FileManagerController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ModuleController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Module\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/ModuleController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SiteHealthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$error_message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$event\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$response_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/BackupController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ConfController.php
+
+		-
+			message: '#^Parameter \#3 \$pad_string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ConfController.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Database model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/DatabaseController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$aliases\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$antivirus\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quota_mb\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$spam_filter\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\EmailService\:\:getQuotaUsage\(\) expects App\\Models\\EmailAccount, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/EmailController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:create\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Controllers/FileManagerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\FileManagerController\:\:update\(\) should return Illuminate\\Http\\Response but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Controllers/FileManagerController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_script\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/NodejsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/NodejsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Server/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$database_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Userdatabase\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: '#^Relation ''database'' is not found in App\\Models\\Wordpress model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Site/WordPressController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_script\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SiteController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Site\:\:\$node_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SiteController.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Kernel\:\:\$middleware is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Kernel\:\:\$middleware\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Kernel\:\:\$middlewareGroups is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Http\\Kernel\:\:\$middlewareGroups\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Kernel\:\:\$routeMiddleware is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Foundation\\Http\\Kernel\:\:\$routeMiddleware\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\Authenticate\:\:redirectTo\(\) should return string\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Middleware/Authenticate.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\EncryptCookies\:\:\$except is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Cookie\\Middleware\\EncryptCookies\:\:\$except\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/EncryptCookies.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Middleware/EnsureApiUserAuthenticated.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\PreventRequestsDuringMaintenance\:\:\$except is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance\:\:\$except\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 2
+			path: app/Http/Middleware/SecurityHeaders.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\TrimStrings\:\:\$except is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Middleware\\TrimStrings\:\:\$except\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/TrimStrings.php
+
+		-
+			message: '#^PHPDoc type array\|string\|null of property App\\Http\\Middleware\\TrustProxies\:\:\$proxies is not covariant with PHPDoc type array\<int, string\>\|string\|null of overridden property Illuminate\\Http\\Middleware\\TrustProxies\:\:\$proxies\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/TrustProxies.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\VerifyCsrfToken\:\:\$except is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken\:\:\$except\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/VerifyCsrfToken.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$branch\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Parameter \#1 \$site of class App\\Notifications\\SiteDeployFailedNotification constructor expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\DeploymentService\:\:deploySite\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/DeploySite.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/Email/CreateAliasSSH.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Jobs/Email/InstallRoundcubeSSH.php
+
+		-
+			message: '#^Offset ''PrivateKey'' on array\{private_key\: string, public_key\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Email/SetupDKIMSSH.php
+
+		-
+			message: '#^Offset ''PublicKey'' on array\{private_key\: string, public_key\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Email/SetupDKIMSSH.php
+
+		-
+			message: '#^Offset ''private_key'' on array\{private_key\: string, public_key\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Email/SetupDKIMSSH.php
+
+		-
+			message: '#^Offset ''public_key'' on array\{private_key\: string, public_key\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Email/SetupDKIMSSH.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/Email/UpdateAutoResponderSSH.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Jobs/Email/UpdateAutoResponderSSH.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/Email/UpdateAutoResponderSSH.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/FetchServerMetricsJob.php
+
+		-
+			message: '#^Parameter \#1 \$server of method App\\Services\\RemoteDaemonService\:\:send\(\) expects App\\Models\\Server, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Ftp/TestFtpConnectionSSH.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Livewire/Backup/StorageLocationManager.php
+
+		-
+			message: '#^Method App\\Services\\EmailService\:\:createForwarder\(\) invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Livewire/Email/CreateEmailForwarder.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\EmailService\:\:createForwarder\(\) expects App\\Models\\Site, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/Email/CreateEmailForwarder.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Email/EditEmailAccount.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\EmailAccount\:\:\$quota_info\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Email/EmailAccountsTable.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Email/EmailAccountsTable.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\EmailService\:\:updateEmailAccount\(\) expects App\\Models\\EmailAccount, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/Email/EmailAccountsTable.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Email/EmailAutoresponderManager.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\EmailService\:\:setupDKIM\(\) expects App\\Models\\Site, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/Email/EmailDkimManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\EmailService\:\:getEmailAccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Email/EmailQuotaManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FtpUser\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\FtpUser\>\:\:\$ftp_user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/Ftp/FtpUsersTable.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\ModuleManager\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/ModuleManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\ModuleManager\:\:\$modules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/ModuleManager.php
+
+		-
+			message: '#^Parameter &\$content by\-ref type of method App\\Livewire\\Settings\\Cloudflare\:\:setEnvValue\(\) expects string, string\|null given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: app/Livewire/Settings/Cloudflare.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''hasRole'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Livewire/Settings/RoleManagement.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Livewire/Settings/RoleManagement.php
+
+		-
+			message: '#^Property Spatie\\Permission\\Models\\Role\:\:\$users_count is not writable\.$#'
+			identifier: assign.propertyReadOnly
+			count: 1
+			path: app/Livewire/Settings/RoleManagement.php
+
+		-
+			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''hasRole'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Livewire/Settings/UserManagement.php
+
+		-
+			message: '#^Method App\\Models\\Alias\:\:site\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, App\\Models\\Alias\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, \$this\(App\\Models\\Alias\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Alias.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Alias\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Alias.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Alias\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Alias.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\AuditLog\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Match arm comparison between ''deleted'' and ''deleted'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/Backup.php
+
+		-
+			message: '#^Match arm comparison between ''files'' and ''files'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/Backup.php
+
+		-
+			message: '#^Method App\\Models\\Backup\:\:getDuration\(\) should return int\|null but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Backup.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int\<0, 9999\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/BackupCode.php
+
+		-
+			message: '#^Match arm comparison between ''custom'' and ''custom'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 2
+			path: app/Models/BackupSchedule.php
+
+		-
+			message: '#^Match arm comparison between ''local'' and ''local'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/BackupStorageLocation.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/CronJob.php
+
+		-
+			message: '#^Method App\\Models\\CronJob\:\:executions\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJobExecution, \$this\(App\\Models\\CronJob\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/CronJob.php
+
+		-
+			message: '#^Method App\\Models\\CronJob\:\:server\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Server, App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Server, \$this\(App\\Models\\CronJob\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/CronJob.php
+
+		-
+			message: '#^Method App\\Models\\CronJob\:\:site\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Site, \$this\(App\\Models\\CronJob\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/CronJob.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\CronJob\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/CronJob.php
+
+		-
+			message: '#^Method App\\Models\\CronJobExecution\:\:cronJob\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CronJob, App\\Models\\CronJobExecution\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CronJob, \$this\(App\\Models\\CronJobExecution\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/CronJobExecution.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\CronJobExecution\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/CronJobExecution.php
+
+		-
+			message: '#^Method App\\Models\\Deployment\:\:getDuration\(\) should return int\|null but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Deployment.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$used_mb\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/EmailAccount.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAccount\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailAccount.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAccount\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailAccount.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAlias\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailAlias.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailAutoresponder\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailAutoresponder.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailDkimKey\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailDkimKey.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailDkimKey\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailDkimKey.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailForwarder\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailForwarder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quota_mb\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/EmailQuotaUsage.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\EmailQuotaUsage\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/EmailQuotaUsage.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/FtpUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$setting_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Module.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$setting_value\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Models/Module.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_installed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ModuleDependency.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ModuleDependency.php
+
+		-
+			message: '#^Match arm comparison between ''extension'' and ''extension'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/ModuleDependency.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$license_type\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/ModuleMarketplace.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$minimum_core_version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ModuleMarketplace.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ModuleMarketplace\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/ModuleMarketplace.php
+
+		-
+			message: '#^Match arm comparison between ''auto'' and ''auto'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/ModuleWidget.php
+
+		-
+			message: '#^Match arm comparison between ''full'' and ''full'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/ModuleWidget.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 2
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:allsites\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site, \$this\(App\\Models\\Server\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:cronJobs\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob, \$this\(App\\Models\\Server\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:domains\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain, \$this\(App\\Models\\Server\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:metrics\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\ServerMetric, \$this\(App\\Models\\Server\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:sites\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Site, \$this\(App\\Models\\Server\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Server\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Server\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Method App\\Models\\Site\:\:aliases\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Alias, \$this\(App\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Method App\\Models\\Site\:\:cronJobs\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CronJob, \$this\(App\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Method App\\Models\\Site\:\:domains\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Domain, \$this\(App\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Method App\\Models\\Site\:\:emailAccounts\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\EmailAccount, \$this\(App\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Method App\\Models\\Site\:\:ftpUsers\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\FtpUser, \$this\(App\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Site\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Site\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Site.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Models/TrustedDevice.php
+
+		-
+			message: '#^Return type \(void\) of method App\\Models\\TrustedDevice\:\:touch\(\) should be compatible with return type \(bool\) of method Illuminate\\Database\\Eloquent\\Model\:\:touch\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: app/Models/TrustedDevice.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Site,\$this\(App\\Models\\User\),Illuminate\\Database\\Eloquent\\Relations\\Pivot,string\>\:\:wherePivot\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|string, Closure given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$failed_attempts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User2FASetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$locked_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User2FASetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User2FASetting\:\:\$secret_key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User2FASetting.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 13
+			path: app/Policies/ServerPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 18
+			path: app/Policies/SitePolicy.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Server\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 18
+			path: app/Policies/SitePolicy.php
+
+		-
+			message: '#^Call to an undefined method Psr\\Log\\LoggerInterface\:\:getLogger\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Providers\\AuthServiceProvider\:\:\$policies is not covariant with PHPDoc type array\<class\-string, class\-string\> of overridden property Illuminate\\Foundation\\Support\\Providers\\AuthServiceProvider\:\:\$policies\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Providers/EventServiceProvider.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$value of method App\\Services\\AlertingService\:\:thresholdExceeded\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 6
+			path: app/Services/AlertingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/AuditService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackupStorageLocation\:\:\$test_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$database\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 15
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createDatabaseBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createFilesBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createFullBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:createIncrementalBackup\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Parameter \#1 \$site of method App\\Services\\BackupService\:\:rotateBackups\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BackupService.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Services/CloudInitService.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 2
+			path: app/Services/CloudflareService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<1, max\>\|false and 0 will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/CronService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DatabaseUserLink\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DatabaseUserLink\>\:\:\$database\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/DatabaseService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DatabaseUserLink\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DatabaseUserLink\>\:\:\$databaseUser\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/DatabaseService.php
+
+		-
+			message: '#^Relation ''database'' is not found in App\\Models\\DatabaseUserLink model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/DatabaseService.php
+
+		-
+			message: '#^Relation ''databaseUser'' is not found in App\\Models\\DatabaseUserLink model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/DatabaseService.php
+
+		-
+			message: '#^Variable \$daemon might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Services/DeploymentReleaseService.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/DeploymentService.php
+
+		-
+			message: '#^Property App\\Services\\DnsService\:\:\$namedConf is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/DnsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>domain" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>ip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/DomainService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$messages_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$server\.$#'
+			identifier: property.notFound
+			count: 7
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$used_mb\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCritical\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isWarning\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Method App\\Services\\EmailService\:\:setAutoresponder\(\) should return App\\Models\\EmailAutoresponder but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Parameter \#2 \$autoresponder of job class App\\Jobs\\Email\\UpdateAutoResponderSSH constructor expects App\\Models\\EmailAutoresponder in App\\Jobs\\Email\\UpdateAutoResponderSSH\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Parameter \#2 \$site of method App\\Services\\EmailService\:\:validateEmailDomain\(\) expects App\\Models\\Site, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>messages_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>used_mb" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Server\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/EmailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/FtpService.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\MigrationImporterService\:\:importpreflight\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/MigrationImporterService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MigrationImporterService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:hasPermission\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ModuleMenuManager.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Services/ModuleMenuManager.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dependency_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$requiredModule\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$required_package\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$required_version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:checkSatisfied\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Function studly_case not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Nwidart\\Modules\\Module\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/ModuleRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$value of method App\\Services\\MonitoringService\:\:getMetricStatus\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/MonitoringService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_cpu\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/NoisyTenantService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_disk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/NoisyTenantService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$avg_memory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/NoisyTenantService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$max_cpu\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/NoisyTenantService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerMetric\:\:\$max_memory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/NoisyTenantService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/PrivilegeEscalationGuardService.php
+
+		-
+			message: '#^Class App\\Services\\Providers\\AwsProvider not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Providers/ProviderManager.php
+
+		-
+			message: '#^Class App\\Services\\Providers\\LinodeProvider not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Providers/ProviderManager.php
+
+		-
+			message: '#^Parameter \#2 \$provider of method App\\Services\\Providers\\ProviderManager\:\:register\(\) expects App\\Services\\Providers\\CloudProviderInterface, App\\Services\\Providers\\AwsProvider given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Providers/ProviderManager.php
+
+		-
+			message: '#^Parameter \#2 \$provider of method App\\Services\\Providers\\ProviderManager\:\:register\(\) expects App\\Services\\Providers\\CloudProviderInterface, App\\Services\\Providers\\LinodeProvider given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Providers/ProviderManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ResellerDelegationService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SetupToken\:\:\$used_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/SetupWizardService.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\SetupToken\:\:isExpired\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/SetupWizardService.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\SetupToken\:\:markAsUsed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/SetupWizardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$twoFactorSettings\.$#'
+			identifier: property.notFound
+			count: 7
+			path: app/Services/TwoFactorAuthService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>failed_attempts" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/TwoFactorAuthService.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/View/Components/Tabs.php
