@@ -47,7 +47,7 @@ class EmailController extends Controller
                     'antivirus' => $account->antivirus,
                     'active' => $account->active,
                     'aliases_count' => $account->aliases->count(),
-                    'has_autoresponder' => $account->autoresponder?->enabled ?? false,
+                    'has_autoresponder' => $account->autoresponder->enabled ?? false,
                     'created_at' => $account->created_at,
                 ];
             }),

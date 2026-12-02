@@ -380,7 +380,7 @@ class EmailService
     /**
      * Get all email accounts for a site.
      *
-     * @return Collection
+     * @return Collection<int, EmailAccount>
      */
     public function getAccountsBySite(Site $site)
     {
