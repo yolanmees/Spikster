@@ -348,6 +348,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "error pages updated", nil
 
+	case "site.redirects":
+		rules, err := site.ParseRedirects(req.Params["redirects"])
+		if err != nil { return "", err }
+		if err := site.SetRedirects(req.Params["username"], rules); err != nil {
+			return "", err
+		}
+		return "redirects updated", nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])
