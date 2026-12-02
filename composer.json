@@ -57,6 +57,8 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
+        "Modules\\WordPress\\": "Modules/WordPress/app/",
+        "Modules\\Greeter\\": "Modules/Greeter/app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         },
