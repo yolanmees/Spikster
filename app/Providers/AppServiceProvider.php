@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Server;
+use App\Observers\ServerObserver;
 use App\Services\DaemonService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -20,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind();
+
+        Server::observe(ServerObserver::class);
 
         Livewire::setScriptRoute(function ($handle) {
             return Route::get('/vendor/livewire/livewire.js', $handle);
