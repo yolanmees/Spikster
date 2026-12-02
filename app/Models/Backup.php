@@ -8,6 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * The enum columns are read as plain strings so the badge helpers keep
+ * their fallback for values that are not in the current enum.
+ *
+ * @property string $type
+ * @property string $status
+ */
 class Backup extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -178,7 +185,7 @@ class Backup extends Model
             return null;
         }
 
-        return $this->started_at->diffInSeconds($this->completed_at);
+        return (int) $this->started_at->diffInSeconds($this->completed_at);
     }
 
     /**
