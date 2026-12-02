@@ -49,18 +49,6 @@ parameters:
 			path: app/Exceptions/Handler.php
 
 		-
-			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ConfController.php
-
-		-
-			message: '#^Parameter \#3 \$pad_string of function str_pad expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ConfController.php
-
-		-
 			message: '#^Relation ''users'' is not found in App\\Models\\Database model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
