@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * Server Model
  *
  * @property int $id
+ * @property int|null $user_id
  * @property string $server_id
  * @property string $ip
  * @property string $name
