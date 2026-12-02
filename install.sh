@@ -44,34 +44,53 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq software-properties-common curl gnupg ca-certificates lsb-release >/dev/null 2>&1
 
-# Detect best available PHP version (prefer 8.4, fall back to 8.3, then sury for 8.5)
+# BEGIN PHP VERSION DETECTION
+# Pure decision logic, no external commands. Tests source this block.
+# choose_php_version <codename> <native versions...>
+# Prints "<source> <version>" or returns 1 when no supported version exists.
+choose_php_version() {
+    local codename="$1" native
+    shift
+    native=" $* "
+
+    # Native 8.4 is the best match for the panel baseline.
+    if [[ "$native" == *" 8.4 "* ]]; then
+        echo "native 8.4"
+        return 0
+    fi
+
+    # Ubuntu 22.04 and 24.04 ship 8.3 in native repos. Use sury for 8.4
+    # instead of installing an older PHP for the panel.
+    case "$codename" in
+        jammy|noble|resolute)
+            echo "sury 8.4"
+            return 0
+            ;;
+    esac
+
+    # Other distros keep the old fallback.
+    if [[ "$native" == *" 8.3 "* ]]; then
+        echo "native 8.3"
+        return 0
+    fi
+    return 1
+}
+# END PHP VERSION DETECTION
+
 DISTRO_CODENAME=$(lsb_release -sc)
-PHP_PKG_VER=""
-# Try native repos first (Ubuntu 25.10+ has 8.4)
+NATIVE_PHP_VERSIONS=""
 for VER in 8.4 8.3; do
-    if apt-cache show php${VER}-fpm >/dev/null 2>&1; then
-        PHP_PKG_VER=$VER
-        info "Using PHP ${PHP_PKG_VER} from native repos"
-        break
-    fi
+    apt-cache show php${VER}-fpm >/dev/null 2>&1 && NATIVE_PHP_VERSIONS="${NATIVE_PHP_VERSIONS} ${VER}"
 done
-# If not found natively, try sury.org (22.04 jammy → 8.5)
-if [ -z "$PHP_PKG_VER" ]; then
-    SURY_CODENAMES="jammy noble resolute"
-    if echo "$SURY_CODENAMES" | grep -qw "$DISTRO_CODENAME"; then
-        curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --yes --dearmor -o /usr/share/keyrings/sury-php.gpg 2>/dev/null
-        echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${DISTRO_CODENAME} main" > /etc/apt/sources.list.d/sury-php.list
-        apt-get update -qq
-        for VER in 8.5 8.4 8.3; do
-            if apt-cache show php${VER}-fpm >/dev/null 2>&1; then
-                PHP_PKG_VER=$VER
-                info "Using PHP ${PHP_PKG_VER} from sury.org"
-                break
-            fi
-        done
-    fi
+PHP_CHOICE=$(choose_php_version "$DISTRO_CODENAME" $NATIVE_PHP_VERSIONS) || err "Could not find PHP 8.4 for ${DISTRO_CODENAME}"
+read -r PHP_SOURCE PHP_PKG_VER <<< "$PHP_CHOICE"
+if [ "$PHP_SOURCE" = "sury" ]; then
+    curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --yes --dearmor -o /usr/share/keyrings/sury-php.gpg 2>/dev/null
+    echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${DISTRO_CODENAME} main" > /etc/apt/sources.list.d/sury-php.list
+    apt-get update -qq
+    apt-cache show php${PHP_PKG_VER}-fpm >/dev/null 2>&1 || err "PHP 8.4 is not available from sury for ${DISTRO_CODENAME}"
 fi
-[ -z "$PHP_PKG_VER" ] && err "Could not find PHP 8.3+ in any repo for ${DISTRO_CODENAME}"
+info "Using PHP ${PHP_PKG_VER} from ${PHP_SOURCE} repos"
 PHP_SOCK_VER=$PHP_PKG_VER
 
 apt-get install -y -qq nginx mysql-server redis-server git curl wget unzip openssl expect >/dev/null 2>&1
