@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property array<int, mixed>|null $http_headers
  * @property array<int, mixed>|null $mime_types
  * @property string|null $nginx_upload_limit
+ * @property int|null $request_timeout
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -84,6 +85,7 @@ class Site extends Model
         'http_headers',
         'mime_types',
         'nginx_upload_limit',
+        'request_timeout',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -121,6 +123,7 @@ class Site extends Model
         'http_headers' => 'array',
         'mime_types' => 'array',
         'nginx_upload_limit' => 'string',
+        'request_timeout' => 'integer',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',

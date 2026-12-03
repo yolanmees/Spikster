@@ -372,6 +372,16 @@ func dispatch(req Request) (string, error) {
 		}
 		return "nginx upload limit updated", nil
 
+	case "site.request-timeout":
+		timeout, err := strconv.Atoi(req.Params["timeout"])
+		if err != nil {
+			return "", err
+		}
+		if err := site.SetRequestTimeout(req.Params["username"], strconv.Itoa(timeout)); err != nil {
+			return "", err
+		}
+		return "request timeout updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
@@ -894,5 +904,14 @@ func siteFromParams(p map[string]string) site.Site {
 		PHPMaxInputVars:   p["php_max_input_vars"],
 		PHPPostMaxSize:    p["php_post_max_size"],
 		UploadLimitLine:   site.UploadLimitLine(p["nginx_upload_limit"]),
+		RequestTimeoutLine: site.RequestTimeoutLine(requestTimeoutFromParams(p)),
 	}
+}
+
+func requestTimeoutFromParams(p map[string]string) int {
+	timeout, err := strconv.Atoi(strings.TrimSpace(p["nginx_request_timeout"]))
+	if err != nil {
+		return 0
+	}
+	return timeout
 }
