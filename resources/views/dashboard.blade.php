@@ -57,6 +57,9 @@
     {{-- Certificate expiry warnings --}}
     @livewire('dashboard.certificate-warnings')
 
+    {{-- Domain expiry warnings --}}
+    @livewire('dashboard.domain-expiry-warnings')
+
     {{-- Server health table --}}
     <section class="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div class="flex flex-col gap-3 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">

@@ -84,6 +84,39 @@
             </div>
         </div>
 
+        {{-- Domain expiry --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Domain expiry</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Track the registrar expiry date for {{ $domain->domain }}. Leave the date empty to clear it.</p>
+                </div>
+                @if ($expiry)
+                    @if ($expiry['is_expired'])
+                        <span class="inline-flex items-center self-start rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:bg-red-700/15 dark:text-red-300">Expired</span>
+                    @elseif ($expiry['days_remaining'] <= 30)
+                        <span class="inline-flex items-center self-start rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-700/15 dark:text-amber-300">Expires soon</span>
+                    @else
+                        <span class="inline-flex items-center self-start rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-700/15 dark:text-emerald-300">Valid</span>
+                    @endif
+                @endif
+            </div>
+
+            <form method="POST" action="{{ route('domain.expiry.update', $domain->domain_id) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                @csrf
+                @method('PUT')
+                <div class="flex-1 sm:max-w-xs">
+                    <label for="expires_at" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Expiry date</label>
+                    <input type="date" id="expires_at" name="expires_at" value="{{ old('expires_at', $expiry['expires_at'] ?? '') }}"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('expires_at')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <x-primary-button type="submit">Save expiry date</x-primary-button>
+            </form>
+        </div>
+
         {{-- DNS propagation check --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
