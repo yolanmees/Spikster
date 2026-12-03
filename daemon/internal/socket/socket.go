@@ -366,6 +366,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "mime types updated", nil
 
+	case "site.nginx-upload-limit":
+		if err := site.SetNginxUploadLimit(req.Params["username"], req.Params["limit"]); err != nil {
+			return "", err
+		}
+		return "nginx upload limit updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
@@ -887,5 +893,6 @@ func siteFromParams(p map[string]string) site.Site {
 		PHPMaxExecTime:    p["php_max_execution_time"],
 		PHPMaxInputVars:   p["php_max_input_vars"],
 		PHPPostMaxSize:    p["php_post_max_size"],
+		UploadLimitLine:   site.UploadLimitLine(p["nginx_upload_limit"]),
 	}
 }
