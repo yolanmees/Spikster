@@ -100,12 +100,14 @@ class DomainController extends Controller
 
         $dnsRecords = $this->domainService->getDnsRecords($domain_id);
         $stats = $this->domainService->getDomainStats($domain);
+        $dsRecords = $this->dnsService->getDsRecords($domain->domain);
 
         return view('domain.edit', [
             'domain' => $domain,
             'dnsRecords' => $dnsRecords,
             'stats' => $stats,
             'propagation' => session('propagation'),
+            'dsRecords' => $dsRecords,
         ]);
     }
 
@@ -140,6 +142,32 @@ class DomainController extends Controller
         );
 
         session()->flash('propagation', $result);
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Sign a zone with DNSSEC and show the DS records for the registrar.
+     */
+    public function enableDnssec($domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        try {
+            $result = json_decode($this->dnsService->enableDnssec($domain->domain), true);
+
+            if (is_array($result) && ($result['code'] ?? 1) === 0) {
+                session()->flash('success', 'DNSSEC enabled. Add the DS records below to your registrar.');
+            } else {
+                session()->flash('error', $result['message'] ?? 'Failed to enable DNSSEC.');
+            }
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to enable DNSSEC: '.$e->getMessage());
+        }
 
         return redirect()->route('domain.show', $domain_id);
     }
