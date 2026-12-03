@@ -410,6 +410,40 @@ class DomainController extends Controller
     }
 
     /**
+     * Download the current DNS records as a BIND zone file.
+     */
+    public function exportZone($domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $records = $this->domainService->getDnsRecords($domain_id)
+            ->map(fn ($record): array => [
+                'name' => (string) $record->zone,
+                'ttl' => $record->ttl === null ? null : (int) $record->ttl,
+                'type' => strtoupper((string) $record->type),
+                'value' => (string) $record->value,
+                'priority' => $record->priority === null ? null : (int) $record->priority,
+            ])->all();
+
+        $zoneFile = $this->dnsService->exportZone(
+            $domain->domain,
+            $records,
+            $this->domainService->getDefaultTtl($domain),
+            $this->domainService->soaSettings($domain)
+        );
+
+        return response($zoneFile, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$domain->domain.'.zone"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
      * Sign a zone with DNSSEC and show the DS records for the registrar.
      */
     public function enableDnssec($domain_id)
