@@ -214,8 +214,8 @@ class NodejsController extends Controller
      * Stop Nodejs information
      *
      * @OA\Patch(
-     *      path="/api/nodejs/{site_id}",
-     *      summary="Setup Nodejs information",
+     *      path="/api/nodejs/{site_id}/stop",
+     *      summary="Stop Nodejs information",
      *      tags={"Nodejs", "Sites"},
      *      description="Stop Nodejs information by site_id.",
      *

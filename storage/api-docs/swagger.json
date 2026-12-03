@@ -6,6 +6,2482 @@
         "version": "1.0"
     },
     "paths": {
+        "/sites/{site_id}/error-pages": {
+            "get": {
+                "tags": [
+                    "ErrorPages"
+                ],
+                "summary": "List custom error pages",
+                "description": "Returns the supported status codes and the HTML pages stored for a site.",
+                "operationId": "e6e26483e25f22940d561946e43cf18a",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Custom error pages",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "site_id": {
+                                            "type": "string",
+                                            "example": "site_123"
+                                        },
+                                        "statuses": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "example": [
+                                                403,
+                                                404,
+                                                500,
+                                                502,
+                                                503,
+                                                504
+                                            ]
+                                        },
+                                        "pages": {
+                                            "type": "object",
+                                            "example": {
+                                                "404": "<h1>Missing</h1>"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "ErrorPages"
+                ],
+                "summary": "Save custom error pages",
+                "description": "Stores the HTML pages through the daemon and updates the nginx config. Supported codes are 403, 404, 500, 502, 503 and 504.",
+                "operationId": "ff0717b39ca2408620105eea1cac476e",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "pages"
+                                ],
+                                "properties": {
+                                    "pages": {
+                                        "description": "Status code to HTML page. Use an empty string to remove a page.",
+                                        "type": "object",
+                                        "example": {
+                                            "403": "<h1>Denied</h1>",
+                                            "404": "<h1>Missing</h1>"
+                                        },
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pages saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Custom error pages saved."
+                                        },
+                                        "pages": {
+                                            "type": "object",
+                                            "example": {
+                                                "404": "<h1>Missing</h1>"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid pages payload"
+                    },
+                    "500": {
+                        "description": "Daemon or nginx update failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/sites/{site_id}/backups": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "List all backups for a site",
+                "operationId": "63ce45381f453dba8b4d36c2e3e50b62",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of backups"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/full": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Create a full backup",
+                "operationId": "b0ff59496f468402bcc8079f3dd346b0",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "include_database": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "include_files": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "include_email": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "encrypt": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "storage_location": {
+                                        "type": "string",
+                                        "example": "local"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Backup queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/incremental": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Create an incremental backup",
+                "operationId": "18c39783375a8b9a42ccbb5e37c10383",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Incremental backup queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/database": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Create a database-only backup",
+                "operationId": "e44b7e081d86a42880e84ffa03f59700",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Database backup queued"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/{backup_id}": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Get backup details",
+                "operationId": "15ec5f7c8881a3a553deb0afbbf94a16",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Backup details"
+                    },
+                    "404": {
+                        "description": "Backup not found"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Delete a backup",
+                "operationId": "d5c46f6d39ca4afc41ff1b9d8baa8b3d",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "delete_file",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Backup deleted"
+                    },
+                    "404": {
+                        "description": "Backup not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/{backup_id}/restore": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Restore a backup",
+                "operationId": "cac73614e46682b1c09add2f0176d813",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "restore_database": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_files": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_email": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Restore queued"
+                    },
+                    "400": {
+                        "description": "Backup cannot be restored"
+                    },
+                    "404": {
+                        "description": "Backup not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/{backup_id}/download": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Download a backup",
+                "operationId": "edc9904b9c4e01cd8d043f39ce1d8703",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Backup file"
+                    },
+                    "404": {
+                        "description": "Backup not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backups/stats": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Get backup statistics for a site",
+                "operationId": "756f1a3912ed84ab6c1d51e0f2b2752e",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Backup statistics"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backup-schedules": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "List backup schedules for a site",
+                "operationId": "c80d97fd8565bae755239202fad5ce73",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of backup schedules"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Create a backup schedule",
+                "operationId": "c8a2e0e9f43438020f6bf4d9f1dd7cdb",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "type",
+                                    "frequency"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Daily Full Backup"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "full",
+                                            "incremental",
+                                            "database",
+                                            "files"
+                                        ]
+                                    },
+                                    "frequency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "daily",
+                                            "weekly",
+                                            "monthly",
+                                            "custom"
+                                        ]
+                                    },
+                                    "time": {
+                                        "type": "string",
+                                        "example": "02:00"
+                                    },
+                                    "day_of_week": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "day_of_month": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "cron_expression": {
+                                        "type": "string"
+                                    },
+                                    "storage_locations": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "is_encrypted": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "retention_count": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "retention_days": {
+                                        "type": "integer",
+                                        "example": 30
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Backup schedule created"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/backup-schedules/{schedule_id}": {
+            "put": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Update a backup schedule",
+                "operationId": "ff31c5895a1f3f813b7715dadf75595d",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "schedule_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Schedule updated"
+                    },
+                    "404": {
+                        "description": "Schedule not found"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Delete a backup schedule",
+                "operationId": "da96401e4f9f6e30131b9505e7d5b9e8",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "schedule_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Schedule deleted"
+                    },
+                    "404": {
+                        "description": "Schedule not found"
+                    }
+                }
+            }
+        },
+        "/api/backup-storage-locations": {
+            "get": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "List all storage locations",
+                "operationId": "eef2275b308c3c8aac1df2c13267c5d6",
+                "responses": {
+                    "200": {
+                        "description": "List of storage locations"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Create a storage location",
+                "operationId": "af910ee4ea023d8abd91a95d05ef7b8b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "type",
+                                    "config"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "AWS S3"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "local",
+                                            "s3",
+                                            "ftp",
+                                            "sftp"
+                                        ]
+                                    },
+                                    "config": {
+                                        "type": "object"
+                                    },
+                                    "is_default": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Storage location created"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/backup-storage-locations/{location_id}/test": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Test storage location connection",
+                "operationId": "52b61328c130a5bd408bfa9a75e59f92",
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Connection test result"
+                    }
+                }
+            }
+        },
+        "/api/backup-storage-locations/{location_id}": {
+            "delete": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Delete a storage location",
+                "operationId": "773e915ae4e5ffc2c5b45e2474a2514c",
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Storage location deleted"
+                    },
+                    "400": {
+                        "description": "Cannot delete default location"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "List email accounts",
+                "description": "Get all email accounts for a site.",
+                "operationId": "deb74061279ee47f8562b844e4ac1859",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of email accounts"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Create email account",
+                "description": "Create email account.",
+                "operationId": "a752037a1ca5b29d2e27c0f68326add5",
+                "requestBody": {
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Email account created"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts/{account_id}": {
+            "delete": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Delete email account",
+                "description": "Delete email account.",
+                "operationId": "5115744b7cbd48c30f10ea559e51c87a",
+                "responses": {
+                    "200": {
+                        "description": "Account deleted"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Update email account",
+                "description": "Update email account.",
+                "operationId": "86db6d35cc4a9b14d363f7d4847238fb",
+                "responses": {
+                    "200": {
+                        "description": "Account updated"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts/{account_id}/quota": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Get quota usage",
+                "description": "Get quota usage for email account.",
+                "operationId": "dcf87a68b50e71fdde48fab13029ed4c",
+                "responses": {
+                    "200": {
+                        "description": "Quota information"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/forwarders": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "List email forwarders",
+                "description": "List email forwarders.",
+                "operationId": "610df09c4fcacfbf720784c407bc6dd2",
+                "responses": {
+                    "200": {
+                        "description": "List of forwarders"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Create email forwarder",
+                "description": "Create email forwarder.",
+                "operationId": "19eb00efb62adfde2661fc8cf2c6c902",
+                "responses": {
+                    "201": {
+                        "description": "Forwarder created"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/forwarders/{forwarder_id}": {
+            "delete": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Delete email forwarder",
+                "description": "Delete email forwarder.",
+                "operationId": "d5df89520794e3a68c75e640946c0b75",
+                "responses": {
+                    "200": {
+                        "description": "Forwarder deleted"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts/{account_id}/aliases": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "List email aliases",
+                "description": "List email aliases for account.",
+                "operationId": "38e8494c9e18377c5cb73c8e29a8e778",
+                "responses": {
+                    "200": {
+                        "description": "List of aliases"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Create email alias",
+                "description": "Create email alias.",
+                "operationId": "f1a23b739c864a2de75a1f0e4471fa91",
+                "responses": {
+                    "201": {
+                        "description": "Alias created"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/aliases/{alias_id}": {
+            "delete": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Delete email alias",
+                "description": "Delete email alias.",
+                "operationId": "68af20f3aa9d785b8d29ac36321c8989",
+                "responses": {
+                    "200": {
+                        "description": "Alias deleted"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/dkim": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Setup DKIM",
+                "description": "Setup DKIM for domain.",
+                "operationId": "00f3a5b03ed4b06d9e3ddf0f21008830",
+                "responses": {
+                    "200": {
+                        "description": "DKIM setup initiated"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/spf": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Generate SPF record",
+                "description": "Generate SPF record.",
+                "operationId": "315a8362f1cc2871628757716a9dc317",
+                "responses": {
+                    "200": {
+                        "description": "SPF record generated"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/dmarc": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Generate DMARC record",
+                "description": "Generate DMARC record.",
+                "operationId": "4bdfe1acea4e0ce1eca679fec0beb74c",
+                "responses": {
+                    "200": {
+                        "description": "DMARC record generated"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts/{account_id}/autoresponder": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Set autoresponder",
+                "description": "Set autoresponder.",
+                "operationId": "e3be06982ba1a851d48584340b6ebcfb",
+                "responses": {
+                    "200": {
+                        "description": "Autoresponder configured"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/statistics": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Get email statistics",
+                "description": "Get email statistics for site.",
+                "operationId": "0b3f3c4a075b565bdacd93430c4e76a3",
+                "responses": {
+                    "200": {
+                        "description": "Email statistics"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/webmail/install": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Install Roundcube webmail",
+                "description": "Install Roundcube webmail.",
+                "operationId": "4ea42d9313e5ed5dc0ff5f9bb0a430ba",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Webmail installation queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/accounts/{account_id}/webmail": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Get webmail auto-login URL",
+                "description": "Get webmail auto-login URL.",
+                "operationId": "825bd4663abc71ebad6ab6899e194da9",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "account_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "description": "Account password",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Webmail URL generated"
+                    },
+                    "404": {
+                        "description": "Account not found"
+                    }
+                }
+            }
+        },
+        "/files": {
+            "get": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "List all files and Directory contents",
+                "description": "List all all server contents.",
+                "operationId": "8d3e347d68cda5dd975eadf31429b9fc",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "pathContents": {
+                                                "description": "server content(files and directory)",
+                                                "type": "Files and Directories",
+                                                "example": "index.txt"
+                                            },
+                                            "params'": {
+                                                "description": "current directory name(s))",
+                                                "type": "Directory",
+                                                "example": "folder"
+                                            },
+                                            "path'": {
+                                                "description": "File manager root path)",
+                                                "type": "Directory",
+                                                "example": "folder"
+                                            },
+                                            " $queryPath'": {
+                                                "description": "Specific Server location)",
+                                                "type": "Directory",
+                                                "example": "folder"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/store": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "files and Directory contents",
+                "description": "update or store to a server file.",
+                "operationId": "ca392267139fd9ecf0265578e7841c0b",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created request"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/show": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "view files contents",
+                "description": "view file manager file in readonly mode.",
+                "operationId": "b5b3eac17ff6e9bede63b55b1e1edd35",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful request"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/edit": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "Edit file contents",
+                "description": "edit file manager file and update.",
+                "operationId": "a0dd96a84684befdf65ce547d850b52e",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful request"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/delete": {
+            "delete": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "Edit file contents",
+                "description": "delete file",
+                "operationId": "d8dd4fceb7bc31f20a3f4b5dacdfb2d0",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/download": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "Download file contents",
+                "description": "download file",
+                "operationId": "33d806d65a11e36b74f1f82349b2a129",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/create-directory": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "create a new folder",
+                "description": "create a new folder",
+                "operationId": "0abdbd98c836c088caf35df52a729b4e",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/create-file": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "create a new file",
+                "description": "create a new file",
+                "operationId": "40faf0580389b962d5a7ee402c98dbc9",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/rename-file": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "Rename a new file",
+                "description": "Rename a file",
+                "operationId": "c854c1edb93bce3397c8184b4a7f0570",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/copy-file": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "copy a file to the same or different directory on the server",
+                "description": "copy a file to the same or different directory on the server",
+                "operationId": "43621587f19ab421e1802881d0af114a",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/files/move-file": {
+            "post": {
+                "tags": [
+                    "FileManager"
+                ],
+                "summary": "Move a file to a specific location on the server",
+                "description": "create a new file",
+                "operationId": "daa990fc2a86e51d98a99a02ebf517b4",
+                "parameters": [
+                    {
+                        "name": "application_id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "site-uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created content"
+                    },
+                    "422": {
+                        "description": "Invalid payload"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users": {
+            "get": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "List all FTP users for a site",
+                "operationId": "644611a116a10e0f6c8441f30e9b7a08",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of FTP users",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Create new FTP user",
+                "operationId": "723af540b9503da0b57a39b3565af864",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "user@domain.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "SecurePass123!"
+                                    },
+                                    "quota_mb": {
+                                        "type": "integer",
+                                        "example": 1024
+                                    },
+                                    "max_connections": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "require_ssl": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "home_directory": {
+                                        "type": "string",
+                                        "example": "/var/www/vhosts/domain.com/httpdocs"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "FTP user created successfully"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}": {
+            "get": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Get specific FTP user details",
+                "operationId": "0346024e176b4a01354e671b4a455c30",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FTP user details"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Update FTP user",
+                "operationId": "c5865226dd50abd56b627d15df234a68",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "quota_mb": {
+                                        "type": "integer"
+                                    },
+                                    "max_connections": {
+                                        "type": "integer"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    },
+                                    "notes": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "FTP user updated"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Delete FTP user",
+                "operationId": "4c7bed4104527d0dfc7c38706625ce15",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FTP user deleted"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/reset-password": {
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Reset FTP user password",
+                "operationId": "42f452ff56caa97a1a5ac704737aac9b",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "example": "NewSecurePass123!"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password reset successful"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/quota": {
+            "put": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Update FTP user quota",
+                "operationId": "768b92ecdde3354a6d3487511f1f97a2",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "quota_mb"
+                                ],
+                                "properties": {
+                                    "quota_mb": {
+                                        "type": "integer",
+                                        "example": 2048
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Quota updated"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/usage": {
+            "get": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Get FTP user usage statistics",
+                "operationId": "9e935f8e57bd8d7a89edc992dce6c583",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Usage statistics"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/test-connection": {
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Test FTP connection",
+                "operationId": "e0d4f211572b0b580efd7202da28000e",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Connection test result"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/connection-info": {
+            "get": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Get FTP connection information",
+                "operationId": "1f4e2ae739cb5b8df6965ada346fe96f",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Connection information"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/statistics": {
+            "get": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Get FTP statistics for site",
+                "operationId": "b60745caa06a0d3d159c74fc437adc21",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Site FTP statistics"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/enable": {
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Enable FTP user",
+                "operationId": "c810ca8542276a0ecb14a1f5212659a1",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FTP user enabled"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/disable": {
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Disable FTP user",
+                "operationId": "3e7e444f389d46953e4e7118bfa2506a",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FTP user disabled"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/ftp/users/{user_id}/unlock": {
+            "post": {
+                "tags": [
+                    "FTP Management"
+                ],
+                "summary": "Unlock FTP user account",
+                "operationId": "0c47301ccda2efcf9dfcd771ecdece3a",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FTP user unlocked"
+                    }
+                }
+            }
+        },
+        "/api/nodejs/{site_id}": {
+            "patch": {
+                "tags": [
+                    "Nodejs",
+                    "Sites"
+                ],
+                "summary": "Setup Nodejs information",
+                "description": "Setup Nodejs information by site_id.",
+                "operationId": "cf760d3649642f21551a471aafdbc3f4",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "The id of the site to setup nodejs for.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Site nodejs payload",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "path": {
+                                        "description": "Js script to start",
+                                        "type": "string",
+                                        "example": "./bin/www"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "site_id": {
+                                            "description": "Site unique ID",
+                                            "type": "string",
+                                            "example": "abc-123-def-456"
+                                        },
+                                        "domain": {
+                                            "description": "Main site domain",
+                                            "type": "string",
+                                            "example": "domain.ltd"
+                                        },
+                                        "username": {
+                                            "description": "Site username",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "database": {
+                                            "description": "Site database",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "database_username": {
+                                            "description": "Site database username",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "server_id": {
+                                            "description": "Related server unique ID",
+                                            "type": "string",
+                                            "example": "abc-123-def-456"
+                                        },
+                                        "server_name": {
+                                            "description": "Related server name",
+                                            "type": "string",
+                                            "example": "Staging Server"
+                                        },
+                                        "server_ip": {
+                                            "description": "Related server IP",
+                                            "type": "string",
+                                            "example": "123.123.123.123"
+                                        },
+                                        "php": {
+                                            "description": "Site PHP version",
+                                            "type": "string",
+                                            "example": "7.4"
+                                        },
+                                        "basepath": {
+                                            "description": "Site basepath",
+                                            "type": "string",
+                                            "example": "public"
+                                        },
+                                        "repository": {
+                                            "description": "Github repository",
+                                            "type": "string",
+                                            "example": "andreapollastri/cipi"
+                                        },
+                                        "branch": {
+                                            "description": "Git branch",
+                                            "type": "string",
+                                            "example": "latest"
+                                        },
+                                        "deploy": {
+                                            "description": "Deploy custom configuration",
+                                            "type": "string"
+                                        },
+                                        "deploy_key": {
+                                            "description": "Deploy SSH Key",
+                                            "type": "string"
+                                        },
+                                        "supervisor": {
+                                            "description": "Supervisor configuration",
+                                            "type": "string"
+                                        },
+                                        "aliases": {
+                                            "description": "The count of related aliases",
+                                            "type": "integer",
+                                            "example": "8"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized access error"
+                    },
+                    "409": {
+                        "description": "Site domain conflict"
+                    }
+                }
+            }
+        },
+        "/api/nodejs/{site_id}/stop": {
+            "patch": {
+                "tags": [
+                    "Nodejs",
+                    "Sites"
+                ],
+                "summary": "Stop Nodejs information",
+                "description": "Stop Nodejs information by site_id.",
+                "operationId": "5cd42211d5e9ea79d712372909353db6",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "The id of the site to setup nodejs for.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Site nodejs payload",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "path": {
+                                        "description": "Js script to start",
+                                        "type": "string",
+                                        "example": "./bin/www"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "site_id": {
+                                            "description": "Site unique ID",
+                                            "type": "string",
+                                            "example": "abc-123-def-456"
+                                        },
+                                        "domain": {
+                                            "description": "Main site domain",
+                                            "type": "string",
+                                            "example": "domain.ltd"
+                                        },
+                                        "username": {
+                                            "description": "Site username",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "database": {
+                                            "description": "Site database",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "database_username": {
+                                            "description": "Site database username",
+                                            "type": "string",
+                                            "example": "cp123456"
+                                        },
+                                        "server_id": {
+                                            "description": "Related server unique ID",
+                                            "type": "string",
+                                            "example": "abc-123-def-456"
+                                        },
+                                        "server_name": {
+                                            "description": "Related server name",
+                                            "type": "string",
+                                            "example": "Staging Server"
+                                        },
+                                        "server_ip": {
+                                            "description": "Related server IP",
+                                            "type": "string",
+                                            "example": "123.123.123.123"
+                                        },
+                                        "php": {
+                                            "description": "Site PHP version",
+                                            "type": "string",
+                                            "example": "7.4"
+                                        },
+                                        "basepath": {
+                                            "description": "Site basepath",
+                                            "type": "string",
+                                            "example": "public"
+                                        },
+                                        "repository": {
+                                            "description": "Github repository",
+                                            "type": "string",
+                                            "example": "andreapollastri/cipi"
+                                        },
+                                        "branch": {
+                                            "description": "Git branch",
+                                            "type": "string",
+                                            "example": "latest"
+                                        },
+                                        "deploy": {
+                                            "description": "Deploy custom configuration",
+                                            "type": "string"
+                                        },
+                                        "deploy_key": {
+                                            "description": "Deploy SSH Key",
+                                            "type": "string"
+                                        },
+                                        "supervisor": {
+                                            "description": "Supervisor configuration",
+                                            "type": "string"
+                                        },
+                                        "aliases": {
+                                            "description": "The count of related aliases",
+                                            "type": "integer",
+                                            "example": "8"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized access error"
+                    },
+                    "409": {
+                        "description": "Site domain conflict"
+                    }
+                }
+            }
+        },
         "/api/servers": {
             "get": {
                 "tags": [
@@ -13,7 +2489,7 @@
                 ],
                 "summary": "List all servers",
                 "description": "List all servers managed by panel.",
-                "operationId": "App\\Http\\Controllers\\ServerController::index",
+                "operationId": "1fb33d5165498d77ed09062eb2c02499",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -97,7 +2573,7 @@
                 ],
                 "summary": "Add a new Server",
                 "description": "Add a new server to manage with panel.",
-                "operationId": "App\\Http\\Controllers\\ServerController::create",
+                "operationId": "852254afdc61e3a9b74d22e3924bcfe0",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -182,7 +2658,7 @@
                                         "setup": {
                                             "description": "Server setup script",
                                             "type": "string",
-                                            "example": "https://panel.domain.ltd/sh/setup/123456"
+                                            "example": "https://panel.domain.ltd/sh/setup/srv_abc?expires=...&signature=..."
                                         }
                                     },
                                     "type": "object"
@@ -209,7 +2685,7 @@
                 ],
                 "summary": "Server information",
                 "description": "Get server information.",
-                "operationId": "App\\Http\\Controllers\\ServerController::show",
+                "operationId": "c3ed40d94bd27f857c36ced0ddc35f69",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -308,7 +2784,7 @@
                 ],
                 "summary": "Delete a Server",
                 "description": "Delete a server from panel.",
-                "operationId": "App\\Http\\Controllers\\ServerController::destroy",
+                "operationId": "3f1d01b4ea47396ddc4aa2e72562a2a2",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -350,7 +2826,7 @@
                 ],
                 "summary": "Server edit",
                 "description": "Edit server information.",
-                "operationId": "App\\Http\\Controllers\\ServerController::edit",
+                "operationId": "80e3d2dec9d0ab339a23960b3eee9b4e",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -497,7 +2973,7 @@
                 ],
                 "summary": "Panel server information",
                 "description": "Get panel server information.",
-                "operationId": "App\\Http\\Controllers\\ServerController::panel",
+                "operationId": "d3d438b52ed5c4f56c4a8d19bc170ed7",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -586,7 +3062,7 @@
                 ],
                 "summary": "Add a domain / subdomain to panel",
                 "description": "Add a domain / subdomain to panel.",
-                "operationId": "App\\Http\\Controllers\\ServerController::paneldomain",
+                "operationId": "24e4770f18b1da5912b12b892562ceb2",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -639,7 +3115,7 @@
                 ],
                 "summary": "Require SSL for panel",
                 "description": "Require SSL for panel domain / subdomain.",
-                "operationId": "App\\Http\\Controllers\\ServerController::panelssl",
+                "operationId": "f4419bf180f09013f09b8fe3ada07046",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -674,7 +3150,7 @@
                 ],
                 "summary": "Server ping",
                 "description": "Check real time server ping.",
-                "operationId": "App\\Http\\Controllers\\ServerController::ping",
+                "operationId": "4a48390b8973422330237d013a33f702",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -711,77 +3187,6 @@
                 }
             }
         },
-        "/api/servers/{server_id}/healthy": {
-            "get": {
-                "tags": [
-                    "Servers"
-                ],
-                "summary": "Server healthy",
-                "description": "Check real time server healthy.",
-                "operationId": "App\\Http\\Controllers\\ServerController::healthy",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "server_id",
-                        "in": "path",
-                        "description": "The id of the server to check.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful server healthy check",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "cpu": {
-                                            "description": "Current usage of CPU in %",
-                                            "type": "float",
-                                            "example": "72.50"
-                                        },
-                                        "ram": {
-                                            "description": "Current usage of RAM in %",
-                                            "type": "float",
-                                            "example": "56.34"
-                                        },
-                                        "hdd": {
-                                            "description": "Current usage of HDD in %",
-                                            "type": "float",
-                                            "example": "32"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Server not found or not installed"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    },
-                    "500": {
-                        "description": "SSH server connection issue"
-                    }
-                }
-            }
-        },
         "/api/servers/{server_id}/rootreset": {
             "post": {
                 "tags": [
@@ -789,7 +3194,7 @@
                 ],
                 "summary": "Server root password reset",
                 "description": "Reset server root password (for cipi user).",
-                "operationId": "App\\Http\\Controllers\\ServerController::rootreset",
+                "operationId": "e07136bbf1b1d6c068e056e747905591",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -844,7 +3249,7 @@
                 ],
                 "summary": "Server service restart",
                 "description": "Restart a server server (nginx, php, mysql, redis or supervisor).",
-                "operationId": "App\\Http\\Controllers\\ServerController::servicerestart",
+                "operationId": "2e178a6fb83e51c555751c59c25b92a7",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -900,7 +3305,7 @@
                 ],
                 "summary": "List all server sites",
                 "description": "List all sites in required server.",
-                "operationId": "App\\Http\\Controllers\\ServerController::sites",
+                "operationId": "561691334156c2e2944809bca9884ad3",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -983,7 +3388,7 @@
                 ],
                 "summary": "List all server domains",
                 "description": "List all domains hosted in required server.",
-                "operationId": "App\\Http\\Controllers\\ServerController::domains",
+                "operationId": "54650673ce3fe1b0369a1831e069ab69",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1018,97 +3423,13 @@
             }
         },
         "/api/sites": {
-            "get": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "List all sites",
-                "description": "List all sites managed by panel.",
-                "operationId": "App\\Http\\Controllers\\SiteController::index",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful request",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "site_id": {
-                                                "description": "Site unique ID",
-                                                "type": "string",
-                                                "example": "abc-123-def-456"
-                                            },
-                                            "domain": {
-                                                "description": "Main site domain",
-                                                "type": "string",
-                                                "example": "domain.ltd"
-                                            },
-                                            "username": {
-                                                "description": "Site username",
-                                                "type": "string",
-                                                "example": "cp123456"
-                                            },
-                                            "server_id": {
-                                                "description": "Related server unique ID",
-                                                "type": "string",
-                                                "example": "abc-123-def-456"
-                                            },
-                                            "server_name": {
-                                                "description": "Related server name",
-                                                "type": "string",
-                                                "example": "Staging Server"
-                                            },
-                                            "server_ip": {
-                                                "description": "Related server IP",
-                                                "type": "string",
-                                                "example": "123.123.123.123"
-                                            },
-                                            "php": {
-                                                "description": "Site PHP version",
-                                                "type": "string",
-                                                "example": "7.4"
-                                            },
-                                            "basepath": {
-                                                "description": "Site basepath",
-                                                "type": "string",
-                                                "example": "public"
-                                            },
-                                            "aliases": {
-                                                "description": "The number of aliases of this site",
-                                                "type": "integer",
-                                                "example": "8"
-                                            }
-                                        },
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    }
-                }
-            },
             "post": {
                 "tags": [
                     "Sites"
                 ],
                 "summary": "Add a new site",
                 "description": "Add a new site in panel.",
-                "operationId": "App\\Http\\Controllers\\SiteController::create",
+                "operationId": "f4206264abeb2490eba918dd2dee0561",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1253,6 +3574,83 @@
                 }
             }
         },
+        "/api/sites/{site_id}/clone": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Clone a site",
+                "description": "Copy site files and database into a new site on the same server.",
+                "operationId": "521a532efeb36693fcd727858d324f8c",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "The id of the site to clone.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "copy.example.com"
+                                    },
+                                    "php": {
+                                        "type": "string",
+                                        "example": "8.4"
+                                    },
+                                    "basepath": {
+                                        "type": "string",
+                                        "example": "/public"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Site cloned"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "403": {
+                        "description": "Unauthorized access error"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "409": {
+                        "description": "Site domain conflict"
+                    },
+                    "500": {
+                        "description": "Daemon clone failed"
+                    }
+                }
+            }
+        },
         "/api/sites/{site_id}": {
             "get": {
                 "tags": [
@@ -1260,7 +3658,7 @@
                 ],
                 "summary": "Show site information",
                 "description": "Get site information by site_id.",
-                "operationId": "App\\Http\\Controllers\\SiteController::show",
+                "operationId": "868339b2d0937abf574b7ce0fbe43f12",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1394,7 +3792,7 @@
                 ],
                 "summary": "Delete a Site",
                 "description": "Delete a site from panel.",
-                "operationId": "App\\Http\\Controllers\\SiteController::destroy",
+                "operationId": "f3ad7b0ab215a7d4e43839cdb274c2f5",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1436,7 +3834,7 @@
                 ],
                 "summary": "Edit site information",
                 "description": "Edit site information by site_id.",
-                "operationId": "App\\Http\\Controllers\\SiteController::edit",
+                "operationId": "7f9e194bf833a115620072407bc90a3a",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1616,7 +4014,7 @@
                 ],
                 "summary": "SSL request for site (and its aliases)",
                 "description": "Require SSL certs for site and its aliases.",
-                "operationId": "App\\Http\\Controllers\\SiteController::ssl",
+                "operationId": "a958171be95738d01e9c72a3ce15b9b6",
                 "parameters": [
                     {
                         "name": "Authorization",
@@ -1649,306 +4047,40 @@
                     }
                 }
             }
-        },
-        "/api/sites/{site_id}/reset/ssh": {
-            "post": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "Reset site SSH password",
-                "description": "Require a reset for site SSH password.",
-                "operationId": "App\\Http\\Controllers\\SiteController::resetssh",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "site_id",
-                        "in": "path",
-                        "description": "The id of the site.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful password reset",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "password": {
-                                            "description": "Site SSH password",
-                                            "type": "string",
-                                            "example": "Secret_123"
-                                        },
-                                        "pdf": {
-                                            "description": "Site summary pdf (temp 3 minutes link)",
-                                            "type": "string",
-                                            "example": "https://panel.domain.ltd/pdf/123454/1233442"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Site not found"
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    }
-                }
-            }
-        },
-        "/api/sites/{site_id}/reset/db": {
-            "post": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "Reset site MySql password",
-                "description": "Require a reset for site MySql password.",
-                "operationId": "App\\Http\\Controllers\\SiteController::resetdb",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "site_id",
-                        "in": "path",
-                        "description": "The id of the site.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful password reset",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "password": {
-                                            "description": "Site MySql password",
-                                            "type": "string",
-                                            "example": "Secret_123"
-                                        },
-                                        "pdf": {
-                                            "description": "Site summary pdf (temp 3 minutes link)",
-                                            "type": "string",
-                                            "example": "https://panel.domain.ltd/pdf/123454/1233442"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Site not found"
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    }
-                }
-            }
-        },
-        "/api/sites/{site_id}/aliases": {
-            "get": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "List all site aliases",
-                "description": "List all aliases related to a site.",
-                "operationId": "App\\Http\\Controllers\\SiteController::aliases",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "site_id",
-                        "in": "path",
-                        "description": "The id of the site.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful request",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "properties": {
-                                            "alias_id": {
-                                                "description": "Site unique ID",
-                                                "type": "string",
-                                                "example": "abc-123-def-456"
-                                            },
-                                            "domain": {
-                                                "description": "Main site domain",
-                                                "type": "string",
-                                                "example": "domain.ltd"
-                                            }
-                                        },
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    },
-                    "404": {
-                        "description": "Site not found"
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "Add an alias to site",
-                "description": "Create an alias for required site.",
-                "operationId": "App\\Http\\Controllers\\SiteController::createalias",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "site_id",
-                        "in": "path",
-                        "description": "The id of the site.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful created",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "alias_id": {
-                                            "description": "Site unique ID",
-                                            "type": "string",
-                                            "example": "abc-123-def-456"
-                                        },
-                                        "domain": {
-                                            "description": "Main site domain",
-                                            "type": "string",
-                                            "example": "domain.ltd"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "409": {
-                        "description": "Site domain conflict"
-                    },
-                    "404": {
-                        "description": "Site not found"
-                    }
-                }
-            }
-        },
-        "/api/sites/{site_id}/aliases/{alias_id}": {
-            "delete": {
-                "tags": [
-                    "Sites"
-                ],
-                "summary": "Delete an alias",
-                "description": "Delete an alias from a site.",
-                "operationId": "App\\Http\\Controllers\\SiteController::destroyalias",
-                "parameters": [
-                    {
-                        "name": "Authorization",
-                        "in": "header",
-                        "description": "Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "site_id",
-                        "in": "path",
-                        "description": "The id of the site.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "alias_id",
-                        "in": "path",
-                        "description": "The id of the alias to delete.",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success Delete"
-                    },
-                    "401": {
-                        "description": "Unauthorized access error"
-                    },
-                    "404": {
-                        "description": "Resource not found"
-                    }
-                }
-            }
         }
     },
-    "security": [
-        []
+    "tags": [
+        {
+            "name": "Backups",
+            "description": "Backup and restore management"
+        },
+        {
+            "name": "FTP Management",
+            "description": "FTP user management endpoints"
+        },
+        {
+            "name": "ErrorPages",
+            "description": "ErrorPages"
+        },
+        {
+            "name": "Email",
+            "description": "Email"
+        },
+        {
+            "name": "FileManager",
+            "description": "FileManager"
+        },
+        {
+            "name": "Nodejs",
+            "description": "Nodejs"
+        },
+        {
+            "name": "Sites",
+            "description": "Sites"
+        },
+        {
+            "name": "Servers",
+            "description": "Servers"
+        }
     ]
 }
