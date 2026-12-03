@@ -1,3 +1,7 @@
+@php
+    $site ??= \App\Models\Site::where('site_id', $site_id)->firstOrFail();
+@endphp
+
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
     <x-card size="md" dark="false">
         <x-slot name="header">
@@ -28,6 +32,16 @@
                 </div>
             </div>
         </div>
+    </x-card>
+
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="globe" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Cloudflare cache
+            </div>
+        </x-slot>
+        @livewire('site.cache-purge', ['site' => $site])
     </x-card>
 
     <x-site-management-card
