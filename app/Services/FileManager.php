@@ -6,14 +6,20 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class FileManager
 {
     /** All file operations are restricted to this base path. */
-    protected string $allowedBase = '/home';
+    protected string $allowedBase;
 
-    public function fetchServerContents($params, $path, $queryPath): array
+    public function __construct(string $allowedBase = '/home')
+    {
+        $this->allowedBase = rtrim($allowedBase, '/');
+    }
+
+    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -26,15 +32,24 @@ class FileManager
         // Ensure we stay within /home
         $this->guardPath($fullPath);
 
-        $directories = File::directories($fullPath);
-        $files = File::files($fullPath);
+        $directories = Finder::create()
+            ->directories()
+            ->ignoreDotFiles(! $showHidden)
+            ->depth('< 1')
+            ->in($fullPath);
+        $files = Finder::create()
+            ->files()
+            ->ignoreDotFiles(! $showHidden)
+            ->depth('< 1')
+            ->in($fullPath);
 
         $directoryContent = collect();
         foreach ($directories as $directory) {
             $directoryContent->push([
-                'full_path' => $directory,
-                'folder_name' => Str::afterLast($directory, '/'),
+                'full_path' => $directory->getPathname(),
+                'folder_name' => $directory->getFilename(),
                 'type' => 'folder',
+                'hidden' => str_starts_with($directory->getFilename(), '.'),
             ]);
         }
 
@@ -42,10 +57,11 @@ class FileManager
         foreach ($files as $file) {
             $fileContents->push([
                 'filename' => $file->getFilename(),
-                'size' => $file->getSize(),
-                'pathName' => $file->getPathname(),
-                'last_modified' => Carbon::parse($file->getMTime())->format('M d, Y , H:i:s'),
+                'size' => (int) $file->getSize(),
+                'pathName' => (string) $file->getPathname(),
+                'last_modified' => Carbon::parse((int) $file->getMTime())->format('M d, Y , H:i:s'),
                 'type' => 'file',
+                'hidden' => str_starts_with($file->getFilename(), '.'),
             ]);
         }
 

@@ -70,8 +70,20 @@ class FileManagerController extends Controller
     {
         $path = $request->query('site-uuid', '');
         $queryPath = $request->getQueryString() ?? '';
+        $showHidden = $request->has('hidden')
+            ? $request->boolean('hidden')
+            : (bool) $request->session()->get('file_manager.show_hidden', false);
 
-        $result = $fileManager->fetchServerContents($params, $path, $queryPath);
+        $request->session()->put('file_manager.show_hidden', $showHidden);
+
+        // The query string doubles as the folder path. Keep the display toggle
+        // out of it so folder links stay unchanged.
+        $queryPath = implode('&', array_values(array_filter(
+            explode('&', $queryPath),
+            fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+        )));
+
+        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden);
 
         return view('file_manager.index', [
             'pathContents' => $result['pathContents'],
@@ -79,6 +91,7 @@ class FileManagerController extends Controller
             'path' => $result['path'],
             'queryPath' => $result['queryPath'],
             'headers' => $result['headers'],
+            'showHidden' => $showHidden,
         ]);
     }
 
