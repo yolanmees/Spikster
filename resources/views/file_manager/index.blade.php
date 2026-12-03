@@ -78,13 +78,25 @@
                 {{ $params ?: '/' }}
             </p>
             <div class="flex items-center gap-3">
+                <form method="get" action="{{ url()->current() }}" class="flex items-center gap-1">
+                    @foreach (explode('&', $queryPath) as $part)
+                        @if ($part !== '')
+                            @php([$partKey, $partValue] = array_pad(explode('=', $part, 2), 2, ''))
+                            <input type="hidden" name="{{ $partKey }}" value="{{ urldecode($partValue) }}">
+                        @endif
+                    @endforeach
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="hidden" value="{{ $showHidden ? '1' : '0' }}">
+                    <input type="search" name="search" value="{{ $search }}" maxlength="{{ \App\Services\FileManager::MAX_SEARCH_LENGTH }}" placeholder="Search by name" aria-label="Search by name" class="w-40 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 placeholder:text-zinc-400 focus:border-purple-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                    <button type="submit" class="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800">Search</button>
+                </form>
                 <div class="flex items-center gap-1 text-xs">
                     <span class="mr-1 text-zinc-400">Sort</span>
                     @foreach (['name' => 'Name', 'size' => 'Size', 'type' => 'Type', 'modified' => 'Date'] as $sortKey => $sortLabel)
-                        <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sortKey }}" class="rounded-md px-2 py-1 font-medium transition-colors {{ $sort === $sortKey ? 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-300' : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">{{ $sortLabel }}</a>
+                        <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sortKey }}&search={{ urlencode($search) }}" class="rounded-md px-2 py-1 font-medium transition-colors {{ $sort === $sortKey ? 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-300' : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">{{ $sortLabel }}</a>
                     @endforeach
                 </div>
-                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="{{ $showHidden ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5"></i>
                     {{ $showHidden ? 'Hide hidden files' : 'Show hidden files' }}
                 </a>
@@ -106,6 +118,11 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    @if ($search !== '' && $pathContents->isEmpty())
+                        <tr>
+                            <td colspan="4" class="px-5 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">No files match &ldquo;{{ $search }}&rdquo;.</td>
+                        </tr>
+                    @endif
                     @foreach ($pathContents as $content)
                         @if ($content['type'] === 'file')
                             <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors" @contextmenu.prevent="showContextMenu($event, 'file', {{ json_encode($content) }})">
