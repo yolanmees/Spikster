@@ -11,6 +11,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property string|null $timezone
+ * @property string|null $locale
  */
 class User extends Authenticatable
 {
@@ -26,6 +27,7 @@ class User extends Authenticatable
         'email',
         'password',
         'timezone',
+        'locale',
     ];
 
     /**
