@@ -19,6 +19,7 @@ class FileManagerController extends Controller
         $queryPath = request()->getQueryString() ?? '';
         $showHidden = request()->boolean('hidden');
         $showSizes = request()->boolean('sizes');
+        $showLargest = request()->boolean('largest');
 
         $sort = request()->string('sort')->toString();
         if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
@@ -32,6 +33,7 @@ class FileManagerController extends Controller
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
                 && ! str_starts_with($part, 'sizes=')
+                && ! str_starts_with($part, 'largest=')
                 && ! str_starts_with($part, 'sort=')
                 && ! str_starts_with($part, 'search=')
                 && ! str_starts_with($part, 'content=')
@@ -42,10 +44,16 @@ class FileManagerController extends Controller
 
         extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents, $showSizes));
 
+        $largestFiles = [];
+        $largestTruncated = false;
+        if ($showLargest) {
+            [$largestFiles, $largestTruncated] = $fileManager->largestFiles($path.'/'.$params);
+        }
+
         return response()->json(
             [
                 'status' => true,
-                'data' => compact('pathContents', 'params', 'path', 'queryPath', 'headers'),
+                'data' => compact('pathContents', 'params', 'path', 'queryPath', 'headers', 'largestFiles', 'largestTruncated'),
             ],
             200
         );

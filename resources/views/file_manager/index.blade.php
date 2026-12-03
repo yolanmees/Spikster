@@ -88,6 +88,7 @@
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="hidden" value="{{ $showHidden ? '1' : '0' }}">
                     <input type="hidden" name="sizes" value="{{ $showSizes ? '1' : '0' }}">
+                    <input type="hidden" name="largest" value="{{ $showLargest ? '1' : '0' }}">
                     <input type="search" name="search" value="{{ $search }}" maxlength="{{ \App\Services\FileManager::MAX_SEARCH_LENGTH }}" placeholder="Search by name" aria-label="Search by name" class="w-40 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 placeholder:text-zinc-400 focus:border-purple-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
                     <label class="inline-flex items-center gap-1 whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-300">
                         <input type="checkbox" name="content" value="1" @checked($searchContents) class="rounded border-zinc-300 text-purple-700 focus:ring-purple-500 dark:border-zinc-700 dark:bg-zinc-800">
@@ -108,6 +109,10 @@
                 <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&hidden={{ $showHidden ? '1' : '0' }}&sizes={{ $showSizes ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="hard-drive" class="h-3.5 w-3.5"></i>
                     {{ $showSizes ? 'Hide folder sizes' : 'Show folder sizes' }}
+                </a>
+                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&sizes={{ $showSizes ? '1' : '0' }}&hidden={{ $showHidden ? '1' : '0' }}&largest={{ $showLargest ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="bar-chart" class="h-3.5 w-3.5"></i>
+                    {{ $showLargest ? 'Hide largest files' : 'Show largest files' }}
                 </a>
                 <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="upload" class="h-3.5 w-3.5"></i>
@@ -181,6 +186,26 @@
             </table>
         </div>
     </div>
+
+    @if ($showLargest)
+        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-3 dark:border-zinc-800">
+                <h3 class="text-sm font-medium text-zinc-700 dark:text-zinc-300"><i data-lucide="bar-chart" class="mr-1.5 inline h-4 w-4 text-zinc-400"></i>Largest files</h3>
+                <span class="text-xs text-zinc-400">Top {{ \App\Services\FileManager::MAX_LARGEST_FILES }}, nested files included</span>
+            </div>
+            @forelse ($largestFiles as $item)
+                <div class="flex items-center justify-between gap-4 border-b border-zinc-100 px-5 py-2.5 text-sm last:border-0 dark:border-zinc-800">
+                    <span class="truncate text-zinc-700 dark:text-zinc-300">{{ $item['filename'] }}</span>
+                    <span class="shrink-0 text-zinc-500 dark:text-zinc-400">{{ \App\Services\FileManager::formatSize((int) $item['size']) }}</span>
+                </div>
+            @empty
+                <p class="px-5 py-4 text-sm text-zinc-500 dark:text-zinc-400">No readable files found.</p>
+            @endforelse
+            @if ($largestTruncated)
+                <p class="border-t border-zinc-200 px-5 py-2.5 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">Scan stopped at {{ \App\Services\FileManager::MAX_FOLDER_SIZE_FILES }} files. The list may be incomplete.</p>
+            @endif
+        </div>
+    @endif
 
     {{-- File Context Menu --}}
     <div id="context-menu" x-show="contextMenu" x-cloak @click.outside="contextMenu = false" @click="contextMenu = false">
