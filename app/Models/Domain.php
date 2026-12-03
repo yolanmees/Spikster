@@ -17,6 +17,12 @@ class Domain extends Model
         'site_id',
         'domain',
         'default_ttl',
+        'soa_primary_ns',
+        'soa_hostmaster',
+        'soa_refresh',
+        'soa_retry',
+        'soa_expire',
+        'soa_minimum',
         'expires_at',
         'is_primary',
         'server_id',
@@ -24,6 +30,10 @@ class Domain extends Model
 
     protected $casts = [
         'default_ttl' => 'integer',
+        'soa_refresh' => 'integer',
+        'soa_retry' => 'integer',
+        'soa_expire' => 'integer',
+        'soa_minimum' => 'integer',
         'expires_at' => 'date',
         'is_primary' => 'boolean',
     ];

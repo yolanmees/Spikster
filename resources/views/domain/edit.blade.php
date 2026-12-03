@@ -113,6 +113,51 @@
             </form>
         </div>
 
+        {{-- Zone SOA settings --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">SOA settings</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Set the primary nameserver, hostmaster and timers for this zone. Leave a field empty to use the value shown as placeholder. The serial is bumped automatically.</p>
+                </div>
+                <span class="inline-flex items-center self-start rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $soa['primary_ns'] }}</span>
+            </div>
+
+            <form method="POST" action="{{ route('domain.soa.update', $domain->domain_id) }}" class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="soa_primary_ns" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Primary nameserver</label>
+                    <input type="text" id="soa_primary_ns" name="soa_primary_ns" value="{{ old('soa_primary_ns', $domain->soa_primary_ns) }}" placeholder="{{ $soa['primary_ns'] }}"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('soa_primary_ns')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="soa_hostmaster" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Hostmaster email</label>
+                    <input type="text" id="soa_hostmaster" name="soa_hostmaster" value="{{ old('soa_hostmaster', $domain->soa_hostmaster) }}" placeholder="{{ $soa['hostmaster'] }}"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('soa_hostmaster')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                @foreach (['refresh' => 'Refresh', 'retry' => 'Retry', 'expire' => 'Expire', 'minimum' => 'Minimum TTL'] as $field => $label)
+                    <div>
+                        <label for="soa_{{ $field }}" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $label }} in seconds</label>
+                        <input type="number" id="soa_{{ $field }}" name="soa_{{ $field }}" value="{{ old('soa_'.$field, $domain->{'soa_'.$field}) }}" placeholder="{{ $soa[$field] }}" min="60" max="2147483647"
+                            class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        @error('soa_'.$field)
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endforeach
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <x-primary-button type="submit">Save SOA settings</x-primary-button>
+                </div>
+            </form>
+        </div>
+
         {{-- Domain expiry --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
