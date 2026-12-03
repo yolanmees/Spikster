@@ -344,6 +344,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "directory listing updated", nil
 
+	case "site.index-order":
+		if err := site.SetIndexOrder(req.Params["username"], req.Params["order"]); err != nil {
+			return "", err
+		}
+		return "index order updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err

@@ -47,6 +47,16 @@
     <x-card size="md" dark="false">
         <x-slot name="header">
             <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Index file order
+            </div>
+        </x-slot>
+        @livewire('site.index-order', ['site' => $site])
+    </x-card>
+
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
                 <x-icon icon="plus" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
                 Aliases
             </div>

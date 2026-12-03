@@ -304,6 +304,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setIndexOrder(string $username, string $order): bool
+    {
+        return $this->send('site.index-order', [
+            'username' => $username,
+            'order' => $order,
+        ])['success'] ?? false;
+    }
+
     /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
