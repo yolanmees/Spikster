@@ -296,6 +296,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setDirectoryListing(string $username, bool $enabled): bool
+    {
+        return $this->send('site.directory-listing', [
+            'username' => $username,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     /**
      * Set the preferred host for a site. An empty host removes the rule.
      */

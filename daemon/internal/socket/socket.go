@@ -338,6 +338,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "minimum TLS version updated", nil
 
+	case "site.directory-listing":
+		if err := site.SetDirectoryListing(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "directory listing updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
