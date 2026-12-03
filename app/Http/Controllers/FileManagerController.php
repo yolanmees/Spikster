@@ -81,15 +81,18 @@ class FileManagerController extends Controller
             $sort = 'name';
         }
 
+        $search = FileManager::normalizeSearch($request->string('search')->toString());
+
         // The query string doubles as the folder path. Keep display choices
         // out of it so folder links stay unchanged.
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
                 && ! str_starts_with($part, 'sort=')
+                && ! str_starts_with($part, 'search=')
         )));
 
-        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort);
+        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search);
 
         return view('file_manager.index', [
             'pathContents' => $result['pathContents'],
@@ -99,6 +102,7 @@ class FileManagerController extends Controller
             'headers' => $result['headers'],
             'showHidden' => $showHidden,
             'sort' => $sort,
+            'search' => $search,
         ]);
     }
 

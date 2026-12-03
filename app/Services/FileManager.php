@@ -21,7 +21,10 @@ class FileManager
 
     private const SORT_OPTIONS = ['name', 'size', 'modified', 'type'];
 
-    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name'): array
+    /** Maximum length of a file name search term. */
+    public const MAX_SEARCH_LENGTH = 100;
+
+    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = ''): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -68,9 +71,35 @@ class FileManager
             ]);
         }
 
+        $search = self::normalizeSearch($search);
+        if ($search !== '') {
+            $needle = strtolower($search);
+            $matches = fn (array $item): bool => str_contains(
+                strtolower((string) ($item['filename'] ?? $item['folder_name'] ?? '')),
+                $needle
+            );
+            $directoryContent = $directoryContent->filter($matches);
+            $fileContents = $fileContents->filter($matches);
+        }
+
         $pathContents = self::sortEntries($directoryContent, $fileContents, $sort);
 
         return compact('pathContents', 'params', 'path', 'queryPath', 'headers');
+    }
+
+    /**
+     * Keep the search term short and free of characters that would break
+     * folder links when the term is carried in the query string.
+     */
+    public static function normalizeSearch(string $search): string
+    {
+        $search = trim($search);
+
+        if (strlen($search) > self::MAX_SEARCH_LENGTH) {
+            $search = substr($search, 0, self::MAX_SEARCH_LENGTH);
+        }
+
+        return $search;
     }
 
     /**
