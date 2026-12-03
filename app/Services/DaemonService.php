@@ -339,6 +339,17 @@ class DaemonService
     }
 
     /**
+     * Set the nginx request body limit. An empty limit removes the override.
+     */
+    public function setNginxUploadLimit(string $username, string $limit): bool
+    {
+        return $this->send('site.nginx-upload-limit', [
+            'username' => $username,
+            'limit' => $limit,
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool

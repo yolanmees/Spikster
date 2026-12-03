@@ -29,6 +29,7 @@ type Site struct {
 	PHPMaxExecTime    string
 	PHPMaxInputVars   string
 	PHPPostMaxSize    string
+	UploadLimitLine   string
 }
 
 func (s Site) WebRoot() string {
@@ -132,7 +133,7 @@ var nginxTpl = `server {
     root {{.WebRoot}};
     client_body_timeout 60s;
     client_header_timeout 10s;
-    client_max_body_size 256M;
+    {{.UploadLimitLine}}
     access_log /home/{{.Username}}/log/access.log;
     error_log /home/{{.Username}}/log/error.log;
     include /etc/nginx/spikster/{{.Username}}.conf;
@@ -452,7 +453,7 @@ var aliasTpl = `server {
     root {{.WebRoot}};
     client_body_timeout 60s;
     client_header_timeout 10s;
-    client_max_body_size 256M;
+    {{.UploadLimitLine}}
     access_log /home/{{.Username}}/log/access.log;
     error_log /home/{{.Username}}/log/error.log;
     include /etc/nginx/spikster/{{.Username}}.conf;

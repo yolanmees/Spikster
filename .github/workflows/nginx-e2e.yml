@@ -46,3 +46,16 @@ jobs:
       env:
         CONTAINER_ENGINE: docker
       run: tests/e2e/nginx-canonical-host/run.sh
+
+  upload-limit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: daemon/go.mod
+        cache-dependency-path: daemon/go.sum
+    - name: Run nginx upload limit e2e
+      env:
+        CONTAINER_ENGINE: docker
+      run: tests/e2e/nginx-upload-limit/run.sh
