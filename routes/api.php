@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
+use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
@@ -125,6 +126,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::delete('/domains/{domain_id}', fn (string $domain_id, DomainService $domains) => response()->json(
         ['deleted' => $domains->deleteDomain($domains->getDomainById($domain_id))]
     ));
+    Route::get('/domains/{domain_id}/dns/export', [DnsExportController::class, 'show']);
 
     // Cron Job Execution endpoints
     Route::post('/cron-executions', [CronExecutionController::class, 'store']);

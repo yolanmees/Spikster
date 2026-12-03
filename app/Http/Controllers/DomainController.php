@@ -11,6 +11,7 @@ use App\Services\DaemonService;
 use App\Services\DnsConflictService;
 use App\Services\DnsService;
 use App\Services\DomainService;
+use App\Services\ZoneExportService;
 use App\Services\ZoneTemplateService;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -554,7 +555,7 @@ class DomainController extends Controller
     /**
      * Download the current DNS records as a BIND zone file.
      */
-    public function exportZone($domain_id)
+    public function exportZone($domain_id, ZoneExportService $export)
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -562,25 +563,9 @@ class DomainController extends Controller
             abort(404, 'Domain not found');
         }
 
-        $records = $this->domainService->getDnsRecords($domain_id)
-            ->map(fn ($record): array => [
-                'name' => (string) $record->zone,
-                'ttl' => $record->ttl === null ? null : (int) $record->ttl,
-                'type' => strtoupper((string) $record->type),
-                'value' => (string) $record->value,
-                'priority' => $record->priority === null ? null : (int) $record->priority,
-            ])->all();
-
-        $zoneFile = $this->dnsService->exportZone(
-            $domain->domain,
-            $records,
-            $this->domainService->getDefaultTtl($domain),
-            $this->domainService->soaSettings($domain)
-        );
-
-        return response($zoneFile, 200, [
+        return response($export->zone($domain), 200, [
             'Content-Type' => 'text/plain; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="'.$domain->domain.'.zone"',
+            'Content-Disposition' => 'attachment; filename="'.$export->filename($domain).'"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

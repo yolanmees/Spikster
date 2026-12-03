@@ -24,6 +24,8 @@ class SwaggerGenerationTest extends TestCase
             $this->assertIsArray($spec);
             $this->assertArrayHasKey('/files', $spec['paths']);
             $this->assertArrayHasKey('get', $spec['paths']['/files']);
+            $this->assertArrayHasKey('/domains/{domain_id}/dns/export', $spec['paths']);
+            $this->assertArrayHasKey('get', $spec['paths']['/domains/{domain_id}/dns/export']);
         } finally {
             File::deleteDirectory($docsPath);
         }
