@@ -216,6 +216,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
 Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('logs', [LogManagerController::class, 'index'])->name('api.logs');
+    Route::get('logs/search', [LogManagerController::class, 'search'])->name('api.logs.search');
     Route::get('logs/{log}', [LogManagerController::class, 'show'])->name('api.logs.show');
     Route::get('logs/{log}/download', [LogManagerController::class, 'download'])->name('api.logs.download');
     Route::delete('logs/{log}', [LogManagerController::class, 'delete'])->name('api.logs.delete');
