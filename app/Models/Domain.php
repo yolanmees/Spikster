@@ -16,11 +16,13 @@ class Domain extends Model
         'domain_id',
         'site_id',
         'domain',
+        'expires_at',
         'is_primary',
         'server_id',
     ];
 
     protected $casts = [
+        'expires_at' => 'date',
         'is_primary' => 'boolean',
     ];
 

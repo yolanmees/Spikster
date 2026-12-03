@@ -120,6 +120,50 @@ class DomainService
     }
 
     /**
+     * Expiry status for one domain, or null when no date is set.
+     *
+     * @return array{domain_id: string, domain: string, expires_at: string, days_remaining: int, is_expired: bool}|null
+     */
+    public function getExpiryStatus(Domain $domain): ?array
+    {
+        if (! $domain->expires_at) {
+            return null;
+        }
+
+        $expiresAt = $domain->expires_at->copy()->startOfDay();
+        $daysRemaining = (int) now()->startOfDay()->diffInDays($expiresAt, false);
+
+        return [
+            'domain_id' => $domain->domain_id,
+            'domain' => $domain->domain,
+            'expires_at' => $expiresAt->toDateString(),
+            'days_remaining' => $daysRemaining,
+            'is_expired' => $daysRemaining < 0,
+        ];
+    }
+
+    /**
+     * Domains that expired or expire within the given number of days.
+     *
+     * @return array<int, array{domain_id: string, domain: string, expires_at: string, days_remaining: int, is_expired: bool}>
+     */
+    public function getExpiringDomains(int $withinDays = 30): array
+    {
+        $deadline = now()->addDays($withinDays)->endOfDay();
+
+        return Domain::query()
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', $deadline)
+            ->orderBy('expires_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (Domain $domain): array => $this->getExpiryStatus($domain))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    /**
      * Check if domain exists on server.
      */
     public function domainExistsOnServer(string $domain, string $serverId, ?string $excludeDomainId = null): bool

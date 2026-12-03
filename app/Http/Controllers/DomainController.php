@@ -106,9 +106,34 @@ class DomainController extends Controller
             'domain' => $domain,
             'dnsRecords' => $dnsRecords,
             'stats' => $stats,
+            'expiry' => $this->domainService->getExpiryStatus($domain),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
         ]);
+    }
+
+    /**
+     * Store the registrar expiry date for a domain.
+     */
+    public function updateExpiry(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'expires_at' => 'nullable|date_format:Y-m-d',
+        ]);
+
+        $domain->update([
+            'expires_at' => $validated['expires_at'] ?: null,
+        ]);
+
+        session()->flash('success', 'Domain expiry date updated.');
+
+        return redirect()->route('domain.show', $domain_id);
     }
 
     /**
