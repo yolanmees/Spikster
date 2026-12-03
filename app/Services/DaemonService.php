@@ -313,6 +313,19 @@ class DaemonService
     }
 
     /**
+     * Set custom response headers for a site. An empty list removes them all.
+     *
+     * @param  array<mixed>  $headers
+     */
+    public function setHttpHeaders(string $username, array $headers): bool
+    {
+        return $this->send('site.http-headers', [
+            'username' => $username,
+            'headers' => json_encode($headers, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool
