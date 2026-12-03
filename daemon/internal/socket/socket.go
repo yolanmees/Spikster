@@ -372,6 +372,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "nginx upload limit updated", nil
 
+	case "site.cors":
+		rule, err := site.ParseCors(req.Params["origins"], req.Params["methods"])
+		if err != nil { return "", err }
+		if err := site.SetCors(req.Params["username"], rule); err != nil {
+			return "", err
+		}
+		return "cors updated", nil
+
 	case "site.request-timeout":
 		timeout, err := strconv.Atoi(req.Params["timeout"])
 		if err != nil {
