@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deploy
  * @property bool $panel
  * @property bool $https_redirect
+ * @property bool $hsts
  * @property string|null $canonical_mode
  * @property int|null $preview_port
  * @property bool $maintenance_mode
@@ -72,6 +73,7 @@ class Site extends Model
         'deploy',
         'panel',
         'https_redirect',
+        'hsts',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -102,6 +104,7 @@ class Site extends Model
     protected $casts = [
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
+        'hsts' => 'boolean',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
