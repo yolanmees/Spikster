@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $min_tls_version
  * @property string|null $canonical_mode
  * @property array<int, mixed>|null $http_headers
+ * @property array<int, mixed>|null $mime_types
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -80,6 +81,7 @@ class Site extends Model
         'directory_listing',
         'index_order',
         'http_headers',
+        'mime_types',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -115,6 +117,7 @@ class Site extends Model
         'directory_listing' => 'boolean',
         'index_order' => 'string',
         'http_headers' => 'array',
+        'mime_types' => 'array',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',

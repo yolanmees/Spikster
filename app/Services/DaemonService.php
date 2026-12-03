@@ -326,6 +326,19 @@ class DaemonService
     }
 
     /**
+     * Set custom MIME types for a site. An empty list removes them all.
+     *
+     * @param  array<mixed>  $types
+     */
+    public function setMimeTypes(string $username, array $types): bool
+    {
+        return $this->send('site.mime-types', [
+            'username' => $username,
+            'types' => json_encode($types, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool

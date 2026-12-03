@@ -358,6 +358,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "http headers updated", nil
 
+	case "site.mime-types":
+		types, err := site.ParseMimeTypes(req.Params["types"])
+		if err != nil { return "", err }
+		if err := site.SetMimeTypes(req.Params["username"], types); err != nil {
+			return "", err
+		}
+		return "mime types updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
