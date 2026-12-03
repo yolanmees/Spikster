@@ -86,11 +86,11 @@ Open the **Setup URL** to create your admin account. Your server is already conn
 
 ## Screenshots
 
-![Server Overview](assets/readme/server-overview.svg)
+![Server Overview](assets/readme/server-overview.png)
 
-![Site Management](assets/readme/site-overview.svg)
+![Site Management](assets/readme/site-overview.png)
 
-![WordPress Support](assets/readme/wordpress.svg)
+![WordPress Support](assets/readme/wordpress.png)
 
 ---
 
