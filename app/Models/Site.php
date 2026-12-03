@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property bool $panel
  * @property bool $https_redirect
  * @property bool $hsts
+ * @property string|null $min_tls_version
  * @property string|null $canonical_mode
  * @property int|null $preview_port
  * @property bool $maintenance_mode
@@ -74,6 +75,7 @@ class Site extends Model
         'panel',
         'https_redirect',
         'hsts',
+        'min_tls_version',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -105,6 +107,7 @@ class Site extends Model
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
         'hsts' => 'boolean',
+        'min_tls_version' => 'string',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',

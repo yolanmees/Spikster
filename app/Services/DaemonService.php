@@ -288,6 +288,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setMinTlsVersion(string $username, ?string $version): bool
+    {
+        return $this->send('site.min-tls', [
+            'username' => $username,
+            'version' => $version ?? '',
+        ])['success'] ?? false;
+    }
+
     /**
      * Set the preferred host for a site. An empty host removes the rule.
      */

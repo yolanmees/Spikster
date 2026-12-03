@@ -16,7 +16,7 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"host":      "example.com",
 		"port":      "8123",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.hsts", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)

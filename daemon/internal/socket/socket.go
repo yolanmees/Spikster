@@ -332,6 +332,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "hsts updated", nil
 
+	case "site.min-tls":
+		if err := site.SetMinTlsVersion(req.Params["username"], req.Params["version"]); err != nil {
+			return "", err
+		}
+		return "minimum TLS version updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
