@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CanonicalHostController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DnsExportController;
@@ -163,6 +164,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::delete('/sites/{site_id}/aliases/{alias_id}', [AliasController::class, 'destroy']);
 
     // Site Health
+    Route::get('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'show']);
+    Route::put('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'update']);
+
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
 
