@@ -19,7 +19,9 @@ class FileManager
         $this->allowedBase = rtrim($allowedBase, '/');
     }
 
-    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false): array
+    private const SORT_OPTIONS = ['name', 'size', 'modified', 'type'];
+
+    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name'): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -62,12 +64,45 @@ class FileManager
                 'last_modified' => Carbon::parse((int) $file->getMTime())->format('M d, Y , H:i:s'),
                 'type' => 'file',
                 'hidden' => str_starts_with($file->getFilename(), '.'),
+                'mtime' => (int) $file->getMTime(),
             ]);
         }
 
-        $pathContents = collect($directoryContent)->merge($fileContents);
+        $pathContents = self::sortEntries($directoryContent, $fileContents, $sort);
 
         return compact('pathContents', 'params', 'path', 'queryPath', 'headers');
+    }
+
+    /**
+     * Sort folders first, then files, using one of the supported keys.
+     * Unknown keys fall back to the name.
+     *
+     * @param  mixed  $directories
+     * @param  mixed  $files
+     * @return mixed
+     */
+    public static function sortEntries($directories, $files, string $sort = 'name')
+    {
+        $sort = in_array($sort, self::SORT_OPTIONS, true) ? $sort : 'name';
+
+        $name = fn (array $item): string => strtolower((string) ($item['filename'] ?? $item['folder_name'] ?? ''));
+        $size = fn (array $item): int => (int) ($item['size'] ?? 0);
+        $time = fn (array $item): int => (int) ($item['mtime'] ?? 0);
+        $extension = fn (array $item): string => strtolower(pathinfo($name($item), PATHINFO_EXTENSION));
+
+        $compare = function (array $a, array $b) use ($sort, $name, $size, $time, $extension): int {
+            return match ($sort) {
+                'size' => ($size($b) <=> $size($a)) ?: strcasecmp($name($a), $name($b)),
+                'modified' => ($time($b) <=> $time($a)) ?: strcasecmp($name($a), $name($b)),
+                'type' => ([$extension($a), $name($a)] <=> [$extension($b), $name($b)]) ?: strcasecmp($name($a), $name($b)),
+                default => strcasecmp($name($a), $name($b)),
+            };
+        };
+
+        $folders = collect($directories)->values()->sort($compare)->values();
+        $sortedFiles = collect($files)->values()->sort($compare)->values();
+
+        return $folders->concat($sortedFiles)->values();
     }
 
     public function storeFile(array $validatedFileData): bool
