@@ -78,17 +78,8 @@
                     @yield('topbar-title')
                 </div>
 
-                {{-- Search button --}}
-                <button type="button"
-                    class="hidden h-9 min-w-56 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-left text-sm text-zinc-500 shadow-sm hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 md:flex transition-colors">
-                    <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
-                    <span class="truncate">Zoeken...</span>
-                </button>
-                <button type="button"
-                    class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors md:hidden"
-                    aria-label="Zoeken">
-                    <i data-lucide="search" class="w-4 h-4"></i>
-                </button>
+                {{-- Global search --}}
+                @livewire('global-search')
 
                 {{-- Dark mode toggle --}}
                 <button @click="darkMode = !darkMode" type="button"
