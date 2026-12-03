@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deploy
  * @property bool $panel
  * @property bool $https_redirect
+ * @property string|null $canonical_mode
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
  * @property array<int, string>|null $error_pages
@@ -70,6 +71,7 @@ class Site extends Model
         'deploy',
         'panel',
         'https_redirect',
+        'canonical_mode',
         'maintenance_mode',
         'maintenance_bypass_ips',
         'error_pages',

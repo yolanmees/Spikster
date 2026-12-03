@@ -13,12 +13,24 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"command":   "id",
 		"pages":     `{}`,
 		"redirects": `[]`,
+		"host":      "example.com",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.canonical-host", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)
 		}
+	}
+}
+
+func TestDispatchRejectsBadCanonicalHost(t *testing.T) {
+	params := map[string]string{
+		"username": "webuser",
+		"host":     "bad;domain",
+	}
+	_, err := dispatch(Request{Action: "site.canonical-host", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid domain") {
+		t.Fatalf("dispatch(site.canonical-host) error = %v, want invalid domain", err)
 	}
 }
 
@@ -37,7 +49,7 @@ func TestDispatchRejectsBadMaintenanceBypassIp(t *testing.T) {
 func TestDispatchRejectsBadErrorPageStatus(t *testing.T) {
 	params := map[string]string{
 		"username": "webuser",
-		"pages":    `{"403":"not allowed"}`,
+		"pages":    `{"999":"not allowed"}`,
 	}
 	_, err := dispatch(Request{Action: "site.error-pages", Params: params})
 	if err == nil || !strings.Contains(err.Error(), "invalid error page status") {

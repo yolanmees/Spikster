@@ -326,6 +326,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "https redirect updated", nil
 
+	case "site.canonical-host":
+		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
+			return "", err
+		}
+		return "preferred domain updated", nil
+
 	case "site.maintenance":
 		bypass, err := site.ParseBypassIps(req.Params["bypass_ips"])
 		if err != nil { return "", err }
