@@ -20,6 +20,7 @@ class SslCertificateService
                 'subject' => $certInfo['subject'] ?? null,
                 'valid_from' => $certInfo['valid_from'] ?? null,
                 'valid_to' => $certInfo['valid_to'] ?? null,
+                'available' => ! empty($certInfo['valid_to']),
                 'days_remaining' => $certInfo['days_remaining'] ?? 0,
                 'is_expired' => ($certInfo['days_remaining'] ?? 0) <= 0,
                 'is_expiring_soon' => ($certInfo['days_remaining'] ?? 999) < 30,
@@ -42,7 +43,9 @@ class SslCertificateService
 
         foreach ($sites as $site) {
             $info = $this->getCertificateInfo($site);
-            if ($info['is_expired']) {
+            if (! $info['available']) {
+                $stats['unknown']++;
+            } elseif ($info['is_expired']) {
                 $stats['expired']++;
             } elseif ($info['is_expiring_soon']) {
                 $stats['expiring_soon']++;
@@ -54,6 +57,35 @@ class SslCertificateService
         }
 
         return $stats;
+    }
+
+    /**
+     * Certificates that are expired or expire within the given number of days.
+     *
+     * @return array<int, array{site_id: int, domain: string, days_remaining: int, is_expired: bool}>
+     */
+    public function getExpiringCertificates(int $withinDays = 30): array
+    {
+        $warnings = [];
+
+        foreach (Site::nonPanel()->get() as $site) {
+            $info = $this->getCertificateInfo($site);
+
+            if (! $info['available'] || $info['days_remaining'] > $withinDays) {
+                continue;
+            }
+
+            $warnings[] = [
+                'site_id' => $site->id,
+                'domain' => $site->domain,
+                'days_remaining' => $info['days_remaining'],
+                'is_expired' => $info['is_expired'],
+            ];
+        }
+
+        usort($warnings, fn (array $a, array $b) => $a['days_remaining'] <=> $b['days_remaining']);
+
+        return $warnings;
     }
 
     protected function fetchCertInfo(string $domain): array
