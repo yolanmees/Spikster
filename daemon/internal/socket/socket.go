@@ -332,6 +332,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "preferred domain updated", nil
 
+	case "site.preview":
+		port, err := strconv.Atoi(req.Params["port"])
+		if err != nil { return "", err }
+		if err := site.SetPreview(siteFromParams(req.Params), port); err != nil { return "", err }
+		return "preview updated", nil
+
 	case "site.maintenance":
 		bypass, err := site.ParseBypassIps(req.Params["bypass_ips"])
 		if err != nil { return "", err }

@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property bool $panel
  * @property bool $https_redirect
  * @property string|null $canonical_mode
+ * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
  * @property array<int, string>|null $error_pages
@@ -72,6 +73,7 @@ class Site extends Model
         'panel',
         'https_redirect',
         'canonical_mode',
+        'preview_port',
         'maintenance_mode',
         'maintenance_bypass_ips',
         'error_pages',
@@ -100,6 +102,7 @@ class Site extends Model
     protected $casts = [
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
+        'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
         'error_pages' => 'array',

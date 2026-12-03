@@ -292,6 +292,19 @@ class DaemonService
     }
 
     /**
+     * Set a temporary preview vhost for a site. Port 0 removes the vhost.
+     */
+    public function setPreview(string $username, string $php, string $basepath, int $port): bool
+    {
+        return $this->send('site.preview', [
+            'username' => $username,
+            'php' => $php,
+            'basepath' => $basepath,
+            'port' => (string) $port,
+        ])['success'] ?? false;
+    }
+
+    /**
      * @param  list<string>  $bypassIps  Client IPs that may open the site during maintenance.
      */
     public function setMaintenanceMode(string $username, bool $enabled, array $bypassIps = []): bool
