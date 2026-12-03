@@ -28,4 +28,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     // DNS propagation check
     Route::post('/domains/{domain_id}/dns/check', [DomainController::class, 'checkPropagation'])->name('domain.dns.check');
+
+    // DNSSEC zone signing
+    Route::post('/domains/{domain_id}/dnssec', [DomainController::class, 'enableDnssec'])->name('domain.dnssec.enable');
 });

@@ -150,6 +150,12 @@ class DnsServiceTest extends TestCase
         $this->service->deleteRecord('', '', '', '');
     }
 
+    public function test_enable_dnssec_rejects_invalid_zone(): void
+    {
+        $this->expectException(\Exception::class);
+        $this->service->enableDnssec('-invalid-zone-');
+    }
+
     public function test_unsupported_record_type_rejected_on_delete(): void
     {
         $this->expectException(\Exception::class);

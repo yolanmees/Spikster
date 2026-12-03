@@ -154,6 +154,51 @@
             @endif
         </div>
 
+        {{-- DNSSEC --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">DNSSEC</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Sign the zone for {{ $domain->domain }} and add the DS records at your registrar.</p>
+                </div>
+                @if (count($dsRecords) > 0)
+                    <span class="inline-flex items-center self-start rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-700/15 dark:text-emerald-300">Signed</span>
+                @else
+                    <form method="POST" action="{{ route('domain.dnssec.enable', $domain->domain_id) }}">
+                        @csrf
+                        <x-primary-button type="submit">Enable DNSSEC</x-primary-button>
+                    </form>
+                @endif
+            </div>
+
+            @if (count($dsRecords) > 0)
+                <div class="border-t border-zinc-200 p-5 dark:border-zinc-800">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+                            <thead class="bg-zinc-50 dark:bg-zinc-900">
+                                <tr>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Key tag</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Algorithm</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Digest type</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Digest</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                                @foreach ($dsRecords as $ds)
+                                    <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                                        <td class="whitespace-nowrap px-5 py-3.5 font-mono text-sm text-zinc-900 dark:text-white">{{ $ds['key_tag'] }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">{{ $ds['algorithm'] }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">{{ $ds['digest_type'] }}</td>
+                                        <td class="break-all px-5 py-3.5 font-mono text-xs text-zinc-500 dark:text-zinc-300">{{ $ds['digest'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+        </div>
+
         {{-- DNS Records Table --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
