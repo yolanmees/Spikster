@@ -350,6 +350,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "index order updated", nil
 
+	case "site.http-headers":
+		headers, err := site.ParseHttpHeaders(req.Params["headers"])
+		if err != nil { return "", err }
+		if err := site.SetHttpHeaders(req.Params["username"], headers); err != nil {
+			return "", err
+		}
+		return "http headers updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
