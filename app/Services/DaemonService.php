@@ -281,6 +281,17 @@ class DaemonService
     }
 
     /**
+     * Set the preferred host for a site. An empty host removes the rule.
+     */
+    public function setCanonicalHost(string $username, string $host): bool
+    {
+        return $this->send('site.canonical-host', [
+            'username' => $username,
+            'host' => $host,
+        ])['success'] ?? false;
+    }
+
+    /**
      * @param  list<string>  $bypassIps  Client IPs that may open the site during maintenance.
      */
     public function setMaintenanceMode(string $username, bool $enabled, array $bypassIps = []): bool
