@@ -1,0 +1,31 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class SwaggerGenerationTest extends TestCase
+{
+    public function test_openapi_spec_generates_without_duplicate_path_errors(): void
+    {
+        $docsPath = sys_get_temp_dir().'/spikster-swagger-'.Str::random(10);
+        File::makeDirectory($docsPath, 0755, true);
+        config()->set('l5-swagger.defaults.paths.docs', $docsPath);
+
+        try {
+            $this->artisan('l5-swagger:generate')->assertSuccessful();
+
+            $specPath = $docsPath.'/swagger.json';
+            $this->assertFileExists($specPath);
+
+            $spec = json_decode((string) file_get_contents($specPath), true);
+            $this->assertIsArray($spec);
+            $this->assertArrayHasKey('/files', $spec['paths']);
+            $this->assertArrayHasKey('get', $spec['paths']['/files']);
+        } finally {
+            File::deleteDirectory($docsPath);
+        }
+    }
+}

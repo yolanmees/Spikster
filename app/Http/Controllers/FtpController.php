@@ -40,7 +40,7 @@ class FtpController extends Controller
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/FtpUser")),
+     *             @OA\Property(property="data", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="meta", type="object")
      *         )
      *     )
