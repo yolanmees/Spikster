@@ -43,6 +43,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('/domains/{domain_id}/dns/import/preview', [DomainController::class, 'previewZoneImport'])->name('domain.dns.import.preview');
     Route::post('/domains/{domain_id}/dns/import', [DomainController::class, 'importZone'])->name('domain.dns.import.store');
 
+    // BIND zone export
+    Route::get('/domains/{domain_id}/dns/export', [DomainController::class, 'exportZone'])->name('domain.dns.export');
+
     // DNSSEC zone signing
     Route::post('/domains/{domain_id}/dnssec', [DomainController::class, 'enableDnssec'])->name('domain.dnssec.enable');
 });

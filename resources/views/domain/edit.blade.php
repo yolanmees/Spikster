@@ -11,6 +11,10 @@
                     <x-icon icon="upload" class="-ml-1 mr-1.5 h-4 w-4" />
                     Import BIND Zone
                 </x-primary-button>
+                <x-primary-button tag="a" href="{{ route('domain.dns.export', $domain->domain_id) }}">
+                    <i data-lucide="download" class="-ml-1 mr-1.5 h-4 w-4"></i>
+                    Export BIND Zone
+                </x-primary-button>
                 <x-primary-button tag="a" href="{{ route('domain.dns.new', $domain->domain_id) }}">
                     <x-icon icon="plus" class="-ml-1 mr-1.5 h-4 w-4" />
                     Add DNS Record

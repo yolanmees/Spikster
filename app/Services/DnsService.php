@@ -442,6 +442,100 @@ class DnsService
     }
 
     /**
+     * Build a BIND zone file from stored records. The SOA block is built from
+     * zone settings, so an exported zone can be imported again unchanged.
+     *
+     * @param  array<int, array{name: string, ttl: ?int, type: string, value: string, priority: ?int}>  $records
+     * @param  array{primary_ns: string, hostmaster: string, refresh: int, retry: int, expire: int, minimum: int}|null  $soa
+     */
+    public function exportZone(
+        string $zone,
+        array $records,
+        ?int $defaultTtl = null,
+        ?array $soa = null
+    ): string {
+        $this->validateZoneName($zone);
+        $zone = strtolower(trim($zone));
+
+        $ttl = $defaultTtl ?? DomainService::DEFAULT_TTL;
+        if ($ttl < 60 || $ttl > 86400) {
+            throw new \Exception('Default TTL must be between 60 and 86400 seconds.');
+        }
+
+        $settings = $soa ?? [
+            'primary_ns' => 'ns1.'.$zone.'.',
+            'hostmaster' => 'hostmaster@'.$zone,
+            'refresh' => DomainService::SOA_REFRESH,
+            'retry' => DomainService::SOA_RETRY,
+            'expire' => DomainService::SOA_EXPIRE,
+            'minimum' => DomainService::SOA_MINIMUM,
+        ];
+        $this->validateSoaSettings($settings);
+
+        $lines = [
+            '$TTL '.$ttl,
+            $this->soaBlock($settings, date('Ymd').'01'),
+        ];
+
+        foreach ($records as $record) {
+            $name = trim($record['name']);
+            $type = strtoupper(trim($record['type']));
+            $value = trim($record['value']);
+
+            if ($type === 'SOA') {
+                continue;
+            }
+            if (! in_array($type, self::ALLOWED_RECORD_TYPES, true)) {
+                throw new \Exception("Unsupported DNS record type: {$type}.");
+            }
+            if (preg_match('/[\r\n]/', $name.$value)) {
+                throw new \Exception('Record name and value must be a single line.');
+            }
+            if ($name === '') {
+                $name = '@';
+            }
+            if ($name !== '@' && ! preg_match('/^[a-zA-Z0-9*]([a-zA-Z0-9*_\-]*[a-zA-Z0-9*])?(\.[a-zA-Z0-9*]([a-zA-Z0-9*_\-]*[a-zA-Z0-9*])?)*\.?$/', $name)) {
+                throw new \Exception("Invalid record name: {$name}.");
+            }
+            if ($value === '') {
+                throw new \Exception('Record value cannot be empty.');
+            }
+
+            $recordTtl = $record['ttl'] ?? $ttl;
+            if ($recordTtl < 60 || $recordTtl > 2147483647) {
+                throw new \Exception('Record TTL must be between 60 and 2147483647 seconds.');
+            }
+
+            $priority = '';
+            if (in_array($type, ['MX', 'SRV'], true) && $record['priority'] !== null) {
+                if ($record['priority'] < 0 || $record['priority'] > 65535) {
+                    throw new \Exception('Record priority must be between 0 and 65535.');
+                }
+                $priority = $record['priority'].' ';
+            }
+
+            if ($type === 'TXT' && ! str_starts_with($value, '"')) {
+                $value = '"'.str_replace('"', '\\"', $value).'"';
+            }
+
+            if ($name !== '@' && (strcasecmp($name, $zone) === 0 || str_ends_with(strtolower($name), '.'.strtolower($zone)))) {
+                $name = rtrim($name, '.').'.';
+            }
+
+            $lines[] = sprintf(
+                '%-8s %-6d IN     %-6s %s%s',
+                $name,
+                $recordTtl,
+                $type,
+                $priority,
+                $value
+            );
+        }
+
+        return implode(PHP_EOL, $lines).PHP_EOL;
+    }
+
+    /**
      * @param  array<int, string>  $parts
      * @return array<string, int|string>
      */
