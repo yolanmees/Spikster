@@ -77,11 +77,17 @@
                 <i data-lucide="folder" class="mr-1.5 inline h-4 w-4 text-zinc-400"></i>
                 {{ $params ?: '/' }}
             </p>
-            <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
-                <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-                Upload
-                <input type="file" name="upload" class="hidden">
-            </label>
+            <div class="flex items-center gap-2">
+                <a href="{{ url()->current() }}?{{ $queryPath }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="{{ $showHidden ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5"></i>
+                    {{ $showHidden ? 'Hide hidden files' : 'Show hidden files' }}
+                </a>
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+                    Upload
+                    <input type="file" name="upload" class="hidden">
+                </label>
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">

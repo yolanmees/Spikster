@@ -16,12 +16,18 @@ class FileManagerController extends Controller
     public function index(FileManager $fileManager, $params = null)
     {
         $path = request('site-uuid');
-        $queryPath = $_SERVER['QUERY_STRING'];
+        $queryPath = request()->getQueryString() ?? '';
+        $showHidden = request()->boolean('hidden');
+
+        $queryPath = implode('&', array_values(array_filter(
+            explode('&', $queryPath),
+            fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+        )));
 
         $pathContents = [];
         $headers = [];
 
-        extract($fileManager->fetchServerContents($params, $path, $queryPath));
+        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden));
 
         return response()->json(
             [
