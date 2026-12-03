@@ -39,6 +39,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $request_timeout
  * @property array<string, mixed>|null $cors
  * @property bool $proxy_headers
+ * @property bool $http2
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -90,6 +91,7 @@ class Site extends Model
         'request_timeout',
         'cors',
         'proxy_headers',
+        'http2',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -130,6 +132,7 @@ class Site extends Model
         'request_timeout' => 'integer',
         'cors' => 'array',
         'proxy_headers' => 'boolean',
+        'http2' => 'boolean',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
