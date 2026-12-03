@@ -82,6 +82,12 @@ class FileManagerController extends Controller
 
         $request->session()->put('file_manager.show_sizes', $showSizes);
 
+        $showLargest = $request->has('largest')
+            ? $request->boolean('largest')
+            : (bool) $request->session()->get('file_manager.show_largest', false);
+
+        $request->session()->put('file_manager.show_largest', $showLargest);
+
         $sort = $request->string('sort')->toString();
         if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
             $sort = 'name';
@@ -96,12 +102,19 @@ class FileManagerController extends Controller
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
                 && ! str_starts_with($part, 'sizes=')
+                && ! str_starts_with($part, 'largest=')
                 && ! str_starts_with($part, 'sort=')
                 && ! str_starts_with($part, 'search=')
                 && ! str_starts_with($part, 'content=')
         )));
 
         $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents, $showSizes);
+
+        $largestFiles = [];
+        $largestTruncated = false;
+        if ($showLargest) {
+            [$largestFiles, $largestTruncated] = $fileManager->largestFiles($path.'/'.$params);
+        }
 
         return view('file_manager.index', [
             'pathContents' => $result['pathContents'],
@@ -111,6 +124,9 @@ class FileManagerController extends Controller
             'headers' => $result['headers'],
             'showHidden' => $showHidden,
             'showSizes' => $showSizes,
+            'showLargest' => $showLargest,
+            'largestFiles' => $largestFiles,
+            'largestTruncated' => $largestTruncated,
             'sort' => $sort,
             'search' => $search,
             'searchContents' => $searchContents,

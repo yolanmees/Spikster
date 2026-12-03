@@ -34,6 +34,9 @@ class FileManager
     /** Stop scanning a folder after this many files so a listing stays fast. */
     public const MAX_FOLDER_SIZE_FILES = 25000;
 
+    /** Number of biggest files shown in the largest files panel. */
+    public const MAX_LARGEST_FILES = 10;
+
     public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
@@ -149,6 +152,55 @@ class FileManager
         }
 
         return [$size, $truncated];
+    }
+
+    /**
+     * Find the biggest readable files in a folder and its subfolders.
+     * Hidden files count too, because disk usage does not care about names.
+     * The scan stops at the same limit as the folder size scan.
+     *
+     * @return array{0: array<int, array<string, mixed>>, 1: bool} top files and whether the scan was capped
+     */
+    public function largestFiles(string $path, int $limit = self::MAX_LARGEST_FILES, int $scanLimit = self::MAX_FOLDER_SIZE_FILES): array
+    {
+        $this->guardPath($path);
+
+        $files = [];
+        $count = 0;
+        $truncated = false;
+
+        try {
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::LEAVES_ONLY
+            );
+
+            foreach ($iterator as $file) {
+                if (! $file->isFile() || ! $file->isReadable()) {
+                    continue;
+                }
+
+                $files[] = [
+                    'filename' => $file->getFilename(),
+                    'size' => (int) $file->getSize(),
+                    'pathName' => (string) $file->getPathname(),
+                ];
+                $count++;
+
+                if ($count >= $scanLimit) {
+                    $truncated = true;
+
+                    break;
+                }
+            }
+        } catch (UnexpectedValueException $e) {
+            // An unreadable subfolder stops the scan but keeps the files found so far.
+            $truncated = true;
+        }
+
+        usort($files, fn (array $a, array $b): int => ($b['size'] <=> $a['size']) ?: strcasecmp($a['filename'], $b['filename']));
+
+        return [array_slice($files, 0, max(0, $limit)), $truncated];
     }
 
     /** Show a byte count in the same unit as the file size column. */
