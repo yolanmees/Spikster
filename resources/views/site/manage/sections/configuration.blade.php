@@ -87,6 +87,16 @@
     <x-card size="md" dark="false">
         <x-slot name="header">
             <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Request timeout
+            </div>
+        </x-slot>
+        @livewire('site.request-timeout', ['site' => $site])
+    </x-card>
+
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
                 <x-icon icon="plus" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
                 Aliases
             </div>

@@ -350,6 +350,17 @@ class DaemonService
     }
 
     /**
+     * Set the nginx request timeout in seconds. Zero removes the override.
+     */
+    public function setRequestTimeout(string $username, int $seconds): bool
+    {
+        return $this->send('site.request-timeout', [
+            'username' => $username,
+            'timeout' => (string) $seconds,
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool
