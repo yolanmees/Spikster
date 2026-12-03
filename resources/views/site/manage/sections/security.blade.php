@@ -56,6 +56,9 @@
                 @livewire('site.hsts', ['site' => $site])
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                @livewire('site.tls-version', ['site' => $site])
+            </div>
+            <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
                 @livewire('site.maintenance-mode', ['site' => $site])
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
