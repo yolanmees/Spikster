@@ -24,6 +24,7 @@ class DnsServiceTest extends TestCase
         $this->assertContains('TXT', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('SRV', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('CAA', DnsService::ALLOWED_RECORD_TYPES);
+        $this->assertContains('TLSA', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('HTTPS', DnsService::ALLOWED_RECORD_TYPES);
         $this->assertContains('SVCB', DnsService::ALLOWED_RECORD_TYPES);
     }
@@ -50,6 +51,56 @@ class DnsServiceTest extends TestCase
     {
         $this->assertSame('Zone file not found.', $this->recordError('HTTPS', '1 . alpn="h2,h3"'));
         $this->assertSame('Zone file not found.', $this->recordError('SVCB', '0 app.example.com. port=8443'));
+    }
+
+    public function test_caa_records_need_flags_tag_and_value(): void
+    {
+        $this->assertStringContainsString('flags, a tag and a value', $this->recordError('CAA', '0 issue'));
+    }
+
+    public function test_caa_records_reject_bad_flags_and_tag(): void
+    {
+        $this->assertStringContainsString('flags must be a number', $this->recordError('CAA', 'abc issue letsencrypt.org'));
+        $this->assertStringContainsString('flags must be a number', $this->recordError('CAA', '256 issue letsencrypt.org'));
+        $this->assertStringContainsString('tag must be', $this->recordError('CAA', '0 unknown letsencrypt.org'));
+    }
+
+    public function test_caa_records_reject_quoted_or_spaced_values(): void
+    {
+        $this->assertStringContainsString('without quotes or spaces', $this->recordError('CAA', '0 issue "letsencrypt.org"'));
+    }
+
+    public function test_valid_caa_values_pass_validation(): void
+    {
+        $this->assertSame('Zone file not found.', $this->recordError('CAA', '0 issue letsencrypt.org'));
+        $this->assertSame('Zone file not found.', $this->recordError('CAA', '128 iodef mailto:admin@example.com'));
+    }
+
+    public function test_tlsa_records_need_four_fields(): void
+    {
+        $this->assertStringContainsString('usage, selector, matching type', $this->recordError('TLSA', '3 1 1'));
+    }
+
+    public function test_tlsa_records_reject_bad_numbers(): void
+    {
+        $hex = str_repeat('ab', 32);
+        $this->assertStringContainsString('usage must be', $this->recordError('TLSA', '4 1 1 '.$hex));
+        $this->assertStringContainsString('selector must be', $this->recordError('TLSA', '3 2 1 '.$hex));
+        $this->assertStringContainsString('matching type must be', $this->recordError('TLSA', '3 1 3 '.$hex));
+    }
+
+    public function test_tlsa_records_reject_bad_certificate_data(): void
+    {
+        $this->assertStringContainsString('hex string of even length', $this->recordError('TLSA', '3 1 1 xyzxyz'));
+        $this->assertStringContainsString('hex string of even length', $this->recordError('TLSA', '3 1 1 abc'));
+        $this->assertStringContainsString('64 hex characters', $this->recordError('TLSA', '3 1 1 '.str_repeat('ab', 8)));
+        $this->assertStringContainsString('128 hex characters', $this->recordError('TLSA', '3 1 2 '.str_repeat('ab', 32)));
+    }
+
+    public function test_valid_tlsa_values_pass_validation(): void
+    {
+        $this->assertSame('Zone file not found.', $this->recordError('TLSA', '3 1 1 '.str_repeat('ab', 32)));
+        $this->assertSame('Zone file not found.', $this->recordError('TLSA', '3 1 2 '.str_repeat('cd', 64)));
     }
 
     private function recordError(string $type, string $value): string
