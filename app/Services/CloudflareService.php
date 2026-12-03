@@ -124,6 +124,42 @@ class CloudflareService
         return ! empty($result['success']);
     }
 
+    // ─── Cache ───────────────────────────────────────
+
+    /**
+     * Purge the whole cache of one Cloudflare zone.
+     */
+    public function purgeCache(string $zoneId): bool
+    {
+        if (! preg_match('/^[a-f0-9]{32}$/i', $zoneId)) {
+            return false;
+        }
+
+        $result = $this->request('post', "/zones/{$zoneId}/purge_cache", [
+            'purge_everything' => true,
+        ]);
+
+        return ! empty($result['success']);
+    }
+
+    /**
+     * Find the Cloudflare zone for a site domain and purge its cache.
+     */
+    public function purgeDomainCache(string $domain): bool
+    {
+        $domain = strtolower(trim($domain));
+        if ($domain === '' || filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            return false;
+        }
+
+        $zone = $this->findZone($domain);
+        if (! $zone || empty($zone['id'])) {
+            return false;
+        }
+
+        return $this->purgeCache((string) $zone['id']);
+    }
+
     // ─── Helpers ─────────────────────────────────────
 
     public function ensureZoneAndARecord(string $domain, string $ip): ?array
