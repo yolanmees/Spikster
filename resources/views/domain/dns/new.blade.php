@@ -42,7 +42,9 @@
                             <option value="CNAME" {{ old('type') == 'CNAME' ? 'selected' : '' }}>CNAME - Canonical Name</option>
                             <option value="MX" {{ old('type') == 'MX' ? 'selected' : '' }}>MX - Mail Exchange</option>
                             <option value="TXT" {{ old('type') == 'TXT' ? 'selected' : '' }}>TXT - Text Record</option>
-                            <option value="NS" {{ old('type') == 'NS' ? 'selected' : '' }}>NS - Name Server</option>
+                            <option value="NS" {{ old('type') == 'NS' ? 'selected' : '' }}>NS - Name Server or Delegation</option>
+                            <option value="PTR" {{ old('type') == 'PTR' ? 'selected' : '' }}>PTR - Reverse Pointer</option>
+                            <option value="DS" {{ old('type') == 'DS' ? 'selected' : '' }}>DS - DNSSEC Delegation Signer</option>
                             <option value="SRV" {{ old('type') == 'SRV' ? 'selected' : '' }}>SRV - Service Record</option>
                             <option value="CAA" {{ old('type') == 'CAA' ? 'selected' : '' }}>CAA - Certificate Authority Authorization</option>
                             <option value="TLSA" {{ old('type') == 'TLSA' ? 'selected' : '' }}>TLSA - DANE Certificate Association</option>
@@ -56,8 +58,8 @@
                         <label for="zone" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Host/Name *</label>
                         <input type="text" name="zone" id="zone" value="{{ old('zone') }}" required
                             class="mt-1.5 block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
-                            placeholder="@, www, mail, subdomain">
-                        <p class="mt-1 text-xs text-zinc-400">Use @ for the root domain, or enter a subdomain name</p>
+                            placeholder="@, www, *, subdomain, delegation.example">
+                        <p class="mt-1 text-xs text-zinc-400">Use @ for the root domain, * for a wildcard, or a subdomain name. For a delegation use a name below a subdomain, for example sub.example.</p>
                     </div>
 
                     <div>
@@ -76,6 +78,8 @@
                         <p class="mt-1 text-xs text-zinc-400">For HTTPS and SVCB use priority, target and optional params, for example <code class="font-mono">1 . alpn="h2,h3"</code></p>
                         <p class="mt-1 text-xs text-zinc-400">For CAA use flags, tag and value, for example <code class="font-mono">0 issue letsencrypt.org</code></p>
                         <p class="mt-1 text-xs text-zinc-400">For TLSA use usage, selector, matching type and hex data, for example <code class="font-mono">3 1 1 abcd...</code></p>
+                        <p class="mt-1 text-xs text-zinc-400">For PTR use a host name, for example <code class="font-mono">mail.example.com.</code></p>
+                        <p class="mt-1 text-xs text-zinc-400">For DS use key tag, algorithm, digest type and hex digest, for example <code class="font-mono">12345 8 2 abcd...</code></p>
                     </div>
 
                     <div class="sm:col-span-2">

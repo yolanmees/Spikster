@@ -19,6 +19,11 @@ use InvalidArgumentException;
 
 class DomainController extends Controller
 {
+    /**
+     * A host may be the apex, a label, a wildcard, or a delegation below a label.
+     */
+    private const DNS_HOST_PATTERN = '/^(@|\*|(?:(?:[a-zA-Z0-9_](?:[a-zA-Z0-9_\-]{0,61}[a-zA-Z0-9_])?|\*)\.)*[a-zA-Z0-9_](?:[a-zA-Z0-9_\-]{0,61}[a-zA-Z0-9_])?\.?)$/';
+
     protected $domainService;
 
     protected $dnsService;
@@ -580,7 +585,7 @@ class DomainController extends Controller
         }
 
         $request->validate([
-            'zone' => 'required|string',
+            'zone' => ['required', 'string', 'max:255', 'regex:'.self::DNS_HOST_PATTERN],
             'type' => 'required|string|in:'.implode(',', DnsService::ALLOWED_RECORD_TYPES),
             'value' => 'required|string',
             'ttl' => 'nullable|integer|min:60|max:86400',
@@ -651,7 +656,7 @@ class DomainController extends Controller
         }
 
         $request->validate([
-            'zone' => 'required|string',
+            'zone' => ['required', 'string', 'max:255', 'regex:'.self::DNS_HOST_PATTERN],
             'type' => 'required|string|in:'.implode(',', DnsService::ALLOWED_RECORD_TYPES),
             'value' => 'required|string',
             'ttl' => 'nullable|integer|min:60|max:86400',
