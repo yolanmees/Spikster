@@ -40,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $cors
  * @property bool $proxy_headers
  * @property bool $http2
+ * @property bool $http3
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -92,6 +93,7 @@ class Site extends Model
         'cors',
         'proxy_headers',
         'http2',
+        'http3',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -133,6 +135,7 @@ class Site extends Model
         'cors' => 'array',
         'proxy_headers' => 'boolean',
         'http2' => 'boolean',
+        'http3' => 'boolean',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',

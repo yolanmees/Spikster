@@ -398,6 +398,17 @@ class DaemonService
     }
 
     /**
+     * Set the HTTP/3 flag on the site TLS vhost.
+     */
+    public function setHttp3(string $username, bool $enabled): bool
+    {
+        return $this->send('site.http3', [
+            'username' => $username,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool

@@ -46,6 +46,7 @@ class SiteCloneService
             'php_max_input_vars' => $source->php_max_input_vars,
             'php_post_max_size' => $source->php_post_max_size,
             'http2' => $source->http2,
+            'http3' => $source->http3,
         ]);
 
         try {

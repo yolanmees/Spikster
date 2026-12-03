@@ -39,6 +39,7 @@ class SiteCloneTest extends TestCase
             'basepath' => '/public',
             'php_memory_limit' => '512M',
             'http2' => false,
+            'http3' => true,
         ]);
 
         $this->daemon->expects($this->once())
@@ -70,6 +71,7 @@ class SiteCloneTest extends TestCase
             'basepath' => '/public',
             'php_memory_limit' => '512M',
             'http2' => false,
+            'http3' => true,
         ]);
     }
 
