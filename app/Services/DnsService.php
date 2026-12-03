@@ -314,6 +314,214 @@ class DnsService
     }
 
     /**
+     * Parse a BIND zone file into a default TTL, SOA settings and plain records.
+     * Multi line SOA blocks are joined. Directives and uncommon record forms are
+     * reported as errors so an import never silently drops zone data.
+     *
+     * @return array{default_ttl: ?int, soa: ?array<string, int|string>, records: array<int, array{name: string, ttl: ?int, type: string, value: string, priority: ?int}>}
+     */
+    public function parseZoneFile(string $contents): array
+    {
+        $contents = preg_replace('/\r\n?/', "\n", $contents) ?? '';
+        $lines = explode("\n", $contents);
+        $defaultTtl = null;
+        $soa = null;
+        $records = [];
+        $soaLines = null;
+
+        foreach ($lines as $number => $line) {
+            $line = trim($this->stripZoneComment($line));
+            if ($line === '') {
+                continue;
+            }
+
+            if ($soaLines !== null) {
+                $soaLines[] = $line;
+                if (str_contains($line, ')')) {
+                    $soa = $this->parseSoaBlock($soaLines, $number + 1);
+                    $soaLines = null;
+
+                    continue;
+                }
+
+                continue;
+            }
+
+            if (preg_match('/^\$(TTL|ORIGIN|INCLUDE|GENERATE)\b/i', $line, $match)) {
+                $directive = strtoupper($match[1]);
+                if ($directive !== 'TTL') {
+                    throw new \Exception('Line '.($number + 1).": {$match[1]} directives cannot be imported.");
+                }
+                $parts = preg_split('/\s+/', $line) ?: [];
+                if (! isset($parts[1]) || ! ctype_digit($parts[1])) {
+                    throw new \Exception('Line '.($number + 1).': invalid TTL directive.');
+                }
+                $defaultTtl = $this->validTtl((int) $parts[1], $number + 1);
+
+                continue;
+            }
+
+            $parts = preg_split('/\s+/', $line) ?: [];
+            if (count($parts) < 3) {
+                throw new \Exception('Line '.($number + 1).': record needs a name, type and value.');
+            }
+
+            $name = array_shift($parts);
+            if (! preg_match('/^[^\[\];]+$/', $name)) {
+                throw new \Exception('Line '.($number + 1).': bracketed owner names cannot be imported.');
+            }
+            $name = rtrim($name, '.');
+            if ($name === '') {
+                $name = '@';
+            }
+
+            $ttl = null;
+            /** @var list<string> $fields */
+            $fields = $parts;
+            if (ctype_digit($fields[0])) {
+                $ttl = $this->validTtl((int) array_shift($fields), $number + 1);
+            }
+            if ($fields !== [] && strtoupper($fields[0]) === 'IN') {
+                array_shift($fields);
+            }
+            $parts = $fields;
+            if ($parts === []) {
+                throw new \Exception('Line '.($number + 1).': record has no type.');
+            }
+
+            $type = strtoupper(array_shift($parts));
+            if ($type === 'SOA') {
+                if ($parts === []) {
+                    throw new \Exception('Line '.($number + 1).': SOA record has no data.');
+                }
+                if (str_contains($line, ')')) {
+                    $soa = $this->parseSoaBlock($parts, $number + 1);
+                } else {
+                    $soaLines = $parts;
+                }
+
+                continue;
+            }
+
+            if ($parts === []) {
+                throw new \Exception('Line '.($number + 1).': record has no value.');
+            }
+
+            $priority = null;
+            if (in_array($type, ['MX', 'SRV'], true) && ctype_digit($parts[0])) {
+                $priority = (int) array_shift($parts);
+                if ($priority > 65535) {
+                    throw new \Exception('Line '.($number + 1).': priority must be between 0 and 65535.');
+                }
+            }
+
+            $value = implode(' ', $parts);
+            if (! in_array($type, self::ALLOWED_RECORD_TYPES, true)) {
+                throw new \Exception('Line '.($number + 1).": unsupported record type {$type}.");
+            }
+            $this->validateRecordValue($type, $value);
+
+            $records[] = [
+                'name' => $name,
+                'ttl' => $ttl,
+                'type' => $type,
+                'value' => $value,
+                'priority' => $priority,
+            ];
+        }
+
+        if ($soaLines !== null) {
+            throw new \Exception('SOA record is incomplete.');
+        }
+
+        return [
+            'default_ttl' => $defaultTtl,
+            'soa' => $soa,
+            'records' => $records,
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $parts
+     * @return array<string, int|string>
+     */
+    private function parseSoaBlock(array $parts, int $line): array
+    {
+        // The caller passes the tokens after the record type. Continuation
+        // lines may still start with the owner and class, so drop them too.
+        $text = implode(' ', $parts);
+        if (($position = stripos($text, ' SOA ')) !== false) {
+            $text = substr($text, $position + 5);
+        }
+        $text = str_replace(['(', ')'], ' ', $text);
+        $fields = array_values(array_filter(
+            preg_split('/\s+/', trim($text)) ?: [],
+            fn (string $part): bool => strtoupper($part) !== 'IN'
+        ));
+
+        if (count($fields) < 2) {
+            throw new \Exception("Line {$line}: SOA record needs a nameserver and hostmaster.");
+        }
+
+        $names = array_splice($fields, 0, 2);
+        foreach ($names as $index => $name) {
+            if (! preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*\.?$/', $name)) {
+                throw new \Exception("Line {$line}: invalid SOA name.");
+            }
+            $names[$index] = rtrim($name, '.');
+        }
+
+        $numbers = [];
+        foreach (array_slice($fields, 0, 5) as $value) {
+            if (! ctype_digit($value)) {
+                throw new \Exception("Line {$line}: SOA serial and timers must be numbers.");
+            }
+            $numbers[] = (int) $value;
+        }
+
+        return [
+            'primary_ns' => $names[0],
+            'hostmaster' => $names[1],
+            'serial' => $numbers[0],
+            'refresh' => $this->validTtl($numbers[1], $line),
+            'retry' => $this->validTtl($numbers[2], $line),
+            'expire' => $this->validTtl($numbers[3], $line),
+            'minimum' => $this->validTtl($numbers[4], $line),
+        ];
+    }
+
+    private function stripZoneComment(string $line): string
+    {
+        $quote = null;
+        $length = strlen($line);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $line[$i];
+            if ($quote !== null) {
+                if ($char === '\\') {
+                    $i++;
+                } elseif ($char === $quote) {
+                    $quote = null;
+                }
+            } elseif ($char === '"' || $char === "'") {
+                $quote = $char;
+            } elseif ($char === ';') {
+                return substr($line, 0, $i);
+            }
+        }
+
+        return $line;
+    }
+
+    private function validTtl(int $ttl, int $line): int
+    {
+        if ($ttl < 60 || $ttl > 2147483647) {
+            throw new \Exception("Line {$line}: TTL must be between 60 and 2147483647 seconds.");
+        }
+
+        return $ttl;
+    }
+
+    /**
      * Validate values for record types that have a fixed format.
      */
     private function validateRecordValue(string $type, string $value): void

@@ -246,6 +246,170 @@ class DomainController extends Controller
     }
 
     /**
+     * Show the BIND zone import form.
+     */
+    public function importZoneForm($domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        return view('domain.dns.import', [
+            'domain' => $domain,
+            'preview' => session('zone_import'),
+            'input' => session('zone_input', ''),
+        ]);
+    }
+
+    /**
+     * Parse uploaded zone text and show what would be imported without writing anything.
+     */
+    public function previewZoneImport(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'zone_text' => 'required|string|max:65536',
+        ]);
+
+        try {
+            $parsed = $this->dnsService->parseZoneFile($validated['zone_text']);
+        } catch (\Exception $e) {
+            return redirect()->route('domain.dns.import', $domain_id)
+                ->withInput(['zone_text' => $validated['zone_text']])
+                ->withErrors(['zone_text' => $e->getMessage()]);
+        }
+
+        $conflicts = [];
+        foreach ($parsed['records'] as $record) {
+            $conflict = $this->findRecordConflict(
+                $domain,
+                $record['name'],
+                $record['type'],
+                $record['value']
+            );
+            if ($conflict) {
+                $conflicts[] = $record['type'].' '.$record['name'].': '.$conflict;
+            }
+        }
+
+        $preview = [
+            'default_ttl' => $parsed['default_ttl'],
+            'soa' => $parsed['soa'],
+            'records' => $parsed['records'],
+            'conflicts' => $conflicts,
+        ];
+
+        return redirect()->route('domain.dns.import', $domain_id)
+            ->withInput(['zone_text' => $validated['zone_text']])
+            ->with('zone_import', $preview);
+    }
+
+    /**
+     * Import a previewed BIND zone into the database and the local zone file.
+     */
+    public function importZone(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'zone_text' => 'required|string|max:65536',
+        ]);
+
+        try {
+            $parsed = $this->dnsService->parseZoneFile($validated['zone_text']);
+        } catch (\Exception $e) {
+            return redirect()->route('domain.dns.import', $domain_id)
+                ->withInput(['zone_text' => $validated['zone_text']])
+                ->withErrors(['zone_text' => $e->getMessage()]);
+        }
+
+        $imported = 0;
+        $createdRecords = [];
+
+        try {
+            foreach ($parsed['records'] as $record) {
+                $conflict = $this->findRecordConflict(
+                    $domain,
+                    $record['name'],
+                    $record['type'],
+                    $record['value']
+                );
+                if ($conflict) {
+                    throw new \Exception("Record {$record['type']} {$record['name']} conflicts: {$conflict}");
+                }
+
+                $dnsRecord = new DnsRecord;
+                $dnsRecord->domain_id = $domain_id;
+                $dnsRecord->site_id = $domain->site_id;
+                $dnsRecord->ttl = $this->domainService->recordTtl(
+                    $record['ttl'],
+                    $parsed['default_ttl'] ?? $domain->default_ttl
+                );
+                $dnsRecord->zone = $record['name'];
+                $dnsRecord->type = $record['type'];
+                $dnsRecord->value = $record['value'];
+                $dnsRecord->priority = $record['priority'];
+                $dnsRecord->save();
+                $createdRecords[] = $dnsRecord;
+
+                $this->dnsService->addRecord(
+                    $domain->domain,
+                    $record['name'],
+                    $record['type'],
+                    $record['value'],
+                    $dnsRecord->ttl
+                );
+                $imported++;
+            }
+
+            if ($parsed['soa']) {
+                $settings = [
+                    'primary_ns' => (string) $parsed['soa']['primary_ns'],
+                    'hostmaster' => (string) $parsed['soa']['hostmaster'],
+                    'refresh' => (int) $parsed['soa']['refresh'],
+                    'retry' => (int) $parsed['soa']['retry'],
+                    'expire' => (int) $parsed['soa']['expire'],
+                    'minimum' => (int) $parsed['soa']['minimum'],
+                ];
+                $this->domainService->updateSoaSettings($domain, $settings);
+                $this->dnsService->updateSoa($domain->domain, $this->domainService->soaSettings($domain->fresh()));
+            }
+
+            if ($parsed['default_ttl'] !== null) {
+                $this->domainService->updateDefaultTtl($domain, $parsed['default_ttl']);
+            }
+        } catch (\Exception $e) {
+            foreach ($createdRecords as $created) {
+                try {
+                    $this->dnsService->deleteRecord($domain->domain, $created->zone, $created->type, $created->value);
+                } catch (\Exception) {
+                    // Keep the database consistent even when the zone file has no copy yet.
+                }
+                $created->delete();
+            }
+
+            return redirect()->route('domain.dns.import', $domain_id)
+                ->withInput(['zone_text' => $validated['zone_text']])
+                ->withErrors(['zone_text' => 'Import failed: '.$e->getMessage()]);
+        }
+
+        session()->flash('success', "Imported {$imported} DNS records from the zone file.");
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
      * Sign a zone with DNSSEC and show the DS records for the registrar.
      */
     public function enableDnssec($domain_id)

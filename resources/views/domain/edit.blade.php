@@ -7,6 +7,10 @@
         <x-page-header :title="$domain->domain" subtitle="DNS Records Management">
             <x-slot name="actions">
                 <x-back-button :href="route('domain.list')" label="Back to Domains" />
+                <x-primary-button tag="a" href="{{ route('domain.dns.import', $domain->domain_id) }}">
+                    <x-icon icon="upload" class="-ml-1 mr-1.5 h-4 w-4" />
+                    Import BIND Zone
+                </x-primary-button>
                 <x-primary-button tag="a" href="{{ route('domain.dns.new', $domain->domain_id) }}">
                     <x-icon icon="plus" class="-ml-1 mr-1.5 h-4 w-4" />
                     Add DNS Record
