@@ -361,6 +361,21 @@ class DaemonService
     }
 
     /**
+     * Set CORS headers for a site. Empty lists remove the rule.
+     *
+     * @param  array<mixed>  $origins
+     * @param  array<mixed>  $methods
+     */
+    public function setCors(string $username, array $origins, array $methods): bool
+    {
+        return $this->send('site.cors', [
+            'username' => $username,
+            'origins' => json_encode($origins, JSON_THROW_ON_ERROR),
+            'methods' => json_encode($methods, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool
