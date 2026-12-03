@@ -6,6 +6,414 @@
         "version": "1.0"
     },
     "paths": {
+        "/sites/{site_id}/preferred-domain": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Show the preferred domain",
+                "description": "Returns the www preference of a site. Null means no host redirect is active.",
+                "operationId": "7f8cb79bf4702706927bbd6e9144f446",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Preferred domain",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "site_id": {
+                                            "type": "string",
+                                            "example": "site_123"
+                                        },
+                                        "mode": {
+                                            "type": "string, null",
+                                            "enum": [
+                                                "www",
+                                                "bare"
+                                            ],
+                                            "example": "www"
+                                        },
+                                        "host": {
+                                            "type": "string, null",
+                                            "example": "www.example.com"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Save the preferred domain",
+                "description": "Sets www, bare or no preference. The other www form redirects to the chosen host. Aliases keep working.",
+                "operationId": "0e50e137b951f762b32617708bbc994a",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mode"
+                                ],
+                                "properties": {
+                                    "mode": {
+                                        "description": "Use null to reset",
+                                        "type": "string, null",
+                                        "enum": [
+                                            "www",
+                                            "bare"
+                                        ],
+                                        "example": "www"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Preferred domain saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "mode": {
+                                            "type": "string, null",
+                                            "example": "www"
+                                        },
+                                        "host": {
+                                            "type": "string, null",
+                                            "example": "www.example.com"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid mode"
+                    },
+                    "500": {
+                        "description": "Daemon or nginx update failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/{domain_id}/dns/export": {
+            "get": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "Export a DNS zone",
+                "description": "Returns the stored DNS records as a BIND zone file. The zone uses the default TTL and SOA settings of the domain.",
+                "operationId": "cdd7d58682b869f19e78b1ebabd59d86",
+                "parameters": [
+                    {
+                        "name": "domain_id",
+                        "in": "path",
+                        "description": "Domain identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "BIND zone file",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "filename": {
+                                            "type": "string",
+                                            "example": "example.com.zone"
+                                        },
+                                        "zone": {
+                                            "type": "string",
+                                            "example": "$TTL 3600"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "404": {
+                        "description": "Domain not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/{domain_id}/dns/import/preview": {
+            "post": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "Preview a BIND zone import",
+                "description": "Parses the zone text and reports records, default TTL, SOA settings and conflicts. Nothing is written.",
+                "operationId": "36f58ec5fbc18d6450ebad42c934ee3a",
+                "parameters": [
+                    {
+                        "name": "domain_id",
+                        "in": "path",
+                        "description": "Domain identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "zone_text"
+                                ],
+                                "properties": {
+                                    "zone_text": {
+                                        "type": "string",
+                                        "example": "$TTL 3600\\nwww IN A 192.0.2.10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Preview of the zone",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "default_ttl": {
+                                            "type": "integer",
+                                            "example": 3600,
+                                            "nullable": true
+                                        },
+                                        "soa": {
+                                            "type": "object",
+                                            "nullable": true
+                                        },
+                                        "records": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "404": {
+                        "description": "Domain not found"
+                    },
+                    "422": {
+                        "description": "Invalid zone text"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/{domain_id}/dns/import": {
+            "post": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "Import a BIND zone",
+                "description": "Stores the records from the zone text in the database and the local zone file. Conflicting records are refused and earlier records are rolled back.",
+                "operationId": "93f665524c9147b5fb555e7621e6740d",
+                "parameters": [
+                    {
+                        "name": "domain_id",
+                        "in": "path",
+                        "description": "Domain identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "zone_text"
+                                ],
+                                "properties": {
+                                    "zone_text": {
+                                        "type": "string",
+                                        "example": "$TTL 3600\\nwww IN A 192.0.2.10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Records imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "imported": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "default_ttl": {
+                                            "type": "integer",
+                                            "example": 3600
+                                        },
+                                        "soa_updated": {
+                                            "type": "boolean",
+                                            "example": false
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "404": {
+                        "description": "Domain not found"
+                    },
+                    "422": {
+                        "description": "Invalid zone text or conflicting records"
+                    },
+                    "500": {
+                        "description": "Zone import failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/error-pages": {
             "get": {
                 "tags": [
@@ -161,6 +569,217 @@
                     },
                     "500": {
                         "description": "Daemon or nginx update failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/dns/templates": {
+            "get": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "List zone templates",
+                "description": "Returns all saved zone templates with their records and default TTL.",
+                "operationId": "567dda7af1f45422a2ddcbec4a9142de",
+                "responses": {
+                    "200": {
+                        "description": "Saved templates",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "templates": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/{domain_id}/dns/templates": {
+            "post": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "Save a zone template",
+                "description": "Stores the records and default TTL of a domain as a template. A template with the same name is refreshed.",
+                "operationId": "96a0d1f63771d1b0b92177a6bd4b1762",
+                "parameters": [
+                    {
+                        "name": "domain_id",
+                        "in": "path",
+                        "description": "Domain identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "example": "web"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Web records",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Template saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "template": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "404": {
+                        "description": "Domain not found"
+                    },
+                    "422": {
+                        "description": "Invalid name or empty zone"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/{domain_id}/dns/templates/apply": {
+            "post": {
+                "tags": [
+                    "DNS"
+                ],
+                "summary": "Apply a zone template",
+                "description": "Stores the template records in the database and the local zone file. Conflicting records are refused and earlier records are rolled back.",
+                "operationId": "69a9ae0e742a1557a72c8a4d0b54871e",
+                "parameters": [
+                    {
+                        "name": "domain_id",
+                        "in": "path",
+                        "description": "Domain identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "template_id"
+                                ],
+                                "properties": {
+                                    "template_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Template applied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "applied": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "template": {
+                                            "type": "string",
+                                            "example": "web"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "404": {
+                        "description": "Domain or template not found"
+                    },
+                    "422": {
+                        "description": "Broken template or conflicting records"
+                    },
+                    "500": {
+                        "description": "Apply failed"
                     }
                 },
                 "security": [
@@ -4059,6 +4678,14 @@
             "description": "FTP user management endpoints"
         },
         {
+            "name": "Sites",
+            "description": "Sites"
+        },
+        {
+            "name": "DNS",
+            "description": "DNS"
+        },
+        {
             "name": "ErrorPages",
             "description": "ErrorPages"
         },
@@ -4073,10 +4700,6 @@
         {
             "name": "Nodejs",
             "description": "Nodejs"
-        },
-        {
-            "name": "Sites",
-            "description": "Sites"
         },
         {
             "name": "Servers",
