@@ -13,7 +13,7 @@ class FileManagerSortTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'size', '', false)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'size', '', false, false)
             ->andReturn([
                 'pathContents' => collect(),
                 'params' => null,
@@ -33,7 +33,7 @@ class FileManagerSortTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', '', false)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', '', false, false)
             ->andReturn([
                 'pathContents' => collect(),
                 'params' => null,

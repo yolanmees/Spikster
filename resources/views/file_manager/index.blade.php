@@ -87,6 +87,7 @@
                     @endforeach
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="hidden" value="{{ $showHidden ? '1' : '0' }}">
+                    <input type="hidden" name="sizes" value="{{ $showSizes ? '1' : '0' }}">
                     <input type="search" name="search" value="{{ $search }}" maxlength="{{ \App\Services\FileManager::MAX_SEARCH_LENGTH }}" placeholder="Search by name" aria-label="Search by name" class="w-40 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 placeholder:text-zinc-400 focus:border-purple-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
                     <label class="inline-flex items-center gap-1 whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-300">
                         <input type="checkbox" name="content" value="1" @checked($searchContents) class="rounded border-zinc-300 text-purple-700 focus:ring-purple-500 dark:border-zinc-700 dark:bg-zinc-800">
@@ -97,12 +98,16 @@
                 <div class="flex items-center gap-1 text-xs">
                     <span class="mr-1 text-zinc-400">Sort</span>
                     @foreach (['name' => 'Name', 'size' => 'Size', 'type' => 'Type', 'modified' => 'Date'] as $sortKey => $sortLabel)
-                        <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sortKey }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}" class="rounded-md px-2 py-1 font-medium transition-colors {{ $sort === $sortKey ? 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-300' : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">{{ $sortLabel }}</a>
+                        <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sortKey }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&sizes={{ $showSizes ? '1' : '0' }}" class="rounded-md px-2 py-1 font-medium transition-colors {{ $sort === $sortKey ? 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-300' : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">{{ $sortLabel }}</a>
                     @endforeach
                 </div>
-                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&sizes={{ $showSizes ? '1' : '0' }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="{{ $showHidden ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5"></i>
                     {{ $showHidden ? 'Hide hidden files' : 'Show hidden files' }}
+                </a>
+                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&search={{ urlencode($search) }}&content={{ $searchContents ? '1' : '0' }}&hidden={{ $showHidden ? '1' : '0' }}&sizes={{ $showSizes ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="hard-drive" class="h-3.5 w-3.5"></i>
+                    {{ $showSizes ? 'Hide folder sizes' : 'Show folder sizes' }}
                 </a>
                 <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="upload" class="h-3.5 w-3.5"></i>
@@ -156,7 +161,13 @@
                                         <span class="font-medium text-zinc-900 hover:text-purple-700 dark:text-white dark:hover:text-purple-400 transition-colors">{{ $content['folder_name'] }}</span>
                                     </a>
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-400">&mdash;</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 text-sm {{ $showSizes ? 'text-zinc-500 dark:text-zinc-400' : 'text-zinc-400' }}">
+                                    @if ($showSizes)
+                                        {{ \App\Services\FileManager::formatSize((int) ($content['size'] ?? 0), (bool) ($content['size_truncated'] ?? false)) }}
+                                    @else
+                                        &mdash;
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-400">&mdash;</td>
                                 <td class="px-5 py-3.5 text-right">
                                     <button @click="showContextMenu($event, 'folder', {{ json_encode($content) }})" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 transition-colors">
