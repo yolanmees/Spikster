@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DnsExportController;
+use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
@@ -127,6 +128,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
         ['deleted' => $domains->deleteDomain($domains->getDomainById($domain_id))]
     ));
     Route::get('/domains/{domain_id}/dns/export', [DnsExportController::class, 'show']);
+    Route::post('/domains/{domain_id}/dns/import/preview', [DnsImportController::class, 'preview']);
+    Route::post('/domains/{domain_id}/dns/import', [DnsImportController::class, 'store']);
 
     // Cron Job Execution endpoints
     Route::post('/cron-executions', [CronExecutionController::class, 'store']);

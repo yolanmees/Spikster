@@ -12,6 +12,7 @@ use App\Services\DnsConflictService;
 use App\Services\DnsService;
 use App\Services\DomainService;
 use App\Services\ZoneExportService;
+use App\Services\ZoneImportService;
 use App\Services\ZoneTemplateService;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -28,18 +29,22 @@ class DomainController extends Controller
 
     protected $zoneTemplates;
 
+    protected $zoneImports;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
         DaemonService $daemonService,
         DnsConflictService $dnsConflictService,
-        ZoneTemplateService $zoneTemplates
+        ZoneTemplateService $zoneTemplates,
+        ZoneImportService $zoneImports
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
         $this->daemonService = $daemonService;
         $this->dnsConflictService = $dnsConflictService;
         $this->zoneTemplates = $zoneTemplates;
+        $this->zoneImports = $zoneImports;
     }
 
     public function index()
@@ -288,32 +293,12 @@ class DomainController extends Controller
         ]);
 
         try {
-            $parsed = $this->dnsService->parseZoneFile($validated['zone_text']);
+            $preview = $this->zoneImports->preview($domain, $validated['zone_text']);
         } catch (\Exception $e) {
             return redirect()->route('domain.dns.import', $domain_id)
                 ->withInput(['zone_text' => $validated['zone_text']])
                 ->withErrors(['zone_text' => $e->getMessage()]);
         }
-
-        $conflicts = [];
-        foreach ($parsed['records'] as $record) {
-            $conflict = $this->findRecordConflict(
-                $domain,
-                $record['name'],
-                $record['type'],
-                $record['value']
-            );
-            if ($conflict) {
-                $conflicts[] = $record['type'].' '.$record['name'].': '.$conflict;
-            }
-        }
-
-        $preview = [
-            'default_ttl' => $parsed['default_ttl'],
-            'soa' => $parsed['soa'],
-            'records' => $parsed['records'],
-            'conflicts' => $conflicts,
-        ];
 
         return redirect()->route('domain.dns.import', $domain_id)
             ->withInput(['zone_text' => $validated['zone_text']])
@@ -336,84 +321,14 @@ class DomainController extends Controller
         ]);
 
         try {
-            $parsed = $this->dnsService->parseZoneFile($validated['zone_text']);
+            $result = $this->zoneImports->import($domain, $validated['zone_text']);
         } catch (\Exception $e) {
             return redirect()->route('domain.dns.import', $domain_id)
                 ->withInput(['zone_text' => $validated['zone_text']])
                 ->withErrors(['zone_text' => $e->getMessage()]);
         }
 
-        $imported = 0;
-        $createdRecords = [];
-
-        try {
-            foreach ($parsed['records'] as $record) {
-                $conflict = $this->findRecordConflict(
-                    $domain,
-                    $record['name'],
-                    $record['type'],
-                    $record['value']
-                );
-                if ($conflict) {
-                    throw new \Exception("Record {$record['type']} {$record['name']} conflicts: {$conflict}");
-                }
-
-                $dnsRecord = new DnsRecord;
-                $dnsRecord->domain_id = $domain_id;
-                $dnsRecord->site_id = $domain->site_id;
-                $dnsRecord->ttl = $this->domainService->recordTtl(
-                    $record['ttl'],
-                    $parsed['default_ttl'] ?? $domain->default_ttl
-                );
-                $dnsRecord->zone = $record['name'];
-                $dnsRecord->type = $record['type'];
-                $dnsRecord->value = $record['value'];
-                $dnsRecord->priority = $record['priority'];
-                $dnsRecord->save();
-                $createdRecords[] = $dnsRecord;
-
-                $this->dnsService->addRecord(
-                    $domain->domain,
-                    $record['name'],
-                    $record['type'],
-                    $record['value'],
-                    $dnsRecord->ttl
-                );
-                $imported++;
-            }
-
-            if ($parsed['soa']) {
-                $settings = [
-                    'primary_ns' => (string) $parsed['soa']['primary_ns'],
-                    'hostmaster' => (string) $parsed['soa']['hostmaster'],
-                    'refresh' => (int) $parsed['soa']['refresh'],
-                    'retry' => (int) $parsed['soa']['retry'],
-                    'expire' => (int) $parsed['soa']['expire'],
-                    'minimum' => (int) $parsed['soa']['minimum'],
-                ];
-                $this->domainService->updateSoaSettings($domain, $settings);
-                $this->dnsService->updateSoa($domain->domain, $this->domainService->soaSettings($domain->fresh()));
-            }
-
-            if ($parsed['default_ttl'] !== null) {
-                $this->domainService->updateDefaultTtl($domain, $parsed['default_ttl']);
-            }
-        } catch (\Exception $e) {
-            foreach ($createdRecords as $created) {
-                try {
-                    $this->dnsService->deleteRecord($domain->domain, $created->zone, $created->type, $created->value);
-                } catch (\Exception) {
-                    // Keep the database consistent even when the zone file has no copy yet.
-                }
-                $created->delete();
-            }
-
-            return redirect()->route('domain.dns.import', $domain_id)
-                ->withInput(['zone_text' => $validated['zone_text']])
-                ->withErrors(['zone_text' => 'Import failed: '.$e->getMessage()]);
-        }
-
-        session()->flash('success', "Imported {$imported} DNS records from the zone file.");
+        session()->flash('success', "Imported {$result['imported']} DNS records from the zone file.");
 
         return redirect()->route('domain.show', $domain_id);
     }
