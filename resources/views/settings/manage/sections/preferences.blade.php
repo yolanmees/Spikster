@@ -7,4 +7,8 @@
         </div>
         @livewire('settings.timezone-preferences')
     </div>
+
+    <div>
+        @livewire('settings.language-preferences')
+    </div>
 </div>
