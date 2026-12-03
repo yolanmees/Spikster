@@ -106,6 +106,41 @@ class DomainService
             ->get();
     }
 
+    public const DEFAULT_TTL = 3600;
+
+    /**
+     * Effective TTL for records in this zone. Null means the classic 3600 seconds.
+     */
+    public function getDefaultTtl(Domain $domain): int
+    {
+        return $domain->default_ttl ?? self::DEFAULT_TTL;
+    }
+
+    /**
+     * Pick the TTL for a new or updated record. An empty override uses the
+     * zone default, which itself falls back to the classic 3600 seconds.
+     */
+    public function recordTtl(?int $override, ?int $zoneDefault): int
+    {
+        foreach ([$override, $zoneDefault] as $candidate) {
+            if ($candidate !== null && $candidate >= 60 && $candidate <= 86400) {
+                return $candidate;
+            }
+        }
+
+        return self::DEFAULT_TTL;
+    }
+
+    /**
+     * Set or clear the zone default TTL. Pass null to use the classic default.
+     */
+    public function updateDefaultTtl(Domain $domain, ?int $ttl): Domain
+    {
+        $domain->update(['default_ttl' => $ttl]);
+
+        return $domain->fresh();
+    }
+
     /**
      * Get domain statistics.
      */

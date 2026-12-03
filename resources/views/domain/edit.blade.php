@@ -84,6 +84,35 @@
             </div>
         </div>
 
+        {{-- Zone default TTL --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Default TTL</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">New records use this TTL unless you set one for the record itself. Leave empty for 3600 seconds.</p>
+                </div>
+                @if ($domain->default_ttl)
+                    <span class="inline-flex items-center self-start rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-700/15 dark:text-sky-300">{{ $domain->default_ttl }}s</span>
+                @else
+                    <span class="inline-flex items-center self-start rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Default 3600s</span>
+                @endif
+            </div>
+
+            <form method="POST" action="{{ route('domain.ttl.update', $domain->domain_id) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                @csrf
+                @method('PUT')
+                <div class="flex-1 sm:max-w-xs">
+                    <label for="default_ttl" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Zone TTL in seconds</label>
+                    <input type="number" id="default_ttl" name="default_ttl" value="{{ old('default_ttl', $domain->default_ttl) }}" min="60" max="86400"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('default_ttl')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <x-primary-button type="submit">Save default TTL</x-primary-button>
+            </form>
+        </div>
+
         {{-- Domain expiry --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">

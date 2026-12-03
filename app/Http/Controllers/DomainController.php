@@ -137,6 +137,31 @@ class DomainController extends Controller
     }
 
     /**
+     * Store the default TTL used for records in this zone.
+     */
+    public function updateDefaultTtl(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'default_ttl' => 'nullable|integer|min:60|max:86400',
+        ]);
+
+        $this->domainService->updateDefaultTtl(
+            $domain,
+            $validated['default_ttl'] ?? null
+        );
+
+        session()->flash('success', 'Zone default TTL updated.');
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
      * Compare DNS answers from public resolvers for this domain.
      */
     public function checkPropagation(Request $request, $domain_id)
@@ -284,7 +309,11 @@ class DomainController extends Controller
             $dnsRecord = new DnsRecord;
             $dnsRecord->domain_id = $domain_id;
             $dnsRecord->site_id = $domain->site_id;
-            $dnsRecord->ttl = $request->ttl ?? 3600;
+            $ttl = $this->domainService->recordTtl(
+                $request->ttl === null ? null : (int) $request->ttl,
+                $domain->default_ttl
+            );
+            $dnsRecord->ttl = $ttl;
             $dnsRecord->zone = $request->zone;
             $dnsRecord->type = $request->type;
             $dnsRecord->value = $request->value;
@@ -296,7 +325,7 @@ class DomainController extends Controller
                 $request->zone,
                 $request->type,
                 $request->value,
-                $request->ttl ?? 3600
+                $ttl
             );
 
             session()->flash('success', 'DNS record created.');
@@ -354,7 +383,11 @@ class DomainController extends Controller
             $oldValue = $dnsRecord->value;
 
             // Update DB first
-            $dnsRecord->ttl = $request->ttl ?? 3600;
+            $ttl = $this->domainService->recordTtl(
+                $request->ttl === null ? null : (int) $request->ttl,
+                $domain->default_ttl
+            );
+            $dnsRecord->ttl = $ttl;
             $dnsRecord->zone = $request->zone;
             $dnsRecord->type = $request->type;
             $dnsRecord->value = $request->value;
@@ -369,7 +402,7 @@ class DomainController extends Controller
                     $request->zone,
                     $request->type,
                     $request->value,
-                    $request->ttl ?? 3600
+                    $ttl
                 );
             } catch (\Exception $e) {
                 // Zone sync failed — rollback DB to old values

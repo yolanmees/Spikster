@@ -62,9 +62,9 @@
 
                     <div>
                         <label for="ttl" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">TTL (seconds)</label>
-                        <input type="number" name="ttl" id="ttl" value="{{ old('ttl', 3600) }}" min="60" max="86400"
+                        <input type="number" name="ttl" id="ttl" value="{{ old('ttl', $domain->default_ttl ?? 3600) }}" min="60" max="86400"
                             class="mt-1.5 block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white">
-                        <p class="mt-1 text-xs text-zinc-400">Time to live (default: 3600 = 1 hour)</p>
+                        <p class="mt-1 text-xs text-zinc-400">Leave empty to use the zone default ({{ $domain->default_ttl ?? 3600 }} seconds).</p>
                     </div>
 
                     <div class="sm:col-span-2">

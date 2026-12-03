@@ -22,6 +22,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Registrar expiry date
     Route::put('/domains/{domain_id}/expiry', [DomainController::class, 'updateExpiry'])->name('domain.expiry.update');
 
+    // Zone default TTL
+    Route::put('/domains/{domain_id}/ttl', [DomainController::class, 'updateDefaultTtl'])->name('domain.ttl.update');
+
     // DNS record management
     Route::get('/domains/{domain_id}/dns/new', [DomainController::class, 'newDnsRecord'])->name('domain.dns.new');
     Route::post('/domains/{domain_id}/dns/create', [DomainController::class, 'createDnsRecord'])->name('domain.dns.create');
