@@ -396,6 +396,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "proxy headers updated", nil
 
+	case "site.http2":
+		if err := site.SetHttp2(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "http2 updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
