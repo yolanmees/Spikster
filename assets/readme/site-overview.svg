@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" fill="#0f172a"/>
+  <rect x="40" y="40" width="1120" height="60" rx="10" fill="#1e293b"/>
+  <text x="80" y="78" font-family="sans-serif" font-size="22" fill="#e2e8f0">site-overview</text>
+  <rect x="40" y="120" width="360" height="260" rx="12" fill="#1e293b"/>
+  <rect x="420" y="120" width="740" height="260" rx="12" fill="#1e293b"/>
+  <rect x="40" y="400" width="1120" height="260" rx="12" fill="#1e293b"/>
+  <text x="600" y="360" font-family="sans-serif" font-size="18" fill="#94a3b8" text-anchor="middle">Spikster panel preview</text>
+</svg>

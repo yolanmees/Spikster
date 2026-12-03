@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="utility/design/banner.png" alt="Spikster banner" width="960">
+  <img src="assets/readme/spikster-logo.svg" alt="Spikster logo" width="120">
+
+<p align="center"><img src="utility/design/banner.png" alt="Spikster banner" width="960"></p>
 </p>
 
 <p align="center">
@@ -84,11 +86,11 @@ Open the **Setup URL** to create your admin account. Your server is already conn
 
 ## Screenshots
 
-![Server Overview](https://spikster.com/images/Spikster-server-overview.png)
+![Server Overview](assets/readme/server-overview.svg)
 
-![Site Management](https://spikster.com/images/Spikster-site-overview.png)
+![Site Management](assets/readme/site-overview.svg)
 
-![WordPress Support](https://spikster.com/images/Spikster-wordpress.png)
+![WordPress Support](assets/readme/wordpress.svg)
 
 ---
 
