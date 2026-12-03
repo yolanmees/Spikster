@@ -280,6 +280,14 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setHsts(string $username, bool $enabled): bool
+    {
+        return $this->send('site.hsts', [
+            'username' => $username,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
