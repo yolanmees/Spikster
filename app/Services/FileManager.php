@@ -4,10 +4,14 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use Exception;
+use FilesystemIterator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use UnexpectedValueException;
 
 class FileManager
 {
@@ -27,7 +31,10 @@ class FileManager
     /** Only read the first MB of a file when searching its contents. */
     public const MAX_CONTENT_SEARCH_BYTES = 1048576;
 
-    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false): array
+    /** Stop scanning a folder after this many files so a listing stays fast. */
+    public const MAX_FOLDER_SIZE_FILES = 25000;
+
+    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -53,12 +60,18 @@ class FileManager
 
         $directoryContent = collect();
         foreach ($directories as $directory) {
-            $directoryContent->push([
+            $folder = [
                 'full_path' => $directory->getPathname(),
                 'folder_name' => $directory->getFilename(),
                 'type' => 'folder',
                 'hidden' => str_starts_with($directory->getFilename(), '.'),
-            ]);
+            ];
+
+            if ($showSizes) {
+                [$folder['size'], $folder['size_truncated']] = self::folderSize($directory->getPathname());
+            }
+
+            $directoryContent->push($folder);
         }
 
         $fileContents = collect();
@@ -95,6 +108,53 @@ class FileManager
         $pathContents = self::sortEntries($directoryContent, $fileContents, $sort);
 
         return compact('pathContents', 'params', 'path', 'queryPath', 'headers');
+    }
+
+    /**
+     * Sum the bytes in a folder and its subfolders. Hidden files count too,
+     * because a folder size should match what is on disk. The scan stops at
+     * a fixed number of files so one large folder cannot stall the page.
+     *
+     * @return array{0: int, 1: bool} bytes and whether the scan was capped
+     */
+    public static function folderSize(string $path, int $limit = self::MAX_FOLDER_SIZE_FILES): array
+    {
+        $size = 0;
+        $count = 0;
+        $truncated = false;
+
+        try {
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::LEAVES_ONLY
+            );
+
+            foreach ($iterator as $file) {
+                if (! $file->isFile() || ! $file->isReadable()) {
+                    continue;
+                }
+
+                $size += (int) $file->getSize();
+                $count++;
+
+                if ($count >= $limit) {
+                    $truncated = true;
+
+                    break;
+                }
+            }
+        } catch (UnexpectedValueException $e) {
+            // An unreadable subfolder stops the scan but keeps the bytes found so far.
+            $truncated = true;
+        }
+
+        return [$size, $truncated];
+    }
+
+    /** Show a byte count in the same unit as the file size column. */
+    public static function formatSize(int $bytes, bool $truncated = false): string
+    {
+        return ($truncated ? '~' : '').number_format($bytes / 1000).' KB';
     }
 
     /**

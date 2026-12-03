@@ -13,7 +13,7 @@ class FileManagerSearchTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false, false)
             ->andReturn($this->listingResult());
         $this->app->instance(FileManager::class, $manager);
 
@@ -28,7 +28,7 @@ class FileManagerSearchTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false, false)
             ->andReturn($this->listingResult());
         $this->app->instance(FileManager::class, $manager);
 
@@ -42,7 +42,7 @@ class FileManagerSearchTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', false, false)
             ->andReturn($this->listingResult());
         $this->app->instance(FileManager::class, $manager);
 
@@ -56,7 +56,7 @@ class FileManagerSearchTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', true)
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', false, 'name', 'report', true, false)
             ->andReturn($this->listingResult());
         $this->app->instance(FileManager::class, $manager);
 

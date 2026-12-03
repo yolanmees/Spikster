@@ -76,6 +76,12 @@ class FileManagerController extends Controller
 
         $request->session()->put('file_manager.show_hidden', $showHidden);
 
+        $showSizes = $request->has('sizes')
+            ? $request->boolean('sizes')
+            : (bool) $request->session()->get('file_manager.show_sizes', false);
+
+        $request->session()->put('file_manager.show_sizes', $showSizes);
+
         $sort = $request->string('sort')->toString();
         if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
             $sort = 'name';
@@ -89,12 +95,13 @@ class FileManagerController extends Controller
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+                && ! str_starts_with($part, 'sizes=')
                 && ! str_starts_with($part, 'sort=')
                 && ! str_starts_with($part, 'search=')
                 && ! str_starts_with($part, 'content=')
         )));
 
-        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents);
+        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents, $showSizes);
 
         return view('file_manager.index', [
             'pathContents' => $result['pathContents'],
@@ -103,6 +110,7 @@ class FileManagerController extends Controller
             'queryPath' => $result['queryPath'],
             'headers' => $result['headers'],
             'showHidden' => $showHidden,
+            'showSizes' => $showSizes,
             'sort' => $sort,
             'search' => $search,
             'searchContents' => $searchContents,

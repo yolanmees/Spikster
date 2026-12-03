@@ -18,6 +18,7 @@ class FileManagerController extends Controller
         $path = request('site-uuid');
         $queryPath = request()->getQueryString() ?? '';
         $showHidden = request()->boolean('hidden');
+        $showSizes = request()->boolean('sizes');
 
         $sort = request()->string('sort')->toString();
         if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
@@ -30,6 +31,7 @@ class FileManagerController extends Controller
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+                && ! str_starts_with($part, 'sizes=')
                 && ! str_starts_with($part, 'sort=')
                 && ! str_starts_with($part, 'search=')
                 && ! str_starts_with($part, 'content=')
@@ -38,7 +40,7 @@ class FileManagerController extends Controller
         $pathContents = [];
         $headers = [];
 
-        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents));
+        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents, $showSizes));
 
         return response()->json(
             [
