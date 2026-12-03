@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\ZoneTemplateController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CronExecutionController;
 use App\Http\Controllers\DatabaseController;
@@ -130,6 +131,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/domains/{domain_id}/dns/export', [DnsExportController::class, 'show']);
     Route::post('/domains/{domain_id}/dns/import/preview', [DnsImportController::class, 'preview']);
     Route::post('/domains/{domain_id}/dns/import', [DnsImportController::class, 'store']);
+    Route::get('/dns/templates', [ZoneTemplateController::class, 'index']);
+    Route::post('/domains/{domain_id}/dns/templates', [ZoneTemplateController::class, 'store']);
+    Route::post('/domains/{domain_id}/dns/templates/apply', [ZoneTemplateController::class, 'apply']);
 
     // Cron Job Execution endpoints
     Route::post('/cron-executions', [CronExecutionController::class, 'store']);

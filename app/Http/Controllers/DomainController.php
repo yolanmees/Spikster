@@ -13,9 +13,11 @@ use App\Services\DnsService;
 use App\Services\DomainService;
 use App\Services\ZoneExportService;
 use App\Services\ZoneImportService;
+use App\Services\ZoneTemplateApplyService;
 use App\Services\ZoneTemplateService;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
+use RuntimeException;
 
 class DomainController extends Controller
 {
@@ -36,13 +38,16 @@ class DomainController extends Controller
 
     protected $zoneImports;
 
+    protected $templateApplies;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
         DaemonService $daemonService,
         DnsConflictService $dnsConflictService,
         ZoneTemplateService $zoneTemplates,
-        ZoneImportService $zoneImports
+        ZoneImportService $zoneImports,
+        ZoneTemplateApplyService $templateApplies
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
@@ -50,6 +55,7 @@ class DomainController extends Controller
         $this->dnsConflictService = $dnsConflictService;
         $this->zoneTemplates = $zoneTemplates;
         $this->zoneImports = $zoneImports;
+        $this->templateApplies = $templateApplies;
     }
 
     public function index()
@@ -394,67 +400,19 @@ class DomainController extends Controller
             return redirect()->route('domain.show', $domain_id);
         }
 
-        $existing = $domain->dnsRecords()->get(['id', 'zone', 'type', 'value'])->toArray();
-        $conflicts = [];
-
-        foreach ($records as $record) {
-            $conflict = $this->dnsConflictService->findConflict(
-                $existing,
-                $record['name'],
-                $record['type'],
-                $record['value'],
-                $domain->domain
-            );
-            if ($conflict) {
-                $conflicts[] = $record['type'].' '.$record['name'].': '.$conflict;
-            }
-        }
-
-        if ($conflicts !== []) {
-            session()->flash('error', 'DNS record conflict: '.implode(', ', $conflicts));
-
-            return redirect()->route('domain.show', $domain_id);
-        }
-
-        $createdRecords = [];
-
         try {
-            foreach ($records as $record) {
-                $dnsRecord = new DnsRecord;
-                $dnsRecord->domain_id = $domain_id;
-                $dnsRecord->site_id = $domain->site_id;
-                $dnsRecord->ttl = $this->domainService->recordTtl($record['ttl'], $template->default_ttl);
-                $dnsRecord->zone = $record['name'];
-                $dnsRecord->type = $record['type'];
-                $dnsRecord->value = $record['value'];
-                $dnsRecord->priority = $record['priority'];
-                $dnsRecord->save();
-                $createdRecords[] = $dnsRecord;
+            $result = $this->templateApplies->apply($domain, $template);
+        } catch (InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
 
-                $this->dnsService->addRecord(
-                    $domain->domain,
-                    $record['name'],
-                    $record['type'],
-                    $record['value'],
-                    $dnsRecord->ttl
-                );
-            }
-        } catch (\Exception $e) {
-            foreach ($createdRecords as $created) {
-                try {
-                    $this->dnsService->deleteRecord($domain->domain, $created->zone, $created->type, $created->value);
-                } catch (\Exception) {
-                    // Keep the database consistent even when the zone file has no copy yet.
-                }
-                $created->delete();
-            }
-
-            session()->flash('error', 'Failed to apply template: '.$e->getMessage());
+            return redirect()->route('domain.show', $domain_id);
+        } catch (RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
 
             return redirect()->route('domain.show', $domain_id);
         }
 
-        session()->flash('success', 'Applied '.count($records).' DNS records from template '.$template->name.'.');
+        session()->flash('success', 'Applied '.$result['applied'].' DNS records from template '.$result['template'].'.');
 
         return redirect()->route('domain.show', $domain_id);
     }
