@@ -1,0 +1,14 @@
+<div class="flex items-center justify-between gap-4">
+    <div>
+        <p class="text-sm font-medium text-zinc-900 dark:text-white">Proxy headers</p>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Send Host, X-Real-IP, X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host, Upgrade and Connection to apps behind this site. Useful when nginx proxies requests to an app.</p>
+    </div>
+    <button type="button" wire:click="toggle" wire:loading.attr="disabled"
+        class="shrink-0 px-3 py-1.5 text-sm rounded-lg font-medium transition-colors {{ $site->proxy_headers ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300' }}">
+        {{ $site->proxy_headers ? 'On' : 'Off' }}
+    </button>
+
+    @if ($message)
+        <p class="w-full text-xs {{ str_starts_with($message, 'Could') ? 'text-red-600' : 'text-green-600' }}">{{ $message }}</p>
+    @endif
+</div>
