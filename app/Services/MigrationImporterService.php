@@ -6,6 +6,7 @@ use App\Models\Alias;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\DnsRecord;
+use App\Models\Domain;
 use App\Models\EmailAccount;
 use App\Models\EmailForwarder;
 use App\Models\Server;
@@ -22,11 +23,19 @@ class MigrationImporterService
 
     protected int $failCount = 0;
 
+    /**
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    protected array $dnsRecordsCache = [];
+
+    public function __construct(protected DnsConflictService $dnsConflictService) {}
+
     public function import(array $data, string $source = 'plesk'): array
     {
         $this->importLog = [];
         $this->successCount = 0;
         $this->failCount = 0;
+        $this->dnsRecordsCache = [];
 
         $steps = ['preflight', 'sites', 'databases', 'dns', 'mailboxes'];
 
@@ -195,23 +204,111 @@ class MigrationImporterService
 
     protected function importDns(array $records, string $source): void
     {
+        $batchRecords = [];
+
         foreach ($records as $recordData) {
             try {
-                DnsRecord::create([
+                $domain = $this->recordDomain($recordData);
+                if ($domain === null) {
+                    $this->failCount++;
+                    $this->log('error', 'DNS import skipped: no domain found for record');
+
+                    continue;
+                }
+
+                $zone = (string) ($recordData['zone'] ?? '');
+                $type = (string) ($recordData['type'] ?? 'A');
+                $value = (string) ($recordData['value'] ?? '');
+
+                $existing = array_merge(
+                    $this->storedDnsRecords($domain),
+                    $batchRecords[$domain] ?? []
+                );
+
+                $conflict = $this->dnsConflictService->findConflict($existing, $zone, $type, $value, $domain);
+                if ($conflict !== null) {
+                    $this->failCount++;
+                    $this->log('error', "DNS import skipped for {$domain}: {$conflict}");
+
+                    continue;
+                }
+
+                $record = DnsRecord::create([
                     'domain_id' => $recordData['domain_id'] ?? null,
                     'site_id' => $recordData['site_id'] ?? null,
-                    'type' => $recordData['type'] ?? 'A',
-                    'zone' => $recordData['zone'] ?? '',
-                    'value' => $recordData['value'] ?? '',
+                    'type' => $type,
+                    'zone' => $zone,
+                    'value' => $value,
                     'ttl' => $recordData['ttl'] ?? 3600,
                     'priority' => $recordData['priority'] ?? null,
                 ]);
+
+                $batchRecords[$domain][] = [
+                    'id' => $record->id,
+                    'zone' => $zone,
+                    'type' => $type,
+                    'value' => $value,
+                ];
                 $this->successCount++;
             } catch (\Throwable $e) {
                 $this->failCount++;
                 $this->log('error', "DNS import failed: {$e->getMessage()}");
             }
         }
+    }
+
+    /**
+     * Find the zone name for an imported record through its domain or site.
+     *
+     * @param  array<string, mixed>  $recordData
+     */
+    private function recordDomain(array $recordData): ?string
+    {
+        if (! empty($recordData['domain_id'])) {
+            $domain = Domain::where('domain_id', $recordData['domain_id'])->value('domain');
+            if ($domain) {
+                return strtolower(trim((string) $domain));
+            }
+        }
+
+        if (! empty($recordData['site_id'])) {
+            $siteDomain = Site::where('site_id', $recordData['site_id'])->value('domain');
+            if ($siteDomain) {
+                return strtolower(trim((string) $siteDomain));
+            }
+        }
+
+        if (! empty($recordData['domain'])) {
+            return strtolower(trim((string) $recordData['domain']));
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function storedDnsRecords(string $domain): array
+    {
+        if (array_key_exists($domain, $this->dnsRecordsCache)) {
+            return $this->dnsRecordsCache[$domain];
+        }
+
+        $domainId = Domain::where('domain', $domain)->value('domain_id');
+        $siteIds = Site::where('domain', $domain)->pluck('site_id')->all();
+
+        if (! $domainId && $siteIds === []) {
+            return $this->dnsRecordsCache[$domain] = [];
+        }
+
+        $records = DnsRecord::query()
+            ->select(['id', 'zone', 'type', 'value'])
+            ->when($domainId, fn ($query) => $query->where('domain_id', $domainId))
+            ->when(! $domainId, fn ($query) => $query->whereIn('site_id', $siteIds))
+            ->get()
+            ->toArray();
+
+        return $this->dnsRecordsCache[$domain] = $records;
     }
 
     protected function importMailboxes(array $mailboxes, string $source): void
@@ -258,6 +355,8 @@ class MigrationImporterService
 
     public function getDryRunReport(array $data): array
     {
+        $this->dnsRecordsCache = [];
+
         $serverCount = count($data['sites'] ?? []);
         $dbCount = count($data['databases'] ?? []);
         $dnsCount = count($data['dns'] ?? []);
@@ -270,10 +369,40 @@ class MigrationImporterService
             }
         }
 
+        $dnsConflicts = [];
+        $batchRecords = [];
+        foreach (($data['dns'] ?? []) as $index => $recordData) {
+            $domain = $this->recordDomain($recordData);
+            if ($domain === null) {
+                $dnsConflicts[] = "DNS record {$index}: no domain found";
+
+                continue;
+            }
+
+            $zone = (string) ($recordData['zone'] ?? '');
+            $type = (string) ($recordData['type'] ?? 'A');
+            $value = (string) ($recordData['value'] ?? '');
+
+            $existing = array_merge(
+                $this->storedDnsRecords($domain),
+                $batchRecords[$domain] ?? []
+            );
+
+            $conflict = $this->dnsConflictService->findConflict($existing, $zone, $type, $value, $domain);
+            if ($conflict !== null) {
+                $dnsConflicts[] = "DNS record {$index}: {$conflict}";
+
+                continue;
+            }
+
+            $batchRecords[$domain][] = ['zone' => $zone, 'type' => $type, 'value' => $value];
+        }
+
         return [
             'dry_run' => true,
             'estimated_imports' => $serverCount + $dbCount + $dnsCount + $mailCount,
             'domain_conflicts' => $conflicts,
+            'dns_conflicts' => $dnsConflicts,
             'breakdown' => [
                 'sites' => $serverCount,
                 'databases' => $dbCount,
@@ -281,6 +410,7 @@ class MigrationImporterService
                 'mailboxes' => $mailCount,
             ],
             'warning' => empty($conflicts) ? null : 'Domain conflicts detected: '.implode(', ', $conflicts),
+            'dns_warning' => empty($dnsConflicts) ? null : 'DNS conflicts detected: '.implode(' ', $dnsConflicts),
         ];
     }
 }
