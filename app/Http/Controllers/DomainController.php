@@ -101,7 +101,47 @@ class DomainController extends Controller
         $dnsRecords = $this->domainService->getDnsRecords($domain_id);
         $stats = $this->domainService->getDomainStats($domain);
 
-        return view('domain.edit', compact('domain', 'dnsRecords', 'stats'));
+        return view('domain.edit', [
+            'domain' => $domain,
+            'dnsRecords' => $dnsRecords,
+            'stats' => $stats,
+            'propagation' => session('propagation'),
+        ]);
+    }
+
+    /**
+     * Compare DNS answers from public resolvers for this domain.
+     */
+    public function checkPropagation(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'type' => 'required|string|in:A,AAAA,MX,TXT,NS,CAA',
+            'name' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) use ($domain): void {
+                    if ($value !== $domain->domain && ! str_ends_with((string) $value, '.'.$domain->domain)) {
+                        $fail('The name must be the domain or a subdomain of it.');
+                    }
+                },
+            ],
+        ]);
+
+        $result = $this->dnsService->checkPropagation(
+            $validated['name'] ?? $domain->domain,
+            $validated['type']
+        );
+
+        session()->flash('propagation', $result);
+
+        return redirect()->route('domain.show', $domain_id);
     }
 
     public function update(Request $request, $domain_id)

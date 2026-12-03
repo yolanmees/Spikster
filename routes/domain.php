@@ -25,4 +25,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/domains/{domain_id}/dns/{dns_id}/edit', [DomainController::class, 'editDnsRecord'])->name('domain.dns.edit');
     Route::put('/domains/{domain_id}/dns/{dns_id}', [DomainController::class, 'updateDnsRecord'])->name('domain.dns.update');
     Route::delete('/domains/{domain_id}/dns/{dns_id}/delete', [DomainController::class, 'deleteDnsRecord'])->name('domain.dns.delete');
+
+    // DNS propagation check
+    Route::post('/domains/{domain_id}/dns/check', [DomainController::class, 'checkPropagation'])->name('domain.dns.check');
 });
