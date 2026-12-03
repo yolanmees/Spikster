@@ -13,7 +13,7 @@ class FileManagerHiddenFilesTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', true, 'name', '')
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', true, 'name', '', false)
             ->andReturn([
                 'pathContents' => collect(),
                 'params' => null,
@@ -35,7 +35,7 @@ class FileManagerHiddenFilesTest extends TestCase
         $manager = Mockery::mock(FileManager::class);
         $manager->shouldReceive('fetchServerContents')
             ->once()
-            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', true, 'name', '')
+            ->with(null, 'demo/web', 'site-uuid=demo%2Fweb', true, 'name', '', false)
             ->andReturn([
                 'pathContents' => collect(),
                 'params' => null,

@@ -24,7 +24,10 @@ class FileManager
     /** Maximum length of a file name search term. */
     public const MAX_SEARCH_LENGTH = 100;
 
-    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = ''): array
+    /** Only read the first MB of a file when searching its contents. */
+    public const MAX_CONTENT_SEARCH_BYTES = 1048576;
+
+    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -79,7 +82,14 @@ class FileManager
                 $needle
             );
             $directoryContent = $directoryContent->filter($matches);
-            $fileContents = $fileContents->filter($matches);
+            if ($searchContents) {
+                $fileContents = $fileContents->filter(
+                    fn (array $item): bool => $matches($item)
+                        || self::fileContainsText((string) $item['pathName'], $needle)
+                );
+            } else {
+                $fileContents = $fileContents->filter($matches);
+            }
         }
 
         $pathContents = self::sortEntries($directoryContent, $fileContents, $sort);
@@ -100,6 +110,30 @@ class FileManager
         }
 
         return $search;
+    }
+
+    /**
+     * Search the readable text prefix of a file. Binary files and files
+     * larger than the read limit are skipped so a search cannot stall the
+     * request on a large upload or database dump.
+     */
+    public static function fileContainsText(string $path, string $needle): bool
+    {
+        if ($needle === '' || ! is_file($path) || ! is_readable($path)) {
+            return false;
+        }
+
+        $size = @filesize($path);
+        if ($size === false || $size > self::MAX_CONTENT_SEARCH_BYTES) {
+            return false;
+        }
+
+        $content = @file_get_contents($path, false, null, 0, self::MAX_CONTENT_SEARCH_BYTES);
+        if ($content === false || $content === '' || str_contains($content, "\0")) {
+            return false;
+        }
+
+        return str_contains(strtolower($content), $needle);
     }
 
     /**
