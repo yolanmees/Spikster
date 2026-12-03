@@ -14,12 +14,25 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"pages":     `{}`,
 		"redirects": `[]`,
 		"host":      "example.com",
+		"port":      "8123",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.canonical-host", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)
 		}
+	}
+}
+
+func TestDispatchRejectsBadPreviewPort(t *testing.T) {
+	params := map[string]string{
+		"username": "webuser",
+		"php":      "8.4",
+		"port":     "80",
+	}
+	_, err := dispatch(Request{Action: "site.preview", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid preview port") {
+		t.Fatalf("dispatch(site.preview) error = %v, want invalid preview port", err)
 	}
 }
 
