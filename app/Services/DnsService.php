@@ -110,7 +110,7 @@ class DnsService
 
     public const ALLOWED_RECORD_TYPES = [
         'A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SOA', 'SRV', 'CAA', 'PTR', 'CERT', 'SSHFP', 'TLSA',
-        'HTTPS', 'SVCB',
+        'HTTPS', 'SVCB', 'DS',
     ];
 
     public function addRecord(
@@ -634,6 +634,38 @@ class DnsService
 
         if ($type === 'TLSA') {
             $this->validateTlsaValue($value);
+        }
+
+        if ($type === 'DS') {
+            $this->validateDsValue($value);
+        }
+    }
+
+    /**
+     * Validate a DS record value (RFC 4034).
+     * The value holds a key tag, algorithm, digest type and hex digest.
+     */
+    private function validateDsValue(string $value): void
+    {
+        $parts = preg_split('/\s+/', trim($value)) ?: [];
+        if (count($parts) !== 4) {
+            throw new \Exception('DS records need a key tag, algorithm, digest type and digest.');
+        }
+
+        if (! ctype_digit($parts[0]) || (int) $parts[0] > 65535) {
+            throw new \Exception('DS key tag must be a number between 0 and 65535.');
+        }
+
+        if (! ctype_digit($parts[1]) || (int) $parts[1] > 255) {
+            throw new \Exception('DS algorithm must be a number between 0 and 255.');
+        }
+
+        if (! ctype_digit($parts[2]) || ! in_array((int) $parts[2], [1, 2, 4], true)) {
+            throw new \Exception('DS digest type must be 1, 2 or 4.');
+        }
+
+        if (! preg_match('/^[0-9a-fA-F]+$/', $parts[3]) || strlen($parts[3]) % 2 !== 0) {
+            throw new \Exception('DS digest must be an even number of hex characters.');
         }
     }
 

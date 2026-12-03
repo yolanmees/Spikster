@@ -42,6 +42,24 @@ class DnsConflictService
             }
         }
 
+        if (in_array($newType, ['NS', 'DS', 'SRV'], true)) {
+            foreach ($existing as $record) {
+                if ($excludeId !== null && (string) ($record['id'] ?? '') === (string) $excludeId) {
+                    continue;
+                }
+
+                $recordName = $this->normalizeName((string) ($record['zone'] ?? ''), $domain);
+                if ($recordName !== $newName) {
+                    continue;
+                }
+
+                $recordType = strtoupper(trim((string) ($record['type'] ?? '')));
+                if (in_array($recordType, ['A', 'AAAA', 'CNAME'], true)) {
+                    return "A {$newType} record cannot share a name with an address record for {$name}.";
+                }
+            }
+        }
+
         if ($newType === 'CNAME' && $newName === '@') {
             return 'A CNAME record cannot be set at the zone apex.';
         }
