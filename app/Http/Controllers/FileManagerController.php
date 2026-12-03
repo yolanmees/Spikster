@@ -76,14 +76,20 @@ class FileManagerController extends Controller
 
         $request->session()->put('file_manager.show_hidden', $showHidden);
 
-        // The query string doubles as the folder path. Keep the display toggle
+        $sort = $request->string('sort')->toString();
+        if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
+            $sort = 'name';
+        }
+
+        // The query string doubles as the folder path. Keep display choices
         // out of it so folder links stay unchanged.
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+                && ! str_starts_with($part, 'sort=')
         )));
 
-        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden);
+        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort);
 
         return view('file_manager.index', [
             'pathContents' => $result['pathContents'],
@@ -92,6 +98,7 @@ class FileManagerController extends Controller
             'queryPath' => $result['queryPath'],
             'headers' => $result['headers'],
             'showHidden' => $showHidden,
+            'sort' => $sort,
         ]);
     }
 

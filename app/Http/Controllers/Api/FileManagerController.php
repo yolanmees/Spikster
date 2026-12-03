@@ -19,15 +19,21 @@ class FileManagerController extends Controller
         $queryPath = request()->getQueryString() ?? '';
         $showHidden = request()->boolean('hidden');
 
+        $sort = request()->string('sort')->toString();
+        if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
+            $sort = 'name';
+        }
+
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+                && ! str_starts_with($part, 'sort=')
         )));
 
         $pathContents = [];
         $headers = [];
 
-        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden));
+        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort));
 
         return response()->json(
             [

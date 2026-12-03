@@ -77,8 +77,14 @@
                 <i data-lucide="folder" class="mr-1.5 inline h-4 w-4 text-zinc-400"></i>
                 {{ $params ?: '/' }}
             </p>
-            <div class="flex items-center gap-2">
-                <a href="{{ url()->current() }}?{{ $queryPath }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1 text-xs">
+                    <span class="mr-1 text-zinc-400">Sort</span>
+                    @foreach (['name' => 'Name', 'size' => 'Size', 'type' => 'Type', 'modified' => 'Date'] as $sortKey => $sortLabel)
+                        <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sortKey }}" class="rounded-md px-2 py-1 font-medium transition-colors {{ $sort === $sortKey ? 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-300' : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">{{ $sortLabel }}</a>
+                    @endforeach
+                </div>
+                <a href="{{ url()->current() }}?{{ $queryPath }}&sort={{ $sort }}&hidden={{ $showHidden ? '0' : '1' }}" class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
                     <i data-lucide="{{ $showHidden ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5"></i>
                     {{ $showHidden ? 'Hide hidden files' : 'Show hidden files' }}
                 </a>
