@@ -20,6 +20,8 @@ class FileManagerSearchTest extends UnitTestCase
         file_put_contents($this->base.'/web/alpha.txt', 'a');
         file_put_contents($this->base.'/web/report.PDF', 'r');
         file_put_contents($this->base.'/web/notes.md', 'n');
+        file_put_contents($this->base.'/web/app.log', 'connection refused on port 8080');
+        file_put_contents($this->base.'/web/binary.dat', "needle\0payload");
     }
 
     protected function tearDown(): void
@@ -56,7 +58,7 @@ class FileManagerSearchTest extends UnitTestCase
     public function test_empty_search_returns_everything(): void
     {
         $this->assertSame(
-            ['alpha-folder', 'beta-folder', 'alpha.txt', 'notes.md', 'report.PDF'],
+            ['alpha-folder', 'beta-folder', 'alpha.txt', 'app.log', 'binary.dat', 'notes.md', 'report.PDF'],
             $this->names($this->listing(''))
         );
     }
@@ -75,12 +77,47 @@ class FileManagerSearchTest extends UnitTestCase
         );
     }
 
+    public function test_content_search_finds_text_inside_files(): void
+    {
+        $this->assertSame(
+            ['app.log'],
+            $this->names($this->listing('CONNECTION REFUSED', true))
+        );
+    }
+
+    public function test_content_search_still_matches_file_and_folder_names(): void
+    {
+        $this->assertSame(
+            ['alpha-folder', 'alpha.txt'],
+            $this->names($this->listing('alpha', true))
+        );
+    }
+
+    public function test_content_search_skips_binary_files(): void
+    {
+        $this->assertSame([], $this->names($this->listing('needle', true)));
+    }
+
+    public function test_content_search_skips_large_files(): void
+    {
+        file_put_contents(
+            $this->base.'/web/big.log',
+            str_repeat('x', FileManager::MAX_CONTENT_SEARCH_BYTES + 1).'needle'
+        );
+
+        try {
+            $this->assertSame([], $this->names($this->listing('needle', true)));
+        } finally {
+            unlink($this->base.'/web/big.log');
+        }
+    }
+
     /**
      * @return mixed
      */
-    private function listing(string $search)
+    private function listing(string $search, bool $searchContents = false)
     {
-        return (new FileManager($this->base))->fetchServerContents('web', $this->base, 'site-uuid=demo/web', false, 'name', $search)['pathContents'];
+        return (new FileManager($this->base))->fetchServerContents('web', $this->base, 'site-uuid=demo/web', false, 'name', $search, $searchContents)['pathContents'];
     }
 
     /**

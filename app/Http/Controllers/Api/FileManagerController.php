@@ -25,18 +25,20 @@ class FileManagerController extends Controller
         }
 
         $search = FileManager::normalizeSearch(request()->string('search')->toString());
+        $searchContents = request()->boolean('content');
 
         $queryPath = implode('&', array_values(array_filter(
             explode('&', $queryPath),
             fn (string $part): bool => ! str_starts_with($part, 'hidden=')
                 && ! str_starts_with($part, 'sort=')
                 && ! str_starts_with($part, 'search=')
+                && ! str_starts_with($part, 'content=')
         )));
 
         $pathContents = [];
         $headers = [];
 
-        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search));
+        extract($fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents));
 
         return response()->json(
             [
