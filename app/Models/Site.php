@@ -38,6 +38,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $nginx_upload_limit
  * @property int|null $request_timeout
  * @property array<string, mixed>|null $cors
+ * @property bool $proxy_headers
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -88,6 +89,7 @@ class Site extends Model
         'nginx_upload_limit',
         'request_timeout',
         'cors',
+        'proxy_headers',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -127,6 +129,7 @@ class Site extends Model
         'nginx_upload_limit' => 'string',
         'request_timeout' => 'integer',
         'cors' => 'array',
+        'proxy_headers' => 'boolean',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',

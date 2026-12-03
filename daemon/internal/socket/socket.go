@@ -390,6 +390,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "request timeout updated", nil
 
+	case "site.proxy-headers":
+		if err := site.SetProxyHeaders(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "proxy headers updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err

@@ -376,6 +376,17 @@ class DaemonService
     }
 
     /**
+     * Set the reverse proxy headers for a site.
+     */
+    public function setProxyHeaders(string $username, bool $enabled): bool
+    {
+        return $this->send('site.proxy-headers', [
+            'username' => $username,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool
