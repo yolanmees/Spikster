@@ -44,6 +44,8 @@
                             <option value="TXT" {{ old('type') == 'TXT' ? 'selected' : '' }}>TXT - Text Record</option>
                             <option value="NS" {{ old('type') == 'NS' ? 'selected' : '' }}>NS - Name Server</option>
                             <option value="SRV" {{ old('type') == 'SRV' ? 'selected' : '' }}>SRV - Service Record</option>
+                            <option value="CAA" {{ old('type') == 'CAA' ? 'selected' : '' }}>CAA - Certificate Authority Authorization</option>
+                            <option value="TLSA" {{ old('type') == 'TLSA' ? 'selected' : '' }}>TLSA - DANE Certificate Association</option>
                             <option value="HTTPS" {{ old('type') == 'HTTPS' ? 'selected' : '' }}>HTTPS - HTTPS Service Binding</option>
                             <option value="SVCB" {{ old('type') == 'SVCB' ? 'selected' : '' }}>SVCB - Service Binding</option>
                         </select>
@@ -72,6 +74,8 @@
                             placeholder="e.g., 192.168.1.1">
                         <p class="mt-1 text-xs text-zinc-400">The value depends on the record type (IP address, domain name, or text)</p>
                         <p class="mt-1 text-xs text-zinc-400">For HTTPS and SVCB use priority, target and optional params, for example <code class="font-mono">1 . alpn="h2,h3"</code></p>
+                        <p class="mt-1 text-xs text-zinc-400">For CAA use flags, tag and value, for example <code class="font-mono">0 issue letsencrypt.org</code></p>
+                        <p class="mt-1 text-xs text-zinc-400">For TLSA use usage, selector, matching type and hex data, for example <code class="font-mono">3 1 1 abcd...</code></p>
                     </div>
 
                     <div class="sm:col-span-2">

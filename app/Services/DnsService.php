@@ -313,15 +313,33 @@ class DnsService
     }
 
     /**
-     * Validate an HTTPS or SVCB record value (RFC 9460).
-     * The value starts with a priority and a target, followed by optional service params.
+     * Validate values for record types that have a fixed format.
      */
     private function validateRecordValue(string $type, string $value): void
     {
-        if (! in_array($type, ['HTTPS', 'SVCB'], true)) {
+        if (in_array($type, ['HTTPS', 'SVCB'], true)) {
+            $this->validateServiceBindingValue($type, $value);
+
             return;
         }
 
+        if ($type === 'CAA') {
+            $this->validateCaaValue($value);
+
+            return;
+        }
+
+        if ($type === 'TLSA') {
+            $this->validateTlsaValue($value);
+        }
+    }
+
+    /**
+     * Validate an HTTPS or SVCB record value (RFC 9460).
+     * The value starts with a priority and a target, followed by optional service params.
+     */
+    private function validateServiceBindingValue(string $type, string $value): void
+    {
         $parts = preg_split('/\s+/', trim($value)) ?: [];
         if (count($parts) < 2) {
             throw new \Exception("{$type} records need a priority and a target.");
@@ -335,6 +353,70 @@ class DnsService
         $target = rtrim($parts[1], '.');
         if ($target !== '' && ! filter_var($target, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
             throw new \Exception("{$type} target must be a domain name or '.' for the zone apex.");
+        }
+    }
+
+    /**
+     * Validate a CAA record value (RFC 6844).
+     * The value holds flags, a tag and one target without quotes or spaces.
+     */
+    private function validateCaaValue(string $value): void
+    {
+        $parts = preg_split('/\s+/', trim($value)) ?: [];
+        if (count($parts) !== 3) {
+            throw new \Exception('CAA records need flags, a tag and a value, for example 0 issue letsencrypt.org.');
+        }
+
+        $flags = $parts[0];
+        if (! ctype_digit($flags) || (int) $flags > 255) {
+            throw new \Exception('CAA flags must be a number between 0 and 255.');
+        }
+
+        $tag = strtolower($parts[1]);
+        $allowedTags = ['issue', 'issuewild', 'iodef', 'contactemail', 'contactphone'];
+        if (! in_array($tag, $allowedTags, true)) {
+            throw new \Exception('CAA tag must be issue, issuewild, iodef, contactemail or contactphone.');
+        }
+
+        if (! preg_match('/^[a-zA-Z0-9._:\/@?&=+,\-]+$/', $parts[2])) {
+            throw new \Exception('CAA value must be one token without quotes or spaces.');
+        }
+    }
+
+    /**
+     * Validate a TLSA record value (RFC 6698).
+     * The value holds usage, selector, matching type and the certificate data as hex.
+     */
+    private function validateTlsaValue(string $value): void
+    {
+        $parts = preg_split('/\s+/', trim($value)) ?: [];
+        if (count($parts) !== 4) {
+            throw new \Exception('TLSA records need usage, selector, matching type and certificate data.');
+        }
+
+        $usage = $parts[0];
+        if (! ctype_digit($usage) || (int) $usage > 3) {
+            throw new \Exception('TLSA usage must be a number between 0 and 3.');
+        }
+
+        $selector = $parts[1];
+        if (! ctype_digit($selector) || (int) $selector > 1) {
+            throw new \Exception('TLSA selector must be 0 or 1.');
+        }
+
+        $matching = $parts[2];
+        if (! ctype_digit($matching) || (int) $matching > 2) {
+            throw new \Exception('TLSA matching type must be 0, 1 or 2.');
+        }
+
+        $data = $parts[3];
+        if (! ctype_xdigit($data) || strlen($data) % 2 !== 0 || strlen($data) < 16) {
+            throw new \Exception('TLSA certificate data must be a hex string of even length.');
+        }
+
+        $expectedLengths = ['1' => 64, '2' => 128];
+        if (isset($expectedLengths[$matching]) && strlen($data) !== $expectedLengths[$matching]) {
+            throw new \Exception("TLSA certificate data must be {$expectedLengths[$matching]} hex characters for matching type {$matching}.");
         }
     }
 

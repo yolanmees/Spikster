@@ -125,6 +125,8 @@
                                                 'TXT'   => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-700/15 dark:text-emerald-300',
                                                 'NS'    => 'bg-rose-100 text-rose-700 dark:bg-rose-700/15 dark:text-rose-300',
                                                 'SRV'   => 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+                                                'CAA'   => 'bg-sky-100 text-sky-700 dark:bg-sky-700/15 dark:text-sky-300',
+                                                'TLSA'  => 'bg-indigo-100 text-indigo-700 dark:bg-indigo-700/15 dark:text-indigo-300',
                                             ];
                                             $class = $typeColors[$record->type] ?? 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
                                         @endphp
