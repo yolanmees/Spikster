@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Server;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class LogManagerController extends Controller
@@ -15,6 +18,40 @@ class LogManagerController extends Controller
         $logs = json_decode(file_get_contents($server_url), true);
 
         return view('server.logs.index', compact('server', 'logs'));
+    }
+
+    /**
+     * Search all logs on one server for a domain, an IP address or other text.
+     */
+    public function search($server_id, Request $request): View
+    {
+        $server = Server::where(['server_id' => $server_id])->firstOrFail();
+        $term = trim((string) $request->query('term', ''));
+        $results = ['term' => $term, 'matches' => [], 'truncated' => false];
+        $error = null;
+
+        if ($term !== '') {
+            if (mb_strlen($term) < 2 || mb_strlen($term) > 100) {
+                $error = 'Enter 2 to 100 characters.';
+            } else {
+                try {
+                    $response = Http::timeout(10)
+                        ->get('http://'.$server->ip.'/api/logs/search', ['term' => $term]);
+
+                    $data = $response->successful() ? $response->json() : null;
+
+                    if (is_array($data)) {
+                        $results = $data;
+                    } else {
+                        $error = 'The server could not search its logs.';
+                    }
+                } catch (ConnectionException $exception) {
+                    $error = 'The server is not reachable right now.';
+                }
+            }
+        }
+
+        return view('server.logs.search', compact('server', 'term', 'results', 'error'));
     }
 
     public function show($server_id, $log): View

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\LogSearchService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LogManagerController extends Controller
@@ -44,6 +46,27 @@ class LogManagerController extends Controller
             'logs' => $logs,
             'server_logs' => $server_logs,
         ]);
+    }
+
+    /**
+     * Find a domain, an IP address or any other text in all log files.
+     */
+    public function search(Request $request, LogSearchService $search): JsonResponse
+    {
+        $validated = $request->validate([
+            'term' => [
+                'required',
+                'string',
+                'max:100',
+                function (string $attribute, mixed $value, callable $fail): void {
+                    if (mb_strlen(trim((string) $value)) < 2) {
+                        $fail('The term must have at least 2 characters.');
+                    }
+                },
+            ],
+        ]);
+
+        return response()->json($search->search($validated['term']));
     }
 
     public function show($log): JsonResponse
