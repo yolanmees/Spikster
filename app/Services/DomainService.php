@@ -141,6 +141,50 @@ class DomainService
         return $domain->fresh();
     }
 
+    public const SOA_REFRESH = 3600;
+
+    public const SOA_RETRY = 1800;
+
+    public const SOA_EXPIRE = 604800;
+
+    public const SOA_MINIMUM = 86400;
+
+    /**
+     * Effective SOA values for this zone. Null fields fall back to the classic values.
+     *
+     * @return array{primary_ns: string, hostmaster: string, refresh: int, retry: int, expire: int, minimum: int}
+     */
+    public function soaSettings(Domain $domain): array
+    {
+        return [
+            'primary_ns' => $domain->soa_primary_ns ?: 'ns1.'.$domain->domain.'.',
+            'hostmaster' => $domain->soa_hostmaster ?: 'hostmaster@'.$domain->domain,
+            'refresh' => $domain->soa_refresh ?? self::SOA_REFRESH,
+            'retry' => $domain->soa_retry ?? self::SOA_RETRY,
+            'expire' => $domain->soa_expire ?? self::SOA_EXPIRE,
+            'minimum' => $domain->soa_minimum ?? self::SOA_MINIMUM,
+        ];
+    }
+
+    /**
+     * Set or clear the SOA settings for a zone.
+     *
+     * @param  array{primary_ns: ?string, hostmaster: ?string, refresh: ?int, retry: ?int, expire: ?int, minimum: ?int}  $settings
+     */
+    public function updateSoaSettings(Domain $domain, array $settings): Domain
+    {
+        $domain->update([
+            'soa_primary_ns' => $settings['primary_ns'] ?: null,
+            'soa_hostmaster' => $settings['hostmaster'] ?: null,
+            'soa_refresh' => $settings['refresh'] ?: null,
+            'soa_retry' => $settings['retry'] ?: null,
+            'soa_expire' => $settings['expire'] ?: null,
+            'soa_minimum' => $settings['minimum'] ?: null,
+        ]);
+
+        return $domain->fresh();
+    }
+
     /**
      * Get domain statistics.
      */

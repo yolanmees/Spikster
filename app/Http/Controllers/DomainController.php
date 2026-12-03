@@ -107,6 +107,7 @@ class DomainController extends Controller
             'dnsRecords' => $dnsRecords,
             'stats' => $stats,
             'expiry' => $this->domainService->getExpiryStatus($domain),
+            'soa' => $this->domainService->soaSettings($domain),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
         ]);
@@ -157,6 +158,54 @@ class DomainController extends Controller
         );
 
         session()->flash('success', 'Zone default TTL updated.');
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Store the SOA settings for this zone and sync the local zone file.
+     */
+    public function updateSoa(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'soa_primary_ns' => 'nullable|string|max:255|regex:/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*\.?$/',
+            'soa_hostmaster' => 'nullable|string|max:255|regex:/^[a-zA-Z0-9@.-]+$/',
+            'soa_refresh' => 'nullable|integer|min:60|max:2147483647',
+            'soa_retry' => 'nullable|integer|min:60|max:2147483647',
+            'soa_expire' => 'nullable|integer|min:60|max:2147483647',
+            'soa_minimum' => 'nullable|integer|min:60|max:2147483647',
+        ]);
+
+        $domain = $this->domainService->updateSoaSettings($domain, [
+            'primary_ns' => $validated['soa_primary_ns'] ?? null,
+            'hostmaster' => $validated['soa_hostmaster'] ?? null,
+            'refresh' => $validated['soa_refresh'] ?? null,
+            'retry' => $validated['soa_retry'] ?? null,
+            'expire' => $validated['soa_expire'] ?? null,
+            'minimum' => $validated['soa_minimum'] ?? null,
+        ]);
+
+        try {
+            $result = $this->dnsService->updateSoa(
+                $domain->domain,
+                $this->domainService->soaSettings($domain)
+            );
+            $decoded = json_decode($result, true);
+
+            if (is_array($decoded) && ($decoded['code'] ?? 1) === 0) {
+                session()->flash('success', 'SOA settings saved and zone updated.');
+            } else {
+                session()->flash('warning', 'SOA settings saved, but the zone file was not updated.');
+            }
+        } catch (\Exception $e) {
+            session()->flash('warning', 'SOA settings saved, but the zone file was not updated.');
+        }
 
         return redirect()->route('domain.show', $domain_id);
     }

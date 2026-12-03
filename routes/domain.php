@@ -25,6 +25,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Zone default TTL
     Route::put('/domains/{domain_id}/ttl', [DomainController::class, 'updateDefaultTtl'])->name('domain.ttl.update');
 
+    // Zone SOA settings
+    Route::put('/domains/{domain_id}/soa', [DomainController::class, 'updateSoa'])->name('domain.soa.update');
+
     // DNS record management
     Route::get('/domains/{domain_id}/dns/new', [DomainController::class, 'newDnsRecord'])->name('domain.dns.new');
     Route::post('/domains/{domain_id}/dns/create', [DomainController::class, 'createDnsRecord'])->name('domain.dns.create');

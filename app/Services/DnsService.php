@@ -4,18 +4,19 @@ namespace App\Services;
 
 class DnsService
 {
+    public function __construct(private readonly string $zoneDirectory = '/etc/bind/zones') {}
+
     public function addZone(
         string $zone,
         string $email,
-        array $nameservers
+        array $nameservers,
+        array $soa = []
     ): string {
         if (! $zone || ! $email || ! $nameservers) {
             throw new \Exception('Missing required parameter: zone, email or nameservers');
         }
         // Strict zone validation before any file or exec operation
-        if (! preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$/', $zone)) {
-            throw new \Exception('Invalid zone name.');
-        }
+        $this->validateZoneName($zone);
         $zone = strtolower(trim($zone));
         $zone = htmlspecialchars($zone, ENT_QUOTES, 'utf-8');
         $email = htmlspecialchars($email, ENT_QUOTES, 'utf-8');
@@ -28,15 +29,15 @@ class DnsService
             $nameservers[$key] = htmlspecialchars($value, ENT_QUOTES, 'utf-8');
         }
 
-        $zoneFile = '/etc/bind/zones/'.$zone;
-        $template = '$TTL    86400
-        @       IN      SOA     '.$nameservers[0].'. '.$email.' (
-                                '.time().' ; serial
-                                3600       ; refresh
-                                1800       ; retry
-                                604800     ; expire
-                                86400 )    ; minimum
-        ';
+        $zoneFile = $this->zonePath($zone);
+        $template = '$TTL    86400'.PHP_EOL.$this->soaBlock([
+            'primary_ns' => $soa['primary_ns'] ?? $nameservers[0],
+            'hostmaster' => $soa['hostmaster'] ?? $email,
+            'refresh' => (int) ($soa['refresh'] ?? DomainService::SOA_REFRESH),
+            'retry' => (int) ($soa['retry'] ?? DomainService::SOA_RETRY),
+            'expire' => (int) ($soa['expire'] ?? DomainService::SOA_EXPIRE),
+            'minimum' => (int) ($soa['minimum'] ?? DomainService::SOA_MINIMUM),
+        ], (string) time()).PHP_EOL;
         $validNameservers = [];
         foreach ($nameservers as $i => $nameserver) {
             if (filter_var($nameserver, FILTER_VALIDATE_DOMAIN)) {
@@ -91,7 +92,7 @@ class DnsService
         }
         $zone = htmlspecialchars($zone, ENT_QUOTES, 'utf-8');
 
-        $zoneFile = '/etc/bind/zones/'.$zone;
+        $zoneFile = $this->zonePath($zone);
 
         if (file_exists($zoneFile)) {
             unlink($zoneFile);
@@ -132,7 +133,7 @@ class DnsService
         $type = htmlspecialchars($type, ENT_QUOTES, 'utf-8');
         $value = htmlspecialchars($value, ENT_QUOTES, 'utf-8');
 
-        $zoneFile = '/etc/bind/zones/'.$zone;
+        $zoneFile = $this->zonePath($zone);
 
         if (! file_exists($zoneFile)) {
             throw new \Exception('Zone file not found.');
@@ -171,7 +172,7 @@ class DnsService
         $type = htmlspecialchars($type, ENT_QUOTES, 'utf-8');
         $value = htmlspecialchars($value, ENT_QUOTES, 'utf-8');
 
-        $zoneFile = '/etc/bind/zones/'.$zone;
+        $zoneFile = $this->zonePath($zone);
 
         if (! file_exists($zoneFile)) {
             throw new \Exception('Zone file not found.');
@@ -225,7 +226,7 @@ class DnsService
         }
 
         // Sign the zone
-        $zoneFile = '/etc/bind/zones/'.$zone;
+        $zoneFile = $this->zonePath($zone);
         $signedFile = $zoneFile.'.signed';
         $signCmd = sprintf('dnssec-signzone -A -o %s -t %s -k %s/K*.key %s',
             escapeshellarg($zone), escapeshellarg($keyDir), escapeshellarg($keyDir), escapeshellarg($zoneFile));
@@ -418,6 +419,122 @@ class DnsService
         if (isset($expectedLengths[$matching]) && strlen($data) !== $expectedLengths[$matching]) {
             throw new \Exception("TLSA certificate data must be {$expectedLengths[$matching]} hex characters for matching type {$matching}.");
         }
+    }
+
+    /**
+     * Rewrite the SOA record of an existing zone file. The serial is kept and bumped.
+     *
+     * @param  array{primary_ns: string, hostmaster: string, refresh: int, retry: int, expire: int, minimum: int}  $settings
+     */
+    public function updateSoa(string $zone, array $settings): string
+    {
+        $this->validateZoneName($zone);
+        $zone = strtolower(trim($zone));
+
+        $this->validateSoaSettings($settings);
+
+        $zoneFile = $this->zonePath($zone);
+        if (! file_exists($zoneFile)) {
+            throw new \Exception('Zone file not found.');
+        }
+
+        $lines = preg_split('/\R/', (string) file_get_contents($zoneFile));
+        if ($lines === false) {
+            throw new \Exception('Could not read zone file.');
+        }
+
+        $start = null;
+        foreach ($lines as $index => $line) {
+            if (preg_match('/^\s*@\s+IN\s+SOA\s+/i', $line)) {
+                $start = $index;
+                break;
+            }
+        }
+        if ($start === null) {
+            throw new \Exception('SOA record not found.');
+        }
+
+        $end = $start;
+        $last = count($lines) - 1;
+        while ($end < $last && ! preg_match('/\)\s*(?:;.*)?$/', $lines[$end])) {
+            $end++;
+        }
+        if (! preg_match('/\)\s*(?:;.*)?$/', $lines[$end])) {
+            throw new \Exception('SOA record is incomplete.');
+        }
+
+        $oldBlock = implode(PHP_EOL, array_slice($lines, $start, $end - $start + 1));
+        $serial = date('Ymd').'01';
+        if (preg_match('/(\d{10})\s*;\s*serial/i', $oldBlock, $matches)) {
+            $serial = $matches[1];
+        }
+
+        $newBlock = explode(PHP_EOL, $this->soaBlock($settings, $serial));
+        array_splice($lines, $start, $end - $start + 1, $newBlock);
+
+        $contents = $this->bumpSerial(implode(PHP_EOL, $lines));
+        file_put_contents($zoneFile, $contents);
+        exec('rndc reload');
+
+        return json_encode(['code' => 0, 'message' => "SOA for {$zone} updated successfully."]);
+    }
+
+    private function zonePath(string $zone): string
+    {
+        return $this->zoneDirectory.'/'.$zone;
+    }
+
+    private function validateZoneName(string $zone): void
+    {
+        if (! preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$/', $zone)) {
+            throw new \Exception('Invalid zone name.');
+        }
+    }
+
+    /**
+     * @param  array{primary_ns: string, hostmaster: string, refresh: int, retry: int, expire: int, minimum: int}  $settings
+     */
+    private function validateSoaSettings(array $settings): void
+    {
+        if (! preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*\.?$/', $settings['primary_ns'])) {
+            throw new \Exception('Primary nameserver must be a domain name.');
+        }
+
+        $hostmaster = str_replace('@', '.', $settings['hostmaster']);
+        if (! preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*\.?$/', rtrim($hostmaster, '.'))) {
+            throw new \Exception('Hostmaster must be an email address or domain name.');
+        }
+
+        foreach (['refresh', 'retry', 'expire', 'minimum'] as $field) {
+            if ($settings[$field] < 60 || $settings[$field] > 2147483647) {
+                throw new \Exception("SOA {$field} must be between 60 and 2147483647 seconds.");
+            }
+        }
+    }
+
+    /**
+     * @param  array{primary_ns: string, hostmaster: string, refresh: int, retry: int, expire: int, minimum: int}  $settings
+     */
+    private function soaBlock(array $settings, string $serial): string
+    {
+        $primary = $this->normalizeSoaName($settings['primary_ns']);
+        $hostmaster = $this->normalizeSoaName(str_replace('@', '.', $settings['hostmaster']));
+
+        return implode(PHP_EOL, [
+            '@       IN      SOA     '.$primary.' '.$hostmaster.' (',
+            '                                '.$serial.' ; serial',
+            '                                '.$settings['refresh'].' ; refresh',
+            '                                '.$settings['retry'].' ; retry',
+            '                                '.$settings['expire'].' ; expire',
+            '                                '.$settings['minimum'].' ) ; minimum',
+        ]);
+    }
+
+    private function normalizeSoaName(string $name): string
+    {
+        $name = trim($name);
+
+        return str_ends_with($name, '.') ? $name : $name.'.';
     }
 
     /**
