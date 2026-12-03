@@ -166,6 +166,62 @@
             </form>
         </div>
 
+        {{-- Zone templates --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Zone templates</h2>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Save the records of {{ $domain->domain }} as a template. Apply a template to another domain.</p>
+            </div>
+
+            <form method="POST" action="{{ route('domain.dns.templates.store', $domain->domain_id) }}" class="grid gap-4 p-5 sm:grid-cols-3 sm:items-end">
+                @csrf
+                <div>
+                    <label for="template_name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Template name</label>
+                    <input type="text" id="template_name" name="name" value="{{ old('name') }}" maxlength="80" required
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('name')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="template_description" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Description</label>
+                    <input type="text" id="template_description" name="description" value="{{ old('description') }}" maxlength="255"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                </div>
+                <div>
+                    <x-primary-button type="submit">Save template</x-primary-button>
+                </div>
+            </form>
+
+            @if ($templates->isNotEmpty())
+                <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+                    @foreach ($templates as $template)
+                        <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <p class="font-medium text-zinc-900 dark:text-white">{{ $template->name }}</p>
+                                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{{ $template->description ?: 'No description' }} · {{ count($template->records) }} records</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <form method="POST" action="{{ route('domain.dns.templates.apply', $domain->domain_id) }}">
+                                    @csrf
+                                    <input type="hidden" name="template_id" value="{{ $template->id }}">
+                                    <x-primary-button type="submit">Apply</x-primary-button>
+                                </form>
+                                <form method="POST" action="{{ route('domain.dns.templates.delete', [$domain->domain_id, $template->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="inline-flex items-center rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
         {{-- Domain expiry --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">

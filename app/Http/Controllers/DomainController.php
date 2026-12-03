@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DnsRecord;
+use App\Models\DnsZoneTemplate;
 use App\Models\Domain;
 use App\Models\Server;
 use App\Models\Site;
@@ -10,7 +11,9 @@ use App\Services\DaemonService;
 use App\Services\DnsConflictService;
 use App\Services\DnsService;
 use App\Services\DomainService;
+use App\Services\ZoneTemplateService;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 class DomainController extends Controller
 {
@@ -22,16 +25,20 @@ class DomainController extends Controller
 
     protected $dnsConflictService;
 
+    protected $zoneTemplates;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
         DaemonService $daemonService,
-        DnsConflictService $dnsConflictService
+        DnsConflictService $dnsConflictService,
+        ZoneTemplateService $zoneTemplates
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
         $this->daemonService = $daemonService;
         $this->dnsConflictService = $dnsConflictService;
+        $this->zoneTemplates = $zoneTemplates;
     }
 
     public function index()
@@ -110,6 +117,7 @@ class DomainController extends Controller
             'soa' => $this->domainService->soaSettings($domain),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
+            'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -405,6 +413,140 @@ class DomainController extends Controller
         }
 
         session()->flash('success', "Imported {$imported} DNS records from the zone file.");
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Save the current records of a zone as a reusable template.
+     */
+    public function storeZoneTemplate(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:80',
+            'description' => 'nullable|string|max:255',
+        ]);
+
+        try {
+            $template = $this->zoneTemplates->save(
+                $domain,
+                $validated['name'],
+                $validated['description'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('domain.show', $domain_id)->withErrors(['name' => $e->getMessage()]);
+        }
+
+        session()->flash('success', 'Saved zone template '.$template->name.'.');
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Apply a saved template to this zone after checking for conflicts.
+     */
+    public function applyZoneTemplate(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'template_id' => 'required|integer|exists:dns_zone_templates,id',
+        ]);
+
+        $template = DnsZoneTemplate::findOrFail($validated['template_id']);
+
+        try {
+            $records = $this->zoneTemplates->records($template);
+        } catch (InvalidArgumentException $e) {
+            session()->flash('error', 'Cannot apply template: '.$e->getMessage());
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        $existing = $domain->dnsRecords()->get(['id', 'zone', 'type', 'value'])->toArray();
+        $conflicts = [];
+
+        foreach ($records as $record) {
+            $conflict = $this->dnsConflictService->findConflict(
+                $existing,
+                $record['name'],
+                $record['type'],
+                $record['value'],
+                $domain->domain
+            );
+            if ($conflict) {
+                $conflicts[] = $record['type'].' '.$record['name'].': '.$conflict;
+            }
+        }
+
+        if ($conflicts !== []) {
+            session()->flash('error', 'DNS record conflict: '.implode(', ', $conflicts));
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        $createdRecords = [];
+
+        try {
+            foreach ($records as $record) {
+                $dnsRecord = new DnsRecord;
+                $dnsRecord->domain_id = $domain_id;
+                $dnsRecord->site_id = $domain->site_id;
+                $dnsRecord->ttl = $this->domainService->recordTtl($record['ttl'], $template->default_ttl);
+                $dnsRecord->zone = $record['name'];
+                $dnsRecord->type = $record['type'];
+                $dnsRecord->value = $record['value'];
+                $dnsRecord->priority = $record['priority'];
+                $dnsRecord->save();
+                $createdRecords[] = $dnsRecord;
+
+                $this->dnsService->addRecord(
+                    $domain->domain,
+                    $record['name'],
+                    $record['type'],
+                    $record['value'],
+                    $dnsRecord->ttl
+                );
+            }
+        } catch (\Exception $e) {
+            foreach ($createdRecords as $created) {
+                try {
+                    $this->dnsService->deleteRecord($domain->domain, $created->zone, $created->type, $created->value);
+                } catch (\Exception) {
+                    // Keep the database consistent even when the zone file has no copy yet.
+                }
+                $created->delete();
+            }
+
+            session()->flash('error', 'Failed to apply template: '.$e->getMessage());
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        session()->flash('success', 'Applied '.count($records).' DNS records from template '.$template->name.'.');
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Remove a saved zone template.
+     */
+    public function deleteZoneTemplate($domain_id, $template_id)
+    {
+        $template = DnsZoneTemplate::findOrFail($template_id);
+        $template->delete();
+
+        session()->flash('success', 'Deleted zone template '.$template->name.'.');
 
         return redirect()->route('domain.show', $domain_id);
     }
