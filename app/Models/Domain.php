@@ -16,12 +16,14 @@ class Domain extends Model
         'domain_id',
         'site_id',
         'domain',
+        'default_ttl',
         'expires_at',
         'is_primary',
         'server_id',
     ];
 
     protected $casts = [
+        'default_ttl' => 'integer',
         'expires_at' => 'date',
         'is_primary' => 'boolean',
     ];
