@@ -12,16 +12,19 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     })->name('settings.general');
 
     Route::get('/settings/{section}', function (string $section) {
-        $allowed = ['general', 'users', 'roles'];
+        $allowed = ['general', 'users', 'roles', 'preferences'];
         abort_unless(in_array($section, $allowed), 404);
 
         $requiredPermission = [
             'general' => 'settings.view',
             'users' => 'user.view',
             'roles' => 'role.view',
+            'preferences' => null,
         ][$section];
 
-        abort_unless(auth()->user()?->can($requiredPermission), 403);
+        if ($requiredPermission !== null) {
+            abort_unless(auth()->user()?->can($requiredPermission), 403);
+        }
 
         return view('settings.manage', compact('section'));
     })->name('settings.section');
