@@ -84,6 +84,76 @@
             </div>
         </div>
 
+        {{-- DNS propagation check --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">DNS Propagation</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Compare answers from three public resolvers for {{ $domain->domain }}.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('domain.dns.check', $domain->domain_id) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                @csrf
+                <div class="flex-1">
+                    <label for="propagation-name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Name</label>
+                    <input type="text" id="propagation-name" name="name" value="{{ old('name', $domain->domain) }}"
+                           class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                    @error('name')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="sm:w-40">
+                    <label for="propagation-type" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Type</label>
+                    <select id="propagation-type" name="type"
+                            class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        @foreach (['A', 'AAAA', 'MX', 'TXT', 'NS', 'CAA'] as $type)
+                            <option value="{{ $type }}" @selected(old('type', 'A') === $type)>{{ $type }}</option>
+                        @endforeach
+                    </select>
+                    @error('type')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <x-primary-button type="submit">Check Propagation</x-primary-button>
+            </form>
+
+            @if ($propagation)
+                <div class="border-t border-zinc-200 p-5 dark:border-zinc-800">
+                    <div class="mb-4 flex flex-wrap items-center gap-3">
+                        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+                            Results for <span class="font-mono">{{ $propagation['domain'] }}</span> ({{ $propagation['type'] }})
+                        </p>
+                        @if ($propagation['propagated'])
+                            <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-700/15 dark:text-emerald-300">Propagated</span>
+                        @else
+                            <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-700/15 dark:text-amber-300">Not propagated yet</span>
+                        @endif
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+                            <thead class="bg-zinc-50 dark:bg-zinc-900">
+                                <tr>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Resolver</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Reachable</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Answers</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                                @foreach ($propagation['resolvers'] as $result)
+                                    <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                                        <td class="whitespace-nowrap px-5 py-3.5 font-mono text-sm text-zinc-900 dark:text-white">{{ $result['resolver'] }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">{{ $result['reachable'] ? 'Yes' : 'No' }}</td>
+                                        <td class="px-5 py-3.5 font-mono text-sm text-zinc-500 dark:text-zinc-300">{{ $result['records'] ? implode(', ', $result['records']) : 'None' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+        </div>
+
         {{-- DNS Records Table --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
