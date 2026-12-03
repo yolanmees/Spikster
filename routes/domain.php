@@ -46,6 +46,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // BIND zone export
     Route::get('/domains/{domain_id}/dns/export', [DomainController::class, 'exportZone'])->name('domain.dns.export');
 
+    // Zone templates
+    Route::post('/domains/{domain_id}/dns/templates', [DomainController::class, 'storeZoneTemplate'])->name('domain.dns.templates.store');
+    Route::post('/domains/{domain_id}/dns/templates/apply', [DomainController::class, 'applyZoneTemplate'])->name('domain.dns.templates.apply');
+    Route::delete('/domains/{domain_id}/dns/templates/{template_id}', [DomainController::class, 'deleteZoneTemplate'])->name('domain.dns.templates.delete');
+
     // DNSSEC zone signing
     Route::post('/domains/{domain_id}/dnssec', [DomainController::class, 'enableDnssec'])->name('domain.dnssec.enable');
 });
