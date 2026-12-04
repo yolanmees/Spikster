@@ -309,6 +309,17 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    /**
+     * Reload the PHP FPM service that serves one site pool.
+     */
+    public function reloadSitePHP(string $username, string $php): bool
+    {
+        return $this->send('site.php-reload', [
+            'username' => $username,
+            'php' => $php,
+        ])['success'] ?? false;
+    }
+
     public function setMinTlsVersion(string $username, ?string $version): bool
     {
         return $this->send('site.min-tls', [
