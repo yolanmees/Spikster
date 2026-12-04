@@ -366,6 +366,23 @@ class FileManagerController extends Controller
         return redirect()->back()->with('success', "Permissions set to {$validated['mode']}.");
     }
 
+    /**
+     * Upload a file into the current directory of the file manager.
+     */
+    public function upload(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'path' => 'required|string',
+            'upload' => 'required|file',
+        ]);
+
+        if (! $fileManager->upload($validated['path'], $request->file('upload'))) {
+            return redirect()->back()->with('error', 'File could not be uploaded.');
+        }
+
+        return redirect()->back()->with('success', 'File uploaded successfully.');
+    }
+
     public function compress(Request $request, FileManager $fileManager)
     {
         $validated = $request->validate([

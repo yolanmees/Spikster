@@ -114,11 +114,15 @@
                     <i data-lucide="bar-chart" class="h-3.5 w-3.5"></i>
                     {{ $showLargest ? 'Hide largest files' : 'Show largest files' }}
                 </a>
-                <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
-                    <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-                    Upload
-                    <input type="file" name="upload" class="hidden">
-                </label>
+                <form action="{{ route('files.upload') }}" method="post" enctype="multipart/form-data" class="inline-flex items-center gap-2">
+                    @csrf
+                    <input type="hidden" name="path" value="{{ str_replace('\\', '~', $path . '\\' . $params) }}">
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors">
+                        <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+                        Upload
+                        <input type="file" name="upload" class="hidden" onchange="this.form.submit()">
+                    </label>
+                </form>
             </div>
         </div>
         <div class="overflow-x-auto">
