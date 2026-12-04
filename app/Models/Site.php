@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $min_tls_version
  * @property string|null $canonical_mode
  * @property array<int, mixed>|null $http_headers
+ * @property array<int, mixed>|null $nginx_directives
  * @property array<int, mixed>|null $mime_types
  * @property string|null $nginx_upload_limit
  * @property int|null $request_timeout
@@ -91,6 +92,7 @@ class Site extends Model
         'directory_listing',
         'index_order',
         'http_headers',
+        'nginx_directives',
         'mime_types',
         'nginx_upload_limit',
         'request_timeout',
@@ -134,6 +136,7 @@ class Site extends Model
         'directory_listing' => 'boolean',
         'index_order' => 'string',
         'http_headers' => 'array',
+        'nginx_directives' => 'array',
         'mime_types' => 'array',
         'nginx_upload_limit' => 'string',
         'request_timeout' => 'integer',
