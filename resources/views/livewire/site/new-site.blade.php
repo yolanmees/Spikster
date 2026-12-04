@@ -64,6 +64,41 @@
                             PHP settings and limits are filled in for you. You can still change them below.
                         </p>
                     @endif
+
+                    <div class="pt-3 mt-3 border-t border-gray-200 dark:border-gray-700">
+                        <label for="templateName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Save current settings as your template
+                        </label>
+                        <div class="flex gap-2 mt-1">
+                            <input type="text" id="templateName" wire:model="templateName" placeholder="Template name"
+                                class="block w-full border-gray-300 rounded-md shadow-sm focus:border-purple-700 focus:ring-purple-700 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                                autocomplete="off">
+                            <button type="button" wire:click="saveTemplate"
+                                class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-purple-700 border border-transparent rounded-md shadow-sm hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                                Save template
+                            </button>
+                        </div>
+                        @error('templateName')
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Your template is private and fills in the PHP version and public directory.
+                        </p>
+
+                        @if ($customTemplates)
+                            <ul class="mt-3 space-y-1">
+                                @foreach ($customTemplates as $templateId => $savedName)
+                                    <li class="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300">
+                                        <span>{{ $savedName }}</span>
+                                        <button type="button" wire:click="deleteTemplate({{ $templateId }})"
+                                            class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                            Delete
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- Server -->
