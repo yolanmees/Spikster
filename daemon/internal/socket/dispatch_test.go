@@ -107,3 +107,18 @@ func TestDispatchRejectsBadDomain(t *testing.T) {
 		t.Errorf("dispatch(alias.create) error = %v, want invalid domain", err)
 	}
 }
+
+func TestDispatchRejectsUnsafeProcessKill(t *testing.T) {
+	for _, tc := range []struct{ pid, signal, want string }{
+		{"1234; rm -rf /", "TERM", "invalid process id"},
+		{"-1", "KILL", "invalid process id"},
+		{"1234", "STOP", "invalid signal"},
+	} {
+		_, err := dispatch(Request{Action: "server.process-kill", Params: map[string]string{
+			"pid": tc.pid, "signal": tc.signal,
+		}})
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("dispatch(server.process-kill) pid=%q signal=%q error = %v, want %s", tc.pid, tc.signal, err, tc.want)
+		}
+	}
+}

@@ -133,6 +133,16 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	// ── Process management ────────────────────────────────────────────────
+	case "server.process-list":
+		out, err := server.ProcessListJSON(req.Params["sort"], req.Params["desc"] == "true")
+		if err != nil { return "", err }
+		return out, nil
+
+	case "server.process-kill":
+		if err := server.KillProcess(req.Params["pid"], req.Params["signal"]); err != nil { return "", err }
+		return "process signaled", nil
+
 	// ── Service management ────────────────────────────────────────────────
 	case "restart":
 		return systemctlAction("restart", req.Params["service"])

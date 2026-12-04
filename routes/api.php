@@ -21,6 +21,7 @@ use App\Http\Controllers\FtpController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\Server\MonitoringController;
 use App\Http\Controllers\Server\PackagesController;
+use App\Http\Controllers\Server\ProcessController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\ServerMetricsController;
 use App\Http\Controllers\Site\AliasController;
@@ -94,6 +95,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/servers/{server_id}/packages/uninstall', [PackagesController::class, 'uninstall'])->middleware('throttle:ssh');
     Route::get('/servers/{server_id}/services', [MonitoringController::class, 'listServices']);
     Route::post('/servers/{server_id}/services/manage', [MonitoringController::class, 'manageService']);
+    Route::get('/servers/{server_id}/processes', [ProcessController::class, 'index']);
+    Route::post('/servers/{server_id}/processes/kill', [ProcessController::class, 'kill'])->middleware('throttle:ssh');
+
     Route::get('/servers/{server_id}/uptime', fn (string $server_id, UptimeService $uptime) => response()->json(
         $uptime->getTimeline(Server::where('server_id', $server_id)->firstOrFail(), (int) request()->get('days', 7))
     ));
