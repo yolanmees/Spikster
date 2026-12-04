@@ -280,11 +280,12 @@ class DaemonService
         ])['success'] ?? false;
     }
 
-    public function setHsts(string $username, bool $enabled): bool
+    public function setHsts(string $username, bool $enabled, int $maxAge = HstsService::DEFAULT_MAX_AGE): bool
     {
         return $this->send('site.hsts', [
             'username' => $username,
             'enabled' => $enabled ? 'true' : 'false',
+            'max_age' => (string) $maxAge,
         ])['success'] ?? false;
     }
 
