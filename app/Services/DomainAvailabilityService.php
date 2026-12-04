@@ -54,9 +54,13 @@ class DomainAvailabilityService
      */
     public function normalize(string $domain): string
     {
-        $name = strtolower(rtrim(trim($domain), '.'));
+        try {
+            $name = app(DomainNameService::class)->normalize($domain);
+        } catch (InvalidArgumentException) {
+            throw new InvalidArgumentException('Enter a domain name like example.com.');
+        }
 
-        if (! preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/', $name)) {
+        if (! preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{2,59})$/', $name)) {
             throw new InvalidArgumentException('Enter a domain name like example.com.');
         }
 

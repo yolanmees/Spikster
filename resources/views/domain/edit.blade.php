@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $domain->domain . ' — DNS Management')
+@section('title', $domain->display_domain . ' — DNS Management')
 
 @section('content')
     <div class="space-y-6">
-        <x-page-header :title="$domain->domain" subtitle="DNS Records Management">
+        <x-page-header :title="$domain->display_domain" subtitle="DNS Records Management">
             <x-slot name="actions">
                 <x-back-button :href="route('domain.list')" label="Back to Domains" />
                 <x-primary-button tag="a" href="{{ route('domain.dns.import', $domain->domain_id) }}">

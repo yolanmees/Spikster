@@ -37,7 +37,7 @@
                         <td class="whitespace-nowrap px-5 py-4">
                             <div class="flex items-center gap-2">
                                 <span class="flex h-2 w-2 rounded-full {{ $domain->dnsRecords->count() > 0 ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600' }}"></span>
-                                <span class="font-medium text-zinc-900 dark:text-white">{{ $domain->domain }}</span>
+                                <span class="font-medium text-zinc-900 dark:text-white" title="{{ $domain->domain }}">{{ $domain->display_domain }}</span>
                             </div>
                         </td>
                         <td class="hidden whitespace-nowrap px-5 py-4 lg:table-cell">

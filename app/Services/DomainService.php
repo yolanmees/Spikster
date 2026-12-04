@@ -116,7 +116,7 @@ class DomainService
             'domain_id' => Str::uuid(),
             'site_id' => $siteId,
             'server_id' => $data['server_id'],
-            'domain' => $data['domain'],
+            'domain' => $this->normalizeDomainName((string) ($data['domain'] ?? '')),
             'purpose' => $purpose,
             'is_primary' => $data['is_primary'] ?? false,
         ]);
@@ -133,7 +133,7 @@ class DomainService
         $siteId = $this->siteIdForPurpose($purpose, $data['site_id'] ?? $domain->site_id);
 
         $domain->update([
-            'domain' => $data['domain'] ?? $domain->domain,
+            'domain' => $this->normalizeDomainName((string) ($data['domain'] ?? $domain->domain)),
             'site_id' => $siteId,
             'purpose' => $purpose,
         ]);
@@ -162,6 +162,14 @@ class DomainService
         AuditService::logUpdate($domain, $previous, 'Domain purpose set to '.$normalized);
 
         return $fresh;
+    }
+
+    /**
+     * Store international names as punycode so DNS and the daemon get ASCII.
+     */
+    protected function normalizeDomainName(?string $domain): string
+    {
+        return app(DomainNameService::class)->normalize($domain);
     }
 
     /**

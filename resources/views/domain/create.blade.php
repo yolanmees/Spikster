@@ -38,7 +38,7 @@
                         <input type="text" name="domain" id="domain" value="{{ old('domain') }}" required
                             class="mt-1.5 block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                             placeholder="example.com">
-                        <p class="mt-1 text-xs text-zinc-400">Enter the full domain name (e.g., example.com)</p>
+                        <p class="mt-1 text-xs text-zinc-400">Enter the full domain name. Unicode names are stored as punycode (e.g., münchen.de becomes xn--mnchen-3ya.de).</p>
                     </div>
 
                     <div>
