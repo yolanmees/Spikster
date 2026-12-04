@@ -499,6 +499,19 @@ class DaemonService
     }
 
     /**
+     * Write the managed block in a site .env file. The variables argument is
+     * a JSON list of key and value pairs.
+     */
+    public function setEnvVariables(string $username, string $basepath, string $variables): bool
+    {
+        return $this->send('site.env-vars', [
+            'username' => $username,
+            'basepath' => $basepath,
+            'variables' => $variables,
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool

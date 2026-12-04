@@ -483,6 +483,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "compression updated", nil
 
+	case "site.env-vars":
+		if err := site.SetEnvVariables(req.Params["username"], req.Params["basepath"], req.Params["variables"]); err != nil {
+			return "", err
+		}
+		return "environment variables updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err

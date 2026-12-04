@@ -56,6 +56,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read Server|null $server
  * @property-read Collection<int, Alias> $aliases
+ * @property-read Collection<int, SiteEnvVariable> $envVariables
  * @property-read string $display_domain
  */
 class Site extends Model
@@ -191,6 +192,16 @@ class Site extends Model
     public function aliases(): HasMany
     {
         return $this->hasMany(Alias::class);
+    }
+
+    /**
+     * Get all panel managed environment variables for this site.
+     *
+     * @return HasMany<SiteEnvVariable, $this>
+     */
+    public function envVariables(): HasMany
+    {
+        return $this->hasMany(SiteEnvVariable::class);
     }
 
     /**
