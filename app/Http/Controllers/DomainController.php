@@ -235,10 +235,32 @@ class DomainController extends Controller
             'purpose' => 'required|string|in:'.implode(',', DomainService::PURPOSES),
         ]);
 
+        $purpose = $validated['purpose'];
+        $wasParked = $domain->purpose === DomainService::PURPOSE_PARKED;
+        $willPark = $purpose === DomainService::PURPOSE_PARKED;
+
         try {
-            $this->domainService->setPurpose($domain, $validated['purpose']);
+            if ($willPark && ! $wasParked) {
+                if ($domain->is_primary
+                    || str_starts_with(strtolower($domain->domain), '*.')
+                    || Site::where('domain', $domain->domain)->exists()) {
+                    throw new InvalidArgumentException('A site domain or wildcard cannot be parked.');
+                }
+
+                if (! $this->daemonService->parkDomain($domain->domain)) {
+                    throw new RuntimeException('Could not create the parking page.');
+                }
+            } elseif ($wasParked && ! $willPark) {
+                if (! $this->daemonService->unparkDomain($domain->domain)) {
+                    throw new RuntimeException('Could not remove the parking page.');
+                }
+            }
+
+            $this->domainService->setPurpose($domain, $purpose);
             session()->flash('success', 'Domain purpose updated.');
         } catch (InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+        } catch (RuntimeException $e) {
             session()->flash('error', $e->getMessage());
         }
 

@@ -97,7 +97,7 @@
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Domain purpose</h2>
-                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Choose how this domain is used. Email only and DNS only domains are detached from websites.</p>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Choose how this domain is used. Email only, DNS only and parking page domains are detached from websites.</p>
                 </div>
                 <span class="inline-flex items-center self-start rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-700/15 dark:text-purple-300">
                     {{ $purposeOptions[$domain->purpose] ?? 'Web hosting' }}
@@ -122,6 +122,19 @@
                 <x-primary-button type="submit">Save purpose</x-primary-button>
             </form>
         </div>
+
+        {{-- Parking page --}}
+        @if ($domain->purpose === \App\Services\DomainService::PURPOSE_PARKED)
+            <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Parking page</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">This domain serves a simple parking page over HTTP. Point its A record to this server to show it.</p>
+                </div>
+                <div class="p-5">
+                    <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $domain->display_domain }}</p>
+                </div>
+            </div>
+        @endif
 
         {{-- Alias SSL --}}
         @if (! $domain->is_primary && $domain->site && $domain->purpose === \App\Services\DomainService::PURPOSE_WEB && ! str_starts_with(strtolower($domain->domain), '*.'))

@@ -561,6 +561,18 @@ class DaemonService
         return $this->send('alias.ssl', ['domain' => $domain])['success'] ?? false;
     }
 
+    // ─── Parking page ────────────────────────────────────────────────────────
+
+    public function parkDomain(string $domain): bool
+    {
+        return $this->send('domain.park', compact('domain'))['success'] ?? false;
+    }
+
+    public function unparkDomain(string $domain): bool
+    {
+        return $this->send('domain.unpark', compact('domain'))['success'] ?? false;
+    }
+
     // ─── Cron management ──────────────────────────────────────────────────────
 
     public function writeCron(string $content): bool
