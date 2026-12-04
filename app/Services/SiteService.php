@@ -155,6 +155,8 @@ class SiteService
             'php_max_execution_time' => $data['php_max_execution_time'] ?? '',
             'php_max_input_vars' => $data['php_max_input_vars'] ?? '',
             'php_post_max_size' => $data['php_post_max_size'] ?? '',
+            'nginx_upload_limit' => $data['nginx_upload_limit'] ?? '',
+            'nginx_request_timeout' => (string) ($data['request_timeout'] ?? ''),
         ];
 
         Log::info('SiteService: calling daemon to provision site', [

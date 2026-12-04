@@ -5,8 +5,10 @@ namespace App\Livewire\Site;
 use App\Jobs\CreateSiteJob;
 use App\Services\ServerService;
 use App\Services\SiteService;
+use App\Services\SiteTemplateService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -34,12 +36,18 @@ class NewSite extends Component
 
     public $servers = [];
 
+    /** @var array<string, array{name: string, description: string, settings: array<string, string>}> */
+    public array $templates = [];
+
+    public string $template = '';
+
     /**
      * Mount the component.
      */
-    public function mount(ServerService $serverService): void
+    public function mount(ServerService $serverService, SiteTemplateService $templateService): void
     {
         $this->servers = $serverService->getAllServers();
+        $this->templates = $templateService->templates();
 
         // Set default server if available
         $defaultServer = $serverService->getDefaultServer();
@@ -57,9 +65,32 @@ class NewSite extends Component
     }
 
     /**
+     * Fill the visible fields from a picked starter template.
+     */
+    public function applyTemplate(string $key): void
+    {
+        if (! array_key_exists($key, $this->templates)) {
+            $this->template = '';
+
+            return;
+        }
+
+        $this->template = $key;
+        $settings = $this->templates[$key]['settings'];
+
+        if (isset($settings['php'])) {
+            $this->php = $settings['php'];
+        }
+
+        if (isset($settings['basepath'])) {
+            $this->basepath = $settings['basepath'];
+        }
+    }
+
+    /**
      * Submit the form.
      */
-    public function submit(SiteService $siteService, ServerService $serverService): void
+    public function submit(SiteService $siteService, ServerService $serverService, SiteTemplateService $templateService): void
     {
         if ($this->isSubmitting) {
             return;
@@ -74,19 +105,22 @@ class NewSite extends Component
                 'domain' => strtolower($validated['domain']),
                 'server_id' => $validated['serverId'],
                 'php' => $validated['php'],
+                'template' => $this->template,
             ]);
 
             // Dispatch to queue worker instead of calling synchronously.
             // The Go daemon reloads PHP-FPM during provisioning, which kills the
             // panel's own PHP-FPM worker mid-request if we run synchronously.
-            CreateSiteJob::dispatch([
+            $creationData = $templateService->apply($this->template, [
                 'server_id' => (int) $validated['serverId'],
                 'domain' => strtolower($validated['domain']),
                 'php' => $validated['php'],
                 'basepath' => $validated['basepath'] ?? '/public',
                 'repository' => ! empty($validated['repository']) ? $validated['repository'] : null,
                 'branch' => ! empty($validated['branch']) ? $validated['branch'] : null,
-            ], auth()->id());
+            ]);
+
+            CreateSiteJob::dispatch($creationData, auth()->id());
 
             session()->flash('success', 'Site creation has been queued successfully.');
 
@@ -97,6 +131,9 @@ class NewSite extends Component
                 'errors' => $e->errors(),
             ]);
             throw $e;
+        } catch (InvalidArgumentException $e) {
+            session()->flash('error', 'Error creating site: '.$e->getMessage());
+            $this->dispatch('flash-error', message: 'Error creating site: '.$e->getMessage());
         } catch (\Exception $e) {
             Log::error('Site creation failed', [
                 'message' => $e->getMessage(),
@@ -135,6 +172,7 @@ class NewSite extends Component
             'basepath',
             'repository',
             'branch',
+            'template',
         ]);
 
         $this->php = '8.3';

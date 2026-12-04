@@ -43,6 +43,29 @@
                     </p>
                 </div>
 
+                <!-- Site Template -->
+                <div class="sm:col-span-2">
+                    <label for="template" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Starter Template
+                    </label>
+                    <select id="template" wire:model="template" wire:change="applyTemplate($event.target.value)"
+                        class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-purple-700 focus:ring-purple-700 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm">
+                        <option value="">No template, use custom settings</option>
+                        @foreach ($templates as $key => $siteTemplate)
+                            <option value="{{ $key }}">{{ $siteTemplate['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('template')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                    @if ($template && isset($templates[$template]))
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            {{ $templates[$template]['description'] }}
+                            PHP settings and limits are filled in for you. You can still change them below.
+                        </p>
+                    @endif
+                </div>
+
                 <!-- Server -->
                 <div>
                     <label for="serverId" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
