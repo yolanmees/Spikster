@@ -39,10 +39,10 @@ class UptimeService
 
         $uptimePercent = 100;
         if ($metrics->isNotEmpty()) {
-            $first = $metrics->first()->uptime_seconds;
-            $last = $metrics->last()->uptime_seconds;
-            $expectedIncrease = $metrics->count() * 60;
-            $actualIncrease = $last - $first;
+            $first = $metrics->first();
+            $last = $metrics->last();
+            $expectedIncrease = $first->measured_at->diffInSeconds($last->measured_at);
+            $actualIncrease = (int) $last->uptime_seconds - (int) $first->uptime_seconds;
             $uptimePercent = $expectedIncrease > 0
                 ? round(($actualIncrease / $expectedIncrease) * 100, 2)
                 : 100;
