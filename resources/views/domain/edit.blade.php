@@ -600,6 +600,66 @@
             @endif
         </div>
     </div>
+
+    <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Recent DNS changes</h2>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Undo the last change on a record. Older changes cannot be rolled back.</p>
+        </div>
+
+        @if ($recentDnsChanges->count() > 0)
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+                    <thead class="bg-zinc-50 dark:bg-zinc-900">
+                        <tr>
+                            <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">When</th>
+                            <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Record</th>
+                            <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Change</th>
+                            <th class="px-5 py-3 text-right text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                        @foreach ($recentDnsChanges as $change)
+                            <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                                <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">{{ $change->created_at?->diffForHumans() }}</td>
+                                <td class="px-5 py-3.5 font-mono text-sm text-zinc-900 dark:text-white">
+                                    {{ ($change->after ?? $change->before)['zone'] ?? '-' }}
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ ($change->after ?? $change->before)['type'] ?? '' }}</span>
+                                </td>
+                                <td class="px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">
+                                    @if ($change->action === 'update')
+                                        {{ ($change->before)['value'] ?? '-' }} to {{ ($change->after)['value'] ?? '-' }}
+                                    @elseif ($change->action === 'rollback')
+                                        Rolled back
+                                    @elseif ($change->action === 'create')
+                                        Created
+                                    @elseif ($change->action === 'delete')
+                                        Deleted
+                                    @else
+                                        {{ ucfirst($change->action) }}
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                                    @if ($change->can_rollback)
+                                        <form method="POST" action="{{ route('domain.dns.changes.rollback', [$domain->domain_id, $change->id]) }}"
+                                              onsubmit="return confirm('Roll back this DNS change?')" class="inline">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-700/10 transition-colors">
+                                                Roll back
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="p-5 text-sm text-zinc-500 dark:text-zinc-400">No DNS changes recorded yet.</p>
+        @endif
+    </div>
 @endsection
 
 @push('scripts')
