@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AuditExportController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/settings/roles', function () {
         return redirect()->route('settings.section', ['section' => 'roles']);
     })->name('settings.roles');
+
+    Route::get('/settings/audit/export', AuditExportController::class)
+        ->middleware('can:audit.export')
+        ->name('settings.audit.export');
 
     Route::delete('/settings/user/{userId}/delete', [SettingsController::class, 'users'])
         ->middleware('can:user.delete')
