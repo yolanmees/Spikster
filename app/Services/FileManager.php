@@ -12,6 +12,7 @@ use RecursiveIteratorIterator;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use UnexpectedValueException;
+use ZipArchive;
 
 class FileManager
 {
@@ -148,6 +149,164 @@ class FileManager
         }
 
         return @chmod($real, octdec($mode));
+    }
+
+    /**
+     * Create a zip file next to the given file or folder. Returns the path
+     * of the archive, or false when the source cannot be archived.
+     */
+    public function compress(string $path): string|false
+    {
+        $this->guardPath($path);
+
+        if (! file_exists($path)) {
+            return false;
+        }
+
+        $real = realpath($path) ?: $path;
+        $parent = dirname($real);
+        $name = basename($real);
+
+        if (preg_match('#^'.preg_quote($this->allowedBase, '#').'/[^/]+/?$#', $real)) {
+            return false;
+        }
+
+        $archive = $parent.'/'.$name.'.zip';
+
+        if (file_exists($archive)) {
+            return false;
+        }
+
+        $zip = new ZipArchive;
+
+        if ($zip->open($archive, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
+            return false;
+        }
+
+        try {
+            if (is_dir($real)) {
+                $this->addFolderToZip($zip, $real, $name);
+            } elseif (! $zip->addFile($real, $name)) {
+                $zip->close();
+                @unlink($archive);
+
+                return false;
+            }
+        } catch (Exception $e) {
+            $zip->close();
+            @unlink($archive);
+
+            return false;
+        }
+
+        if (! $zip->close()) {
+            @unlink($archive);
+
+            return false;
+        }
+
+        return $archive;
+    }
+
+    /** Recursively add a folder and its contents with relative entry names. */
+    protected function addFolderToZip(ZipArchive $zip, string $folder, string $prefix): void
+    {
+        if (! $zip->addEmptyDir($prefix)) {
+            throw new Exception('Could not add folder to archive.');
+        }
+
+        foreach (scandir($folder) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $full = $folder.'/'.$entry;
+            $relative = $prefix.'/'.$entry;
+
+            if (is_dir($full)) {
+                $this->addFolderToZip($zip, $full, $relative);
+            } elseif (! $zip->addFile($full, $relative)) {
+                throw new Exception('Could not add file to archive.');
+            }
+        }
+    }
+
+    /**
+     * Extract a zip file into a new folder next to it. Returns the folder
+     * path, or false when the archive cannot be read safely.
+     */
+    public function extract(string $path): string|false
+    {
+        $this->guardPath($path);
+
+        if (! is_file($path) || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'zip') {
+            return false;
+        }
+
+        $real = realpath($path) ?: $path;
+        $parent = dirname($real);
+        $name = pathinfo($real, PATHINFO_FILENAME);
+
+        if (preg_match('#^'.preg_quote($this->allowedBase, '#').'/[^/]+/?$#', $real)) {
+            return false;
+        }
+
+        $target = $parent.'/'.$name.'-extracted';
+
+        if (file_exists($target)) {
+            return false;
+        }
+
+        $zip = new ZipArchive;
+
+        if ($zip->open($real) !== true) {
+            return false;
+        }
+
+        try {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $entry = $zip->getNameIndex($i);
+
+                if ($entry === false || ! self::safeArchiveEntry($entry)) {
+                    $zip->close();
+
+                    return false;
+                }
+            }
+
+            if (! mkdir($target, 0777, true) || ! $zip->extractTo($target)) {
+                $zip->close();
+                File::deleteDirectory($target);
+
+                return false;
+            }
+        } catch (Exception $e) {
+            $zip->close();
+            File::deleteDirectory($target);
+
+            return false;
+        }
+
+        $zip->close();
+
+        return $target;
+    }
+
+    /** Reject absolute, traversing and drive style entries in an archive. */
+    public static function safeArchiveEntry(string $entry): bool
+    {
+        if ($entry === '' || str_contains($entry, '\\') || str_starts_with($entry, '/')) {
+            return false;
+        }
+
+        if (preg_match('/^[A-Za-z]:/', $entry)) {
+            return false;
+        }
+
+        // Directory entries end with a slash, which is safe and common.
+        $parts = explode('/', rtrim($entry, '/'));
+
+        return ! in_array('..', $parts, true) && ! in_array('', $parts, true);
     }
 
     /**
