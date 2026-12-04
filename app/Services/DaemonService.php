@@ -300,6 +300,15 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setOpcache(string $username, string $php, bool $enabled): bool
+    {
+        return $this->send('site.opcache', [
+            'username' => $username,
+            'php' => $php,
+            'enabled' => $enabled ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     public function setMinTlsVersion(string $username, ?string $version): bool
     {
         return $this->send('site.min-tls', [

@@ -12,6 +12,20 @@ class PhpSettingsPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_configuration_page_shows_the_opcache_card(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $user = User::factory()->create();
+        $user->assignRole('Super Admin');
+        $site = Site::factory()->create(['opcache_enabled' => true]);
+
+        $this->actingAs($user)
+            ->get(route('site.edit.section', ['site_id' => $site->site_id, 'section' => 'configuration']))
+            ->assertOk()
+            ->assertSee('Speed up this site by caching compiled PHP code')
+            ->assertSee('OPcache');
+    }
+
     public function test_configuration_page_shows_the_php_settings_card(): void
     {
         $this->seed(RolesAndPermissionsSeeder::class);

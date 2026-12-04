@@ -20,7 +20,7 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"host":        "example.com",
 		"port":        "8123",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-custom", "site.php-settings", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-custom", "site.php-settings", "site.opcache", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)
@@ -145,6 +145,18 @@ func TestDispatchRejectsUnsafePHPLimits(t *testing.T) {
 	_, err := dispatch(Request{Action: "site.php-settings", Params: params})
 	if err == nil || !strings.Contains(err.Error(), "invalid PHP upload_max_filesize") {
 		t.Errorf("dispatch(site.php-settings) error = %v, want invalid PHP upload_max_filesize", err)
+	}
+}
+
+func TestDispatchRejectsBadOpcacheVersion(t *testing.T) {
+	params := map[string]string{
+		"username": "webuser",
+		"php":      "8.4; rm -rf /",
+		"enabled":  "true",
+	}
+	_, err := dispatch(Request{Action: "site.opcache", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid PHP version") {
+		t.Errorf("dispatch(site.opcache) error = %v, want invalid PHP version", err)
 	}
 }
 
