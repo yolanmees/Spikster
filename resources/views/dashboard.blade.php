@@ -57,6 +57,9 @@
     {{-- Certificate expiry warnings --}}
     @livewire('dashboard.certificate-warnings')
 
+    {{-- Unused certificates --}}
+    @livewire('dashboard.unused-certificates')
+
     {{-- Domain expiry warnings --}}
     @livewire('dashboard.domain-expiry-warnings')
 
