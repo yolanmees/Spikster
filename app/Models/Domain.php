@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DomainNameService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -83,5 +84,13 @@ class Domain extends Model
     public function scopeAliases($query)
     {
         return $query->where('is_primary', false);
+    }
+
+    /**
+     * Readable name for the panel. Storage and DNS keep the punycode form.
+     */
+    public function getDisplayDomainAttribute(): string
+    {
+        return app(DomainNameService::class)->display((string) $this->domain);
     }
 }

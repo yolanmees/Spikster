@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DomainNameService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -51,6 +52,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read Server|null $server
  * @property-read Collection<int, Alias> $aliases
+ * @property-read string $display_domain
  */
 class Site extends Model
 {
@@ -273,6 +275,14 @@ class Site extends Model
     public function getPublicPathAttribute(): string
     {
         return $this->rootpath.($this->basepath ?? '/public');
+    }
+
+    /**
+     * Readable name for the panel. Storage and nginx keep the punycode form.
+     */
+    public function getDisplayDomainAttribute(): string
+    {
+        return app(DomainNameService::class)->display((string) $this->domain);
     }
 
     /**

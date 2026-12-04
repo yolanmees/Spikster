@@ -73,16 +73,16 @@
                             <td class="px-5 py-4">
                                 <input type="checkbox" wire:model="selectedSites" value="{{ $site->site_id }}"
                                     @disabled($site->isPanel())
-                                    aria-label="Select {{ $site->domain }}"
+                                    aria-label="Select {{ $site->display_domain }}"
                                     class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700 dark:border-zinc-700 dark:bg-zinc-800">
                             </td>
                             <td class="whitespace-nowrap px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-700/15 text-purple-700 dark:text-purple-300 text-xs font-bold">
-                                        {{ strtoupper(substr($site->domain, 0, 1)) }}
+                                        {{ strtoupper(substr($site->display_domain, 0, 1)) }}
                                     </span>
                                     <div>
-                                        <p class="font-medium text-zinc-900 dark:text-zinc-100">{{ $site->domain }}</p>
+                                        <p class="font-medium text-zinc-900 dark:text-zinc-100" title="{{ $site->domain }}">{{ $site->display_domain }}</p>
                                         @if ($site->isPanel())
                                             <span class="mt-0.5 inline-flex items-center rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-700/15 dark:text-purple-300">Panel</span>
                                         @endif

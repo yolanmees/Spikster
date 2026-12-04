@@ -108,6 +108,9 @@ class SiteService
         // Ensure server_id is set correctly as the internal database ID
         $data['server_id'] = $server->id;
 
+        // The daemon only accepts ASCII domains. Store and provision punycode.
+        $data['domain'] = app(DomainNameService::class)->normalize((string) $data['domain']);
+
         // Generate unique site ID
         $data['site_id'] = $this->generateSiteId();
 

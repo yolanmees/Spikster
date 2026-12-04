@@ -90,4 +90,17 @@ class DomainAvailabilityServiceTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_unicode_name_is_looked_up_as_punycode(): void
+    {
+        Http::fake([
+            'https://rdap.org/domain/xn--mnchen-3ya.de' => Http::response('{}', 404),
+        ]);
+
+        $result = (new DomainAvailabilityService)->check('münchen.de');
+
+        $this->assertSame('xn--mnchen-3ya.de', $result['domain']);
+        $this->assertSame(DomainAvailabilityService::AVAILABLE, $result['status']);
+        Http::assertSent(fn ($request) => $request->url() === 'https://rdap.org/domain/xn--mnchen-3ya.de');
+    }
 }
