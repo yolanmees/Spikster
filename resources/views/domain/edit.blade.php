@@ -431,6 +431,57 @@
             @endif
         </div>
 
+        {{-- Secondary DNS --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Secondary DNS</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Send zone updates to secondary name servers with a TSIG key.</p>
+                </div>
+                @if ($secondaryDns)
+                    <span class="inline-flex items-center self-start rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-700/15 dark:text-emerald-300">Configured</span>
+                @endif
+            </div>
+
+            <form method="POST" action="{{ route('domain.dns.secondary', $domain->domain_id) }}" class="space-y-4 p-5">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="secondaries" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Secondary server IPs, one per line</label>
+                        <textarea id="secondaries" name="secondaries" rows="4"
+                            class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">{{ old('secondaries') }}</textarea>
+                        @error('secondaries')
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="primary_ip" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Primary server IP</label>
+                        <input id="primary_ip" name="primary_ip" type="text" maxlength="45" value="{{ old('primary_ip', $secondaryDns['primary_ip'] ?? '') }}"
+                            class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        @error('primary_ip')
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+                <x-primary-button type="submit">Generate secondary config</x-primary-button>
+            </form>
+
+            @if ($secondaryDns)
+                <div class="grid gap-4 border-t border-zinc-200 p-5 dark:border-zinc-800 lg:grid-cols-2">
+                    <div>
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Primary server</h3>
+                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Add this to the primary name server.</p>
+                        <pre class="mt-2 overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs text-zinc-100">{{ $secondaryDns['master_config'] }}</pre>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Secondary servers</h3>
+                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Add this to every secondary name server.</p>
+                        <pre class="mt-2 overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs text-zinc-100">{{ $secondaryDns['secondary_config'] }}</pre>
+                    </div>
+                </div>
+            @endif
+        </div>
+
         {{-- DNS Records Table --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
