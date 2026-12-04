@@ -335,6 +335,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "php settings updated", nil
 
+	case "site.opcache":
+		if err := site.SetOpcache(req.Params["username"], req.Params["php"], req.Params["enabled"] == "true"); err != nil {
+			return "", err
+		}
+		return "opcache updated", nil
+
 	case "site.exec":
 		username := req.Params["username"]
 		command := req.Params["command"]

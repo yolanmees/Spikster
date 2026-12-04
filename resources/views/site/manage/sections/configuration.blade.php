@@ -277,4 +277,15 @@
         </x-slot>
         @livewire('site.php-settings', ['siteId' => $site_id])
     </x-card>
+
+    {{-- OPcache Card --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                OPcache
+            </div>
+        </x-slot>
+        @livewire('site.opcache', ['siteId' => $site_id])
+    </x-card>
 </div>
