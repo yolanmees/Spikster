@@ -100,13 +100,53 @@ class SiteTemplateService
             return $data;
         }
 
-        foreach ($this->settings($key) as $field => $value) {
+        return $this->applySettings($this->settings($key), $data);
+    }
+
+    /**
+     * Fill missing creation values from an explicit settings map.
+     *
+     * Custom templates are stored in the database, not in config, so they
+     * cannot be looked up by key. Passing the settings directly keeps one
+     * apply path for both starter and custom templates.
+     *
+     * @param  array<string, string>  $settings
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function applySettings(array $settings, array $data): array
+    {
+        foreach ($settings as $field => $value) {
             if (! array_key_exists($field, $data) || $data[$field] === null || $data[$field] === '') {
                 $data[$field] = $value;
             }
         }
 
         return $data;
+    }
+
+    /**
+     * Validate a settings map from a user saved template.
+     *
+     * Only known fields are kept. Unknown fields are ignored so stored
+     * templates from an older version cannot inject new settings.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<string, string>
+     */
+    public function validateSettings(array $settings): array
+    {
+        $validated = [];
+
+        foreach (self::SETTINGS as $field) {
+            if (! array_key_exists($field, $settings)) {
+                continue;
+            }
+
+            $validated[$field] = $this->validate($field, $settings[$field], 'custom');
+        }
+
+        return $validated;
     }
 
     private function validate(string $field, mixed $value, string $key): string
