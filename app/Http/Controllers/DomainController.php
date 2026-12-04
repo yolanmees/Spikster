@@ -10,6 +10,7 @@ use App\Models\Site;
 use App\Services\DaemonService;
 use App\Services\DnsConflictService;
 use App\Services\DnsService;
+use App\Services\DomainAvailabilityService;
 use App\Services\DomainService;
 use App\Services\ZoneCloneService;
 use App\Services\ZoneExportService;
@@ -43,6 +44,8 @@ class DomainController extends Controller
 
     protected $zoneClones;
 
+    protected $availability;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
@@ -51,7 +54,8 @@ class DomainController extends Controller
         ZoneTemplateService $zoneTemplates,
         ZoneImportService $zoneImports,
         ZoneTemplateApplyService $templateApplies,
-        ZoneCloneService $zoneClones
+        ZoneCloneService $zoneClones,
+        DomainAvailabilityService $availability
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
@@ -61,6 +65,29 @@ class DomainController extends Controller
         $this->zoneImports = $zoneImports;
         $this->templateApplies = $templateApplies;
         $this->zoneClones = $zoneClones;
+        $this->availability = $availability;
+    }
+
+    /**
+     * Check whether a name is free before the user adds it to the panel.
+     */
+    public function checkAvailability(Request $request)
+    {
+        $validated = $request->validate([
+            'domain' => ['required', 'string', 'max:253'],
+        ]);
+
+        try {
+            $result = $this->availability->check($validated['domain']);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('domain.list')
+                ->withInput()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()->route('domain.list')
+            ->withInput(['domain' => $result['domain']])
+            ->with('availability', $result);
     }
 
     public function index()
