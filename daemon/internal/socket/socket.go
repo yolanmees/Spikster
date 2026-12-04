@@ -185,6 +185,11 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return "basepath updated", nil
 
+	case "site.document-root":
+		err := site.SetDocumentRoot(req.Params["username"], req.Params["root"])
+		if err != nil { return "", err }
+		return "document root updated", nil
+
 	case "site.ssl":
 		err := site.EnableSSL(req.Params["username"], req.Params["domain"])
 		if err != nil { return "", err }
