@@ -47,6 +47,8 @@ class SiteCloneService
             'php_post_max_size' => $source->php_post_max_size,
             'http2' => $source->http2,
             'http3' => $source->http3,
+            'compression_mode' => $source->compression_mode,
+            'browser_cache' => $source->browser_cache,
         ]);
 
         try {

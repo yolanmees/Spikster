@@ -44,6 +44,8 @@ use Illuminate\Support\Carbon;
  * @property bool $proxy_headers
  * @property bool $http2
  * @property bool $http3
+ * @property string $compression_mode
+ * @property bool $browser_cache
  * @property int|null $preview_port
  * @property bool $maintenance_mode
  * @property array<int, string>|null $maintenance_bypass_ips
@@ -101,6 +103,8 @@ class Site extends Model
         'proxy_headers',
         'http2',
         'http3',
+        'compression_mode',
+        'browser_cache',
         'canonical_mode',
         'preview_port',
         'maintenance_mode',
@@ -146,6 +150,8 @@ class Site extends Model
         'proxy_headers' => 'boolean',
         'http2' => 'boolean',
         'http3' => 'boolean',
+        'compression_mode' => 'string',
+        'browser_cache' => 'boolean',
         'preview_port' => 'integer',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
