@@ -16,7 +16,9 @@ class DomainService
 
     public const PURPOSE_DNS = 'dns';
 
-    public const PURPOSES = [self::PURPOSE_WEB, self::PURPOSE_EMAIL, self::PURPOSE_DNS];
+    public const PURPOSE_PARKED = 'parked';
+
+    public const PURPOSES = [self::PURPOSE_WEB, self::PURPOSE_EMAIL, self::PURPOSE_DNS, self::PURPOSE_PARKED];
 
     /**
      * Labels for the purpose selector in the panel.
@@ -29,7 +31,16 @@ class DomainService
             self::PURPOSE_WEB => 'Web hosting',
             self::PURPOSE_EMAIL => 'Email only',
             self::PURPOSE_DNS => 'DNS only',
+            self::PURPOSE_PARKED => 'Parking page',
         ];
+    }
+
+    /**
+     * Readable label for a stored purpose.
+     */
+    public static function purposeLabel(string $purpose): string
+    {
+        return self::purposeOptions()[$purpose] ?? 'Web hosting';
     }
 
     /**
@@ -44,14 +55,14 @@ class DomainService
         }
 
         if (! in_array($value, self::PURPOSES, true)) {
-            throw new InvalidArgumentException('Invalid domain purpose. Use web, email or dns.');
+            throw new InvalidArgumentException('Invalid domain purpose. Use web, email, dns or parked.');
         }
 
         return $value;
     }
 
     /**
-     * Email and DNS only domains never point at a website.
+     * Email, DNS and parked domains never point at a website.
      */
     protected function siteIdForPurpose(string $purpose, ?string $siteId): ?string
     {

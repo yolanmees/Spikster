@@ -108,6 +108,16 @@ func TestDispatchRejectsBadDomain(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadParkingDomain(t *testing.T) {
+	params := map[string]string{"domain": "bad;domain"}
+	for _, action := range []string{"domain.park", "domain.unpark"} {
+		_, err := dispatch(Request{Action: action, Params: params})
+		if err == nil || !strings.Contains(err.Error(), "invalid domain") {
+			t.Errorf("dispatch(%s) error = %v, want invalid domain", action, err)
+		}
+	}
+}
+
 func TestDispatchRejectsUnsafeProcessKill(t *testing.T) {
 	for _, tc := range []struct{ pid, signal, want string }{
 		{"1234; rm -rf /", "TERM", "invalid process id"},

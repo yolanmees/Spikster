@@ -236,6 +236,15 @@ func dispatch(req Request) (string, error) {
 		if err := site.EnableAliasSSL(req.Params["domain"]); err != nil { return "", err }
 		return "alias ssl enabled", nil
 
+	// ── Parking page ─────────────────────────────────────────────────────
+	case "domain.park":
+		if err := site.CreateParking(req.Params["domain"]); err != nil { return "", err }
+		return "parking page created", nil
+
+	case "domain.unpark":
+		if err := site.DeleteParking(req.Params["domain"]); err != nil { return "", err }
+		return "parking page removed", nil
+
 	// ── Cron management ──────────────────────────────────────────────────
 	case "cron.write":
 		if err := cron.Write(req.Params["content"]); err != nil { return "", err }
