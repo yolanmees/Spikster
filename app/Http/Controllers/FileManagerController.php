@@ -350,6 +350,23 @@ class FileManagerController extends Controller
     }
 
     /**
+     * Change file or folder permissions from the browser file manager.
+     */
+    public function permissions(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+            'mode' => ['required', 'string', 'regex:/^[0-7]{3}$/'],
+        ]);
+
+        if (! $fileManager->setPermissions($validated['pathName'], $validated['mode'])) {
+            return redirect()->back()->with('error', 'Permissions could not be changed.');
+        }
+
+        return redirect()->back()->with('success', "Permissions set to {$validated['mode']}.");
+    }
+
+    /**
      * Download specific file content.
      *
      * @OA\Post(

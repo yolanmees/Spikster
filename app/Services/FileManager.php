@@ -68,6 +68,7 @@ class FileManager
                 'folder_name' => $directory->getFilename(),
                 'type' => 'folder',
                 'hidden' => str_starts_with($directory->getFilename(), '.'),
+                'permissions' => self::permissionsFor($directory->getPathname()),
             ];
 
             if ($showSizes) {
@@ -87,6 +88,7 @@ class FileManager
                 'type' => 'file',
                 'hidden' => str_starts_with($file->getFilename(), '.'),
                 'mtime' => (int) $file->getMTime(),
+                'permissions' => self::permissionsFor($file->getPathname()),
             ]);
         }
 
@@ -111,6 +113,41 @@ class FileManager
         $pathContents = self::sortEntries($directoryContent, $fileContents, $sort);
 
         return compact('pathContents', 'params', 'path', 'queryPath', 'headers');
+    }
+
+    /**
+     * Three digit octal mode for display in the file list.
+     */
+    public static function permissionsFor(string $path): string
+    {
+        $mode = @fileperms($path);
+
+        if ($mode === false) {
+            return '';
+        }
+
+        return substr(sprintf('%04o', $mode & 0777), -3);
+    }
+
+    /**
+     * Change the mode of a file or folder inside the allowed base path.
+     * The site root itself is off limits so a typo cannot break the vhost.
+     */
+    public function setPermissions(string $path, string $mode): bool
+    {
+        if (! preg_match('/^[0-7]{3}$/', $mode)) {
+            return false;
+        }
+
+        $this->guardPath($path);
+
+        $real = realpath($path) ?: $path;
+
+        if (preg_match('#^'.preg_quote($this->allowedBase, '#').'/[^/]+/?$#', $real)) {
+            return false;
+        }
+
+        return @chmod($real, octdec($mode));
     }
 
     /**
