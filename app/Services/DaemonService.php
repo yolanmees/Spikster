@@ -487,6 +487,18 @@ class DaemonService
     }
 
     /**
+     * Set compression mode and static asset browser cache for a site.
+     */
+    public function setCompression(string $username, string $mode, bool $browserCache): bool
+    {
+        return $this->send('site.compression', [
+            'username' => $username,
+            'mode' => $mode,
+            'cache' => $browserCache ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the preferred host for a site. An empty host removes the rule.
      */
     public function setCanonicalHost(string $username, string $host): bool

@@ -477,6 +477,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "http3 updated", nil
 
+	case "site.compression":
+		if err := site.SetCompression(req.Params["username"], req.Params["mode"], req.Params["cache"] == "true"); err != nil {
+			return "", err
+		}
+		return "compression updated", nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
