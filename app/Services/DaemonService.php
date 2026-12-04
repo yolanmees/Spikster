@@ -544,6 +544,20 @@ class DaemonService
         return $this->send('site.ssl-revoke', compact('username', 'domain'))['success'] ?? false;
     }
 
+    /**
+     * Install a user supplied certificate chain and key for a site.
+     */
+    public function installCustomSSL(string $username, string $domain, string $certificate, string $chain, string $privateKey): bool
+    {
+        return $this->send('site.ssl-custom', [
+            'username' => $username,
+            'domain' => $domain,
+            'certificate' => $certificate,
+            'chain' => $chain,
+            'private_key' => $privateKey,
+        ])['success'] ?? false;
+    }
+
     // ─── Alias management ─────────────────────────────────────────────────────
 
     public function createAlias(string $domain, string $username, string $php, string $basepath = ''): bool

@@ -99,6 +99,9 @@
                 <div id="sslstatus" class="hidden p-3 rounded-lg text-sm border"></div>
             </div>
             <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                @livewire('site.certificate-import', ['site' => $site])
+            </div>
+            <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
                 <p class="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">Reset credentials:</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" id="sitesshreset"
