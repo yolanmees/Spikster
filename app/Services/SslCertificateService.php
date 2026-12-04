@@ -88,6 +88,36 @@ class SslCertificateService
         return $warnings;
     }
 
+    /**
+     * Check if the site certificate has a chain trusted by the system CA store.
+     * Hostname checking is done separately so both results can be reported.
+     */
+    public function isChainValid(Site $site): bool
+    {
+        $context = stream_context_create(['ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => false,
+            'allow_self_signed' => false,
+        ]]);
+
+        $client = @stream_socket_client(
+            "ssl://{$site->domain}:443",
+            $errorNumber,
+            $errorMessage,
+            10,
+            STREAM_CLIENT_CONNECT,
+            $context
+        );
+
+        if (! $client) {
+            return false;
+        }
+
+        fclose($client);
+
+        return true;
+    }
+
     protected function fetchCertInfo(string $domain): array
     {
         $cert = @stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false]]);
