@@ -1,0 +1,103 @@
+<?php
+
+namespace Tests\Feature\Livewire;
+
+use App\Livewire\Site\Tools;
+use App\Models\Site;
+use App\Services\DaemonService;
+use App\Services\SiteToolsService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class SiteTerminalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $tools = $this->createMock(SiteToolsService::class);
+        $tools->method('detect')->willReturn([
+            'type' => 'laravel',
+            'framework' => 'laravel/framework',
+            'version' => 'Laravel Framework 12.0.0',
+            'artisan_path' => '/artisan',
+            'has_env' => true,
+            'has_queue' => true,
+            'has_horizon' => false,
+            'has_telescope' => false,
+            'has_schedule' => true,
+        ]);
+        $this->app->instance(SiteToolsService::class, $tools);
+    }
+
+    public function test_terminal_tab_shows_the_command_box(): void
+    {
+        $site = Site::factory()->create();
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->assertSee('Site Terminal')
+            ->assertSee('Shell features are blocked.');
+    }
+
+    public function test_running_a_command_shows_daemon_output(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.exec', $this->callback(fn (array $params): bool => str_ends_with($params['command'], ' && pwd 2>&1')))
+            ->willReturn(['output' => '/home/'.$site->username, 'success' => true]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalCommand', 'pwd')
+            ->call('runTerminal')
+            ->assertSet('terminalOutput', '/home/'.$site->username);
+    }
+
+    public function test_quick_command_runs_through_the_service(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.exec', $this->callback(fn (array $params): bool => str_ends_with($params['command'], ' && php -v 2>&1')))
+            ->willReturn(['output' => 'PHP 8.4.1', 'success' => true]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->call('quickTerminal', 'php -v')
+            ->assertSet('terminalCommand', 'php -v')
+            ->assertSet('terminalOutput', 'PHP 8.4.1');
+    }
+
+    public function test_cd_changes_folder_without_calling_the_daemon(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalCommand', 'cd storage')
+            ->call('runTerminal')
+            ->assertSet('terminalDirectory', 'storage')
+            ->assertSet('terminalOutput', 'Now in storage.');
+    }
+
+    public function test_blocked_command_shows_an_error_and_never_reaches_the_daemon(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalCommand', 'rm -rf /')
+            ->call('runTerminal')
+            ->assertSet('terminalOutput', 'This command is not allowed in the site terminal.');
+    }
+}

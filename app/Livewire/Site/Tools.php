@@ -3,7 +3,9 @@
 namespace App\Livewire\Site;
 
 use App\Models\Site;
+use App\Services\SiteTerminalService;
 use App\Services\SiteToolsService;
+use InvalidArgumentException;
 use Livewire\Component;
 
 class Tools extends Component
@@ -53,6 +55,15 @@ class Tools extends Component
     public string $scheduleList = '';
 
     public bool $loading = true;
+
+    // Site terminal
+    public string $terminalCommand = '';
+
+    public string $terminalDirectory = '';
+
+    public string $terminalOutput = '';
+
+    public array $terminalQuickCommands = SiteTerminalService::QUICK_COMMANDS;
 
     public function mount(SiteToolsService $tools)
     {
@@ -119,6 +130,40 @@ class Tools extends Component
     public function loadSchedule(SiteToolsService $tools)
     {
         $this->scheduleList = $tools->scheduleList($this->site);
+    }
+
+    public function runTerminal(SiteTerminalService $terminal)
+    {
+        $command = trim($this->terminalCommand);
+
+        if ($command === '') {
+            return;
+        }
+
+        try {
+            if (preg_match('/^cd(?:\s+(.*))?$/', $command, $matches) === 1) {
+                $this->terminalDirectory = $terminal->resolveDirectory(
+                    $this->terminalDirectory,
+                    trim($matches[1] ?? '')
+                );
+                $this->terminalOutput = $this->terminalDirectory === ''
+                    ? 'Now in the site root.'
+                    : 'Now in '.$this->terminalDirectory.'.';
+
+                return;
+            }
+
+            $result = $terminal->run($this->site, $command, $this->terminalDirectory);
+            $this->terminalOutput = $result['output'];
+        } catch (InvalidArgumentException $exception) {
+            $this->terminalOutput = $exception->getMessage();
+        }
+    }
+
+    public function quickTerminal(string $command, SiteTerminalService $terminal)
+    {
+        $this->terminalCommand = $command;
+        $this->runTerminal($terminal);
     }
 
     public function render()
