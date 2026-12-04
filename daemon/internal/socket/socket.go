@@ -341,6 +341,10 @@ func dispatch(req Request) (string, error) {
 		}
 		return "opcache updated", nil
 
+	case "site.php-reload":
+		if err := site.ReloadSitePHP(req.Params["username"], req.Params["php"]); err != nil { return "", err }
+		return "php fpm reloaded", nil
+
 	case "site.exec":
 		username := req.Params["username"]
 		command := req.Params["command"]
