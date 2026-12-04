@@ -146,6 +146,9 @@
                                             <i data-lucide="file" class="h-4 w-4"></i>
                                         </span>
                                         <span class="font-medium text-zinc-900 dark:text-white">{{ $content['filename'] }}</span>
+                                        @if (! empty($content['permissions']))
+                                            <span class="font-mono text-xs text-zinc-400">{{ $content['permissions'] }}</span>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-sm text-zinc-500 dark:text-zinc-400">{{ number_format($content['size'] / 1000) }} KB</td>
@@ -164,6 +167,9 @@
                                             <i data-lucide="folder" class="h-4 w-4"></i>
                                         </span>
                                         <span class="font-medium text-zinc-900 hover:text-purple-700 dark:text-white dark:hover:text-purple-400 transition-colors">{{ $content['folder_name'] }}</span>
+                                        @if (! empty($content['permissions']))
+                                            <span class="font-mono text-xs text-zinc-400">{{ $content['permissions'] }}</span>
+                                        @endif
                                     </a>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-sm {{ $showSizes ? 'text-zinc-500 dark:text-zinc-400' : 'text-zinc-400' }}">
@@ -215,12 +221,43 @@
         <button class="item" @click="openModal('move')"><i data-lucide="move" class="h-4 w-4 text-zinc-400"></i>Move</button>
         <button class="item border-bottom" @click="openModal('copy')"><i data-lucide="copy" class="h-4 w-4 text-zinc-400"></i>Copy</button>
         <button class="item" @click="openModal('rename')"><i data-lucide="pencil-line" class="h-4 w-4 text-zinc-400"></i>Rename</button>
+        <button class="item" @click="openModal('permissions')"><i data-lucide="shield" class="h-4 w-4 text-zinc-400"></i>Permissions</button>
         <button class="item text-red-600 hover:!text-red-700 hover:!bg-red-50 dark:text-red-400 dark:hover:!bg-red-900/20" @click="deleteFile()"><i data-lucide="trash-2" class="h-4 w-4 text-red-400"></i>Delete</button>
     </div>
 
     {{-- Folder Context Menu --}}
     <div id="context-folder-menu" x-show="folderContextMenu" x-cloak @click.outside="folderContextMenu = false" @click="folderContextMenu = false">
         <button class="item" @click="openModal('rename')"><i data-lucide="pencil-line" class="h-4 w-4 text-zinc-400"></i>Rename</button>
+        <button class="item" @click="openModal('permissions')"><i data-lucide="shield" class="h-4 w-4 text-zinc-400"></i>Permissions</button>
+    </div>
+
+    {{-- Permissions Modal --}}
+    <div x-show="modals.permissions" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/45 px-4 backdrop-blur-sm" @click.self="modals.permissions = false">
+        <div class="w-full max-w-lg rounded-xl border border-zinc-200 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Change Permissions</h2>
+                <button @click="modals.permissions = false" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+            <form action="{{ route('files.permissions') }}" method="post" class="p-5">
+                @csrf
+                <div class="flex items-end gap-3">
+                    <div class="flex-1">
+                        <label for="permissionsModeId" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Mode (three digits, for example 644)</label>
+                        <input type="text" name="mode" id="permissionsModeId" required pattern="[0-7]{3}" maxlength="3"
+                            class="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 font-mono text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
+                            placeholder="644">
+                    </div>
+                    <input type="hidden" name="pathName" id="permissions-path-input">
+                    <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-800 transition-colors">
+                        <i data-lucide="check" class="h-4 w-4"></i>
+                        Apply
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     {{-- View Modal --}}
@@ -443,6 +480,7 @@
                 rename: false,
                 copy: false,
                 move: false,
+                permissions: false,
             },
             init() {
                 this.$watch('modals.edit', val => {
@@ -501,6 +539,13 @@
                         const path = this.selectedContent.pathName || '';
                         document.getElementById('moveFilePathId').value = path.substring(0, path.lastIndexOf('/'));
                         document.getElementById('move-content-input').value = JSON.stringify(this.selectedContent);
+                    });
+                }
+                if (name === 'permissions' && this.selectedContent) {
+                    this.$nextTick(() => {
+                        const path = this.selectedContent.pathName || this.selectedContent.full_path || '';
+                        document.getElementById('permissions-path-input').value = path;
+                        document.getElementById('permissionsModeId').value = this.selectedContent.permissions || '644';
                     });
                 }
             },
