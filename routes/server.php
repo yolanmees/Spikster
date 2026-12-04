@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LogManagerController;
+use App\Http\Controllers\Server\DiagnosticsExportController;
 use App\Services\DaemonService;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
         return view('server.edit', compact('server_id', 'section'));
     })->name('server.edit.section');
+
+    Route::get('/servers/{server_id}/diagnostics/export', DiagnosticsExportController::class)
+        ->name('server.diagnostics.export');
 
     Route::get('/servers/{server_id}/fail2ban', function ($server_id) {
         $fail2banInstalled = false;
