@@ -62,4 +62,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     // DNSSEC zone signing
     Route::post('/domains/{domain_id}/dnssec', [DomainController::class, 'enableDnssec'])->name('domain.dnssec.enable');
+
+    // Secondary DNS with TSIG
+    Route::post('/domains/{domain_id}/dns/secondary', [DomainController::class, 'configureSecondaryDns'])->name('domain.dns.secondary');
 });

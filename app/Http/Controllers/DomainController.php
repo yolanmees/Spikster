@@ -9,6 +9,7 @@ use App\Models\Server;
 use App\Models\Site;
 use App\Services\DaemonService;
 use App\Services\DnsConflictService;
+use App\Services\DnsSecondaryService;
 use App\Services\DnsService;
 use App\Services\DomainAvailabilityService;
 use App\Services\DomainService;
@@ -46,6 +47,8 @@ class DomainController extends Controller
 
     protected $availability;
 
+    protected $dnsSecondary;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
@@ -55,7 +58,8 @@ class DomainController extends Controller
         ZoneImportService $zoneImports,
         ZoneTemplateApplyService $templateApplies,
         ZoneCloneService $zoneClones,
-        DomainAvailabilityService $availability
+        DomainAvailabilityService $availability,
+        DnsSecondaryService $dnsSecondary
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
@@ -66,6 +70,7 @@ class DomainController extends Controller
         $this->templateApplies = $templateApplies;
         $this->zoneClones = $zoneClones;
         $this->availability = $availability;
+        $this->dnsSecondary = $dnsSecondary;
     }
 
     /**
@@ -167,6 +172,7 @@ class DomainController extends Controller
             'purposeOptions' => DomainService::purposeOptions(),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
+            'secondaryDns' => $this->dnsSecondary->status($domain->domain),
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
             'cloneTargets' => Domain::query()
                 ->where('domain_id', '!=', $domain->domain_id)
@@ -569,6 +575,42 @@ class DomainController extends Controller
             }
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to enable DNSSEC: '.$e->getMessage());
+        }
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Build the TSIG key and BIND snippets for secondary name servers.
+     */
+    public function configureSecondaryDns(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'secondaries' => ['required', 'string', 'max:2000'],
+            'primary_ip' => ['required', 'string', 'max:45'],
+        ]);
+
+        $lines = preg_split('/\R/', $validated['secondaries']) ?: [];
+
+        try {
+            $this->dnsSecondary->configure(
+                $domain->domain,
+                $lines,
+                $validated['primary_ip']
+            );
+            session()->flash('success', 'Secondary DNS config generated. Apply the snippets below on your name servers.');
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withInput()
+                ->withErrors(['secondaries' => $e->getMessage()]);
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to generate secondary DNS config: '.$e->getMessage());
         }
 
         return redirect()->route('domain.show', $domain_id);
