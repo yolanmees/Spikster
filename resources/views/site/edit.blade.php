@@ -265,6 +265,25 @@
             api('/api/sites/' + SITE_ID + '/ssl', 'POST').then(() => hide('sitesslloading'));
         });
 
+        on('sitesslreplace', 'click', () => {
+            const statusDiv = el('sslstatus');
+            statusDiv.classList.remove('hidden');
+            statusDiv.className = 'p-3 rounded-lg text-sm border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900';
+            statusDiv.innerHTML = 'Replacing certificate...';
+            api('/api/sites/' + SITE_ID + '/ssl/replace', 'POST').then(data => {
+                if (data.message) {
+                    statusDiv.className = 'p-3 rounded-lg text-sm border border-red-200 dark:border-red-700/50 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300';
+                    statusDiv.innerHTML = '<strong>Could not replace certificate</strong><br>' + data.message;
+                    return;
+                }
+                statusDiv.className = 'p-3 rounded-lg text-sm border border-green-200 dark:border-green-700/50 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300';
+                statusDiv.innerHTML = '<strong>Certificate replaced</strong><br>Check status to see the new certificate.';
+            }).catch(() => {
+                statusDiv.className = 'p-3 rounded-lg text-sm border border-red-200 dark:border-red-700/50 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300';
+                statusDiv.innerHTML = '<strong>Could not replace certificate</strong><br>The old certificate is still in place.';
+            });
+        });
+
         on('sitecertstatus', 'click', () => {
             const statusDiv = el('sslstatus');
             statusDiv.classList.remove('hidden');

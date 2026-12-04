@@ -527,6 +527,14 @@ class DaemonService
         return $this->send('site.ssl', compact('username', 'domain'))['success'] ?? false;
     }
 
+    /**
+     * Issue a fresh certificate even when a valid one is already installed.
+     */
+    public function replaceSSL(string $username, string $domain): bool
+    {
+        return $this->send('site.ssl-replace', compact('username', 'domain'))['success'] ?? false;
+    }
+
     // ─── Alias management ─────────────────────────────────────────────────────
 
     public function createAlias(string $domain, string $username, string $php, string $basepath = ''): bool
