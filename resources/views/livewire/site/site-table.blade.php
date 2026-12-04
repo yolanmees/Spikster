@@ -11,6 +11,24 @@
         </div>
     @endif
 
+    @if (count($selectedSites) > 0)
+        <div class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-purple-200 bg-purple-50 p-3 dark:border-purple-900 dark:bg-purple-950/30">
+            <span class="mr-auto text-sm font-medium text-purple-800 dark:text-purple-200">{{ count($selectedSites) }} selected</span>
+            <button type="button" wire:click="bulkSuspend" wire:loading.attr="disabled" wire:target="bulkSuspend"
+                class="rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900">
+                Suspend
+            </button>
+            <button type="button" wire:click="bulkReactivate" wire:loading.attr="disabled" wire:target="bulkReactivate"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Reactivate
+            </button>
+            <button type="button" wire:click="clearSelection"
+                class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                Clear
+            </button>
+        </div>
+    @endif
+
     <!-- Search and Filters -->
     <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="sm:col-span-2">
@@ -31,6 +49,13 @@
             <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
                 <thead class="bg-zinc-50 text-left text-xs font-medium uppercase text-zinc-500 dark:bg-zinc-950 dark:text-zinc-400">
                     <tr>
+                        @php($pageIds = $sites->getCollection()->filter(fn ($site) => ! $site->isPanel())->pluck('site_id')->map(fn ($id) => (string) $id)->all())
+                        <th class="px-5 py-3">
+                            <input type="checkbox" wire:click="toggleSelectAll"
+                                @checked(count($pageIds) > 0 && count(array_intersect($pageIds, array_map('strval', $selectedSites))) === count($pageIds))
+                                aria-label="Select all sites on this page"
+                                class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700 dark:border-zinc-700 dark:bg-zinc-800">
+                        </th>
                         <th class="px-5 py-3">
                             <x-sort-button field="domain" label="Domain" :sort-field="$sortField" :sort-direction="$sortDirection" />
                         </th>
@@ -45,6 +70,12 @@
                 <tbody class="divide-y divide-zinc-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
                     @forelse ($sites as $site)
                         <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" wire:model="selectedSites" value="{{ $site->site_id }}"
+                                    @disabled($site->isPanel())
+                                    aria-label="Select {{ $site->domain }}"
+                                    class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700 dark:border-zinc-700 dark:bg-zinc-800">
+                            </td>
                             <td class="whitespace-nowrap px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-700/15 text-purple-700 dark:text-purple-300 text-xs font-bold">
@@ -129,7 +160,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <x-empty-state icon="globe" :title="$search || $filterPhp ? 'No sites found' : 'No sites yet'" :message="$search || $filterPhp ? 'No sites found with current filters.' : 'Start by adding a new site.'" />
                             </td>
                         </tr>
