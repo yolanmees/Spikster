@@ -1,9 +1,24 @@
 <div class="space-y-4">
     <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">Audit Trail</h3>
-        <button wire:click="resetFilters" class="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors">
-            Reset Filters
-        </button>
+        <div class="flex items-center gap-4">
+            @can('audit.export')
+                <a href="{{ route('settings.audit.export', array_filter([
+                    'search' => $search,
+                    'eventType' => $eventType,
+                    'severity' => $severity,
+                    'userId' => $userId,
+                    'dateFrom' => $dateFrom,
+                    'dateTo' => $dateTo,
+                ])) }}"
+                    class="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white transition-colors">
+                    Export CSV
+                </a>
+            @endcan
+            <button wire:click="resetFilters" class="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors">
+                Reset Filters
+            </button>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
