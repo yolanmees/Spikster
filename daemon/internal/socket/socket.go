@@ -409,6 +409,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "http headers updated", nil
 
+	case "site.nginx-directives":
+		directives, err := site.ParseNginxDirectives(req.Params["directives"])
+		if err != nil { return "", err }
+		if err := site.SetNginxDirectives(req.Params["username"], directives); err != nil {
+			return "", err
+		}
+		return "nginx directives updated", nil
+
 	case "site.mime-types":
 		types, err := site.ParseMimeTypes(req.Params["types"])
 		if err != nil { return "", err }

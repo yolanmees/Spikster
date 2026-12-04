@@ -360,6 +360,19 @@ class DaemonService
     }
 
     /**
+     * Set extra nginx directives for a site. An empty list removes them all.
+     *
+     * @param  array<mixed>  $directives
+     */
+    public function setNginxDirectives(string $username, array $directives): bool
+    {
+        return $this->send('site.nginx-directives', [
+            'username' => $username,
+            'directives' => json_encode($directives, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set custom MIME types for a site. An empty list removes them all.
      *
      * @param  array<mixed>  $types
