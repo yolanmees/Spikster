@@ -57,6 +57,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('files/move-file', [FileManagerController::class, 'move'])->name('files.move');
     Route::post('files/delete', [FileManagerController::class, 'destroy'])->name('files.delete');
     Route::post('files/permissions', [FileManagerController::class, 'permissions'])->name('files.permissions');
+    Route::post('files/upload', [FileManagerController::class, 'upload'])->name('files.upload');
     Route::post('files/compress', [FileManagerController::class, 'compress'])->name('files.compress');
     Route::post('files/extract', [FileManagerController::class, 'extract'])->name('files.extract');
 

@@ -5,6 +5,7 @@ namespace App\Services;
 use Carbon\Carbon;
 use Exception;
 use FilesystemIterator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
@@ -149,6 +150,37 @@ class FileManager
         }
 
         return @chmod($real, octdec($mode));
+    }
+
+    /**
+     * Store an uploaded file inside the allowed base path. Returns true when
+     * the file was saved, false when the target is invalid or the save fails.
+     */
+    public function upload(string $path, UploadedFile $file): bool
+    {
+        $this->guardPath($path);
+
+        $real = realpath($path) ?: $path;
+
+        if ($real === $this->allowedBase || ! str_starts_with($real, $this->allowedBase.'/')) {
+            return false;
+        }
+
+        $name = $file->getClientOriginalName();
+        if ($name === '' || str_contains($name, '/') || str_contains($name, '\\')) {
+            return false;
+        }
+
+        $destination = $real.'/'.$name;
+        $this->guardPath($destination);
+
+        try {
+            $file->move($real, $name);
+
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
     }
 
     /**
