@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\SiteHealthController;
+use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\ZoneTemplateController;
@@ -146,6 +147,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Sites
     Route::get('/sites', [SiteController::class, 'index']);
     Route::post('/sites', [SiteController::class, 'create'])->middleware('idempotency')->middleware('throttle:sensitive');
+    Route::get('/sites/templates', [SiteTemplateController::class, 'index']);
+    Route::post('/sites/templates', [SiteTemplateController::class, 'store']);
+    Route::delete('/sites/templates/{id}', [SiteTemplateController::class, 'destroy'])->whereNumber('id');
     Route::post('/sites/{site_id}/clone', [SiteController::class, 'clone'])->middleware('idempotency')->middleware('throttle:sensitive');
     Route::patch('/sites/{site_id}', [SiteController::class, 'edit']);
     Route::delete('/sites/{site_id}', [SiteController::class, 'destroy']);
