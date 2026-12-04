@@ -214,6 +214,13 @@ func dispatch(req Request) (string, error) {
 		err := site.RevokeSSL(req.Params["username"], req.Params["domain"])
 		if err != nil { return "", err }
 		return "ssl revoked and reissued", nil
+	case "site.ssl-custom":
+		err := site.InstallCustomCertificate(
+			req.Params["username"], req.Params["domain"],
+			req.Params["certificate"], req.Params["chain"], req.Params["private_key"],
+		)
+		if err != nil { return "", err }
+		return "custom certificate installed", nil
 
 	// ── Alias management ─────────────────────────────────────────────────
 	case "alias.create":

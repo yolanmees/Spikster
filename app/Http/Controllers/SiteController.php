@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Traits\ApiQueryHelper;
 use App\Models\Server;
 use App\Models\Site;
+use App\Services\CertificateImportService;
 use App\Services\CertificateReplaceService;
 use App\Services\CertificateRevokeService;
 use App\Services\CustomSiteTemplateService;
@@ -1238,6 +1239,94 @@ class SiteController extends Controller
 
         if (! app(CertificateReplaceService::class)->replace($site)) {
             return response()->json(['message' => 'Could not replace the certificate.'], 500);
+        }
+
+        return response()->json([]);
+    }
+
+    /**
+     * Import a certificate, intermediate chain and private key for a site.
+     *
+     * @OA\Post(
+     *      path="/api/sites/{site_id}/ssl/import",
+     *      summary="Import a certificate for a site",
+     *      tags={"Sites"},
+     *      description="Install a user supplied certificate chain and private key. The old certificate stays in place when validation or install fails.",
+     *
+     *      @OA\Parameter(
+     *          name="Authorization",
+     *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+     *          required=true,
+     *          in="header",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\Parameter(
+     *          name="site_id",
+     *          description="The id of the site.",
+     *          required=true,
+     *          in="path",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\RequestBody(
+     *          required=true,
+     *
+     *          @OA\JsonContent(
+     *              required={"certificate", "chain", "private_key"},
+     *
+     *              @OA\Property(property="certificate", type="string", description="PEM certificate for the site domain"),
+     *              @OA\Property(property="chain", type="string", description="PEM intermediate certificate"),
+     *              @OA\Property(property="private_key", type="string", description="PEM private key")
+     *          )
+     *      ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Certificate imported"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Invalid certificate data"
+     *      ),
+     *      @OA\Response(
+     *          response=403,
+     *          description="Unauthorized access error"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Site not found"
+     *      )
+     * )
+     */
+    public function importSsl(Request $request, string $site_id)
+    {
+        $site = Site::where('site_id', $site_id)->first();
+
+        if (! $site) {
+            return response()->json([
+                'message' => __('spikster.site_not_found_message'),
+                'errors' => __('spikster.site_not_found'),
+            ], 404);
+        }
+
+        $this->authorize('manageSsl', $site);
+
+        $data = $request->validate([
+            'certificate' => 'required|string|max:130000',
+            'chain' => 'required|string|max:130000',
+            'private_key' => 'required|string|max:130000',
+        ]);
+
+        if (! app(CertificateImportService::class)->import(
+            $site,
+            $data['certificate'],
+            $data['chain'],
+            $data['private_key']
+        )) {
+            return response()->json(['message' => 'Could not import the certificate.'], 500);
         }
 
         return response()->json([]);

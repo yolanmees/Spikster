@@ -161,6 +161,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/ssl', [SiteController::class, 'ssl']);
     Route::post('/sites/{site_id}/ssl/replace', [SiteController::class, 'replaceSsl']);
     Route::post('/sites/{site_id}/ssl/revoke', [SiteController::class, 'revokeSsl']);
+    Route::post('/sites/{site_id}/ssl/import', [SiteController::class, 'importSsl']);
     Route::post('/sites/{site_id}/reset/ssh', [CredentialController::class, 'resetSsh']);
     Route::post('/sites/{site_id}/reset/db', [CredentialController::class, 'resetDb']);
 
