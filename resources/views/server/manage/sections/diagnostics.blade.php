@@ -7,6 +7,14 @@
     <div class="text-red-500 text-sm">Server not found.</div>
 @else
 <div class="space-y-4" x-data="serverDiagnostics('{{ $server_id }}')" x-init="init()">
+    <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">Diagnostics report</h2>
+        <a href="{{ route('server.diagnostics.export', $server_id) }}"
+           class="inline-flex items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            Download CSV
+        </a>
+    </div>
+
     {{-- Quick status cards --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-3">
