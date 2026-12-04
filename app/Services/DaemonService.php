@@ -310,6 +310,18 @@ class DaemonService
     }
 
     /**
+     * Run a fixed Composer action in the site root. The daemon allowlists
+     * the action before it builds the command.
+     */
+    public function runComposer(string $username, string $action): array
+    {
+        return $this->send('site.composer', [
+            'username' => $username,
+            'action' => $action,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool

@@ -320,4 +320,15 @@
         </x-slot>
         @livewire('site.env-variables', ['siteId' => $site_id])
     </x-card>
+
+    {{-- Composer Card --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Composer
+            </div>
+        </x-slot>
+        @livewire('site.composer', ['siteId' => $site_id])
+    </x-card>
 </div>

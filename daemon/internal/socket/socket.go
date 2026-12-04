@@ -489,6 +489,13 @@ func dispatch(req Request) (string, error) {
 		}
 		return "environment variables updated", nil
 
+	case "site.composer":
+		out, err := site.RunComposer(req.Params["username"], req.Params["action"])
+		if err != nil {
+			return out, err
+		}
+		return out, nil
+
 	case "site.canonical-host":
 		if err := site.SetCanonicalHost(req.Params["username"], req.Params["host"]); err != nil {
 			return "", err
