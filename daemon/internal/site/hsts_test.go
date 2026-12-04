@@ -92,8 +92,35 @@ func TestApplyHstsHandlesMultipleServerBlocks(t *testing.T) {
 }
 
 func TestSetHstsValidatesUsername(t *testing.T) {
-	err := SetHsts("bad;user", true)
+	err := SetHsts("bad;user", true, DefaultHstsMaxAge)
 	if err == nil || !strings.Contains(err.Error(), "invalid username") {
 		t.Fatalf("error = %v, want invalid username", err)
+	}
+}
+
+func TestApplyHstsWithCustomMaxAge(t *testing.T) {
+	got, changed := applyHstsWithMaxAge(tlsVhost, true, 600)
+	if !changed {
+		t.Fatal("expected config to change")
+	}
+	rule := hstsRuleFor(600)
+	if strings.Count(got, rule) != 1 {
+		t.Fatalf("expected one HSTS rule with a 600 second max age, got:\n%s", got)
+	}
+	if strings.Contains(got, hstsRule) {
+		t.Fatalf("old max age rule still present:\n%s", got)
+	}
+	again, changed := applyHstsWithMaxAge(got, true, 1200)
+	if !changed || !strings.Contains(again, hstsRuleFor(1200)) || strings.Contains(again, rule) {
+		t.Fatalf("max age change did not replace the rule:\n%s", again)
+	}
+}
+
+func TestSetHstsRejectsBadMaxAge(t *testing.T) {
+	for _, maxAge := range []int{-1, MaxHstsMaxAge + 1} {
+		err := SetHsts("webuser", true, maxAge)
+		if err == nil || !strings.Contains(err.Error(), "invalid HSTS max age") {
+			t.Fatalf("SetHsts(%d) error = %v, want invalid HSTS max age", maxAge, err)
+		}
 	}
 }

@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property bool $panel
  * @property bool $https_redirect
  * @property bool $hsts
+ * @property int|null $hsts_max_age
  * @property string|null $min_tls_version
  * @property string|null $canonical_mode
  * @property array<int, mixed>|null $http_headers
@@ -85,6 +86,7 @@ class Site extends Model
         'panel',
         'https_redirect',
         'hsts',
+        'hsts_max_age',
         'min_tls_version',
         'directory_listing',
         'index_order',
@@ -127,6 +129,7 @@ class Site extends Model
         'panel' => 'boolean',
         'https_redirect' => 'boolean',
         'hsts' => 'boolean',
+        'hsts_max_age' => 'integer',
         'min_tls_version' => 'string',
         'directory_listing' => 'boolean',
         'index_order' => 'string',

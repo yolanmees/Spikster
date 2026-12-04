@@ -342,7 +342,15 @@ func dispatch(req Request) (string, error) {
 		return "https redirect updated", nil
 
 	case "site.hsts":
-		if err := site.SetHsts(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
+		maxAge := site.DefaultHstsMaxAge
+		if raw := req.Params["max_age"]; raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil {
+				return "", fmt.Errorf("invalid HSTS max age")
+			}
+			maxAge = parsed
+		}
+		if err := site.SetHsts(req.Params["username"], req.Params["enabled"] == "true", maxAge); err != nil {
 			return "", err
 		}
 		return "hsts updated", nil

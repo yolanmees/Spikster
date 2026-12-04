@@ -25,6 +25,20 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadHstsMaxAge(t *testing.T) {
+	for _, raw := range []string{"not-a-number", "-1"} {
+		params := map[string]string{
+			"username": "webuser",
+			"enabled":  "true",
+			"max_age":  raw,
+		}
+		_, err := dispatch(Request{Action: "site.hsts", Params: params})
+		if err == nil || !strings.Contains(err.Error(), "invalid HSTS max age") {
+			t.Errorf("dispatch(site.hsts) with max_age %q error = %v, want invalid HSTS max age", raw, err)
+		}
+	}
+}
+
 func TestDispatchRejectsBadPreviewPort(t *testing.T) {
 	params := map[string]string{
 		"username": "webuser",
