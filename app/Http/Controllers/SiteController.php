@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Traits\ApiQueryHelper;
 use App\Models\Server;
 use App\Models\Site;
+use App\Services\CustomSiteTemplateService;
 use App\Services\DaemonService;
 use App\Services\ServerService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
+use App\Services\SiteTemplateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,7 +20,9 @@ class SiteController extends Controller
 
     public function __construct(
         protected SiteService $siteService,
-        protected ServerService $serverService
+        protected ServerService $serverService,
+        protected SiteTemplateService $templates,
+        protected CustomSiteTemplateService $customTemplates
     ) {}
 
     /**
@@ -108,6 +112,12 @@ class SiteController extends Controller
      *                  description="Site basepath",
      *                  type="string",
      *                  example="public"
+     *             ),
+     *             @OA\Property(
+     *                  property="template",
+     *                  description="Optional starter or saved template key. Submitted values win over the template.",
+     *                  type="string",
+     *                  example="laravel"
      *             ),
      *             required={"server_id","domain"}
      *          )
@@ -238,14 +248,35 @@ class SiteController extends Controller
             ], 400);
         }
 
-        if ($request->php) {
-            if (! in_array($request->php, config('spikster.phpvers'))) {
+        $input = $request->all();
+        $templateSettings = [];
+        $templateKey = $request->input('template', '');
+
+        if (is_string($templateKey) && $templateKey !== '') {
+            $options = array_merge(
+                $this->templates->templates(),
+                $this->customTemplates->options((int) $request->user()->id)
+            );
+
+            if (! array_key_exists($templateKey, $options)) {
+                return response()->json([
+                    'message' => __('spikster.bad_request'),
+                    'errors' => 'Unknown site template.',
+                ], 400);
+            }
+
+            $templateSettings = $options[$templateKey]['settings'];
+            $input = $this->templates->applySettings($templateSettings, $input);
+        }
+
+        if ($input['php'] ?? null) {
+            if (! in_array($input['php'], config('spikster.phpvers'))) {
                 return response()->json([
                     'message' => __('spikster.bad_request'),
                     'errors' => __('spikster.invalid_php_version'),
                 ], 400);
             }
-            $php = $request->php;
+            $php = $input['php'];
         } else {
             $php = config('spikster.default_php');
         }
@@ -268,12 +299,16 @@ class SiteController extends Controller
         }
 
         try {
-            $site = $this->siteService->createSite([
-                'server_id' => $server->server_id,
+            $creationData = [
+                'server_id' => $server->id,
                 'domain' => $requestedDomain,
                 'php' => $php,
-                'basepath' => $request->basepath,
-            ]);
+                'basepath' => $input['basepath'] ?? '/public',
+            ];
+
+            $site = $this->siteService->createSite(
+                $this->templates->applySettings($templateSettings, $creationData)
+            );
         } catch (\RuntimeException $e) {
             return response()->json([
                 'message' => __('spikster.server_connection_issue'),
