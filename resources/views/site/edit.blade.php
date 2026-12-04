@@ -198,7 +198,6 @@
                 html('siteuserinfo', data.username);
                 html('maintitle', '- ' + data.domain);
                 val('sitedomain', data.domain);
-                val('sitebasepath', data.basepath);
                 val('siteuuid', data.rootpath);
                 val('currentdomain', data.domain);
                 val('server_id', data.server_id);
@@ -450,7 +449,6 @@
             show('updateSiteloadingloading');
             api('/api/sites/' + SITE_ID, 'PATCH', {
                 domain: el('sitedomain')?.value,
-                basepath: el('sitebasepath')?.value,
             }).then(() => {
                 hide('updateSiteloadingloading');
                 siteInit();

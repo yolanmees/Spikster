@@ -12,11 +12,6 @@
                 <input type="text" placeholder="e.g. domain.tld" id="sitedomain" autocomplete="off"
                     class="w-full px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white focus:ring-2 focus:ring-purple-700 focus:border-transparent transition-all" />
             </div>
-            <div>
-                <label class="block mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Base path:</label>
-                <input type="text" placeholder="e.g. public" id="sitebasepath" autocomplete="off"
-                    class="w-full px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white focus:ring-2 focus:ring-purple-700 focus:border-transparent transition-all" />
-            </div>
             <button type="button" id="updateSite"
                 class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white font-semibold rounded-lg transform hover:scale-105 active:scale-95 transition-all duration-200">
                 Update Site
@@ -52,6 +47,16 @@
             </div>
         </x-slot>
         @livewire('site.preview-url', ['site' => $site])
+    </x-card>
+
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Document root
+            </div>
+        </x-slot>
+        @livewire('site.document-root', ['site' => $site])
     </x-card>
 
     <x-card size="md" dark="false">

@@ -350,42 +350,13 @@ func UpdateDomain(username, oldDomain, newDomain string) error {
 	return reloadService("nginx")
 }
 
-// UpdateBasepath rewrites the nginx root directive
+// UpdateBasepath is the legacy socket action used by the REST API.
+// It uses the same validation and safe apply as the panel document root editor.
 func UpdateBasepath(username, newBasepath string) error {
 	if err := validateUsername(username); err != nil {
 		return err
 	}
-	nginxConf := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", username)
-
-	// Validate — block path traversal
-	cleanBasepath := strings.TrimPrefix(newBasepath, "/")
-	if strings.Contains(cleanBasepath, "..") {
-		return fmt.Errorf("path traversal detected in basepath: %q", newBasepath)
-	}
-
-	// Read current config
-	data, err := os.ReadFile(nginxConf)
-	if err != nil {
-		return err
-	}
-
-	// Replace root line
-	lines := strings.Split(string(data), "\n")
-	for i, line := range lines {
-		if strings.HasPrefix(strings.TrimSpace(line), "root ") {
-			newRoot := "/home/" + username + "/web"
-			if newBasepath != "" {
-				newRoot += "/" + cleanBasepath
-			}
-			// Validate final path is under /home/
-			if !strings.HasPrefix(newRoot, "/home/") {
-				return fmt.Errorf("invalid root path: %q", newRoot)
-			}
-			lines[i] = "    root " + newRoot + ";"
-			break
-		}
-	}
-	return os.WriteFile(nginxConf, []byte(strings.Join(lines, "\n")), 0644)
+	return SetDocumentRoot(username, newBasepath)
 }
 
 // EnableSSL runs certbot for a domain and enables HTTP/2

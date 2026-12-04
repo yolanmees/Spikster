@@ -484,6 +484,11 @@ class DaemonService
         return $this->send('site.update-basepath', compact('username', 'basepath'))['success'] ?? false;
     }
 
+    public function setDocumentRoot(string $username, string $root): bool
+    {
+        return $this->send('site.document-root', compact('username', 'root'))['success'] ?? false;
+    }
+
     public function enableSSL(string $username, string $domain): bool
     {
         return $this->send('site.ssl', compact('username', 'domain'))['success'] ?? false;
