@@ -296,6 +296,39 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    /**
+     * Read traffic totals from the site nginx access log.
+     *
+     * @return array{bytes_sent: int, requests: int, days: int, available: bool}
+     */
+    public function siteBandwidth(string $username, int $days = 30): array
+    {
+        if (! preg_match('/^[a-z][a-z0-9_]{1,31}$/', $username)) {
+            throw new \InvalidArgumentException('Invalid site username.');
+        }
+        if ($days < 1 || $days > 90) {
+            throw new \InvalidArgumentException('Bandwidth period must be 1 to 90 days.');
+        }
+
+        $result = $this->send('site.bandwidth', [
+            'username' => $username,
+            'days' => (string) $days,
+        ]);
+
+        $output = json_decode($result['output'] ?? '', true);
+
+        if (! is_array($output)) {
+            throw new \RuntimeException('Invalid bandwidth response from daemon.');
+        }
+
+        return [
+            'bytes_sent' => (int) ($output['bytes_sent'] ?? 0),
+            'requests' => (int) ($output['requests'] ?? 0),
+            'days' => (int) ($output['days'] ?? $days),
+            'available' => (bool) ($output['available'] ?? false),
+        ];
+    }
+
     public function setDirectoryListing(string $username, bool $enabled): bool
     {
         return $this->send('site.directory-listing', [
