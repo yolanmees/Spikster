@@ -455,6 +455,15 @@ func dispatch(req Request) (string, error) {
 		}
 		return "redirects updated", nil
 
+	case "site.bandwidth":
+		days, err := strconv.Atoi(req.Params["days"])
+		if err != nil {
+			return "", fmt.Errorf("invalid bandwidth period: %w", err)
+		}
+		out, err := site.BandwidthJSON(req.Params["username"], days)
+		if err != nil { return "", err }
+		return out, nil
+
 	// ── Spikster password reset ───────────────────────────────────────────────
 	case "server.root-reset":
 		err := site.ResetSpiksterPassword(req.Params["new_pass"])
