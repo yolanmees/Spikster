@@ -535,6 +535,14 @@ class DaemonService
         return $this->send('site.ssl-replace', compact('username', 'domain'))['success'] ?? false;
     }
 
+    /**
+     * Revoke the current certificate and issue a fresh one.
+     */
+    public function revokeSSL(string $username, string $domain): bool
+    {
+        return $this->send('site.ssl-revoke', compact('username', 'domain'))['success'] ?? false;
+    }
+
     // ─── Alias management ─────────────────────────────────────────────────────
 
     public function createAlias(string $domain, string $username, string $php, string $basepath = ''): bool

@@ -6,6 +6,7 @@ use App\Http\Traits\ApiQueryHelper;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\CertificateReplaceService;
+use App\Services\CertificateRevokeService;
 use App\Services\CustomSiteTemplateService;
 use App\Services\DaemonService;
 use App\Services\ServerService;
@@ -1237,6 +1238,67 @@ class SiteController extends Controller
 
         if (! app(CertificateReplaceService::class)->replace($site)) {
             return response()->json(['message' => 'Could not replace the certificate.'], 500);
+        }
+
+        return response()->json([]);
+    }
+
+    /**
+     * Revoke the certificate for a site and issue a fresh one.
+     *
+     * @OA\Post(
+     *      path="/api/sites/{site_id}/ssl/revoke",
+     *      summary="Revoke and replace a site certificate",
+     *      tags={"Sites"},
+     *      description="Revoke the current certificate and immediately issue a new one for the site.",
+     *
+     *      @OA\Parameter(
+     *          name="Authorization",
+     *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+     *          required=true,
+     *          in="header",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\Parameter(
+     *          name="site_id",
+     *          description="The id of the site.",
+     *          required=true,
+     *          in="path",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Certificate revoked and reissued"
+     *      ),
+     *      @OA\Response(
+     *          response=403,
+     *          description="Unauthorized access error"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Site not found"
+     *      )
+     * )
+     */
+    public function revokeSsl(string $site_id)
+    {
+        $site = Site::where('site_id', $site_id)->first();
+
+        if (! $site) {
+            return response()->json([
+                'message' => __('spikster.site_not_found_message'),
+                'errors' => __('spikster.site_not_found'),
+            ], 404);
+        }
+
+        $this->authorize('manageSsl', $site);
+
+        if (! app(CertificateRevokeService::class)->revoke($site)) {
+            return response()->json(['message' => 'Could not revoke the certificate.'], 500);
         }
 
         return response()->json([]);

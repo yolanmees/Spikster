@@ -369,6 +369,26 @@ func ReplaceSSL(username, domain string) error {
 	return enableSSL(username, domain, true)
 }
 
+// RevokeSSL revokes the current certificate and immediately issues a new one.
+// The site stays served by nginx while certbot replaces the certificate.
+func RevokeSSL(username, domain string) error {
+	if err := validateUsername(username); err != nil {
+		return err
+	}
+	if err := validateDomain(domain); err != nil {
+		return err
+	}
+	if err := run(sslRevokeArgs(domain)...); err != nil {
+		return fmt.Errorf("[certbot revoke] %w", err)
+	}
+	return enableSSL(username, domain, true)
+}
+
+func sslRevokeArgs(domain string) []string {
+	return []string{"certbot", "revoke", "--cert-name", domain,
+		"--non-interactive", "--reason", "unspecified"}
+}
+
 func enableSSL(username, domain string, force bool) error {
 	if err := validateUsername(username); err != nil {
 		return err

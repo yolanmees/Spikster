@@ -200,6 +200,11 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return "ssl replaced", nil
 
+	case "site.ssl-revoke":
+		err := site.RevokeSSL(req.Params["username"], req.Params["domain"])
+		if err != nil { return "", err }
+		return "ssl revoked and reissued", nil
+
 	// ── Alias management ─────────────────────────────────────────────────
 	case "alias.create":
 		a := site.Alias{

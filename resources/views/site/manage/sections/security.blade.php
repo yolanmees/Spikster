@@ -91,6 +91,10 @@
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-semibold rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
                         Replace Cert
                     </button>
+                    <button type="button" id="sitesslrevoke"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-semibold rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        Revoke Cert
+                    </button>
                 </div>
                 <div id="sslstatus" class="hidden p-3 rounded-lg text-sm border"></div>
             </div>
