@@ -28,6 +28,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Domain purpose (web, email only or DNS only)
     Route::put('/domains/{domain_id}/purpose', [DomainController::class, 'updatePurpose'])->name('domain.purpose.update');
 
+    // Issue an SSL certificate for an alias that serves a website
+    Route::post('/domains/{domain_id}/secure-alias', [DomainController::class, 'secureAlias'])->name('domain.alias.secure');
+
     // Zone default TTL
     Route::put('/domains/{domain_id}/ttl', [DomainController::class, 'updateDefaultTtl'])->name('domain.ttl.update');
 

@@ -7,6 +7,7 @@ use App\Models\DnsZoneTemplate;
 use App\Models\Domain;
 use App\Models\Server;
 use App\Models\Site;
+use App\Services\AuditService;
 use App\Services\DaemonService;
 use App\Services\DnsConflictService;
 use App\Services\DnsSecondaryService;
@@ -240,6 +241,51 @@ class DomainController extends Controller
         } catch (InvalidArgumentException $e) {
             session()->flash('error', $e->getMessage());
         }
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Issue a certificate for an alias domain that serves a website.
+     */
+    public function secureAlias($domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        if ($domain->is_primary || ! $domain->site || $domain->purpose !== DomainService::PURPOSE_WEB) {
+            session()->flash('error', 'Only a web alias can be secured.');
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        $site = $domain->site;
+
+        if ($site->isPanel()) {
+            session()->flash('error', 'The panel alias cannot be secured here.');
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        try {
+            $secured = $this->daemonService->enableAliasSSL($domain->domain);
+        } catch (\Throwable $e) {
+            report($e);
+            $secured = false;
+        }
+
+        if (! $secured) {
+            AuditService::log('update', $domain, 'Alias SSL failed for '.$domain->domain, severity: 'error');
+            session()->flash('error', 'Could not secure the alias. Check the daemon and try again.');
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
+        AuditService::log('update', $domain, 'Alias SSL enabled for '.$domain->domain);
+        session()->flash('success', 'Certificate issued for alias '.$domain->domain.'.');
 
         return redirect()->route('domain.show', $domain_id);
     }

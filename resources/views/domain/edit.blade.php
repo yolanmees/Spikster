@@ -123,6 +123,22 @@
             </form>
         </div>
 
+        {{-- Alias SSL --}}
+        @if (! $domain->is_primary && $domain->site && $domain->purpose === \App\Services\DomainService::PURPOSE_WEB)
+            <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Alias SSL</h2>
+                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Issue a certificate for this alias so it serves HTTPS on the same site.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('domain.alias.secure', $domain->domain_id) }}" class="p-5">
+                    @csrf
+                    <x-primary-button type="submit">Secure alias</x-primary-button>
+                </form>
+            </div>
+        @endif
+
         {{-- Zone default TTL --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
