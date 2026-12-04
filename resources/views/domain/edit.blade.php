@@ -197,6 +197,36 @@
             </form>
         </div>
 
+        {{-- Clone zone --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Clone zone</h2>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Copy all DNS records and the default TTL from {{ $domain->domain }} to another domain. Conflicting records stop the clone.</p>
+            </div>
+
+            @if ($cloneTargets->isEmpty())
+                <p class="p-5 text-sm text-zinc-500 dark:text-zinc-400">No other domains are available.</p>
+            @else
+                <form method="POST" action="{{ route('domain.dns.clone', $domain->domain_id) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                    @csrf
+                    <div class="flex-1">
+                        <label for="clone_target_domain_id" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Target domain</label>
+                        <select id="clone_target_domain_id" name="target_domain_id" required
+                            class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                            <option value="">Choose a domain</option>
+                            @foreach ($cloneTargets as $target)
+                                <option value="{{ $target->domain_id }}" @selected(old('target_domain_id') === $target->domain_id)>{{ $target->domain }}</option>
+                            @endforeach
+                        </select>
+                        @error('target_domain_id')
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <x-primary-button type="submit">Clone zone</x-primary-button>
+                </form>
+            @endif
+        </div>
+
         {{-- Zone templates --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">

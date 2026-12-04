@@ -11,6 +11,7 @@ use App\Services\DaemonService;
 use App\Services\DnsConflictService;
 use App\Services\DnsService;
 use App\Services\DomainService;
+use App\Services\ZoneCloneService;
 use App\Services\ZoneExportService;
 use App\Services\ZoneImportService;
 use App\Services\ZoneTemplateApplyService;
@@ -40,6 +41,8 @@ class DomainController extends Controller
 
     protected $templateApplies;
 
+    protected $zoneClones;
+
     public function __construct(
         DomainService $domainService,
         DnsService $dnsService,
@@ -47,7 +50,8 @@ class DomainController extends Controller
         DnsConflictService $dnsConflictService,
         ZoneTemplateService $zoneTemplates,
         ZoneImportService $zoneImports,
-        ZoneTemplateApplyService $templateApplies
+        ZoneTemplateApplyService $templateApplies,
+        ZoneCloneService $zoneClones
     ) {
         $this->domainService = $domainService;
         $this->dnsService = $dnsService;
@@ -56,6 +60,7 @@ class DomainController extends Controller
         $this->zoneTemplates = $zoneTemplates;
         $this->zoneImports = $zoneImports;
         $this->templateApplies = $templateApplies;
+        $this->zoneClones = $zoneClones;
     }
 
     public function index()
@@ -136,7 +141,48 @@ class DomainController extends Controller
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
+            'cloneTargets' => Domain::query()
+                ->where('domain_id', '!=', $domain->domain_id)
+                ->orderBy('domain')
+                ->get(['domain_id', 'domain']),
         ]);
+    }
+
+    /**
+     * Copy the current zone records and default TTL to another domain.
+     */
+    public function cloneZone(Request $request, $domain_id)
+    {
+        $source = $this->domainService->getDomainById($domain_id);
+
+        if (! $source) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'target_domain_id' => 'required|string|max:255|exists:domains,domain_id',
+        ]);
+
+        $target = $this->domainService->getDomainById($validated['target_domain_id']);
+
+        if (! $target) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withErrors(['target_domain_id' => 'Target domain not found.']);
+        }
+
+        try {
+            $result = $this->zoneClones->clone($source, $target);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withErrors(['target_domain_id' => $e->getMessage()]);
+        } catch (RuntimeException $e) {
+            return redirect()->route('domain.show', $domain_id)
+                ->with('error', $e->getMessage());
+        }
+
+        session()->flash('success', "Cloned {$result['cloned']} DNS records to {$target->domain}.");
+
+        return redirect()->route('domain.show', $domain_id);
     }
 
     /**
