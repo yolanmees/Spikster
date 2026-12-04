@@ -72,6 +72,39 @@ func aliasConfigName(domain string) string {
 	return domain
 }
 
+// rePHPLimit allows plain numbers and numbers with a K, M or G suffix.
+var rePHPLimit = regexp.MustCompile(`(?i)^[0-9]+[kmg]?$`)
+
+// rePHPSeconds allows a plain number of seconds or input vars.
+var rePHPSeconds = regexp.MustCompile(`^[0-9]+$`)
+
+// ValidatePHPSettings checks PHP pool limits before they are written to a
+// pool file. Empty values are allowed and mean the PHP default.
+func ValidatePHPSettings(s Site) error {
+	limits := map[string]string{
+		"memory_limit":       s.PHPMemoryLimit,
+		"upload_max_filesize": s.PHPUploadMaxSize,
+		"post_max_size":      s.PHPPostMaxSize,
+	}
+	for name, value := range limits {
+		if value != "" && !rePHPLimit.MatchString(value) {
+			return fmt.Errorf("invalid PHP %s", name)
+		}
+	}
+
+	seconds := map[string]string{
+		"max_execution_time": s.PHPMaxExecTime,
+		"max_input_vars":     s.PHPMaxInputVars,
+	}
+	for name, value := range seconds {
+		if value != "" && !rePHPSeconds.MatchString(value) {
+			return fmt.Errorf("invalid PHP %s", name)
+		}
+	}
+
+	return nil
+}
+
 // validatePassword checks a value passed to chpasswd on stdin. A newline or
 // colon would let one request change a second account password.
 func validatePassword(pass string) error {

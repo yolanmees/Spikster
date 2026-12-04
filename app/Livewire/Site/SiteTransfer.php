@@ -51,7 +51,7 @@ class SiteTransfer extends Component
     public function render()
     {
         return view('livewire.site.site-transfer', [
-            'customers' => User::role('Customer')->orderBy('name')->get(),
+            'customers' => User::role('Customer', 'web')->orderBy('name')->get(),
         ]);
     }
 }

@@ -994,6 +994,7 @@ func siteFromParams(p map[string]string) site.Site {
 		Basepath:          p["basepath"],
 		NginxConfig:       p["nginx_config"],
 		PHPMemoryLimit:    p["php_memory_limit"],
+		PHPUploadMaxSize:  p["php_upload_max_filesize"],
 		PHPMaxExecTime:    p["php_max_execution_time"],
 		PHPMaxInputVars:   p["php_max_input_vars"],
 		PHPPostMaxSize:    p["php_post_max_size"],

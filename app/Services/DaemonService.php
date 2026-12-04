@@ -236,8 +236,19 @@ class DaemonService
         return $this->send('site.update-php', compact('username', 'oldPHP', 'newPHP'))['success'] ?? false;
     }
 
-    public function updateSitePHPSettings($site): bool
+    /**
+     * @param  array<string, mixed>|null  $values
+     */
+    public function updateSitePHPSettings($site, ?array $values = null): bool
     {
+        $values ??= [
+            'php_memory_limit' => $site->php_memory_limit ?? '',
+            'php_upload_max_filesize' => $site->php_upload_max_filesize ?? '',
+            'php_max_execution_time' => $site->php_max_execution_time ?? '',
+            'php_max_input_vars' => $site->php_max_input_vars ?? '',
+            'php_post_max_size' => $site->php_post_max_size ?? '',
+        ];
+
         return $this->send('site.php-settings', [
             'id' => $site->site_id,
             'domain' => $site->domain,
@@ -248,11 +259,11 @@ class DaemonService
             'db_root' => $site->server->database ?? '',
             'php' => $site->php,
             'basepath' => $site->basepath ?? '',
-            'php_memory_limit' => $site->php_memory_limit ?? '',
-            'php_upload_max_filesize' => $site->php_upload_max_filesize ?? '',
-            'php_max_execution_time' => $site->php_max_execution_time ?? '',
-            'php_max_input_vars' => $site->php_max_input_vars ?? '',
-            'php_post_max_size' => $site->php_post_max_size ?? '',
+            'php_memory_limit' => $values['php_memory_limit'] ?? '',
+            'php_upload_max_filesize' => $values['php_upload_max_filesize'] ?? '',
+            'php_max_execution_time' => $values['php_max_execution_time'] ?? '',
+            'php_max_input_vars' => $values['php_max_input_vars'] ?? '',
+            'php_post_max_size' => $values['php_post_max_size'] ?? '',
         ])['success'] ?? false;
     }
 

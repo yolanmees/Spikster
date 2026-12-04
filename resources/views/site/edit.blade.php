@@ -202,11 +202,6 @@
                 val('currentdomain', data.domain);
                 val('server_id', data.server_id);
                 val('sitesupervisor', data.supervisor);
-                val('phpmemorylimit', data.php_memory_limit || '');
-                val('phpuploadmaxsize', data.php_upload_max_filesize || '');
-                val('phpmaxexectime', data.php_max_execution_time || '');
-                val('phpmaxinputvars', data.php_max_input_vars || '');
-                val('phppostmaxsize', data.php_post_max_size || '');
                 html('deploykey', data.deploy_key);
                 html('repodeployinfouser1', data.username);
                 html('repodeployinfouser2', data.username);
@@ -470,17 +465,6 @@
                 btn.disabled = false;
                 btn.textContent = 'Run Health Check';
             });
-        });
-
-        // PHP Settings
-        on('sitephpsettings', 'click', () => {
-            api('/api/sites/' + SITE_ID, 'PATCH', {
-                php_memory_limit: el('phpmemorylimit')?.value || null,
-                php_upload_max_filesize: el('phpuploadmaxsize')?.value || null,
-                php_max_execution_time: el('phpmaxexectime')?.value || null,
-                php_max_input_vars: el('phpmaxinputvars')?.value || null,
-                php_post_max_size: el('phppostmaxsize')?.value || null,
-            }).then(() => { siteInit(); });
         });
 
         // Basic info
