@@ -359,8 +359,17 @@ func UpdateBasepath(username, newBasepath string) error {
 	return SetDocumentRoot(username, newBasepath)
 }
 
-// EnableSSL runs certbot for a domain and enables HTTP/2
+// EnableSSL runs certbot for a domain and enables HTTP/2.
 func EnableSSL(username, domain string) error {
+	return enableSSL(username, domain, false)
+}
+
+// ReplaceSSL issues a fresh certificate even when a valid one is already in place.
+func ReplaceSSL(username, domain string) error {
+	return enableSSL(username, domain, true)
+}
+
+func enableSSL(username, domain string, force bool) error {
 	if err := validateUsername(username); err != nil {
 		return err
 	}
@@ -373,8 +382,7 @@ func EnableSSL(username, domain string) error {
 	}{
 		{"stop nginx", func() error { return run("systemctl", "stop", "nginx") }},
 		{"certbot", func() error {
-			return run("certbot", "--nginx", "-d", domain,
-				"--non-interactive", "--agree-tos", "--register-unsafely-without-email")
+			return run(sslCertbotArgs(domain, force)...)
 		}},
 		{"enable http2", func() error {
 			conf := fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", username)
@@ -389,6 +397,15 @@ func EnableSSL(username, domain string) error {
 		}
 	}
 	return nil
+}
+
+func sslCertbotArgs(domain string, force bool) []string {
+	args := []string{"certbot", "--nginx", "-d", domain,
+		"--non-interactive", "--agree-tos", "--register-unsafely-without-email"}
+	if force {
+		args = append(args, "--force-renewal")
+	}
+	return args
 }
 
 // replaceInFile does a simple string replacement in a file
