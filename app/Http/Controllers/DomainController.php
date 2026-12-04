@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DnsChange;
 use App\Models\DnsRecord;
 use App\Models\DnsZoneTemplate;
 use App\Models\Domain;
@@ -9,6 +10,7 @@ use App\Models\Server;
 use App\Models\Site;
 use App\Services\AuditService;
 use App\Services\DaemonService;
+use App\Services\DnsChangeService;
 use App\Services\DnsConflictService;
 use App\Services\DnsSecondaryService;
 use App\Services\DnsService;
@@ -38,6 +40,8 @@ class DomainController extends Controller
 
     protected $dnsConflictService;
 
+    protected $dnsChanges;
+
     protected $zoneTemplates;
 
     protected $zoneImports;
@@ -55,6 +59,7 @@ class DomainController extends Controller
         DnsService $dnsService,
         DaemonService $daemonService,
         DnsConflictService $dnsConflictService,
+        DnsChangeService $dnsChanges,
         ZoneTemplateService $zoneTemplates,
         ZoneImportService $zoneImports,
         ZoneTemplateApplyService $templateApplies,
@@ -66,6 +71,7 @@ class DomainController extends Controller
         $this->dnsService = $dnsService;
         $this->daemonService = $daemonService;
         $this->dnsConflictService = $dnsConflictService;
+        $this->dnsChanges = $dnsChanges;
         $this->zoneTemplates = $zoneTemplates;
         $this->zoneImports = $zoneImports;
         $this->templateApplies = $templateApplies;
@@ -174,6 +180,7 @@ class DomainController extends Controller
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
             'secondaryDns' => $this->dnsSecondary->status($domain->domain),
+            'recentDnsChanges' => $this->dnsChanges->recentChanges($domain),
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
             'cloneTargets' => Domain::query()
                 ->where('domain_id', '!=', $domain->domain_id)
@@ -796,6 +803,8 @@ class DomainController extends Controller
                 $ttl
             );
 
+            $this->dnsChanges->record($domain, 'create', (int) $dnsRecord->id, null, $this->recordSnapshot($dnsRecord));
+
             session()->flash('success', 'DNS record created.');
         } catch (\Exception $e) {
             // Rollback DB record if zone sync failed
@@ -849,6 +858,8 @@ class DomainController extends Controller
             $oldZone = $dnsRecord->zone;
             $oldType = $dnsRecord->type;
             $oldValue = $dnsRecord->value;
+            $oldTtl = (int) $dnsRecord->ttl;
+            $oldPriority = $dnsRecord->priority;
 
             // Update DB first
             $ttl = $this->domainService->recordTtl(
@@ -881,6 +892,14 @@ class DomainController extends Controller
                 throw $e;
             }
 
+            $this->dnsChanges->record($domain, 'update', (int) $dnsRecord->id, [
+                'zone' => $oldZone,
+                'type' => $oldType,
+                'value' => $oldValue,
+                'ttl' => $oldTtl,
+                'priority' => $oldPriority,
+            ], $this->recordSnapshot($dnsRecord));
+
             session()->flash('success', 'DNS record updated.');
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to update DNS record: '.$e->getMessage());
@@ -909,12 +928,56 @@ class DomainController extends Controller
             // Then remove from zone file
             $this->dnsService->deleteRecord($domain->domain, $zone, $type, $value);
 
+            $this->dnsChanges->record($domain, 'delete', (int) $dnsRecord->id, [
+                'zone' => $zone,
+                'type' => $type,
+                'value' => $value,
+                'ttl' => (int) $dnsRecord->ttl,
+                'priority' => $dnsRecord->priority,
+            ], null);
+
             session()->flash('success', 'DNS record deleted.');
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to delete DNS record: '.$e->getMessage());
         }
 
         return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * Undo the last change made to one DNS record.
+     */
+    public function rollbackDnsChange($domain_id, $change_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+        $change = DnsChange::where('domain_id', $domain_id)->findOrFail($change_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        try {
+            $this->dnsChanges->rollback($domain, $change);
+            session()->flash('success', 'DNS change rolled back.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to roll back DNS change: '.$e->getMessage());
+        }
+
+        return redirect()->route('domain.show', $domain_id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function recordSnapshot(DnsRecord $dnsRecord): array
+    {
+        return [
+            'zone' => (string) $dnsRecord->zone,
+            'type' => (string) $dnsRecord->type,
+            'value' => (string) $dnsRecord->value,
+            'ttl' => (int) $dnsRecord->ttl,
+            'priority' => $dnsRecord->priority,
+        ];
     }
 
     /**
