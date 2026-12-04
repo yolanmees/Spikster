@@ -7,6 +7,7 @@ use App\Models\Alias;
 use App\Models\Domain;
 use App\Models\Site;
 use App\Services\DaemonService;
+use App\Support\AliasDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -46,7 +47,7 @@ class AliasController extends Controller
             ], 404);
         }
 
-        $validator = Validator::make($request->all(), ['domain' => 'required']);
+        $validator = Validator::make($request->all(), ['domain' => 'required|string|max:253']);
         if ($validator->fails()) {
             return response()->json([
                 'message' => __('spikster.bad_request'),
@@ -54,7 +55,13 @@ class AliasController extends Controller
             ], 400);
         }
 
-        $domain = strtolower($request->domain);
+        $domain = AliasDomain::normalize((string) $request->domain);
+        if ($domain === null) {
+            return response()->json([
+                'message' => __('spikster.invalid_alias_domain_message'),
+                'errors' => __('spikster.invalid_alias_domain'),
+            ], 400);
+        }
 
         $conflict = false;
         foreach ($site->server->allsites()->with('aliases')->get() as $checksite) {

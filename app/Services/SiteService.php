@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Alias;
 use App\Models\Server;
 use App\Models\Site;
+use App\Support\AliasDomain;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
@@ -325,6 +326,12 @@ class SiteService
      */
     public function createAlias(Site $site, string $domain): Alias
     {
+        $domain = AliasDomain::normalize($domain);
+
+        if ($domain === null) {
+            throw new \InvalidArgumentException('Invalid alias domain');
+        }
+
         // Check if domain already exists as site or alias
         $existingSite = Site::where('domain', $domain)->first();
         if ($existingSite) {

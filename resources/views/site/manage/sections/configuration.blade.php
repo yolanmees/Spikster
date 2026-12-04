@@ -179,8 +179,9 @@
         <div class="space-y-4">
             <div>
                 <p class="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Add alias:</p>
+                <p class="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Use a host name or a wildcard one level below a domain, for example *.domain.tld.</p>
                 <div class="flex gap-2">
-                    <input type="text" placeholder="e.g. www.domain.tld" id="siteaddalias" autocomplete="off"
+                    <input type="text" placeholder="e.g. www.domain.tld or *.domain.tld" id="siteaddalias" autocomplete="off"
                         class="flex-1 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white focus:ring-2 focus:ring-purple-700 focus:border-transparent transition-all" />
                     <button type="button" id="siteaddaliassubmit"
                         class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white rounded-lg transform hover:scale-105 active:scale-95 transition-all">

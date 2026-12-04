@@ -47,6 +47,8 @@ return [
     'site_domain_conflict_message' => 'Required domain is used by another site/alias on this server.',
     'site_not_found' => 'Site not found.',
     'site_not_found_message' => 'Required site does not exists into panel.',
+    'invalid_alias_domain' => 'Invalid alias domain.',
+    'invalid_alias_domain_message' => 'Use a host name or a wildcard one label below a domain, for example *.example.com.',
     'server_conflict' => 'Server conflict.',
     'server_conflict_domain_message' => 'There is another site with same domain into database.',
     'server_conflict_alias_message' => 'There is another alias with same domain into database.',

@@ -441,10 +441,12 @@ func replaceInFile(path, old, new string) error {
 // ─── Aliases ──────────────────────────────────────────────────────────────────
 
 type Alias struct {
-	Domain   string
-	Username string // parent site username
-	PHP      string
-	Basepath string
+	Domain             string
+	Username           string // parent site username
+	PHP                string
+	Basepath           string
+	UploadLimitLine    string
+	RequestTimeoutLine string
 }
 
 func (a Alias) WebRoot() string {
@@ -480,14 +482,15 @@ func CreateAlias(a Alias) error {
 	if err := validateUsername(a.Username); err != nil {
 		return err
 	}
-	if err := validateDomain(a.Domain); err != nil {
+	if err := validateAliasDomain(a.Domain); err != nil {
 		return err
 	}
-	available := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", a.Domain)
+	name := aliasConfigName(a.Domain)
+	available := fmt.Sprintf("/etc/nginx/sites-available/%s.conf", name)
 	if err := writeTpl(available, aliasTpl, a); err != nil {
 		return err
 	}
-	enabled := fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", a.Domain)
+	enabled := fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", name)
 	os.Remove(enabled)
 	if err := os.Symlink(available, enabled); err != nil {
 		return err
@@ -497,15 +500,19 @@ func CreateAlias(a Alias) error {
 }
 
 func DeleteAlias(domain string) error {
-	if err := validateDomain(domain); err != nil {
+	if err := validateAliasDomain(domain); err != nil {
 		return err
 	}
-	os.Remove(fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", domain))
-	os.Remove(fmt.Sprintf("/etc/nginx/sites-available/%s.conf", domain))
+	name := aliasConfigName(domain)
+	os.Remove(fmt.Sprintf("/etc/nginx/sites-enabled/%s.conf", name))
+	os.Remove(fmt.Sprintf("/etc/nginx/sites-available/%s.conf", name))
 	return reloadService("nginx")
 }
 
 func EnableAliasSSL(domain string) error {
+	if strings.HasPrefix(strings.ToLower(domain), "*.") {
+		return fmt.Errorf("wildcard domain %q needs DNS validation", domain)
+	}
 	if err := validateDomain(domain); err != nil {
 		return err
 	}
