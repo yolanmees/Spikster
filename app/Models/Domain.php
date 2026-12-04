@@ -16,6 +16,7 @@ class Domain extends Model
         'domain_id',
         'site_id',
         'domain',
+        'purpose',
         'default_ttl',
         'soa_primary_ns',
         'soa_hostmaster',
