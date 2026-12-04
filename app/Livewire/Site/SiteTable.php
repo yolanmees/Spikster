@@ -5,6 +5,8 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
+use App\Services\SuspensionService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -36,6 +38,9 @@ class SiteTable extends Component
 
     public string $clonePhp = '';
 
+    /** @var array<int, string> */
+    public array $selectedSites = [];
+
     public $polling = false;
 
     /**
@@ -43,7 +48,21 @@ class SiteTable extends Component
      */
     public function render(SiteService $siteService)
     {
-        $sites = $siteService->getAllSitesQuery()
+        $sites = $this->sitesQuery($siteService)
+            ->orderBy($this->sortField, $this->sortDirection)
+            ->paginate(10);
+
+        return view('livewire.site.site-table', [
+            'sites' => $sites,
+        ]);
+    }
+
+    /**
+     * Shared query for the table and the page wide selection toggle.
+     */
+    private function sitesQuery(SiteService $siteService)
+    {
+        return $siteService->getAllSitesQuery()
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('domain', 'like', '%'.$this->search.'%')
@@ -55,13 +74,107 @@ class SiteTable extends Component
             })
             ->when($this->filterServer, function ($query) {
                 $query->where('server_id', $this->filterServer);
-            })
-            ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(10);
+            });
+    }
 
-        return view('livewire.site.site-table', [
-            'sites' => $sites,
-        ]);
+    /**
+     * Select or clear every site on the current page.
+     */
+    public function toggleSelectAll(SiteService $siteService): void
+    {
+        $ids = $this->sitesQuery($siteService)
+            ->orderBy($this->sortField, $this->sortDirection)
+            ->paginate(10)
+            ->getCollection()
+            ->filter(fn (Site $site): bool => ! $site->isPanel())
+            ->pluck('site_id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        $selected = array_map('strval', $this->selectedSites);
+        $allSelected = $ids !== [] && count(array_intersect($ids, $selected)) === count($ids);
+
+        $this->selectedSites = $allSelected ? [] : $ids;
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selectedSites = [];
+    }
+
+    /**
+     * Suspend all selected sites in one action.
+     */
+    public function bulkSuspend(SuspensionService $service): void
+    {
+        $this->bulkSetSuspended(true, $service);
+    }
+
+    /**
+     * Reactivate all selected sites in one action.
+     */
+    public function bulkReactivate(SuspensionService $service): void
+    {
+        $this->bulkSetSuspended(false, $service);
+    }
+
+    /**
+     * Apply one suspension state to the selected sites. Panel sites and sites
+     * already in the requested state are left alone. Failing sites do not stop
+     * the other sites from being updated.
+     */
+    private function bulkSetSuspended(bool $suspended, SuspensionService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || (bool) $site->suspended === $suspended) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                Gate::authorize('update', $site);
+
+                if ($service->set($site, $suspended)) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (AuthorizationException $e) {
+                $skipped++;
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $action = $suspended ? 'Suspended' : 'Reactivated';
+        $message = "{$action} {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
     }
 
     /**
