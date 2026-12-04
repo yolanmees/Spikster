@@ -209,6 +209,9 @@ func WritePHPPool(s Site) error {
 	if err := validateUsername(s.Username); err != nil {
 		return err
 	}
+	if err := ValidatePHPSettings(s); err != nil {
+		return err
+	}
 	return writeTpl(fmt.Sprintf("/etc/php/%s/fpm/pool.d/%s.conf", s.PHP, s.Username), phpPoolTpl, s)
 }
 

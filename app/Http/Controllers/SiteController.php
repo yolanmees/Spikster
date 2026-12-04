@@ -10,6 +10,7 @@ use App\Services\CertificateReplaceService;
 use App\Services\CertificateRevokeService;
 use App\Services\CustomSiteTemplateService;
 use App\Services\DaemonService;
+use App\Services\PhpSettingsService;
 use App\Services\ServerService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
@@ -765,23 +766,34 @@ class SiteController extends Controller
             }
         }
 
-        $phpSettings = ['php_memory_limit', 'php_upload_max_filesize', 'php_max_execution_time', 'php_max_input_vars', 'php_post_max_size'];
-        $phpChanged = false;
-        foreach ($phpSettings as $key) {
-            if ($request->has($key) && $site->{$key} !== $request->{$key}) {
-                if (! is_string($request->{$key})) {
-                    return response()->json([
-                        'message' => "Invalid value for {$key}.",
-                        'errors' => 'invalid_php_setting',
-                    ], 422);
-                }
-                $site->{$key} = $request->{$key};
-                $phpChanged = true;
+        $phpSettings = [];
+        foreach (PhpSettingsService::FIELDS as $key) {
+            if ($request->has($key)) {
+                $phpSettings[$key] = $request->{$key};
             }
         }
-        if ($phpChanged) {
-            $site->save();
-            app(DaemonService::class)->updateSitePHPSettings($site->fresh());
+        if ($phpSettings !== []) {
+            try {
+                $normalized = PhpSettingsService::normalizeAll($phpSettings);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => 'invalid_php_setting',
+                ], 422);
+            }
+
+            $unchanged = true;
+            foreach ($normalized as $key => $value) {
+                if ($site->{$key} !== $value) {
+                    $unchanged = false;
+                }
+            }
+            if (! $unchanged && ! app(PhpSettingsService::class)->save($site, $normalized)) {
+                return response()->json([
+                    'message' => 'Could not update PHP settings.',
+                    'errors' => 'php_settings_failed',
+                ], 500);
+            }
         }
 
         if ($request->has('supervisor')) {

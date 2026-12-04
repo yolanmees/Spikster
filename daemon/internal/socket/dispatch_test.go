@@ -135,3 +135,26 @@ func TestDispatchRejectsUnsafeProcessKill(t *testing.T) {
 		}
 	}
 }
+
+func TestDispatchRejectsUnsafePHPLimits(t *testing.T) {
+	params := map[string]string{
+		"username":               "webuser",
+		"php":                    "8.4",
+		"php_upload_max_filesize": "64M; deny all;",
+	}
+	_, err := dispatch(Request{Action: "site.php-settings", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "invalid PHP upload_max_filesize") {
+		t.Errorf("dispatch(site.php-settings) error = %v, want invalid PHP upload_max_filesize", err)
+	}
+}
+
+func TestSiteFromParamsMapsUploadLimit(t *testing.T) {
+	s := siteFromParams(map[string]string{
+		"username":               "webuser",
+		"php":                    "8.4",
+		"php_upload_max_filesize": "64M",
+	})
+	if s.PHPUploadMaxSize != "64M" {
+		t.Errorf("PHPUploadMaxSize = %q, want 64M", s.PHPUploadMaxSize)
+	}
+}
