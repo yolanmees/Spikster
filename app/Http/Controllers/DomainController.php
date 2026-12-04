@@ -262,6 +262,12 @@ class DomainController extends Controller
             return redirect()->route('domain.show', $domain_id);
         }
 
+        if (str_starts_with(strtolower($domain->domain), '*.')) {
+            session()->flash('error', 'A wildcard alias needs DNS validation and cannot be secured here.');
+
+            return redirect()->route('domain.show', $domain_id);
+        }
+
         $site = $domain->site;
 
         if ($site->isPanel()) {

@@ -218,10 +218,12 @@ func dispatch(req Request) (string, error) {
 	// ── Alias management ─────────────────────────────────────────────────
 	case "alias.create":
 		a := site.Alias{
-			Domain:   req.Params["domain"],
-			Username: req.Params["username"],
-			PHP:      req.Params["php"],
-			Basepath: req.Params["basepath"],
+			Domain:             req.Params["domain"],
+			Username:           req.Params["username"],
+			PHP:                req.Params["php"],
+			Basepath:           req.Params["basepath"],
+			UploadLimitLine:    site.UploadLimitLine(req.Params["nginx_upload_limit"]),
+			RequestTimeoutLine: site.RequestTimeoutLine(requestTimeoutFromParams(req.Params)),
 		}
 		if err := site.CreateAlias(a); err != nil { return "", err }
 		return "alias created", nil

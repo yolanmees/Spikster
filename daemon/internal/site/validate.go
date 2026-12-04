@@ -16,6 +16,9 @@ var reDBName = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_]{1,63}$`)
 // reDomain validates a standard domain name (per RFC 1035).
 var reDomain = regexp.MustCompile(`^(?i)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$`)
 
+// reWildcardAlias allows one wildcard label at the leftmost side only.
+var reWildcardAlias = regexp.MustCompile(`^(?i)\*\.([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+
 // ValidateSite checks all user-controlled fields before any shell/SQL operation.
 func ValidateSite(s Site) error {
 	if !reUsername.MatchString(s.Username) {
@@ -44,6 +47,29 @@ func validateDomain(domain string) error {
 		return fmt.Errorf("invalid domain %q", domain)
 	}
 	return nil
+}
+
+// validateAliasDomain accepts a normal host or a single leftmost wildcard.
+func validateAliasDomain(domain string) error {
+	if domain == "" {
+		return fmt.Errorf("invalid domain %q", domain)
+	}
+	if strings.HasPrefix(strings.ToLower(domain), "*.") {
+		if !reWildcardAlias.MatchString(domain) {
+			return fmt.Errorf("invalid domain %q", domain)
+		}
+		return nil
+	}
+	return validateDomain(domain)
+}
+
+// aliasConfigName keeps wildcard hosts out of nginx file names. Two wildcards
+// for different base domains still get different names.
+func aliasConfigName(domain string) string {
+	if strings.HasPrefix(strings.ToLower(domain), "*.") {
+		return "wildcard_" + strings.ReplaceAll(strings.ToLower(strings.TrimPrefix(domain, "*.")), ".", "_")
+	}
+	return domain
 }
 
 // validatePassword checks a value passed to chpasswd on stdin. A newline or

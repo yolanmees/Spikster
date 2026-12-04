@@ -97,6 +97,38 @@ class DomainAliasSslTest extends TestCase
             ->assertDontSee('Alias SSL');
     }
 
+    public function test_wildcard_alias_cannot_be_secured_here(): void
+    {
+        $site = Site::factory()->create();
+        $domain = Domain::factory()->forSite($site)->create([
+            'domain' => '*.wildcard.test',
+            'purpose' => DomainService::PURPOSE_WEB,
+        ]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('enableAliasSSL');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('domain.alias.secure', $domain->domain_id))
+            ->assertRedirect(route('domain.show', $domain->domain_id))
+            ->assertSessionHas('error');
+    }
+
+    public function test_domain_page_hides_secure_action_for_wildcard_alias(): void
+    {
+        $site = Site::factory()->create();
+        $alias = Domain::factory()->forSite($site)->create([
+            'domain' => '*.wildcard.test',
+            'purpose' => DomainService::PURPOSE_WEB,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('domain.show', $alias->domain_id))
+            ->assertOk()
+            ->assertDontSee('Alias SSL');
+    }
+
     public function test_unknown_domain_returns_not_found(): void
     {
         $this->actingAs(User::factory()->create())
