@@ -222,6 +222,8 @@
         <button class="item border-bottom" @click="openModal('copy')"><i data-lucide="copy" class="h-4 w-4 text-zinc-400"></i>Copy</button>
         <button class="item" @click="openModal('rename')"><i data-lucide="pencil-line" class="h-4 w-4 text-zinc-400"></i>Rename</button>
         <button class="item" @click="openModal('permissions')"><i data-lucide="shield" class="h-4 w-4 text-zinc-400"></i>Permissions</button>
+        <button class="item" x-show="selectedContent && selectedContent.filename && selectedContent.filename.toLowerCase().endsWith('.zip')" @click="extractArchive()"><i data-lucide="file-archive" class="h-4 w-4 text-zinc-400"></i>Extract</button>
+        <button class="item border-bottom" @click="openModal('compress')"><i data-lucide="file-archive" class="h-4 w-4 text-zinc-400"></i>Compress</button>
         <button class="item text-red-600 hover:!text-red-700 hover:!bg-red-50 dark:text-red-400 dark:hover:!bg-red-900/20" @click="deleteFile()"><i data-lucide="trash-2" class="h-4 w-4 text-red-400"></i>Delete</button>
     </div>
 
@@ -229,6 +231,7 @@
     <div id="context-folder-menu" x-show="folderContextMenu" x-cloak @click.outside="folderContextMenu = false" @click="folderContextMenu = false">
         <button class="item" @click="openModal('rename')"><i data-lucide="pencil-line" class="h-4 w-4 text-zinc-400"></i>Rename</button>
         <button class="item" @click="openModal('permissions')"><i data-lucide="shield" class="h-4 w-4 text-zinc-400"></i>Permissions</button>
+        <button class="item" @click="openModal('compress')"><i data-lucide="file-archive" class="h-4 w-4 text-zinc-400"></i>Compress</button>
     </div>
 
     {{-- Permissions Modal --}}
@@ -256,6 +259,28 @@
                         Apply
                     </button>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- View Modal --}}
+    {{-- Compress Modal --}}
+    <div x-show="modals.compress" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/45 px-4 backdrop-blur-sm" @click.self="modals.compress = false">
+        <div class="w-full max-w-lg rounded-xl border border-zinc-200 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Create Archive</h2>
+                <button @click="modals.compress = false" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+            <form action="{{ route('files.compress') }}" method="post" class="flex items-center justify-end gap-3 p-5">
+                @csrf
+                <input type="hidden" name="pathName" id="compress-path-input">
+                <button type="button" @click="modals.compress = false" class="inline-flex items-center justify-center rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors">Cancel</button>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-800 transition-colors">
+                    <i data-lucide="file-archive" class="h-4 w-4"></i>
+                    Compress
+                </button>
             </form>
         </div>
     </div>
@@ -481,6 +506,7 @@
                 copy: false,
                 move: false,
                 permissions: false,
+                compress: false,
             },
             init() {
                 this.$watch('modals.edit', val => {
@@ -548,6 +574,30 @@
                         document.getElementById('permissionsModeId').value = this.selectedContent.permissions || '644';
                     });
                 }
+                if (name === 'compress' && this.selectedContent) {
+                    this.$nextTick(() => {
+                        const path = this.selectedContent.pathName || this.selectedContent.full_path || '';
+                        document.getElementById('compress-path-input').value = path;
+                    });
+                }
+            },
+            extractArchive() {
+                this.contextMenu = false;
+                if (!this.selectedContent) return;
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = '{{ route('files.extract') }}';
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '_token';
+                token.value = csrfToken;
+                const path = document.createElement('input');
+                path.type = 'hidden';
+                path.name = 'pathName';
+                path.value = this.selectedContent.pathName || '';
+                form.append(token, path);
+                document.body.append(form);
+                form.submit();
             },
             viewFile() {
                 this.contextMenu = false;

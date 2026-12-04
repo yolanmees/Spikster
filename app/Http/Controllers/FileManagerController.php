@@ -366,6 +366,36 @@ class FileManagerController extends Controller
         return redirect()->back()->with('success', "Permissions set to {$validated['mode']}.");
     }
 
+    public function compress(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+        ]);
+
+        $archive = $fileManager->compress($validated['pathName']);
+
+        if ($archive === false) {
+            return redirect()->back()->with('error', 'Archive could not be created.');
+        }
+
+        return redirect()->back()->with('success', 'Archive created: '.basename($archive));
+    }
+
+    public function extract(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+        ]);
+
+        $folder = $fileManager->extract($validated['pathName']);
+
+        if ($folder === false) {
+            return redirect()->back()->with('error', 'Archive could not be extracted.');
+        }
+
+        return redirect()->back()->with('success', 'Archive extracted to '.basename($folder));
+    }
+
     /**
      * Download specific file content.
      *
