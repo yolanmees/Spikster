@@ -31,6 +31,18 @@ class ZoneTemplateApplyService
     public function conflicts(Domain $domain, DnsZoneTemplate $template): array
     {
         $records = $this->templates->records($template);
+
+        return $this->conflictsForRecords($domain, $records);
+    }
+
+    /**
+     * Check a set of records against an existing zone without writing anything.
+     *
+     * @param  list<array{name: string, ttl: int|null, type: string, value: string, priority: int|null}>  $records
+     * @return list<string>
+     */
+    public function conflictsForRecords(Domain $domain, array $records): array
+    {
         $existing = $domain->dnsRecords()->get(['id', 'zone', 'type', 'value'])->toArray();
         $conflicts = [];
 
@@ -59,11 +71,26 @@ class ZoneTemplateApplyService
     {
         $records = $this->templates->records($template);
 
-        $conflicts = $this->conflicts($domain, $template);
+        $conflicts = $this->conflictsForRecords($domain, $records);
         if ($conflicts !== []) {
             throw new InvalidArgumentException('DNS record conflict: '.implode(', ', $conflicts));
         }
 
+        $applied = $this->applyRecords($domain, $records, $template->default_ttl);
+
+        return [
+            'applied' => $applied,
+            'template' => $template->name,
+        ];
+    }
+
+    /**
+     * Store records in the database and the local zone file with rollback.
+     *
+     * @param  list<array{name: string, ttl: int|null, type: string, value: string, priority: int|null}>  $records
+     */
+    public function applyRecords(Domain $domain, array $records, ?int $defaultTtl): int
+    {
         $createdRecords = [];
 
         try {
@@ -71,7 +98,7 @@ class ZoneTemplateApplyService
                 $dnsRecord = new DnsRecord;
                 $dnsRecord->domain_id = $domain->domain_id;
                 $dnsRecord->site_id = $domain->site_id;
-                $dnsRecord->ttl = $this->domains->recordTtl($record['ttl'], $template->default_ttl);
+                $dnsRecord->ttl = $this->domains->recordTtl($record['ttl'], $defaultTtl);
                 $dnsRecord->zone = $record['name'];
                 $dnsRecord->type = $record['type'];
                 $dnsRecord->value = $record['value'];
@@ -100,9 +127,6 @@ class ZoneTemplateApplyService
             throw new RuntimeException('Failed to apply template: '.$e->getMessage(), 0, $e);
         }
 
-        return [
-            'applied' => count($records),
-            'template' => $template->name,
-        ];
+        return count($records);
     }
 }

@@ -49,6 +49,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // BIND zone export
     Route::get('/domains/{domain_id}/dns/export', [DomainController::class, 'exportZone'])->name('domain.dns.export');
 
+    // Copy this zone to another domain
+    Route::post('/domains/{domain_id}/dns/clone', [DomainController::class, 'cloneZone'])->name('domain.dns.clone');
+
     // Zone templates
     Route::post('/domains/{domain_id}/dns/templates', [DomainController::class, 'storeZoneTemplate'])->name('domain.dns.templates.store');
     Route::post('/domains/{domain_id}/dns/templates/apply', [DomainController::class, 'applyZoneTemplate'])->name('domain.dns.templates.apply');
