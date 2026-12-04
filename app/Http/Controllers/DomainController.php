@@ -132,10 +132,37 @@ class DomainController extends Controller
             'stats' => $stats,
             'expiry' => $this->domainService->getExpiryStatus($domain),
             'soa' => $this->domainService->soaSettings($domain),
+            'purposeOptions' => DomainService::purposeOptions(),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * Set what the domain is used for. Email and DNS only domains lose the
+     * link to a website so they never serve one by accident.
+     */
+    public function updatePurpose(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'purpose' => 'required|string|in:'.implode(',', DomainService::PURPOSES),
+        ]);
+
+        try {
+            $this->domainService->setPurpose($domain, $validated['purpose']);
+            session()->flash('success', 'Domain purpose updated.');
+        } catch (InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+        }
+
+        return redirect()->route('domain.show', $domain_id);
     }
 
     /**

@@ -92,6 +92,37 @@
             </div>
         </div>
 
+        {{-- Domain purpose --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Domain purpose</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Choose how this domain is used. Email only and DNS only domains are detached from websites.</p>
+                </div>
+                <span class="inline-flex items-center self-start rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-700/15 dark:text-purple-300">
+                    {{ $purposeOptions[$domain->purpose] ?? 'Web hosting' }}
+                </span>
+            </div>
+
+            <form method="POST" action="{{ route('domain.purpose.update', $domain->domain_id) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                @csrf
+                @method('PUT')
+                <div class="flex-1 sm:max-w-xs">
+                    <label for="purpose" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Purpose</label>
+                    <select id="purpose" name="purpose"
+                        class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        @foreach ($purposeOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('purpose', $domain->purpose) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('purpose')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <x-primary-button type="submit">Save purpose</x-primary-button>
+            </form>
+        </div>
+
         {{-- Zone default TTL --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">

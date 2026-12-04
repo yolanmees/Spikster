@@ -6,9 +6,58 @@ use App\Models\DnsRecord;
 use App\Models\Domain;
 use App\Models\Site;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class DomainService
 {
+    public const PURPOSE_WEB = 'web';
+
+    public const PURPOSE_EMAIL = 'email';
+
+    public const PURPOSE_DNS = 'dns';
+
+    public const PURPOSES = [self::PURPOSE_WEB, self::PURPOSE_EMAIL, self::PURPOSE_DNS];
+
+    /**
+     * Labels for the purpose selector in the panel.
+     *
+     * @return array<string, string>
+     */
+    public static function purposeOptions(): array
+    {
+        return [
+            self::PURPOSE_WEB => 'Web hosting',
+            self::PURPOSE_EMAIL => 'Email only',
+            self::PURPOSE_DNS => 'DNS only',
+        ];
+    }
+
+    /**
+     * Normalize a stored purpose. Empty values keep the classic web hosting mode.
+     */
+    public static function normalizePurpose(?string $purpose): string
+    {
+        $value = strtolower(trim((string) $purpose));
+
+        if ($value === '') {
+            return self::PURPOSE_WEB;
+        }
+
+        if (! in_array($value, self::PURPOSES, true)) {
+            throw new InvalidArgumentException('Invalid domain purpose. Use web, email or dns.');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Email and DNS only domains never point at a website.
+     */
+    protected function siteIdForPurpose(string $purpose, ?string $siteId): ?string
+    {
+        return $purpose === self::PURPOSE_WEB ? $siteId : null;
+    }
+
     /**
      * Get all domains query.
      */
@@ -60,11 +109,15 @@ class DomainService
      */
     public function createDomain(array $data): Domain
     {
+        $purpose = self::normalizePurpose($data['purpose'] ?? null);
+        $siteId = $this->siteIdForPurpose($purpose, $data['site_id'] ?? null);
+
         $domain = Domain::create([
             'domain_id' => Str::uuid(),
-            'site_id' => $data['site_id'] ?? null,
+            'site_id' => $siteId,
             'server_id' => $data['server_id'],
             'domain' => $data['domain'],
+            'purpose' => $purpose,
             'is_primary' => $data['is_primary'] ?? false,
         ]);
 
@@ -76,12 +129,39 @@ class DomainService
      */
     public function updateDomain(Domain $domain, array $data): Domain
     {
+        $purpose = self::normalizePurpose($data['purpose'] ?? $domain->purpose);
+        $siteId = $this->siteIdForPurpose($purpose, $data['site_id'] ?? $domain->site_id);
+
         $domain->update([
             'domain' => $data['domain'] ?? $domain->domain,
-            'site_id' => $data['site_id'] ?? $domain->site_id,
+            'site_id' => $siteId,
+            'purpose' => $purpose,
         ]);
 
         return $domain->fresh();
+    }
+
+    /**
+     * Change what a domain is used for. Web keeps the site link, email and DNS
+     * clear it so the domain cannot serve a website by accident.
+     */
+    public function setPurpose(Domain $domain, string $purpose): Domain
+    {
+        $normalized = self::normalizePurpose($purpose);
+        $previous = [
+            'purpose' => $domain->purpose,
+            'site_id' => $domain->site_id,
+        ];
+
+        $domain->update([
+            'purpose' => $normalized,
+            'site_id' => $this->siteIdForPurpose($normalized, $domain->site_id),
+        ]);
+
+        $fresh = $domain->fresh();
+        AuditService::logUpdate($domain, $previous, 'Domain purpose set to '.$normalized);
+
+        return $fresh;
     }
 
     /**
