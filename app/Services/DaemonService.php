@@ -336,6 +336,20 @@ class DaemonService
     }
 
     /**
+     * Start or stop a Python app for one site. The daemon allowlists both
+     * actions and validates the script name before it builds a shell command.
+     */
+    public function runPythonApp(string $username, string $action, string $script = '', int $port = 8000): array
+    {
+        return $this->send('site.python-app', [
+            'username' => $username,
+            'action' => $action,
+            'script' => $script,
+            'port' => (string) $port,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool

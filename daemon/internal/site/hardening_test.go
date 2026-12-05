@@ -25,6 +25,10 @@ func TestUsernameValidatedBeforeSideEffects(t *testing.T) {
 			_, err := NodeAppCommand(u, "start", "app.js", "3000")
 			return err
 		}},
+		{"PythonAppCommand", func(u string) error {
+			_, err := PythonAppCommand(u, "start", "app.py", "8000")
+			return err
+		}},
 		{"WritePHPPool", func(u string) error { return WritePHPPool(Site{Username: u}) }},
 		{"WriteCustomNginxConfig", func(u string) error { return WriteCustomNginxConfig(Site{Username: u}) }},
 	}
