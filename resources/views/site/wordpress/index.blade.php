@@ -121,6 +121,10 @@
                                                 @livewire('wordpress.wp-cli-runner', ['site' => $site, 'wordpress' => $wordpress])
                                                 <p class="mb-2 mt-4 text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Safe domain replace</p>
                                                 @livewire('wordpress.wp-domain-replace', ['site' => $site, 'wordpress' => $wordpress])
+                                                @if (! $wordpress->staging_of)
+                                                    <p class="mb-2 mt-4 text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Staging and selective push</p>
+                                                    @livewire('wordpress.wp-staging', ['site' => $site, 'wordpress' => $wordpress])
+                                                @endif
                                             </td>
                                         </tr>
                                         <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
