@@ -594,6 +594,17 @@ class DaemonService
     }
 
     /**
+     * Set the full page cache TTL for a site. Zero turns the cache off.
+     */
+    public function setPageCache(string $username, int $ttl): bool
+    {
+        return $this->send('site.pagecache', [
+            'username' => $username,
+            'ttl' => (string) $ttl,
+        ])['success'] ?? false;
+    }
+
+    /**
      * Write the managed block in a site .env file. The variables argument is
      * a JSON list of key and value pairs.
      */
