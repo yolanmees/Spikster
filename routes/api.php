@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\DnsImportController;
+use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
@@ -192,6 +193,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Ruby runtime
     Route::get('/sites/{site_id}/ruby-runtime', [RubyRuntimeController::class, 'show']);
     Route::post('/sites/{site_id}/ruby-runtime', [RubyRuntimeController::class, 'run']);
+
+    // .NET runtime
+    Route::get('/sites/{site_id}/dotnet-runtime', [DotNetRuntimeController::class, 'show']);
+    Route::post('/sites/{site_id}/dotnet-runtime', [DotNetRuntimeController::class, 'run']);
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);

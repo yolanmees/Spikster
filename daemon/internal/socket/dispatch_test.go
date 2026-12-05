@@ -98,6 +98,25 @@ func TestDispatchRejectsBadRubyAppInput(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadDotNetAppInput(t *testing.T) {
+	tests := []struct {
+		name   string
+		params map[string]string
+		want   string
+	}{
+		{"username", map[string]string{"username": "bad;user", "action": "start", "script": "app.dll", "port": "5080"}, "invalid username"},
+		{"action", map[string]string{"username": "webuser", "action": "restart", "script": "app.dll", "port": "5080"}, "invalid dotnet action"},
+		{"script", map[string]string{"username": "webuser", "action": "start", "script": "app.dll'; id; #", "port": "5080"}, "invalid dotnet script"},
+		{"port", map[string]string{"username": "webuser", "action": "start", "script": "app.dll", "port": "80"}, "invalid dotnet port"},
+	}
+	for _, tt := range tests {
+		_, err := dispatch(Request{Action: "site.dotnet-app", Params: tt.params})
+		if err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("%s error = %v, want %s", tt.name, err, tt.want)
+		}
+	}
+}
+
 func TestDispatchRejectsBadHstsMaxAge(t *testing.T) {
 	for _, raw := range []string{"not-a-number", "-1"} {
 		params := map[string]string{
