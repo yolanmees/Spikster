@@ -310,12 +310,24 @@ class BackupService
         }
 
         // Dispatch SSH job to restore the chosen parts
+        $target = $options['target_site'] ?? $backup->site;
+        if (! $target instanceof Site
+            || (string) $target->server_id !== (string) $backup->site->server_id
+            || $target->isPanel()) {
+            Log::error('Unsafe restore target', [
+                'backup_id' => $backup->id,
+                'target_site_id' => $target instanceof Site ? $target->site_id : '',
+            ]);
+
+            return false;
+        }
+
         app(DaemonService::class)->send('backup.restore', [
             'archive' => $archive,
-            'username' => $backup->site->username,
-            'db_name' => $backup->site->username,
-            'db_root' => $backup->site->server->database,
-            'site_root' => '/home/'.$backup->site->username.'/web',
+            'username' => $target->username,
+            'db_name' => $target->username,
+            'db_root' => $target->server->database,
+            'site_root' => '/home/'.$target->username.'/web',
             'restore_database' => $restoreDatabase ? 'true' : 'false',
             'restore_files' => $restoreFiles ? 'true' : 'false',
         ]);
@@ -323,6 +335,7 @@ class BackupService
         Log::info('Restore queued for backup', [
             'backup_id' => $backup->id,
             'site_id' => $backup->site_id,
+            'target_site_id' => $target->site_id,
             'restore_database' => $restoreDatabase,
             'restore_files' => $restoreFiles,
         ]);
