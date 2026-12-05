@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DomainCloudflareSyncController;
 use App\Http\Controllers\DomainController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::put('/domains/{domain_id}/dns/{dns_id}', [DomainController::class, 'updateDnsRecord'])->name('domain.dns.update');
     Route::delete('/domains/{domain_id}/dns/{dns_id}/delete', [DomainController::class, 'deleteDnsRecord'])->name('domain.dns.delete');
     Route::post('/domains/{domain_id}/dns/changes/{change_id}/rollback', [DomainController::class, 'rollbackDnsChange'])->name('domain.dns.changes.rollback');
+
+    // Cloudflare DNS sync
+    Route::post('/domains/{domain_id}/dns/cloudflare/preview', [DomainCloudflareSyncController::class, 'preview'])->name('domain.dns.cloudflare.preview');
+    Route::post('/domains/{domain_id}/dns/cloudflare/sync', [DomainCloudflareSyncController::class, 'sync'])->name('domain.dns.cloudflare.sync');
 
     // DNS propagation check
     Route::post('/domains/{domain_id}/dns/check', [DomainController::class, 'checkPropagation'])->name('domain.dns.check');
