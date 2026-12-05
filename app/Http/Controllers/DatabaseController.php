@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\Site;
+use App\Services\DatabaseCloneService;
 use App\Services\DatabaseExportService;
 use App\Services\DatabaseImportService;
 use App\Services\DatabaseInfoService;
@@ -20,6 +21,8 @@ class DatabaseController extends Controller
 
     protected DatabaseExportService $databaseExportService;
 
+    protected DatabaseCloneService $databaseCloneService;
+
     protected DatabaseImportService $databaseImportService;
 
     protected DatabaseInfoService $databaseInfoService;
@@ -31,10 +34,12 @@ class DatabaseController extends Controller
         DatabaseExportService $databaseExportService,
         DatabaseImportService $databaseImportService,
         DatabaseInfoService $databaseInfoService,
-        DatabaseMaintenanceService $databaseMaintenanceService
+        DatabaseMaintenanceService $databaseMaintenanceService,
+        DatabaseCloneService $databaseCloneService
     ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
+        $this->databaseCloneService = $databaseCloneService;
         $this->databaseImportService = $databaseImportService;
         $this->databaseInfoService = $databaseInfoService;
         $this->databaseMaintenanceService = $databaseMaintenanceService;
@@ -177,6 +182,25 @@ class DatabaseController extends Controller
             ->firstOrFail();
 
         $result = $this->databaseImportService->import($database, (string) $request->input('token'));
+
+        return redirect()->route('site.database', $siteId)
+            ->with($result['success'] ? 'success' : 'failed', $result['message']);
+    }
+
+    public function cloneDatabase(Request $request, $siteId): RedirectResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'database_id' => ['required', 'integer'],
+            'database_name' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z][a-zA-Z0-9_]{1,63}$/'],
+        ]);
+
+        $source = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $result = $this->databaseCloneService->clone($source, (string) $request->input('database_name'));
 
         return redirect()->route('site.database', $siteId)
             ->with($result['success'] ? 'success' : 'failed', $result['message']);

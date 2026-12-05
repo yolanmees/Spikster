@@ -37,6 +37,12 @@ class DatabaseImportService
         return (bool) preg_match('/^[a-zA-Z][a-zA-Z0-9_]{1,63}$/', $name);
     }
 
+    /** Check SQL before it is sent to mysql, also used when cloning a database. */
+    public function isSafeSql(string $sql): bool
+    {
+        return ! $this->containsBlockedSql($sql);
+    }
+
     /**
      * @return array<string, mixed>
      */
