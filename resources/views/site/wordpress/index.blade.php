@@ -116,6 +116,12 @@
                                 <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
                                     @foreach ($wordpresses as $wordpress)
                                         <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                                            <td colspan="3" class="px-4 py-3.5">
+                                                <p class="mb-2 text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">WP-CLI (read only)</p>
+                                                @livewire('wordpress.wp-cli-runner', ['site' => $site, 'wordpress' => $wordpress])
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
                                             <td class="whitespace-nowrap px-4 py-3.5">
                                                 <div class="flex items-center gap-2">
                                                     <span class="flex h-7 w-7 items-center justify-center rounded-md bg-purple-100 text-purple-700 dark:bg-purple-700/15 dark:text-purple-300">

@@ -27,7 +27,6 @@ class Wordpress extends Model
     ];
 
     protected $casts = [
-        'site_id' => 'integer',
         'database_id' => 'integer',
         'database_user_id' => 'integer',
     ];

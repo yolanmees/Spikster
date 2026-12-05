@@ -29,6 +29,12 @@ func ExecCLI(username, path, command string) (string, error) {
 	if err := validateCommand(command); err != nil {
 		return "", err
 	}
+	if err := validateUsername(username); err != nil {
+		return "", err
+	}
+	if err := validatePath(path); err != nil {
+		return "", err
+	}
 
 	wpCli, err := findWPCLI()
 	if err != nil {
@@ -49,6 +55,21 @@ func ExecCLI(username, path, command string) (string, error) {
 	}
 
 	return output, nil
+}
+
+// ExecReadOnly runs only read WP-CLI commands for the panel.
+func ExecReadOnly(username, path, command string) (string, error) {
+	parts := strings.Fields(strings.TrimSpace(command))
+	if len(parts) < 2 {
+		return "", fmt.Errorf("incomplete WP-CLI command")
+	}
+
+	action := strings.ToLower(parts[1])
+	if action != "list" && action != "get" && action != "status" && action != "check-update" {
+		return "", fmt.Errorf("disallowed WP-CLI read action: %q", action)
+	}
+
+	return ExecCLI(username, path, command)
 }
 
 // InstallParams holds parameters for a WordPress file installation.
@@ -210,6 +231,21 @@ func validateCommand(command string) error {
 		}
 	}
 
+	return nil
+}
+
+func validateUsername(username string) error {
+	if username == "" || strings.ContainsAny(username, "/;|&`$(){}[]<>!#~*?\"'\n\r\t\\ ") {
+		return fmt.Errorf("invalid WP-CLI username: %q", username)
+	}
+	return nil
+}
+
+func validatePath(path string) error {
+	clean := filepath.Clean(path)
+	if clean == "/" || clean == "/home" || !strings.HasPrefix(clean, "/home/") {
+		return fmt.Errorf("invalid WP-CLI path: %q", path)
+	}
 	return nil
 }
 
