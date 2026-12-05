@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\FileManagerController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
@@ -78,6 +79,12 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/sites/{site}/backups/schedules/create', function (Site $site) {
         return view('backup.schedule-create', ['site' => $site]);
     })->name('backups.schedules.create');
+
+    Route::post('/sites/{site}/backups/encrypted', [BackupController::class, 'createEncryptedBackup'])
+        ->name('backups.encrypted.store');
+
+    Route::post('/sites/{site}/backups/{backup}/restore-encrypted', [BackupController::class, 'restoreEncryptedBackup'])
+        ->name('backups.encrypted.restore');
 
     // Email Management
     Route::get('/sites/{site}/email', function (Site $site) {
