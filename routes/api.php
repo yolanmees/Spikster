@@ -342,6 +342,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
 // Backups + storage — all behind auth
 Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/backups/restore-all', [BackupController::class, 'restoreAll'])->middleware('idempotency');
+    Route::post('/backups/{backup_id}/restore-to-site', [BackupController::class, 'restoreToSite'])->middleware('idempotency');
 
     Route::prefix('sites/{site_id}')->group(function () {
         Route::get('/backups', [BackupController::class, 'index']);

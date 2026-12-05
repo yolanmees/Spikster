@@ -1657,6 +1657,79 @@
                 }
             }
         },
+        "/api/backups/{backup_id}/restore-to-site": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Restore a backup onto another site",
+                "description": "The target site must be on the same server and you must manage both sites.",
+                "operationId": "a4265ab262226fd969867e60a32e2ee9",
+                "parameters": [
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "confirm",
+                                    "target_site_id"
+                                ],
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "target_site_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "ste_abc123"
+                                    },
+                                    "restore_files": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_database": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "a-strong-backup-password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Restore queued on the target site"
+                    },
+                    "400": {
+                        "description": "Backup cannot be restored to that site"
+                    },
+                    "404": {
+                        "description": "Backup or target site not found"
+                    },
+                    "422": {
+                        "description": "Confirmation or selection missing"
+                    }
+                }
+            }
+        },
         "/api/backup-storage-locations": {
             "get": {
                 "tags": [
