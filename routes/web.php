@@ -72,6 +72,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('show-media-file/{id}', [FileManagerController::class, 'showMediaFile']);
 
     // Backup Management
+    Route::get('/backups/restore-all', fn () => view('backup.restore-all'))->name('backups.restore-all');
+
     Route::get('/sites/{site}/backups', function (Site $site) {
         return view('backup.index', ['site' => $site]);
     })->name('backups.index');
