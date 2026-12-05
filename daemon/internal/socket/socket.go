@@ -285,6 +285,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return "supervisor updated", nil
 
+	case "site.supervisor-auto-restart":
+		autoRestart := req.Params["auto_restart"] == "true"
+		err := site.SetSupervisorAutoRestart(req.Params["username"], req.Params["script"], autoRestart)
+		if err != nil { return "", err }
+		return "supervisor auto restart updated", nil
+
 	case "server.supervisorctl":
 		process := req.Params["process"]
 		if process != "" && !safeProcessName(process) {

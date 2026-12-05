@@ -868,6 +868,15 @@ class DaemonService
         return $this->send('server.supervisorctl', compact('action', 'process'));
     }
 
+    public function setSupervisorAutoRestart(string $username, string $script, bool $autoRestart): array
+    {
+        return $this->send('site.supervisor-auto-restart', [
+            'username' => $username,
+            'script' => $script,
+            'auto_restart' => $autoRestart ? 'true' : 'false',
+        ]);
+    }
+
     /**
      * Redact sensitive fields (passwords, tokens) from logged daemon responses.
      */

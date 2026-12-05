@@ -582,14 +582,64 @@ var supervisorTpl = `[program:{{.Username}}]
 command={{.Script}}
 user={{.Username}}
 autostart=true
-autorestart=true
+autorestart={{.AutoRestart}}
 redirect_stderr=true
 stdout_logfile=/home/{{.Username}}/log/supervisor.log
 `
 
 type SupervisorConfig struct {
-	Username string
-	Script   string
+	Username    string
+	Script      string
+	AutoRestart string
+}
+
+// SupervisorConfigText builds a supervisor program for a site. The script is
+// checked before it reaches this method, so no panel input is written as free
+// text to the config file.
+func SupervisorConfigText(username, script string, autoRestart bool) (string, error) {
+	if err := validateUsername(username); err != nil {
+		return "", err
+	}
+	if script == "" {
+		return "", fmt.Errorf("supervisor script is empty")
+	}
+	if strings.ContainsAny(script, ";&|`$(){}[]!<>#~\n\r\\\"'") {
+		return "", fmt.Errorf("unsafe characters in supervisor script")
+	}
+	if strings.Contains(script, "..") || strings.HasPrefix(script, "/") {
+		return "", fmt.Errorf("supervisor script must be a command name, not a path")
+	}
+
+	restart := "false"
+	if autoRestart {
+		restart = "true"
+	}
+
+	t, err := template.New("").Parse(supervisorTpl)
+	if err != nil {
+		return "", err
+	}
+	var buf bytes.Buffer
+	if err := t.Execute(&buf, SupervisorConfig{username, script, restart}); err != nil {
+		return "", err
+	}
+	return buf.String(), nil
+}
+
+// SetSupervisorAutoRestart rewrites the program for a site with the wanted
+// autorestart value. The script and username are validated first.
+func SetSupervisorAutoRestart(username, script string, autoRestart bool) error {
+	config, err := SupervisorConfigText(username, script, autoRestart)
+	if err != nil {
+		return err
+	}
+	confPath := fmt.Sprintf("/etc/supervisor/conf.d/%s.conf", username)
+	if err := os.WriteFile(confPath, []byte(config), 0644); err != nil {
+		return err
+	}
+	run("supervisorctl", "reread")
+	run("supervisorctl", "update")
+	return run("systemctl", "restart", "supervisor")
 }
 
 func UpdateSupervisor(username, script string) error {
@@ -610,7 +660,11 @@ func UpdateSupervisor(username, script string) error {
 	if script == "" {
 		// Disabled — just reload
 	} else {
-		if err := writeTpl(confPath, supervisorTpl, SupervisorConfig{username, script}); err != nil {
+		config, err := SupervisorConfigText(username, script, true)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(confPath, []byte(config), 0644); err != nil {
 			return err
 		}
 	}
