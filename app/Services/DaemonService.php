@@ -322,6 +322,20 @@ class DaemonService
     }
 
     /**
+     * Start or stop a Node.js app for one site. The daemon allowlists both
+     * actions and validates the script name before it builds a shell command.
+     */
+    public function runNodeApp(string $username, string $action, string $script = '', int $port = 3000): array
+    {
+        return $this->send('site.node-app', [
+            'username' => $username,
+            'action' => $action,
+            'script' => $script,
+            'port' => (string) $port,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool

@@ -341,4 +341,15 @@
         </x-slot>
         @livewire('site.composer', ['siteId' => $site_id])
     </x-card>
+
+    {{-- Node.js runtime Card --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Node.js runtime
+            </div>
+        </x-slot>
+        @livewire('site.node-runtime', ['siteId' => $site_id])
+    </x-card>
 </div>

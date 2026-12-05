@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
@@ -177,6 +178,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Site Health
     Route::get('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'show']);
     Route::put('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'update']);
+
+    // Node.js runtime
+    Route::get('/sites/{site_id}/node-runtime', [NodeRuntimeController::class, 'show']);
+    Route::post('/sites/{site_id}/node-runtime', [NodeRuntimeController::class, 'run']);
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
