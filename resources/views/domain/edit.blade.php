@@ -345,6 +345,56 @@
             </form>
         </div>
 
+        {{-- Cloudflare DNS sync --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Cloudflare DNS</h2>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Preview or push the DNS records of {{ $domain->domain }} to Cloudflare. Add a token in Settings first.</p>
+            </div>
+
+            <div class="space-y-4 p-5">
+                <div class="flex flex-wrap items-end gap-3">
+                    <form method="POST" action="{{ route('domain.dns.cloudflare.preview', $domain->domain_id) }}">
+                        @csrf
+                        <x-secondary-button type="submit">Preview changes</x-secondary-button>
+                    </form>
+
+                    <form method="POST" action="{{ route('domain.dns.cloudflare.sync', $domain->domain_id) }}" class="flex flex-wrap items-end gap-3">
+                        @csrf
+                        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                            <input type="checkbox" name="confirm" value="1" required
+                                class="rounded border-zinc-300 text-indigo-600 dark:border-zinc-700 dark:bg-zinc-800">
+                            I want to update Cloudflare
+                        </label>
+                        <x-primary-button type="submit">Sync to Cloudflare</x-primary-button>
+                    </form>
+                </div>
+
+                @error('confirm')
+                    <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+
+                @if ($cloudflareError = session('cloudflareError'))
+                    <p class="text-sm text-red-600 dark:text-red-400">{{ $cloudflareError }}</p>
+                @endif
+
+                @if ($cloudflareSync = session('cloudflareSync'))
+                    <div class="rounded-lg bg-zinc-50 p-4 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        <p class="font-medium">Cloudflare {{ $cloudflareSync['mode'] }} for {{ $cloudflareSync['zone'] }}</p>
+                        <p class="mt-1">Created: {{ $cloudflareSync['created'] }} &middot; Updated: {{ $cloudflareSync['updated'] }} &middot; Deleted: {{ $cloudflareSync['deleted'] }} &middot; Kept: {{ $cloudflareSync['kept'] }} &middot; Skipped: {{ $cloudflareSync['skipped'] }}</p>
+
+                        @if (count($cloudflareSync['changes']))
+                            <ul class="mt-3 space-y-1">
+                                @foreach ($cloudflareSync['changes'] as $change)
+                                    <li><span class="font-mono">{{ ucfirst($change['action']) }}</span> {{ $change['type'] }} {{ $change['name'] }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+
         {{-- DNS propagation check --}}
         <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">

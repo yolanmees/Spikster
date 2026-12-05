@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CanonicalHostController;
+use App\Http\Controllers\Api\CloudflareDnsSyncController;
 use App\Http\Controllers\Api\DatabaseImportController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
@@ -152,6 +153,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
         ['deleted' => $domains->deleteDomain($domains->getDomainById($domain_id))]
     ));
     Route::get('/domains/{domain_id}/dns/export', [DnsExportController::class, 'show']);
+    Route::get('/domains/{domain_id}/dns/cloudflare/preview', [CloudflareDnsSyncController::class, 'preview']);
+    Route::post('/domains/{domain_id}/dns/cloudflare/sync', [CloudflareDnsSyncController::class, 'sync'])->middleware('idempotency');
     Route::post('/domains/{domain_id}/dns/import/preview', [DnsImportController::class, 'preview']);
     Route::post('/domains/{domain_id}/dns/import', [DnsImportController::class, 'store']);
     Route::get('/dns/templates', [ZoneTemplateController::class, 'index']);

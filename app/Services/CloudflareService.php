@@ -97,15 +97,31 @@ class CloudflareService
         return $this->request('get', "/zones/{$zoneId}/dns_records{$params}")['result'] ?? [];
     }
 
-    public function createDnsRecord(string $zoneId, string $type, string $name, string $content, bool $proxied = false, int $ttl = 1): ?array
-    {
-        $result = $this->request('post', "/zones/{$zoneId}/dns_records", [
+    public function createDnsRecord(
+        string $zoneId,
+        string $type,
+        string $name,
+        string $content,
+        bool $proxied = false,
+        int $ttl = 1,
+        ?string $comment = null
+    ): ?array {
+        $data = [
             'type' => $type,
             'name' => $name,
             'content' => $content,
             'ttl' => $ttl,
-            'proxied' => $proxied,
-        ]);
+        ];
+
+        if (in_array(strtoupper($type), ['A', 'AAAA', 'CNAME'], true)) {
+            $data['proxied'] = $proxied;
+        }
+
+        if ($comment !== null && $comment !== '') {
+            $data['comment'] = $comment;
+        }
+
+        $result = $this->request('post', "/zones/{$zoneId}/dns_records", $data);
 
         return ! empty($result['success']) ? $result['result'] : null;
     }
