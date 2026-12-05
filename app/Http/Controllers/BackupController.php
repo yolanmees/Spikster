@@ -7,6 +7,7 @@ use App\Models\BackupSchedule;
 use App\Models\BackupStorageLocation;
 use App\Models\Site;
 use App\Services\BackupService;
+use App\Services\RestoreAllSitesService;
 use App\Services\SiteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,10 +26,13 @@ class BackupController extends Controller
 
     protected SiteService $siteService;
 
-    public function __construct(BackupService $backupService, SiteService $siteService)
+    protected RestoreAllSitesService $restoreAllService;
+
+    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService)
     {
         $this->backupService = $backupService;
         $this->siteService = $siteService;
+        $this->restoreAllService = $restoreAllService;
     }
 
     /**
@@ -287,6 +291,56 @@ class BackupController extends Controller
 
         return response()->json([
             'message' => 'Backup restore queued successfully',
+        ], 202);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/backups/restore-all",
+     *     tags={"Backups"},
+     *     summary="Restore the newest backup of every site",
+     *     description="Only sites you can manage are restored. Sites without a usable backup are skipped.",
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"confirm"},
+     *
+     *             @OA\Property(property="confirm", type="boolean", example=true),
+     *             @OA\Property(property="restore_files", type="boolean", example=true),
+     *             @OA\Property(property="restore_database", type="boolean", example=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=202, description="Restore results per site"),
+     *     @OA\Response(response=422, description="Confirmation or selection missing")
+     * )
+     */
+    public function restoreAll(Request $request): JsonResponse
+    {
+        $this->authorize('backup.view');
+
+        $data = $request->validate([
+            'confirm' => ['required', 'accepted'],
+            'restore_files' => ['boolean'],
+            'restore_database' => ['boolean'],
+        ]);
+
+        $restoreFiles = array_key_exists('restore_files', $data) ? (bool) $data['restore_files'] : true;
+        $restoreDatabase = array_key_exists('restore_database', $data) ? (bool) $data['restore_database'] : true;
+
+        if (! $restoreFiles && ! $restoreDatabase) {
+            return response()->json(['message' => 'Pick files or the database to restore'], 422);
+        }
+
+        $outcome = $this->restoreAllService->restoreAll(auth()->user(), $restoreFiles, $restoreDatabase);
+
+        return response()->json([
+            'message' => "Queued restore for {$outcome['queued']} sites. Skipped {$outcome['skipped']}.",
+            'queued' => $outcome['queued'],
+            'skipped' => $outcome['skipped'],
+            'results' => $outcome['results'],
         ], 202);
     }
 

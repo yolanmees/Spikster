@@ -1612,6 +1612,51 @@
                 }
             }
         },
+        "/api/backups/restore-all": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Restore the newest backup of every site",
+                "description": "Only sites you can manage are restored. Sites without a usable backup are skipped.",
+                "operationId": "bba4a27f80c035ef53c20a6f22518753",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_files": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_database": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Restore results per site"
+                    },
+                    "422": {
+                        "description": "Confirmation or selection missing"
+                    }
+                }
+            }
+        },
         "/api/backup-storage-locations": {
             "get": {
                 "tags": [
