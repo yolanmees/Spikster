@@ -66,6 +66,12 @@
                     @livewire('email.rate-limit-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Send Blocks --}}
+                <x-card>
+                    <x-slot name="header">Blocked Mailboxes</x-slot>
+                    @livewire('email.mail-block-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>

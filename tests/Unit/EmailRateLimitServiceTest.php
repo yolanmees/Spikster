@@ -6,6 +6,7 @@ use App\Models\EmailRateLimit;
 use App\Models\EmailRateLimitEvent;
 use App\Models\Site;
 use App\Services\EmailRateLimitService;
+use App\Services\EmailSendBlockService;
 use App\Services\WebhookService;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -168,6 +169,27 @@ class EmailRateLimitServiceTest extends TestCase
         $this->assertCount(1, $service->statusForSite($site));
         $this->assertTrue($service->remove($site, $rule->id));
         $this->assertCount(0, $service->statusForSite($site));
+        $this->assertSame(0, EmailRateLimitEvent::count());
+    }
+
+    public function test_a_blocked_mailbox_cannot_send_even_without_a_rate_limit(): void
+    {
+        $site = Site::factory()->create(['domain' => 'example.test']);
+        app(EmailSendBlockService::class)->block($site, [
+            'email' => 'owner@example.test',
+            'minutes' => 30,
+        ]);
+
+        $service = app(EmailRateLimitService::class);
+        $preview = $service->preview($site, 'owner@example.test');
+
+        $this->assertTrue($preview['blocked']);
+        $this->assertFalse($preview['allowed']);
+        $this->assertSame('Sending is blocked for this mailbox.', $preview['message']);
+
+        $decision = $service->registerSend($site, 'owner@example.test');
+
+        $this->assertFalse($decision['allowed']);
         $this->assertSame(0, EmailRateLimitEvent::count());
     }
 }

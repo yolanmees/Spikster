@@ -35,6 +35,7 @@ use App\Http\Controllers\Site\CredentialController;
 use App\Http\Controllers\Site\MailQuarantineController;
 use App\Http\Controllers\Site\MailQueueController;
 use App\Http\Controllers\Site\MailRateLimitController;
+use App\Http\Controllers\Site\MailSendBlockController;
 use App\Http\Controllers\Site\MailStatusController;
 use App\Http\Controllers\Site\SshKeyController;
 use App\Http\Controllers\SiteController;
@@ -263,6 +264,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/email/rate-limits/check', [MailRateLimitController::class, 'check']);
     Route::post('/sites/{site_id}/email/rate-limits/register', [MailRateLimitController::class, 'register']);
     Route::delete('/sites/{site_id}/email/rate-limits/{id}', [MailRateLimitController::class, 'destroy']);
+    Route::get('/sites/{site_id}/email/send-blocks', [MailSendBlockController::class, 'index']);
+    Route::post('/sites/{site_id}/email/send-blocks', [MailSendBlockController::class, 'store']);
+    Route::delete('/sites/{site_id}/email/send-blocks/{id}', [MailSendBlockController::class, 'destroy']);
 
 }); // end auth:sanctum
 
