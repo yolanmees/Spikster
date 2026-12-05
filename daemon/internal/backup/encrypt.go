@@ -77,5 +77,9 @@ func isSafeBackupPath(p string) bool {
 	if err != nil {
 		return false
 	}
-	return strings.HasPrefix(abs, "/home/spikster/backups/") && !strings.Contains(abs, "..")
+	base, err := filepath.Abs(backupBase)
+	if err != nil {
+		return false
+	}
+	return strings.HasPrefix(abs, base+string(os.PathSeparator)) && !strings.Contains(abs, "..")
 }

@@ -878,6 +878,14 @@ class DaemonService
     }
 
     /**
+     * Get the SHA-256 checksum of a backup file from the daemon.
+     */
+    public function checkBackupChecksum(string $filepath): array
+    {
+        return $this->send('backup.checksum', ['filepath' => $filepath]);
+    }
+
+    /**
      * Redact sensitive fields (passwords, tokens) from logged daemon responses.
      */
     private function redactSensitive(string $text): string
