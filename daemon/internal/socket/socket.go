@@ -143,6 +143,12 @@ func dispatch(req Request) (string, error) {
 		if err := server.KillProcess(req.Params["pid"], req.Params["signal"]); err != nil { return "", err }
 		return "process signaled", nil
 
+	// ── Web server config check ──────────────────────────────────────────
+	case "server.nginx.test":
+		out, err := server.TestNginxConfig()
+		if err != nil { return "", err }
+		return out, nil
+
 	// ── Service management ────────────────────────────────────────────────
 	case "restart":
 		return systemctlAction("restart", req.Params["service"])

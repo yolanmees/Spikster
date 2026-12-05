@@ -1,4 +1,17 @@
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    {{-- Nginx config check --}}
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5-4v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h12a2 2 0 012 2z" />
+                </svg>
+                Nginx Config
+            </div>
+        </x-slot>
+        <livewire:server.nginx-config :server_id="$server_id" />
+    </x-card>
+
     {{-- PHP CLI version --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
