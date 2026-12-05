@@ -35,6 +35,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $dotnet_script
  * @property int|null $dotnet_port
  * @property bool $dotnet_status
+ * @property string|null $queue_name
+ * @property int|null $queue_processes
+ * @property bool $queue_status
  * @property string $php
  * @property string|null $supervisor
  * @property string|null $nginx
@@ -102,6 +105,9 @@ class Site extends Model
         'dotnet_script',
         'dotnet_port',
         'dotnet_status',
+        'queue_name',
+        'queue_processes',
+        'queue_status',
         'php_memory_limit',
         'php_upload_max_filesize',
         'php_max_execution_time',
@@ -186,6 +192,8 @@ class Site extends Model
         'ruby_status' => 'boolean',
         'dotnet_port' => 'integer',
         'dotnet_status' => 'boolean',
+        'queue_processes' => 'integer',
+        'queue_status' => 'boolean',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
         'error_pages' => 'array',

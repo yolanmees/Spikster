@@ -606,6 +606,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return out, err }
 		return out, nil
 
+	// ── Queue worker ─────────────────────────────────────────────────────────
+	case "site.queue-worker":
+		out, err := site.RunQueueWorker(req.Params["username"], req.Params["action"], req.Params["queue"], req.Params["processes"])
+		if err != nil { return out, err }
+		return out, nil
+
 	// ── Backup ───────────────────────────────────────────────────────────────
 	case "backup.create":
 		p := req.Params

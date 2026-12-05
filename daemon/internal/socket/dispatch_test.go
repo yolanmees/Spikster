@@ -117,6 +117,25 @@ func TestDispatchRejectsBadDotNetAppInput(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadQueueWorkerInput(t *testing.T) {
+	tests := []struct {
+		name   string
+		params map[string]string
+		want   string
+	}{
+		{"username", map[string]string{"username": "bad;user", "action": "start", "queue": "default", "processes": "1"}, "invalid username"},
+		{"action", map[string]string{"username": "webuser", "action": "restart", "queue": "default", "processes": "1"}, "invalid queue worker action"},
+		{"queue", map[string]string{"username": "webuser", "action": "start", "queue": "default; id", "processes": "1"}, "invalid queue name"},
+		{"processes", map[string]string{"username": "webuser", "action": "start", "queue": "default", "processes": "0"}, "invalid process count"},
+	}
+	for _, tt := range tests {
+		_, err := dispatch(Request{Action: "site.queue-worker", Params: tt.params})
+		if err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("%s error = %v, want %s", tt.name, err, tt.want)
+		}
+	}
+}
+
 func TestDispatchRejectsBadHstsMaxAge(t *testing.T) {
 	for _, raw := range []string{"not-a-number", "-1"} {
 		params := map[string]string{

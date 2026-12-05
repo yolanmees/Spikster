@@ -385,4 +385,15 @@
         </x-slot>
         @livewire('site.dotnet-runtime', ['siteId' => $site_id])
     </x-card>
+
+    {{-- Queue worker Card --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Queue worker
+            </div>
+        </x-slot>
+        @livewire('site.queue-worker', ['siteId' => $site_id])
+    </x-card>
 </div>

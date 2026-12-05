@@ -37,6 +37,10 @@ func TestUsernameValidatedBeforeSideEffects(t *testing.T) {
 			_, err := DotNetAppCommand(u, "start", "app.dll", "5080")
 			return err
 		}},
+		{"QueueWorkerConfigText", func(u string) error {
+			_, err := QueueWorkerConfigText(u, "default", "1")
+			return err
+		}},
 		{"WritePHPPool", func(u string) error { return WritePHPPool(Site{Username: u}) }},
 		{"WriteCustomNginxConfig", func(u string) error { return WriteCustomNginxConfig(Site{Username: u}) }},
 	}
