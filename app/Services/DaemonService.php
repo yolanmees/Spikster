@@ -477,6 +477,17 @@ class DaemonService
     }
 
     /**
+     * Point a site at a local app. An empty target removes the rule.
+     */
+    public function setReverseProxy(string $username, string $target): bool
+    {
+        return $this->send('site.reverse-proxy', [
+            'username' => $username,
+            'target' => $target,
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the HTTP/2 flag on the site TLS vhost.
      */
     public function setHttp2(string $username, bool $enabled): bool

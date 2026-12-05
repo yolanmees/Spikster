@@ -42,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $request_timeout
  * @property array<string, mixed>|null $cors
  * @property bool $proxy_headers
+ * @property string|null $proxy_target
  * @property bool $http2
  * @property bool $http3
  * @property string $compression_mode
@@ -102,6 +103,7 @@ class Site extends Model
         'request_timeout',
         'cors',
         'proxy_headers',
+        'proxy_target',
         'http2',
         'http3',
         'compression_mode',
