@@ -228,6 +228,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/deployments', [DeployController::class, 'history']);
     Route::post('/sites/{site_id}/deployments/{deployment}/rollback', [DeployController::class, 'rollback'])->middleware('idempotency');
     Route::post('/sites/{site_id}/release/activate', [DeployController::class, 'activateRelease'])->middleware('idempotency');
+    Route::post('/sites/{site_id}/preview/pr', [DeployController::class, 'createPrPreview'])->middleware('idempotency');
+    Route::delete('/sites/{site_id}/preview/pr/{pull_request}', [DeployController::class, 'removePrPreview'])->middleware('idempotency');
     Route::get('/sites/{site_id}/git-history', [DeployController::class, 'gitHistory']);
 
     // Email Management

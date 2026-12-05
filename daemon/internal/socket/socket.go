@@ -360,6 +360,34 @@ func dispatch(req Request) (string, error) {
 		}
 		return "release root updated", nil
 
+	case "site.pr-preview-create":
+		pr, err := site.ParsePrPreviewNumber(req.Params["pull_request"])
+		if err != nil { return "", err }
+		port, err := site.ParsePrPreviewNumber(req.Params["port"])
+		if err != nil { return "", err }
+		p := site.PrPreviewParams{
+			Username:     req.Params["username"],
+			PullRequest:  pr,
+			RepoURL:      req.Params["repo_url"],
+			Branch:       req.Params["branch"],
+			PHP:          req.Params["php"],
+			DeployKey:    req.Params["deploy_key"] == "true",
+			BuildCommand: req.Params["build_command"],
+			PublishDir:   req.Params["publish_dir"],
+			Port:         8200 + port,
+		}
+		out, err := site.CreatePrPreview(p)
+		if err != nil { return "", err }
+		return out, nil
+
+	case "site.pr-preview-remove":
+		pr, err := site.ParsePrPreviewNumber(req.Params["pull_request"])
+		if err != nil { return "", err }
+		if err := site.RemovePrPreview(req.Params["username"], pr); err != nil {
+			return "", err
+		}
+		return "preview removed", nil
+
 	case "site.deploy-history":
 		count := 10
 		if n, err := strconv.Atoi(req.Params["count"]); err == nil && n > 0 {

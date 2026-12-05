@@ -7,6 +7,7 @@ use App\Jobs\DeploySite;
 use App\Models\Deployment;
 use App\Models\Site;
 use App\Services\DeploymentService;
+use App\Services\PrPreviewService;
 use App\Services\ZeroDowntimeReleaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ class DeployController extends Controller
 {
     public function __construct(
         protected DeploymentService $deploymentService,
-        protected ZeroDowntimeReleaseService $releaseService
+        protected ZeroDowntimeReleaseService $releaseService,
+        protected PrPreviewService $prPreviewService
     ) {}
 
     /**
@@ -371,6 +373,135 @@ class DeployController extends Controller
                 'status' => $result['deployment']->status,
             ],
         ]);
+    }
+
+    /**
+     * Create a preview for one pull request.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/preview/pr",
+     *     summary="Create a pull request preview",
+     *     description="Builds the pull request branch in its own folder and serves it on a dedicated port. Only users with the site.deploy permission can use this call.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *
+     *         @OA\JsonContent(
+     *             required={"pull_request"},
+     *
+     *             @OA\Property(property="pull_request", type="integer", example=42),
+     *             @OA\Property(property="branch", type="string", example="feature/my-change")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Preview created",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Preview for pull request 42 ready."),
+     *             @OA\Property(property="url", type="string", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=422, description="Invalid pull request or branch"),
+     *     @OA\Response(response=500, description="Preview creation failed")
+     * )
+     */
+    public function createPrPreview(Request $request, string $siteId): JsonResponse
+    {
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
+
+        $validated = $request->validate([
+            'pull_request' => 'required|integer|min:1|max:99',
+            'branch' => 'sometimes|string|max:255|regex:/^[a-zA-Z0-9\/_.-]+$/',
+        ]);
+
+        try {
+            $result = $this->prPreviewService->create(
+                $site,
+                (int) $validated['pull_request'],
+                $validated['branch'] ?? null
+            );
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        }
+
+        if (! $result['success']) {
+            return $this->error($result['message'], 500);
+        }
+
+        return response()->json($result);
+    }
+
+    /**
+     * Remove one pull request preview.
+     *
+     * @OA\Delete(
+     *     path="/sites/{site_id}/preview/pr/{pull_request}",
+     *     summary="Remove a pull request preview",
+     *     description="Removes the vhost and build of one pull request preview. The live site is not touched.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="pull_request",
+     *         in="path",
+     *         required=true,
+     *         description="Pull request number, from 1 to 99",
+     *
+     *         @OA\Schema(type="integer", minimum=1, maximum=99)
+     *     ),
+     *
+     *     @OA\Response(response=200, description="Preview removed"),
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=422, description="Invalid pull request number"),
+     *     @OA\Response(response=500, description="Preview removal failed")
+     * )
+     */
+    public function removePrPreview(string $siteId, int $pullRequest): JsonResponse
+    {
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
+
+        try {
+            $result = $this->prPreviewService->remove($site, $pullRequest);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        }
+
+        if (! $result['success']) {
+            return $this->error($result['message'], 500);
+        }
+
+        return response()->json($result);
     }
 
     private function findSite(string $siteId): Site
