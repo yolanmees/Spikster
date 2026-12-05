@@ -5339,6 +5339,194 @@
                     }
                 ]
             }
+        },
+        "/migrations/preview": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Preview a migration import",
+                "description": "Checks Plesk, cPanel or DirectAdmin data and reports counts and conflicts. Nothing is created.",
+                "operationId": "f7b45328ae8e0b0efc1dd0ba5cef097e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "data"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "data": {
+                                        "description": "Export data with sites, databases, dns and mailboxes",
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Migration checked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "dry_run": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "estimated_imports": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "domain_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "dns_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/migrations/import": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Import migration data",
+                "description": "Creates sites, databases, DNS records and mailboxes from checked export data. Existing domains are skipped. Use the preview call first.",
+                "operationId": "d10b185369cf7ba0688f1ebd85b28301",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "data"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "data": {
+                                        "description": "Export data with sites, databases, dns and mailboxes",
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Import finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "completed": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "success_count": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "fail_count": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "log": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "tags": [
@@ -5361,6 +5549,10 @@
         {
             "name": "ErrorPages",
             "description": "ErrorPages"
+        },
+        {
+            "name": "Migration",
+            "description": "Migration"
         },
         {
             "name": "Email",

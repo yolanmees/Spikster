@@ -233,9 +233,21 @@ class MigrationImporterService
                     continue;
                 }
 
+                $siteId = (string) ($recordData['site_id'] ?? '');
+                if ($siteId === '') {
+                    $siteId = (string) (Site::where('domain', $domain)->value('site_id') ?? '');
+                }
+
+                if ($siteId === '' && empty($recordData['domain_id'])) {
+                    $this->failCount++;
+                    $this->log('error', "DNS import failed for {$domain}: no site or domain found");
+
+                    continue;
+                }
+
                 $record = DnsRecord::create([
                     'domain_id' => $recordData['domain_id'] ?? null,
-                    'site_id' => $recordData['site_id'] ?? null,
+                    'site_id' => $siteId,
                     'type' => $type,
                     'zone' => $zone,
                     'value' => $value,
@@ -321,7 +333,7 @@ class MigrationImporterService
                 }
 
                 EmailAccount::create([
-                    'site_id' => $site->site_id,
+                    'site_id' => $site->id,
                     'email' => $mbData['email'],
                     'password' => $mbData['password'] ?? Str::random(24),
                     'quota_mb' => $mbData['quota_mb'] ?? 1024,
@@ -331,7 +343,7 @@ class MigrationImporterService
                 if (! empty($mbData['forwarders'])) {
                     foreach ($mbData['forwarders'] as $fwd) {
                         EmailForwarder::create([
-                            'site_id' => $site->site_id,
+                            'site_id' => $site->id,
                             'source' => $fwd['source'] ?? $mbData['email'],
                             'destination' => $fwd['destination'],
                         ]);

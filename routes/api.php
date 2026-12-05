@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
 use App\Http\Controllers\Api\LogManagerController;
+use App\Http\Controllers\Api\MigrationImportController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PythonRuntimeController;
@@ -432,6 +433,12 @@ Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
     Route::post('/{module}/disable', [ModuleController::class, 'disable']);
     Route::get('/{module}/health', [ModuleController::class, 'checkHealth']);
     Route::get('/{module}/dependencies', [ModuleController::class, 'checkDependencies']);
+});
+
+// Migration import from Plesk, cPanel and DirectAdmin exports
+Route::middleware(['api.unified-auth'])->prefix('migrations')->group(function () {
+    Route::post('/preview', [MigrationImportController::class, 'preview']);
+    Route::post('/import', [MigrationImportController::class, 'import']);
 });
 
 // Incident Response & Status Page
