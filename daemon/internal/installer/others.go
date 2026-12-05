@@ -49,7 +49,7 @@ type Certbot struct{}
 func (c *Certbot) Name() string { return "certbot" }
 func (c *Certbot) Install() error {
 	return runCmds([][]string{
-		{"apt-get", "install", "-y", "certbot", "python3-certbot-nginx"},
+		{"apt-get", "install", "-y", "certbot", "python3-certbot-nginx", "python3-certbot-dns-cloudflare"},
 	})
 }
 func (c *Certbot) Repair() error  { return c.Install() }

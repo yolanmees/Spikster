@@ -84,6 +84,8 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('post', $spec['paths']['/sites/templates']);
             $this->assertArrayHasKey('/sites/templates/{id}', $spec['paths']);
             $this->assertArrayHasKey('delete', $spec['paths']['/sites/templates/{id}']);
+            $this->assertArrayHasKey('/api/sites/{site_id}/ssl/wildcard', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/api/sites/{site_id}/ssl/wildcard']);
         } finally {
             File::deleteDirectory($docsPath);
         }

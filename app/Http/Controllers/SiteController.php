@@ -16,6 +16,7 @@ use App\Services\ServerService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
 use App\Services\SiteTemplateService;
+use App\Services\WildcardCertificateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -1372,6 +1373,93 @@ class SiteController extends Controller
         }
 
         return response()->json([]);
+    }
+
+    /**
+     * Issue a wildcard certificate for a site with Cloudflare DNS validation.
+     *
+     * @OA\Post(
+     *      path="/api/sites/{site_id}/ssl/wildcard",
+     *      summary="Issue a wildcard certificate",
+     *      tags={"Sites"},
+     *      description="Issues a certificate for the domain and its wildcard using the Cloudflare token saved in Settings.",
+     *
+     *      @OA\Parameter(
+     *          name="Authorization",
+     *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
+     *          required=true,
+     *          in="header",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\Parameter(
+     *          name="site_id",
+     *          description="The id of the site.",
+     *          required=true,
+     *          in="path",
+     *
+     *          @OA\Schema(type="string")
+     *      ),
+     *
+     *      @OA\RequestBody(
+     *          required=true,
+     *
+     *          @OA\JsonContent(
+     *              required={"domain"},
+     *
+     *              @OA\Property(property="domain", type="string", description="Site domain covered by the wildcard certificate")
+     *          )
+     *      ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Wildcard certificate issued"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Invalid domain or Cloudflare is not configured"
+     *      ),
+     *      @OA\Response(
+     *          response=403,
+     *          description="Unauthorized access error"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Site not found"
+     *      )
+     * )
+     */
+    public function wildcardSsl(Request $request, string $site_id)
+    {
+        $site = Site::where('site_id', $site_id)->first();
+
+        if (! $site) {
+            return response()->json([
+                'message' => __('spikster.site_not_found_message'),
+                'errors' => __('spikster.site_not_found'),
+            ], 404);
+        }
+
+        $this->authorize('manageSsl', $site);
+
+        $data = $request->validate([
+            'domain' => 'required|string|max:253',
+        ]);
+
+        try {
+            $issued = app(WildcardCertificateService::class)->issue($site, $data['domain']);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (! $issued) {
+            return response()->json(['message' => 'Could not issue the wildcard certificate.'], 500);
+        }
+
+        return response()->json(['message' => 'Wildcard certificate issued.']);
     }
 
     /**

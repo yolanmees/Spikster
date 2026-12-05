@@ -709,6 +709,15 @@ class DaemonService
     }
 
     /**
+     * Issue a wildcard certificate with Cloudflare DNS validation.
+     * The token is sent over the local socket and written to a root only file.
+     */
+    public function issueWildcardSSL(string $username, string $domain, string $token): bool
+    {
+        return $this->send('site.ssl-wildcard', compact('username', 'domain', 'token'))['success'] ?? false;
+    }
+
+    /**
      * Install a user supplied certificate chain and key for a site.
      */
     public function installCustomSSL(string $username, string $domain, string $certificate, string $chain, string $privateKey): bool
