@@ -327,3 +327,10 @@ func TestDispatchRejectsBadTraceQueueID(t *testing.T) {
 		t.Errorf("dispatch queue trace error = %v, want invalid queue ID", err)
 	}
 }
+
+func TestDispatchRejectsBadReputationIP(t *testing.T) {
+	_, err := dispatch(Request{Action: "email.ip-reputation", Params: map[string]string{"ip": "bad;host"}})
+	if err == nil || !strings.Contains(err.Error(), "invalid IPv4 address") {
+		t.Errorf("dispatch ip reputation error = %v, want invalid IPv4 address", err)
+	}
+}
