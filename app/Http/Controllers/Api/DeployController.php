@@ -7,13 +7,15 @@ use App\Jobs\DeploySite;
 use App\Models\Deployment;
 use App\Models\Site;
 use App\Services\DeploymentService;
+use App\Services\ZeroDowntimeReleaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DeployController extends Controller
 {
     public function __construct(
-        protected DeploymentService $deploymentService
+        protected DeploymentService $deploymentService,
+        protected ZeroDowntimeReleaseService $releaseService
     ) {}
 
     /**
@@ -289,6 +291,86 @@ class DeployController extends Controller
         } catch (\Exception $e) {
             return $this->error($e->getMessage(), 500);
         }
+    }
+
+    /**
+     * Activate a fresh release without downtime.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/release/activate",
+     *     summary="Activate a release",
+     *     description="Builds a fresh release and swaps a symlink. The old release stays live until the new one is ready. Only users with the site.deploy permission can use this call.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="branch", type="string", example="main")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Release activated",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Release activated."),
+     *             @OA\Property(property="release_dir", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=422, description="Site has no repository or input is invalid"),
+     *     @OA\Response(response=500, description="Activation failed")
+     * )
+     */
+    public function activateRelease(Request $request, string $siteId): JsonResponse
+    {
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
+
+        if (! $site->hasRepository()) {
+            return $this->error('Site does not have a repository configured', 422);
+        }
+
+        $validated = $request->validate([
+            'branch' => 'sometimes|string|max:255|regex:/^[a-zA-Z0-9\/_.-]+$/',
+        ]);
+
+        try {
+            $result = $this->releaseService->activate($site, $validated['branch'] ?? null, (string) $request->user()?->id);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        }
+
+        if (! $result['success']) {
+            return $this->error($result['message'], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $result['message'],
+            'release_dir' => $result['release_dir'],
+            'deployment' => [
+                'id' => $result['deployment']->id,
+                'status' => $result['deployment']->status,
+            ],
+        ]);
     }
 
     private function findSite(string $siteId): Site
