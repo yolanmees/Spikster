@@ -42,6 +42,12 @@
                     @livewire('email.email-dkim-manager', ['siteId' => $site->site_id])
                 </x-card>
 
+                {{-- Webmail --}}
+                <x-card>
+                    <x-slot name="header">Webmail</x-slot>
+                    @livewire('email.webmail-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>
