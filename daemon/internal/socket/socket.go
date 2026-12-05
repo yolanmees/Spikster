@@ -513,6 +513,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "nginx directives updated", nil
 
+	case "site.rewrite-rules":
+		rules, err := site.ParseRewriteRules(req.Params["rules"])
+		if err != nil { return "", err }
+		if err := site.SetRewriteRules(req.Params["username"], rules); err != nil {
+			return "", err
+		}
+		return "rewrite rules updated", nil
+
 	case "site.mime-types":
 		types, err := site.ParseMimeTypes(req.Params["types"])
 		if err != nil { return "", err }

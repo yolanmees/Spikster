@@ -501,6 +501,19 @@ class DaemonService
     }
 
     /**
+     * Set safe rewrite rules for a site. An empty list removes them all.
+     *
+     * @param  array<mixed>  $rules
+     */
+    public function setRewriteRules(string $username, array $rules): bool
+    {
+        return $this->send('site.rewrite-rules', [
+            'username' => $username,
+            'rules' => json_encode($rules, JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set the nginx request body limit. An empty limit removes the override.
      */
     public function setNginxUploadLimit(string $username, string $limit): bool
