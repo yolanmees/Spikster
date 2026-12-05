@@ -859,6 +859,7 @@ class SiteController extends Controller
             'branch' => $site->branch,
             'deploy' => $site->deploy,
             'deploy_key' => $site->server->github_key,
+            'site_deploy_key' => $site->deployKey?->public_key,
             'supervisor' => $site->supervisor,
             'aliases' => count($site->aliases),
         ]);
@@ -1050,6 +1051,7 @@ class SiteController extends Controller
             'branch' => $site->branch,
             'deploy' => $site->deploy,
             'deploy_key' => $site->server->github_key,
+            'site_deploy_key' => $site->deployKey?->public_key,
             'nginx' => $site->nginx,
             'supervisor' => $site->supervisor,
             'rootpath' => $site->rootpath,

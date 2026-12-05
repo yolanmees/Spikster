@@ -14,6 +14,7 @@ type DeployParams struct {
 	RepoURL    string // git repository URL
 	Branch     string // git branch/tag to deploy
 	PHP        string // PHP version (e.g. "8.3")
+	DeployKey  bool   // use the site deploy key for SSH git access
 	Composer   bool   // run composer install
 	NPM        bool   // run npm install && npm run build
 	ArtisanMig bool   // run php artisan migrate --force
@@ -39,18 +40,18 @@ func Deploy(p DeployParams) (string, error) {
 				return "", fmt.Errorf("remove existing dir: %w", err)
 			}
 		}
-		if out, err := runAs(p.Username, "git", "clone", "--branch", p.Branch, p.RepoURL, siteRoot); err != nil {
+		if out, err := runGitAs(p.Username, p.DeployKey, "git", "clone", "--branch", p.Branch, p.RepoURL, siteRoot); err != nil {
 			return "", fmt.Errorf("git clone: %s: %w", strings.TrimSpace(out), err)
 		}
 	} else {
 		// Existing repo — pull
-		if out, err := runAs(p.Username, "git", "-C", siteRoot, "fetch", "origin"); err != nil {
+		if out, err := runGitAs(p.Username, p.DeployKey, "git", "-C", siteRoot, "fetch", "origin"); err != nil {
 			return "", fmt.Errorf("git fetch: %s: %w", strings.TrimSpace(out), err)
 		}
-		if out, err := runAs(p.Username, "git", "-C", siteRoot, "checkout", p.Branch); err != nil {
+		if out, err := runGitAs(p.Username, p.DeployKey, "git", "-C", siteRoot, "checkout", p.Branch); err != nil {
 			return "", fmt.Errorf("git checkout: %s: %w", strings.TrimSpace(out), err)
 		}
-		if out, err := runAs(p.Username, "git", "-C", siteRoot, "pull", "origin", p.Branch); err != nil {
+		if out, err := runGitAs(p.Username, p.DeployKey, "git", "-C", siteRoot, "pull", "origin", p.Branch); err != nil {
 			return "", fmt.Errorf("git pull: %s: %w", strings.TrimSpace(out), err)
 		}
 	}
@@ -214,6 +215,42 @@ func runAs(username string, args ...string) (string, error) {
 	suArgs := []string{"-", username, "-c"}
 	cmdStr := strings.Join(quoteArgs(args), " ")
 	cmd := exec.Command("su", append(suArgs, cmdStr)...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return string(out), err
+	}
+	return string(out), nil
+}
+
+// gitDeployCommand builds the shell command used for git operations.
+// A deploy key is passed as GIT_SSH_COMMAND so it is only used by these calls.
+func gitDeployCommand(username string, useKey bool, args ...string) (string, error) {
+	cmd := strings.Join(quoteArgs(args), " ")
+	if !useKey {
+		return cmd, nil
+	}
+
+	private, _, err := deployKeyPaths(username)
+	if err != nil {
+		return "", err
+	}
+
+	sshCommand := "ssh -i " + private + " -o IdentitiesOnly=yes -o BatchMode=yes"
+	return "GIT_SSH_COMMAND=" + shellEsc(sshCommand) + " " + cmd, nil
+}
+
+func runGitAs(username string, useKey bool, args ...string) (string, error) {
+	cmdStr, err := gitDeployCommand(username, useKey, args...)
+	if err != nil {
+		return "", err
+	}
+
+	out, err := runAsWithCommand(username, cmdStr)
+	return out, err
+}
+
+func runAsWithCommand(username, cmdStr string) (string, error) {
+	cmd := exec.Command("su", "-", username, "-c", cmdStr)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
