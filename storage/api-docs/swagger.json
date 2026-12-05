@@ -1079,6 +1079,109 @@
                 }
             }
         },
+        "/sites/{site_id}/databases/links/{link_id}/privileges": {
+            "post": {
+                "tags": [
+                    "Database"
+                ],
+                "summary": "Change database user rights",
+                "description": "Sets read, write or admin rights for one linked user. Write grants INSERT, UPDATE and DELETE. Admin grants all rights. The link changes only after MySQL accepts the grant.",
+                "operationId": "90226f5b3760bf8b7acecabafbdaa6af",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "link_id",
+                        "in": "path",
+                        "description": "Database user link identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "privileges"
+                                ],
+                                "properties": {
+                                    "privileges": {
+                                        "description": "all is the old name for admin",
+                                        "type": "string",
+                                        "enum": [
+                                            "read",
+                                            "write",
+                                            "admin",
+                                            "all"
+                                        ],
+                                        "example": "write"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Rights updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Database user rights updated."
+                                        },
+                                        "link_id": {
+                                            "type": "integer",
+                                            "example": 12
+                                        },
+                                        "privileges": {
+                                            "type": "string",
+                                            "example": "write"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No database permission"
+                    },
+                    "404": {
+                        "description": "Site or link not found"
+                    },
+                    "422": {
+                        "description": "Invalid rights or MySQL refused the change"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/sites/{site_id}/backups/database": {
             "post": {
                 "tags": [

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CloudflareDnsSyncController;
 use App\Http\Controllers\Api\ConfigFileController;
 use App\Http\Controllers\Api\DatabaseImportController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
+use App\Http\Controllers\Api\DatabaseUserPrivilegeController;
 use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\DnsImportController;
@@ -325,6 +326,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/databases/metrics', [DatabaseMetricsController::class, 'metrics']);
     Route::post('/sites/{site_id}/databases/{database_id}/sql/import/preview', [DatabaseImportController::class, 'preview']);
     Route::post('/sites/{site_id}/databases/{database_id}/sql/import', [DatabaseImportController::class, 'store']);
+    Route::post('/sites/{site_id}/databases/links/{link_id}/privileges', [DatabaseUserPrivilegeController::class, 'update']);
 });
 
 // File manager routes are defined in web.php (behind auth:sanctum)
