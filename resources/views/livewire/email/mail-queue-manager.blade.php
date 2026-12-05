@@ -11,6 +11,13 @@
         <p class="text-sm text-gray-600 dark:text-gray-300">{{ $message }}</p>
     @endif
 
+    @if ($traceQueueId !== '')
+        <div class="rounded border border-gray-300 dark:border-gray-600 p-3">
+            <p class="text-sm font-semibold mb-2 dark:text-white">Trace for {{ $traceQueueId }}</p>
+            <pre class="text-xs overflow-x-auto whitespace-pre-wrap dark:text-gray-300">{{ implode("\n", $trace) }}</pre>
+        </div>
+    @endif
+
     @if ($queue !== [])
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -33,6 +40,8 @@
                                     class="text-yellow-600 hover:underline">Hold</button>
                                 <button type="button" wire:click="release('{{ $item['id'] ?? '' }}')"
                                     class="text-green-600 hover:underline">Release</button>
+                                <button type="button" wire:click="trace('{{ $item['id'] ?? '' }}')"
+                                    class="text-blue-600 hover:underline">Trace</button>
                             </td>
                         </tr>
                     @endforeach

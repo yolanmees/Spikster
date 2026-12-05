@@ -86,4 +86,34 @@ class MailQueueManagerTest extends TestCase
             ->call('hold', 'ABCDEF1234')
             ->assertForbidden();
     }
+
+    public function test_trace_shows_the_mail_log_lines_for_one_message(): void
+    {
+        $site = Site::factory()->create(['domain' => 'example.test']);
+        $lines = ['Dec  5 08:00:00 mail postfix/smtp[1]: ABCDEF1234: sent'];
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->expects($this->once())->method('send')
+            ->with($site->server, 'email.queue-trace', ['queue_id' => 'ABCDEF1234'])
+            ->willReturn(['success' => true, 'output' => json_encode($lines)]);
+        $this->app->instance(RemoteDaemonService::class, $daemon);
+
+        Livewire::test(MailQueueManager::class, ['site' => $site])
+            ->call('trace', 'ABCDEF1234')
+            ->assertSet('message', '')
+            ->assertSee('Trace for ABCDEF1234')
+            ->assertSee('ABCDEF1234: sent');
+    }
+
+    public function test_trace_rejects_an_unsafe_queue_id(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(RemoteDaemonService::class, $daemon);
+
+        Livewire::test(MailQueueManager::class, ['site' => $site])
+            ->call('trace', 'ABCDEF;rm')
+            ->assertSet('message', 'Invalid queue ID format.')
+            ->assertSet('trace', []);
+    }
 }

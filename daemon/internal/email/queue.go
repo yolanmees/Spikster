@@ -1,9 +1,12 @@
 package email
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/mail"
+	"os"
 	"os/exec"
 	"strings"
 )
@@ -179,4 +182,47 @@ func LogTail(lines int) (string, error) {
 	}
 
 	return string(out), nil
+}
+
+// collectTraceLines keeps the last log lines that mention one queue ID. The ID
+// is only compared as text, so log content cannot reach a command line.
+func collectTraceLines(reader io.Reader, queueID string, limit int) []string {
+	if limit <= 0 {
+		limit = 200
+	}
+	lines := []string{}
+	scanner := bufio.NewScanner(reader)
+	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if !strings.Contains(line, queueID) {
+			continue
+		}
+		lines = append(lines, line)
+		if len(lines) > limit {
+			lines = lines[1:]
+		}
+	}
+
+	return lines
+}
+
+// QueueTrace returns the recent mail log lines for one queue message as JSON.
+func QueueTrace(queueID string) (string, error) {
+	if !ValidQueueID(queueID) {
+		return "", fmt.Errorf("invalid queue ID")
+	}
+	file, err := os.Open("/var/log/mail.log")
+	if err != nil {
+		return "", fmt.Errorf("open mail.log: %w", err)
+	}
+	defer file.Close()
+
+	lines := collectTraceLines(file, queueID, 200)
+	encoded, err := json.Marshal(lines)
+	if err != nil {
+		return "", err
+	}
+
+	return string(encoded), nil
 }

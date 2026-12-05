@@ -15,6 +15,10 @@ class MailQueueManager extends Component
 
     public array $queue = [];
 
+    public string $traceQueueId = '';
+
+    public array $trace = [];
+
     public string $message = '';
 
     public function mount(Site $site): void
@@ -53,6 +57,31 @@ class MailQueueManager extends Component
     public function release(string $queueId, RemoteDaemonService $daemon): void
     {
         $this->changeState($queueId, 'email.queue-release', 'Message released.', $daemon);
+    }
+
+    public function trace(string $queueId, RemoteDaemonService $daemon): void
+    {
+        $this->authorize('manageEmail', $this->site);
+
+        if (! preg_match('/^[A-F0-9]{6,32}$/i', $queueId)) {
+            $this->message = 'Invalid queue ID format.';
+
+            return;
+        }
+
+        try {
+            $result = $daemon->send($this->site->server, 'email.queue-trace', ['queue_id' => $queueId]);
+        } catch (Throwable) {
+            $this->trace = [];
+            $this->message = 'Could not load the message trace.';
+
+            return;
+        }
+
+        $lines = json_decode((string) ($result['output'] ?? ''), true);
+        $this->traceQueueId = $queueId;
+        $this->trace = ($result['success'] ?? false) && is_array($lines) ? $lines : [];
+        $this->message = $this->trace === [] ? 'No trace lines found.' : '';
     }
 
     private function changeState(string $queueId, string $action, string $success, RemoteDaemonService $daemon): void
