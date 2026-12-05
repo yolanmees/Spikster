@@ -33,6 +33,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('/site/{site_id}/database/create/database', [DatabaseController::class, 'createDatabase'])->name('site.database.create.database');
     Route::post('/site/{site_id}/database/create/user', [DatabaseController::class, 'createUser'])->name('site.database.create.user');
     Route::post('/site/{site_id}/database/create/link', [DatabaseController::class, 'linkDatabaseUser'])->name('site.database.create.link');
+    Route::post('/site/{site_id}/database/link/privileges', [DatabaseController::class, 'updatePrivileges'])->name('site.database.link.privileges');
     Route::post('/site/{site_id}/database/export', [DatabaseController::class, 'exportDatabase'])->name('site.database.export');
     Route::post('/site/{site_id}/database/import/preview', [DatabaseController::class, 'previewImport'])->name('site.database.import.preview');
     Route::post('/site/{site_id}/database/import', [DatabaseController::class, 'importDatabase'])->name('site.database.import');

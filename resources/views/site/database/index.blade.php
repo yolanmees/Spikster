@@ -121,6 +121,50 @@
             </form>
         </x-card>
 
+        <!-- Database User Rights Card -->
+        <x-card size="md" dark="false">
+            <x-slot name="header">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    Database User Rights
+                </div>
+            </x-slot>
+            @if ($links->isEmpty())
+                <p class="text-sm text-gray-500 dark:text-gray-400">No linked users yet. Add a user to a database first.</p>
+            @else
+                <div class="space-y-3">
+                    @foreach ($links as $link)
+                        <form class="flex flex-wrap items-end gap-3" method="post"
+                            action="{{ route('site.database.link.privileges', $siteId) }}">
+                            @csrf
+                            <input type="hidden" name="link_id" value="{{ $link->id }}">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $link->databaseUser?->username }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $link->database?->database_name }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1"
+                                    for="privileges-{{ $link->id }}">Rights</label>
+                                <select id="privileges-{{ $link->id }}" name="privileges"
+                                    class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                    <option value="all" @selected($link->privileges === 'all')>All</option>
+                                    <option value="read" @selected($link->privileges === 'read')>Read only</option>
+                                </select>
+                            </div>
+                            <button type="submit"
+                                class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold rounded-lg">
+                                Save
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+            @endif
+        </x-card>
+
         <!-- Clone Database Card -->
         <x-card size="md" dark="false">
             <x-slot name="header">

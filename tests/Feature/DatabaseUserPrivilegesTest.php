@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Database;
+use App\Models\DatabaseUser;
+use App\Models\DatabaseUserLink;
+use App\Models\Site;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Process;
+use Tests\TestCase;
+
+class DatabaseUserPrivilegesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    private function admin(): User
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Super Admin');
+
+        return $user;
+    }
+
+    private function link(Site $site, string $privileges = 'all'): DatabaseUserLink
+    {
+        $owner = $this->admin();
+
+        $database = Database::create([
+            'site_id' => $site->site_id,
+            'user_id' => $owner->id,
+            'database_name' => 'site_db',
+        ]);
+
+        $user = new DatabaseUser;
+        $user->site_id = $site->site_id;
+        $user->user_id = $owner->id;
+        $user->username = 'site_user';
+        $user->password = 'secret-value';
+        $user->save();
+
+        return DatabaseUserLink::create([
+            'database_id' => $database->id,
+            'database_user_id' => $user->id,
+            'privileges' => $privileges,
+        ]);
+    }
+
+    public function test_database_page_shows_user_rights_card(): void
+    {
+        $site = Site::factory()->create();
+        $this->link($site, 'read');
+
+        $this->actingAs($this->admin())
+            ->get(route('site.database', $site->site_id))
+            ->assertOk()
+            ->assertSee('Database User Rights')
+            ->assertSee('site_user')
+            ->assertSee('Read only');
+    }
+
+    public function test_admin_can_change_user_rights(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $site = Site::factory()->create();
+        $link = $this->link($site);
+
+        $response = $this->actingAs($this->admin())
+            ->post(route('site.database.link.privileges', $site->site_id), [
+                'link_id' => $link->id,
+                'privileges' => 'read',
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success', 'Database user rights updated.');
+        $this->assertSame('read', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT SELECT'));
+    }
+
+    public function test_admin_cannot_change_rights_for_a_link_on_another_site(): void
+    {
+        Process::fake();
+        $site = Site::factory()->create();
+        $other = Site::factory()->create();
+        $link = $this->link($other);
+
+        $response = $this->actingAs($this->admin())
+            ->post(route('site.database.link.privileges', $site->site_id), [
+                'link_id' => $link->id,
+                'privileges' => 'read',
+            ]);
+
+        $response->assertNotFound();
+        $this->assertSame('all', $link->fresh()->privileges);
+        Process::assertNothingRan();
+    }
+
+    public function test_unknown_rights_are_rejected(): void
+    {
+        Process::fake();
+        $site = Site::factory()->create();
+        $link = $this->link($site);
+
+        $response = $this->actingAs($this->admin())
+            ->post(route('site.database.link.privileges', $site->site_id), [
+                'link_id' => $link->id,
+                'privileges' => 'root',
+            ]);
+
+        $response->assertSessionHasErrors('privileges');
+        $this->assertSame('all', $link->fresh()->privileges);
+        Process::assertNothingRan();
+    }
+}

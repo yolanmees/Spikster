@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\DatabaseUserLink;
+use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Process;
+
+/**
+ * Changes the rights of one database user on one database.
+ *
+ * The link is only saved after mysql accepted the new grant. A failed
+ * grant restores the previous rights, so the panel and the server stay
+ * in step. The password is passed through the environment, never in the
+ * command line.
+ */
+class DatabaseUserPrivilegeService
+{
+    public const ALL = 'all';
+
+    public const READ = 'read';
+
+    /** @return array{success: bool, message: string} */
+    public function set(DatabaseUserLink $link, string $privileges): array
+    {
+        if (! $this->supported($privileges)) {
+            return $this->error('Invalid privilege level.');
+        }
+
+        $link->loadMissing(['database', 'databaseUser']);
+        $database = $link->database;
+        $user = $link->databaseUser;
+
+        if (! $database || ! $user) {
+            return $this->error('Link not found.');
+        }
+
+        $databaseName = (string) $database->database_name;
+        $username = (string) $user->username;
+
+        if (! DatabaseImportService::isValidName($databaseName) || ! DatabaseImportService::isValidName($username)) {
+            return $this->error('Invalid database or user name.');
+        }
+
+        $previous = $this->supported((string) $link->privileges) ? (string) $link->privileges : self::ALL;
+
+        if (! $this->run($this->revokeSql($databaseName, $username))) {
+            return $this->error('Unable to change database user rights.');
+        }
+
+        if (! $this->run($this->grantSql($privileges, $databaseName, $username))) {
+            $this->run($this->grantSql($previous, $databaseName, $username));
+
+            return $this->error('Unable to change database user rights.');
+        }
+
+        if (! $this->run('FLUSH PRIVILEGES')) {
+            $this->run($this->grantSql($previous, $databaseName, $username));
+
+            return $this->error('Unable to refresh database user rights.');
+        }
+
+        $link->privileges = $privileges;
+        $link->save();
+
+        AuditService::log(
+            'update',
+            $link,
+            'Set rights for '.$username.' on '.$databaseName.' to '.$privileges,
+            ['privileges' => $previous],
+            ['privileges' => $privileges]
+        );
+
+        return ['success' => true, 'message' => 'Database user rights updated.'];
+    }
+
+    private function supported(string $privileges): bool
+    {
+        return in_array($privileges, [self::ALL, self::READ], true);
+    }
+
+    private function grantSql(string $privileges, string $database, string $username): string
+    {
+        $rights = $privileges === self::READ ? 'SELECT' : 'ALL PRIVILEGES';
+
+        return 'GRANT '.$rights.' ON `'.$database.'`.* TO \''.$username.'\'@\'localhost\'';
+    }
+
+    private function revokeSql(string $database, string $username): string
+    {
+        return 'REVOKE ALL PRIVILEGES ON `'.$database.'`.* FROM \''.$username.'\'@\'localhost\'';
+    }
+
+    private function run(string $sql): bool
+    {
+        $command = array_merge($this->mysqlCommand(), ['--execute='.$sql]);
+
+        return $this->process()->run($command)->successful();
+    }
+
+    private function process(): PendingProcess
+    {
+        return Process::env(['MYSQL_PWD' => (string) config('database.connections.mysql.password', '')])
+            ->timeout(120);
+    }
+
+    /** @return list<string> */
+    private function mysqlCommand(): array
+    {
+        return [
+            'mysql',
+            '--host='.(string) config('database.connections.mysql.host', '127.0.0.1'),
+            '--port='.(string) config('database.connections.mysql.port', '3306'),
+            '--user='.(string) config('database.connections.mysql.username', 'root'),
+        ];
+    }
+
+    /** @return array{success: bool, message: string} */
+    private function error(string $message): array
+    {
+        return ['success' => false, 'message' => $message];
+    }
+}
