@@ -42,11 +42,6 @@ class DatabaseImportService
      */
     public function preview(Database $database, ?UploadedFile $file): array
     {
-        $name = (string) $database->database_name;
-        if (! self::isValidName($name)) {
-            return $this->error('Invalid database name.');
-        }
-
         if (! $file || ! $file->isValid()) {
             return $this->error('Choose a SQL file.');
         }
@@ -55,12 +50,35 @@ class DatabaseImportService
             return $this->error('Use a SQL file.');
         }
 
-        $size = (int) $file->getSize();
+        $sql = (string) file_get_contents((string) $file->getRealPath());
+
+        return $this->previewSql($database, $sql, $file->getClientOriginalName(), (int) $file->getSize());
+    }
+
+    /**
+     * Preview SQL text sent through the API.
+     *
+     * @return array<string, mixed>
+     */
+    public function previewText(Database $database, string $sql, string $filename = 'import.sql'): array
+    {
+        return $this->previewSql($database, $sql, $filename, strlen($sql));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function previewSql(Database $database, string $sql, string $filename, int $size): array
+    {
+        $name = (string) $database->database_name;
+        if (! self::isValidName($name)) {
+            return $this->error('Invalid database name.');
+        }
+
         if ($size > self::MAX_FILE_BYTES) {
             return $this->error('SQL file is too large. The limit is 2 MB.');
         }
 
-        $sql = (string) file_get_contents((string) $file->getRealPath());
         if (trim($sql) === '') {
             return $this->error('SQL file is empty.');
         }
@@ -86,7 +104,7 @@ class DatabaseImportService
         return [
             'success' => true,
             'token' => $token,
-            'filename' => $file->getClientOriginalName(),
+            'filename' => $filename,
             'size' => $size,
             'tables' => $tables,
             'conflicts' => array_values(array_intersect($tables, $existing)),
