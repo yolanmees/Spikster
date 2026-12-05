@@ -5,6 +5,7 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\WordPressOverviewController;
 use App\Models\Site;
 use Illuminate\Support\Facades\Route;
@@ -109,3 +110,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 // Setup wizard — token-based, one time use, no auth required
 Route::get('/setup/{token}', [SetupController::class, 'show'])->name('setup.show');
 Route::post('/setup/{token}', [SetupController::class, 'complete'])->name('setup.complete');
+
+// Public status page — read only health data, no server details
+Route::get('/status', StatusPageController::class)->name('status');

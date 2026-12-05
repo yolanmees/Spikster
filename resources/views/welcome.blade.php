@@ -43,6 +43,8 @@
                 <a href="{{ config('cipi.app') }}" target="_blank"
                     class="text-xs font-medium text-gray-500 hover:text-gray-300 uppercase tracking-widest transition-colors">Mobile App</a>
             @endif
+            <a href="{{ route('status') }}"
+                class="text-xs font-medium text-gray-500 hover:text-gray-300 uppercase tracking-widest transition-colors">Status</a>
         </div>
     </div>
 </body>
