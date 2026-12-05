@@ -22,6 +22,106 @@ func TestWildcardCertbotArgsUseDnsCloudflareWithoutTokenInArgs(t *testing.T) {
 	}
 }
 
+func TestWildcardRenewArgsUseSavedCertbotConfig(t *testing.T) {
+	args := wildcardRenewArgs("example.com")
+	for _, want := range []string{"certbot", "renew", "--cert-name", "example.com", "--non-interactive"} {
+		if !containsArg(args, want) {
+			t.Errorf("missing %q in %v", want, args)
+		}
+	}
+	joined := strings.Join(args, " ")
+	if strings.Contains(joined, "credentials") || strings.Contains(joined, "token") {
+		t.Fatalf("renew must use the saved config, not new credentials: %s", joined)
+	}
+}
+
+func TestWriteWildcardRenewHookIsExecutableAndIdempotent(t *testing.T) {
+	old := wildcardHookDir
+	defer func() { wildcardHookDir = old }()
+	wildcardHookDir = filepath.Join(t.TempDir(), "deploy")
+
+	for i := 0; i < 2; i++ {
+		if err := writeWildcardRenewHook(); err != nil {
+			t.Fatalf("writeWildcardRenewHook: %v", err)
+		}
+	}
+	path := filepath.Join(wildcardHookDir, "spikster-wildcard")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read hook: %v", err)
+	}
+	if string(data) != wildcardHookContent {
+		t.Fatalf("hook content = %q, want %q", data, wildcardHookContent)
+	}
+	if !strings.Contains(string(data), "nginx -s reload") {
+		t.Fatal("hook must reload nginx so renewed certificates are served")
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("stat hook: %v", err)
+	}
+	if info.Mode().Perm() != 0755 {
+		t.Fatalf("hook mode = %v, want 0755", info.Mode().Perm())
+	}
+}
+
+func TestRenewWildcardSSLValidatesBeforeRunningAnything(t *testing.T) {
+	oldRun, oldReload := wildcardCertRun, wildcardCertReload
+	defer func() { wildcardCertRun, wildcardCertReload = oldRun, oldReload }()
+	called := false
+	wildcardCertRun = func(args ...string) error { called = true; return nil }
+	wildcardCertReload = func() error { return nil }
+
+	for _, domain := range []string{"bad;domain", "*.example.com", "", "../etc/passwd"} {
+		if err := RenewWildcardSSL(domain); err == nil {
+			t.Errorf("RenewWildcardSSL(%q) = nil, want error", domain)
+		}
+	}
+	if called {
+		t.Fatal("certbot must not run when the domain is invalid")
+	}
+}
+
+func TestRenewWildcardSSLInstallsHookAndRenews(t *testing.T) {
+	oldDir, oldRun, oldReload := wildcardHookDir, wildcardCertRun, wildcardCertReload
+	defer func() {
+		wildcardHookDir, wildcardCertRun, wildcardCertReload = oldDir, oldRun, oldReload
+	}()
+	wildcardHookDir = filepath.Join(t.TempDir(), "deploy")
+	var got []string
+	wildcardCertRun = func(args ...string) error { got = args; return nil }
+	reloaded := false
+	wildcardCertReload = func() error { reloaded = true; return nil }
+
+	if err := RenewWildcardSSL("example.com"); err != nil {
+		t.Fatalf("RenewWildcardSSL: %v", err)
+	}
+	if !containsArg(got, "renew") || !containsArg(got, "--cert-name") {
+		t.Fatalf("expected a certbot renew call, got %v", got)
+	}
+	if !reloaded {
+		t.Fatal("nginx must be reloaded after renewal")
+	}
+	if _, err := os.Stat(filepath.Join(wildcardHookDir, "spikster-wildcard")); err != nil {
+		t.Fatalf("renew did not install the deploy hook: %v", err)
+	}
+}
+
+func TestRenewWildcardSSLReturnsCertbotError(t *testing.T) {
+	oldDir, oldRun, oldReload := wildcardHookDir, wildcardCertRun, wildcardCertReload
+	defer func() {
+		wildcardHookDir, wildcardCertRun, wildcardCertReload = oldDir, oldRun, oldReload
+	}()
+	wildcardHookDir = filepath.Join(t.TempDir(), "deploy")
+	wildcardCertRun = func(args ...string) error { return errors.New("certbot failed") }
+	wildcardCertReload = func() error { return nil }
+
+	err := RenewWildcardSSL("example.com")
+	if err == nil || !strings.Contains(err.Error(), "certbot renew") {
+		t.Fatalf("error = %v, want certbot renew failure", err)
+	}
+}
+
 func TestValidateCloudflareToken(t *testing.T) {
 	for _, token := range []string{"", "short", "bad token with spaces", "quoted\n[section]", strings.Repeat("a", 201)} {
 		if err := validateCloudflareToken(token); err == nil {
@@ -82,10 +182,10 @@ func TestEnableWildcardSSLValidatesBeforeRunningAnything(t *testing.T) {
 
 func TestEnableWildcardSSLRollsBackConfigOnFailedNginxTest(t *testing.T) {
 	base := t.TempDir()
-	oldDir, oldAvailable, oldRun, oldTest := wildcardCertDir, wildcardCertAvailable, wildcardCertRun, wildcardCertTest
+	oldDir, oldAvailable, oldHook, oldRun, oldTest := wildcardCertDir, wildcardCertAvailable, wildcardHookDir, wildcardCertRun, wildcardCertTest
 	oldReload := wildcardCertReload
 	defer func() {
-		wildcardCertDir, wildcardCertAvailable, wildcardCertRun, wildcardCertTest, wildcardCertReload = oldDir, oldAvailable, oldRun, oldTest, oldReload
+		wildcardCertDir, wildcardCertAvailable, wildcardHookDir, wildcardCertRun, wildcardCertTest, wildcardCertReload = oldDir, oldAvailable, oldHook, oldRun, oldTest, oldReload
 	}()
 	available := filepath.Join(base, "sites-available")
 	if err := os.MkdirAll(available, 0755); err != nil {
@@ -93,6 +193,7 @@ func TestEnableWildcardSSLRollsBackConfigOnFailedNginxTest(t *testing.T) {
 	}
 	wildcardCertDir = base
 	wildcardCertAvailable = available
+	wildcardHookDir = filepath.Join(base, "hooks")
 	wildcardCertRun = func(args ...string) error { return nil }
 	wildcardCertTest = func(conf string) error { return errors.New("nginx -t failed") }
 	wildcardCertReload = func() error { return nil }
@@ -113,5 +214,8 @@ func TestEnableWildcardSSLRollsBackConfigOnFailedNginxTest(t *testing.T) {
 	}
 	if string(after) != original {
 		t.Fatalf("config was not restored:\n%s", after)
+	}
+	if _, err := os.Stat(filepath.Join(wildcardHookDir, "spikster-wildcard")); err != nil {
+		t.Fatalf("issuance did not install the deploy hook: %v", err)
 	}
 }
