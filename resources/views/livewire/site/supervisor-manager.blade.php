@@ -7,6 +7,21 @@
         </div>
     @endunless
 
+    @if ($message)
+        <div class="p-3 text-sm rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">{{ $message }}</div>
+    @endif
+
+    <div class="p-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg flex items-center justify-between">
+        <div>
+            <p class="text-sm font-medium text-zinc-900 dark:text-white">Auto restart crashed apps</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Supervisor starts the app again after a crash.</p>
+        </div>
+        <button wire:click="toggleAutoRestart" wire:loading.attr="disabled"
+            class="px-3 py-1.5 text-xs rounded transition-colors {{ $autoRestart ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400' }}">
+            {{ $autoRestart ? 'On' : 'Off' }}
+        </button>
+    </div>
+
     <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">Supervisor Processes</h3>
         <button wire:click="refresh" wire:loading.attr="disabled"

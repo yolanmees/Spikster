@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\DaemonService;
+use App\Services\SupervisorAutoRestartService;
 use Livewire\Component;
 
 class SupervisorManager extends Component
@@ -15,6 +16,15 @@ class SupervisorManager extends Component
     public ?string $logOutput = null;
 
     public bool $loading = true;
+
+    public ?string $message = null;
+
+    public bool $autoRestart = true;
+
+    public function mount(): void
+    {
+        $this->autoRestart = (bool) $this->getSite()->supervisor_auto_restart;
+    }
 
     protected function getSite(): Site
     {
@@ -66,6 +76,13 @@ class SupervisorManager extends Component
     {
         $daemon->supervisorCtl('stop', $process);
         $this->refresh($daemon);
+    }
+
+    public function toggleAutoRestart(SupervisorAutoRestartService $service): void
+    {
+        $result = $service->set($this->getSite(), ! $this->autoRestart);
+        $this->message = $result['message'];
+        $this->autoRestart = (bool) $this->getSite()->fresh()->supervisor_auto_restart;
     }
 
     public function restart(DaemonService $daemon, string $process): void
