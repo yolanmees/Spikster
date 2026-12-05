@@ -121,6 +121,41 @@
             </form>
         </x-card>
 
+        <!-- Clone Database Card -->
+        <x-card size="md" dark="false">
+            <x-slot name="header">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Clone Database
+                </div>
+            </x-slot>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Copy tables and data into a new database. Users are not copied.</p>
+            <form class="space-y-4" action="{{ route('site.database.clone', $siteId) }}" method="post">
+                @csrf
+                <div>
+                    <label for="clone_source"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Source</label>
+                    <select name="database_id" id="clone_source"
+                        class="w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-700 focus:border-transparent transition-all">
+                        @foreach ($databases as $database)
+                            <option value="{{ $database->id }}">{{ $database->database_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <input type="text" name="database_name"
+                    class="w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-700 focus:border-transparent transition-all"
+                    placeholder="new database name">
+                <button
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-semibold rounded-lg transform hover:scale-105 active:scale-95 transition-all duration-200">
+                    Clone database
+                </button>
+            </form>
+        </x-card>
+
         <!-- List of MySQL Users Card -->
         <x-card size="md" dark="false">
             <x-slot name="header">
