@@ -22,6 +22,7 @@ import (
 	"github.com/yolanmees/spikster/daemon/internal/site"
 	"github.com/yolanmees/spikster/daemon/internal/modulehost"
 	"github.com/yolanmees/spikster/daemon/internal/socketpath"
+	"github.com/yolanmees/spikster/daemon/internal/wordpress"
 )
 
 type Request struct {
@@ -866,6 +867,16 @@ func dispatch(req Request) (string, error) {
 
 	case "email.ip-reputation":
 		out, err := email.IPReputation(req.Params["ip"])
+		if err != nil { return "", err }
+		return out, nil
+
+	// ── WordPress WP-CLI ────────────────────────────────────────────────────
+	case "site.wp-cli":
+		out, err := wordpress.ExecReadOnly(
+			req.Params["username"],
+			req.Params["path"],
+			req.Params["command"],
+		)
 		if err != nil { return "", err }
 		return out, nil
 

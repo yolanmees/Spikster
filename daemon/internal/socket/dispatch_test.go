@@ -334,3 +334,16 @@ func TestDispatchRejectsBadReputationIP(t *testing.T) {
 		t.Errorf("dispatch ip reputation error = %v, want invalid IPv4 address", err)
 	}
 }
+
+func TestDispatchRejectsBadWPCLICommand(t *testing.T) {
+	for _, command := range []string{"plugin list; id", "shell", "db reset --yes", "plugin list --name='bad'"} {
+		_, err := dispatch(Request{Action: "site.wp-cli", Params: map[string]string{
+			"username": "webuser",
+			"path":     "/home/webuser/site",
+			"command":  command,
+		}})
+		if err == nil || !strings.Contains(err.Error(), "WP-CLI") {
+			t.Errorf("dispatch(site.wp-cli %q) error = %v, want WP-CLI rejection", command, err)
+		}
+	}
+}
