@@ -234,6 +234,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/deployments', [DeployController::class, 'history']);
     Route::post('/sites/{site_id}/deployments/{deployment}/rollback', [DeployController::class, 'rollback'])->middleware('idempotency');
     Route::post('/sites/{site_id}/release/activate', [DeployController::class, 'activateRelease'])->middleware('idempotency');
+    Route::post('/sites/{site_id}/release/rollback', [DeployController::class, 'rollbackRelease'])->middleware('idempotency');
     Route::get('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'show']);
     Route::post('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'store'])->middleware('idempotency');
     Route::patch('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'update']);

@@ -9,14 +9,24 @@
 
     <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">Deployment History</h3>
-        <button
-            wire:click="triggerDeploy"
-            wire:loading.attr="disabled"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
-        >
-            <span wire:loading.remove wire:target="triggerDeploy">Deploy Now</span>
-            <span wire:loading wire:target="triggerDeploy">Deploying...</span>
-        </button>
+        <div class="flex items-center gap-2">
+            <button
+                wire:click="rollbackRelease"
+                wire:loading.attr="disabled"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+            >
+                <span wire:loading.remove wire:target="rollbackRelease">Rollback release</span>
+                <span wire:loading wire:target="rollbackRelease">Rolling back...</span>
+            </button>
+            <button
+                wire:click="triggerDeploy"
+                wire:loading.attr="disabled"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+            >
+                <span wire:loading.remove wire:target="triggerDeploy">Deploy Now</span>
+                <span wire:loading wire:target="triggerDeploy">Deploying...</span>
+            </button>
+        </div>
     </div>
 
     @if ($deployments->isEmpty())

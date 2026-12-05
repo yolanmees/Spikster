@@ -6,6 +6,7 @@ use App\Jobs\DeploySite;
 use App\Models\Deployment;
 use App\Models\Site;
 use App\Services\DeploymentService;
+use App\Services\ZeroDowntimeReleaseService;
 use Livewire\Component;
 
 class DeploymentHistory extends Component
@@ -78,6 +79,21 @@ class DeploymentHistory extends Component
         } catch (\Exception $e) {
             $this->dispatch('notify', message: $e->getMessage(), type: 'error');
         }
+    }
+
+    public function rollbackRelease(): void
+    {
+        $site = $this->getSite();
+
+        try {
+            $result = app(ZeroDowntimeReleaseService::class)->rollback($site);
+        } catch (\InvalidArgumentException $e) {
+            $this->dispatch('notify', message: $e->getMessage(), type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('notify', message: $result['message'], type: $result['success'] ? 'success' : 'error');
     }
 
     public function render()

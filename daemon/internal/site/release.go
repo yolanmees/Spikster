@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -18,6 +20,9 @@ type ReleaseParams struct {
 	BuildCommand string
 	PublishDir   string
 }
+
+// releaseDirPattern matches the fixed width names written by ActivateRelease.
+var releaseDirPattern = regexp.MustCompile(`^release-[0-9]{8}-[0-9]{6}\.[0-9]{9}$`)
 
 // releaseHome is the folder that holds every release and the current link.
 func releaseHome(username string) string {
@@ -126,6 +131,85 @@ func ActivateRelease(p ReleaseParams) (string, error) {
 	if err := activateSymlink(currentLink(p.Username), releaseDir); err != nil {
 		os.RemoveAll(releaseDir)
 
+		return "", err
+	}
+
+	return releaseDir, nil
+}
+
+// previousRelease finds the build just before current. Names are fixed width
+// timestamps, so sorting by name gives the build order.
+func previousRelease(home, current string) (string, error) {
+	entries, err := os.ReadDir(home)
+	if err != nil {
+		return "", fmt.Errorf("release home: %w", err)
+	}
+
+	var releases []string
+	for _, entry := range entries {
+		if entry.IsDir() && releaseDirPattern.MatchString(entry.Name()) {
+			releases = append(releases, entry.Name())
+		}
+	}
+	sort.Strings(releases)
+
+	for i, name := range releases {
+		if name == current && i > 0 {
+			return filepath.Join(home, releases[i-1]), nil
+		}
+	}
+	if len(releases) == 0 {
+		return "", fmt.Errorf("no releases found")
+	}
+
+	return "", fmt.Errorf("no release before %q", current)
+}
+
+// validateReleaseDir keeps an explicit rollback inside the site release home.
+func validateReleaseDir(home, dir string) (string, error) {
+	clean := filepath.Clean(dir)
+	if filepath.Dir(clean) != filepath.Clean(home) || !releaseDirPattern.MatchString(filepath.Base(clean)) {
+		return "", fmt.Errorf("invalid release dir %q", dir)
+	}
+
+	return clean, nil
+}
+
+// RollbackRelease points the current link at the previous build, or at the
+// given release dir. Nothing is deleted, so the old build stays available.
+func RollbackRelease(username, releaseDir string) (string, error) {
+	if err := validateUsername(username); err != nil {
+		return "", err
+	}
+
+	home := releaseHome(username)
+	link := currentLink(username)
+	current, err := os.Readlink(link)
+	if err != nil {
+		return "", fmt.Errorf("current release: %w", err)
+	}
+
+	if releaseDir == "" {
+		releaseDir, err = previousRelease(home, filepath.Base(current))
+		if err != nil {
+			return "", err
+		}
+	} else {
+		releaseDir, err = validateReleaseDir(home, releaseDir)
+		if err != nil {
+			return "", err
+		}
+	}
+
+	info, err := os.Stat(releaseDir)
+	if err != nil {
+		return "", fmt.Errorf("release dir: %w", err)
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("release dir is not a folder")
+	}
+
+	if err := activateSymlink(link, releaseDir); err != nil {
 		return "", err
 	}
 
