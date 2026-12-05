@@ -184,6 +184,21 @@ func TestDispatchRejectsBadFpmReloadVersion(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsUnsafeProxyTarget(t *testing.T) {
+	for _, target := range []string{
+		"http://example.com:3000",
+		"http://127.0.0.1:3000; rm -rf /",
+		"http://127.0.0.1:70000",
+	} {
+		_, err := dispatch(Request{Action: "site.reverse-proxy", Params: map[string]string{
+			"username": "webuser", "target": target,
+		}})
+		if err == nil || !strings.Contains(err.Error(), "invalid proxy target") {
+			t.Errorf("dispatch(site.reverse-proxy) target=%q error = %v, want invalid proxy target", target, err)
+		}
+	}
+}
+
 func TestSiteFromParamsMapsUploadLimit(t *testing.T) {
 	s := siteFromParams(map[string]string{
 		"username":               "webuser",

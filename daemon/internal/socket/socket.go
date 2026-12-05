@@ -471,6 +471,14 @@ func dispatch(req Request) (string, error) {
 		}
 		return "proxy headers updated", nil
 
+	case "site.reverse-proxy":
+		target, err := site.ParseProxyTarget(req.Params["target"])
+		if err != nil { return "", err }
+		if err := site.SetReverseProxy(req.Params["username"], target); err != nil {
+			return "", err
+		}
+		return "reverse proxy updated", nil
+
 	case "site.http2":
 		if err := site.SetHttp2(req.Params["username"], req.Params["enabled"] == "true"); err != nil {
 			return "", err

@@ -49,6 +49,7 @@ class SiteCloneService
             'http3' => $source->http3,
             'compression_mode' => $source->compression_mode,
             'browser_cache' => $source->browser_cache,
+            'proxy_target' => $source->proxy_target,
         ]);
 
         try {
