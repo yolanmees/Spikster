@@ -16,15 +16,50 @@ class DeployController extends Controller
         protected DeploymentService $deploymentService
     ) {}
 
+    /**
+     * Queue a git deployment for one site.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/deploy",
+     *     summary="Queue a deployment",
+     *     description="Queues a git deployment for a site with a repository. Only users with the site.deploy permission can use this call.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Deployment queued",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Deployment queued"),
+     *             @OA\Property(property="deployment", type="object")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=422, description="Site has no repository")
+     * )
+     */
     public function deploy(Request $request, string $siteId): JsonResponse
     {
-        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
 
         if (! $site->hasRepository()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Site does not have a repository configured',
-            ], 422);
+            return $this->error('Site does not have a repository configured', 422);
         }
 
         $deployment = Deployment::create([
@@ -48,9 +83,45 @@ class DeployController extends Controller
         ]);
     }
 
+    /**
+     * List the last deployments of one site.
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/deployments",
+     *     summary="List deployments",
+     *     description="Returns the last 20 deployments of a site. Only users who may view the site can use this call.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Deployment list",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="deployments", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="Forbidden"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
     public function history(string $siteId): JsonResponse
     {
-        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $site = $this->findSite($siteId);
+        $this->authorize('view', $site);
 
         $deployments = Deployment::where('site_id', $site->site_id)
             ->orderBy('created_at', 'desc')
@@ -77,58 +148,136 @@ class DeployController extends Controller
         ]);
     }
 
+    /**
+     * Roll back one site to an earlier successful deployment.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/deployments/{deployment}/rollback",
+     *     summary="Roll back a deployment",
+     *     description="Only a successful deployment of this site with a commit hash can be used. A new rollback deployment is queued.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="deployment",
+     *         in="path",
+     *         required=true,
+     *         description="Deployment identifier",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Rollback queued",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Rollback queued"),
+     *             @OA\Property(property="deployment", type="object")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site or deployment not found"),
+     *     @OA\Response(response=422, description="Deployment cannot be rolled back")
+     * )
+     */
     public function rollback(Request $request, string $siteId, Deployment $deployment): JsonResponse
     {
-        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
+
+        if ($deployment->site_id !== $site->site_id) {
+            abort(404, 'Deployment not found');
+        }
 
         if (! $deployment->isSuccessful()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Can only rollback to a successful deployment',
-            ], 422);
+            return $this->error('Can only rollback to a successful deployment', 422);
         }
 
         if (! $deployment->commit_hash) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Deployment has no commit hash to rollback to',
-            ], 422);
+            return $this->error('Deployment has no commit hash to rollback to', 422);
         }
 
         try {
             $this->deploymentService->rollback($site, $deployment->commit_hash);
-
-            $rollback = Deployment::create([
-                'site_id' => $site->site_id,
-                'server_id' => $site->server_id,
-                'status' => 'pending',
-                'branch' => $site->branch,
-                'commit_hash' => $deployment->commit_hash,
-                'triggered_by' => 'user',
-                'user_id' => $request->user()?->id,
-            ]);
-
-            DeploySite::dispatch($rollback);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Rollback queued',
-                'deployment' => [
-                    'id' => $rollback->id,
-                    'status' => $rollback->status,
-                ],
-            ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->error($e->getMessage(), 500);
         }
+
+        $rollback = Deployment::create([
+            'site_id' => $site->site_id,
+            'server_id' => $site->server_id,
+            'status' => 'pending',
+            'branch' => $site->branch,
+            'commit_hash' => $deployment->commit_hash,
+            'triggered_by' => 'user',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        DeploySite::dispatch($rollback);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Rollback queued',
+            'deployment' => [
+                'id' => $rollback->id,
+                'status' => $rollback->status,
+            ],
+        ]);
     }
 
+    /**
+     * List recent git commits of a site.
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/git-history",
+     *     summary="List git commits",
+     *     description="Returns the last git commits from the site repository.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Commit list",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="commits", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="Forbidden"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
     public function gitHistory(string $siteId): JsonResponse
     {
-        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $site = $this->findSite($siteId);
+        $this->authorize('view', $site);
 
         try {
             $commits = $this->deploymentService->getDeploymentHistory($site);
@@ -138,10 +287,26 @@ class DeployController extends Controller
                 'commits' => $commits,
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->error($e->getMessage(), 500);
         }
+    }
+
+    private function findSite(string $siteId): Site
+    {
+        $site = Site::where('site_id', $siteId)->first();
+
+        if (! $site) {
+            abort(404, 'Site not found');
+        }
+
+        return $site;
+    }
+
+    private function error(string $message, int $status): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+        ], $status);
     }
 }
