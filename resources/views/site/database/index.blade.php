@@ -151,7 +151,8 @@
                                     for="privileges-{{ $link->id }}">Rights</label>
                                 <select id="privileges-{{ $link->id }}" name="privileges"
                                     class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
-                                    <option value="all" @selected($link->privileges === 'all')>All</option>
+                                    <option value="admin" @selected(in_array($link->privileges, ['all', 'admin'], true))>Admin (all rights)</option>
+                                    <option value="write" @selected($link->privileges === 'write')>Write only</option>
                                     <option value="read" @selected($link->privileges === 'read')>Read only</option>
                                 </select>
                             </div>

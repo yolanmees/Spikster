@@ -56,6 +56,32 @@ class DatabaseUserPrivilegeServiceTest extends TestCase
             && ! in_array('secret-value', $process->command, true));
     }
 
+    public function test_set_write_only_grants_write_rights_without_select(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $link = $this->link('read');
+
+        $result = (new DatabaseUserPrivilegeService)->set($link, 'write');
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('write', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT INSERT, UPDATE, DELETE ON `site_db`.* TO \'site_user\'@\'localhost\''));
+        Process::assertNotRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT SELECT'));
+    }
+
+    public function test_set_admin_grants_all_privileges(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $link = $this->link('read');
+
+        $result = (new DatabaseUserPrivilegeService)->set($link, 'admin');
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('admin', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT ALL PRIVILEGES ON `site_db`.* TO \'site_user\'@\'localhost\''));
+        Process::assertNotRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT SELECT'));
+    }
+
     public function test_set_all_grants_all_privileges(): void
     {
         Process::fake(['*' => Process::result()]);
@@ -95,6 +121,21 @@ class DatabaseUserPrivilegeServiceTest extends TestCase
         $this->assertFalse($result['success']);
         $this->assertSame('Unable to change database user rights.', $result['message']);
         $this->assertSame('all', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT ALL PRIVILEGES ON `site_db`.* TO \'site_user\'@\'localhost\''));
+    }
+
+    public function test_failed_write_grant_restores_admin_rights(): void
+    {
+        Process::fake([
+            '*GRANT INSERT*' => Process::result(errorOutput: 'access denied', exitCode: 1),
+            '*' => Process::result(),
+        ]);
+        $link = $this->link('admin');
+
+        $result = (new DatabaseUserPrivilegeService)->set($link, 'write');
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('admin', $link->fresh()->privileges);
         Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT ALL PRIVILEGES ON `site_db`.* TO \'site_user\'@\'localhost\''));
     }
 

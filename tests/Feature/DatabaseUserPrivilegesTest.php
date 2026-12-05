@@ -67,6 +67,55 @@ class DatabaseUserPrivilegesTest extends TestCase
             ->assertSee('Read only');
     }
 
+    public function test_database_page_shows_write_only_and_admin_choices(): void
+    {
+        $site = Site::factory()->create();
+        $this->link($site, 'all');
+
+        $this->actingAs($this->admin())
+            ->get(route('site.database', $site->site_id))
+            ->assertOk()
+            ->assertSee('Admin (all rights)')
+            ->assertSee('Write only')
+            ->assertSee('Read only');
+    }
+
+    public function test_admin_can_set_write_only_rights(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $site = Site::factory()->create();
+        $link = $this->link($site);
+
+        $this->actingAs($this->admin())
+            ->post(route('site.database.link.privileges', $site->site_id), [
+                'link_id' => $link->id,
+                'privileges' => 'write',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Database user rights updated.');
+
+        $this->assertSame('write', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT INSERT, UPDATE, DELETE'));
+    }
+
+    public function test_admin_can_set_admin_rights(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $site = Site::factory()->create();
+        $link = $this->link($site, 'read');
+
+        $this->actingAs($this->admin())
+            ->post(route('site.database.link.privileges', $site->site_id), [
+                'link_id' => $link->id,
+                'privileges' => 'admin',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Database user rights updated.');
+
+        $this->assertSame('admin', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT ALL PRIVILEGES'));
+    }
+
     public function test_admin_can_change_user_rights(): void
     {
         Process::fake(['*' => Process::result()]);
