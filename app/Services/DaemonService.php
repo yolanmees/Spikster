@@ -365,6 +365,20 @@ class DaemonService
     }
 
     /**
+     * Start or stop a .NET app for one site. The daemon allowlists both
+     * actions and validates the dll name before it builds a shell command.
+     */
+    public function runDotNetApp(string $username, string $action, string $script = '', int $port = 5080): array
+    {
+        return $this->send('site.dotnet-app', [
+            'username' => $username,
+            'action' => $action,
+            'script' => $script,
+            'port' => (string) $port,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool

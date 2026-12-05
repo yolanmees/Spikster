@@ -33,6 +33,10 @@ func TestUsernameValidatedBeforeSideEffects(t *testing.T) {
 			_, err := RubyAppCommand(u, "start", "config.ru", "9292")
 			return err
 		}},
+		{"DotNetAppCommand", func(u string) error {
+			_, err := DotNetAppCommand(u, "start", "app.dll", "5080")
+			return err
+		}},
 		{"WritePHPPool", func(u string) error { return WritePHPPool(Site{Username: u}) }},
 		{"WriteCustomNginxConfig", func(u string) error { return WriteCustomNginxConfig(Site{Username: u}) }},
 	}

@@ -600,6 +600,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return out, err }
 		return out, nil
 
+	// ── .NET ──────────────────────────────────────────────────────────────────
+	case "site.dotnet-app":
+		out, err := site.RunDotNetApp(req.Params["username"], req.Params["action"], req.Params["script"], req.Params["port"])
+		if err != nil { return out, err }
+		return out, nil
+
 	// ── Backup ───────────────────────────────────────────────────────────────
 	case "backup.create":
 		p := req.Params
