@@ -880,6 +880,19 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "site.wp-domain-replace":
+		out, backup, err := wordpress.DomainReplace(
+			req.Params["username"],
+			req.Params["path"],
+			req.Params["from"],
+			req.Params["to"],
+			req.Params["apply"] == "1",
+		)
+		if backup != "" {
+			return out + "\nBackup: " + backup, err
+		}
+		return out, err
+
 	case "email.log-tail":
 		lines := 100
 		if n, err := strconv.Atoi(req.Params["lines"]); err == nil && n > 0 {

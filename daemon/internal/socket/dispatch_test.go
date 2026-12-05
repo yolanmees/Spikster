@@ -335,6 +335,21 @@ func TestDispatchRejectsBadReputationIP(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadDomainReplace(t *testing.T) {
+	for _, domain := range []string{"https://old.example.com", "old.example.com; id", "localhost"} {
+		_, err := dispatch(Request{Action: "site.wp-domain-replace", Params: map[string]string{
+			"username": "webuser",
+			"path":     "/home/webuser/site",
+			"from":     domain,
+			"to":       "new.example.com",
+			"apply":    "1",
+		}})
+		if err == nil {
+			t.Errorf("dispatch(site.wp-domain-replace from %q) = nil, want rejection", domain)
+		}
+	}
+}
+
 func TestDispatchRejectsBadWPCLICommand(t *testing.T) {
 	for _, command := range []string{"plugin list; id", "shell", "db reset --yes", "plugin list --name='bad'"} {
 		_, err := dispatch(Request{Action: "site.wp-cli", Params: map[string]string{
