@@ -363,4 +363,15 @@
         </x-slot>
         @livewire('site.python-runtime', ['siteId' => $site_id])
     </x-card>
+
+    {{-- Ruby runtime Card --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="cog" class="h-5 w-5 text-purple-700 dark:text-purple-400" />
+                Ruby runtime
+            </div>
+        </x-slot>
+        @livewire('site.ruby-runtime', ['siteId' => $site_id])
+    </x-card>
 </div>

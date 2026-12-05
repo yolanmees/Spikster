@@ -350,6 +350,21 @@ class DaemonService
     }
 
     /**
+     * Start or stop a Ruby app for one site. The daemon allowlists both
+     * actions and validates the rackup file name before it builds a shell
+     * command.
+     */
+    public function runRubyApp(string $username, string $action, string $script = '', int $port = 9292): array
+    {
+        return $this->send('site.ruby-app', [
+            'username' => $username,
+            'action' => $action,
+            'script' => $script,
+            'port' => (string) $port,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool
