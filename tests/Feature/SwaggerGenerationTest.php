@@ -61,6 +61,10 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('/domains/{domain_id}/dns/templates/apply', $spec['paths']);
             $this->assertArrayHasKey('post', $spec['paths']['/domains/{domain_id}/dns/templates/apply']);
             $this->assertArrayHasKey('/sites/{site_id}/release/activate', $spec['paths']);
+            $this->assertArrayHasKey('/sites/{site_id}/preview/pr', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/preview/pr']);
+            $this->assertArrayHasKey('/sites/{site_id}/preview/pr/{pull_request}', $spec['paths']);
+            $this->assertArrayHasKey('delete', $spec['paths']['/sites/{site_id}/preview/pr/{pull_request}']);
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/release/activate']);
             $this->assertArrayHasKey('/sites/templates', $spec['paths']);
             $this->assertArrayHasKey('get', $spec['paths']['/sites/templates']);
