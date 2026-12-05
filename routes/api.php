@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
+use App\Http\Controllers\Api\PythonRuntimeController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
@@ -182,6 +183,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Node.js runtime
     Route::get('/sites/{site_id}/node-runtime', [NodeRuntimeController::class, 'show']);
     Route::post('/sites/{site_id}/node-runtime', [NodeRuntimeController::class, 'run']);
+
+    // Python runtime
+    Route::get('/sites/{site_id}/python-runtime', [PythonRuntimeController::class, 'show']);
+    Route::post('/sites/{site_id}/python-runtime', [PythonRuntimeController::class, 'run']);
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);

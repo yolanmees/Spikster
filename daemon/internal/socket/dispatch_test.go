@@ -60,6 +60,25 @@ func TestDispatchRejectsBadNodeAppInput(t *testing.T) {
 	}
 }
 
+func TestDispatchRejectsBadPythonAppInput(t *testing.T) {
+	tests := []struct {
+		name   string
+		params map[string]string
+		want   string
+	}{
+		{"username", map[string]string{"username": "bad;user", "action": "start", "script": "app.py", "port": "8000"}, "invalid username"},
+		{"action", map[string]string{"username": "webuser", "action": "restart", "script": "app.py", "port": "8000"}, "invalid python action"},
+		{"script", map[string]string{"username": "webuser", "action": "start", "script": "app'; id; #", "port": "8000"}, "invalid python script"},
+		{"port", map[string]string{"username": "webuser", "action": "start", "script": "app.py", "port": "80"}, "invalid python port"},
+	}
+	for _, tt := range tests {
+		_, err := dispatch(Request{Action: "site.python-app", Params: tt.params})
+		if err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("%s error = %v, want %s", tt.name, err, tt.want)
+		}
+	}
+}
+
 func TestDispatchRejectsBadHstsMaxAge(t *testing.T) {
 	for _, raw := range []string{"not-a-number", "-1"} {
 		params := map[string]string{

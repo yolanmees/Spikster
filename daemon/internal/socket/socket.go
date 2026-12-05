@@ -588,6 +588,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return out, err }
 		return out, nil
 
+	// ── Python ────────────────────────────────────────────────────────────────
+	case "site.python-app":
+		out, err := site.RunPythonApp(req.Params["username"], req.Params["action"], req.Params["script"], req.Params["port"])
+		if err != nil { return out, err }
+		return out, nil
+
 	// ── Backup ───────────────────────────────────────────────────────────────
 	case "backup.create":
 		p := req.Params
