@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property-read Database|null $database
  * @property-read Site|null $site
+ * @property-read Wordpress|null $stagingSource
  */
 class Wordpress extends Model
 {
@@ -21,6 +23,8 @@ class Wordpress extends Model
         'site_id',
         'database_id',
         'database_user_id',
+        'staging_domain',
+        'staging_of',
     ];
 
     protected $hidden = [
@@ -30,6 +34,7 @@ class Wordpress extends Model
     protected $casts = [
         'database_id' => 'integer',
         'database_user_id' => 'integer',
+        'staging_of' => 'integer',
     ];
 
     /** @return BelongsTo<Site, $this> */
@@ -42,5 +47,17 @@ class Wordpress extends Model
     public function database(): BelongsTo
     {
         return $this->belongsTo(Database::class);
+    }
+
+    /** @return BelongsTo<Wordpress, $this> */
+    public function stagingSource(): BelongsTo
+    {
+        return $this->belongsTo(Wordpress::class, 'staging_of');
+    }
+
+    /** @return HasMany<Wordpress, $this> */
+    public function stagingCopies(): HasMany
+    {
+        return $this->hasMany(Wordpress::class, 'staging_of');
     }
 }

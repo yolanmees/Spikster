@@ -981,6 +981,28 @@ func dispatch(req Request) (string, error) {
 		}
 		return out, err
 
+	case "site.wp-staging-create":
+		out, err := wordpress.StagingCreate(wordpress.StagingCreateParams{
+			Username:   req.Params["username"],
+			SourcePath: req.Params["source_path"],
+			Path:       req.Params["path"],
+			Database:   req.Params["database"],
+			From:       req.Params["from"],
+			To:         req.Params["to"],
+		})
+		return out, err
+
+	case "site.wp-staging-push":
+		out, err := wordpress.StagingPush(wordpress.StagingPushParams{
+			Username:    req.Params["username"],
+			Path:        req.Params["path"],
+			StagingPath: req.Params["staging_path"],
+			Parts:       req.Params["parts"],
+			From:        req.Params["from"],
+			To:          req.Params["to"],
+		})
+		return out, err
+
 	case "email.log-tail":
 		lines := 100
 		if n, err := strconv.Atoi(req.Params["lines"]); err == nil && n > 0 {
