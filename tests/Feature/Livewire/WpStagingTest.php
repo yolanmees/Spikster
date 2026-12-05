@@ -162,4 +162,86 @@ class WpStagingTest extends TestCase
             ->call('create')
             ->assertForbidden();
     }
+
+    public function test_delete_removes_the_selected_copy_and_clears_the_selection(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $staging = Wordpress::create([
+            'path' => '/home/'.$site->username.'/staging-staging-example-com',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $source->database_user_id,
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->once())->method('delete')
+            ->with(
+                $this->callback(fn ($arg) => $arg->getKey() === $site->getKey()),
+                $this->callback(fn ($arg) => $arg->getKey() === $staging->getKey())
+            )
+            ->willReturn(['success' => true, 'message' => 'Staging copy deleted.', 'output' => 'staging files removed']);
+        $this->app->instance(WpStagingService::class, $service);
+
+        Livewire::test(WpStaging::class, ['site' => $site, 'wordpress' => $source])
+            ->set('stagingId', $staging->getKey())
+            ->set('parts', ['database'])
+            ->call('delete')
+            ->assertSet('message', 'Staging copy deleted.')
+            ->assertSet('stagingId', null)
+            ->assertSet('parts', [])
+            ->assertSee('staging files removed');
+    }
+
+    public function test_delete_needs_a_selected_copy_and_permission(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->never())->method('delete');
+        $this->app->instance(WpStagingService::class, $service);
+
+        Livewire::test(WpStaging::class, ['site' => $site, 'wordpress' => $source])
+            ->call('delete')
+            ->assertSet('message', 'Choose a staging copy first.');
+
+        $this->actingAs(User::factory()->create());
+        $staging = Wordpress::create([
+            'path' => '/home/'.$site->username.'/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $source->database_user_id,
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+        Livewire::test(WpStaging::class, ['site' => $site, 'wordpress' => $source])
+            ->set('stagingId', $staging->getKey())
+            ->call('delete')
+            ->assertForbidden();
+    }
+
+    public function test_delete_button_is_shown_for_a_staging_copy(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        Wordpress::create([
+            'path' => '/home/'.$site->username.'/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $source->database_user_id,
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        Livewire::test(WpStaging::class, ['site' => $site, 'wordpress' => $source])
+            ->assertSee('Delete staging copy');
+    }
 }

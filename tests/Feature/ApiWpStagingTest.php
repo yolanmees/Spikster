@@ -201,4 +201,71 @@ class ApiWpStagingTest extends TestCase
             'parts' => ['uploads'],
         ], $headers)->assertForbidden();
     }
+
+    public function test_delete_calls_the_service_and_returns_the_result(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $staging = $this->wordpress($site, $source, 'staging.example.com');
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->once())->method('delete')
+            ->with(
+                $this->callback(fn ($arg) => $arg->getKey() === $site->getKey()),
+                $this->callback(fn ($arg) => $arg->getKey() === $staging->getKey())
+            )
+            ->willReturn(['success' => true, 'message' => 'Staging copy deleted.', 'output' => 'staging files removed']);
+        $this->app->instance(WpStagingService::class, $service);
+
+        $this->deleteJson("/api/sites/{$site->site_id}/wordpress/{$source->getKey()}/staging/{$staging->getKey()}", [], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Staging copy deleted.')
+            ->assertJsonPath('output', 'staging files removed');
+    }
+
+    public function test_delete_rejects_a_copy_of_another_install(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $foreign = $this->wordpress($site, $this->wordpress($site), 'other.example.com');
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->never())->method('delete');
+        $this->app->instance(WpStagingService::class, $service);
+        $this->deleteJson("/api/sites/{$site->site_id}/wordpress/{$source->getKey()}/staging/{$foreign->getKey()}", [], $this->headers)
+            ->assertNotFound();
+    }
+
+    public function test_delete_reports_a_failed_service_result(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $staging = $this->wordpress($site, $source, 'staging.example.com');
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->method('delete')->willReturn(['success' => false, 'message' => 'Could not delete the staging copy.']);
+        $this->app->instance(WpStagingService::class, $service);
+        $this->deleteJson("/api/sites/{$site->site_id}/wordpress/{$source->getKey()}/staging/{$staging->getKey()}", [], $this->headers)
+            ->assertUnprocessable()
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Could not delete the staging copy.');
+    }
+
+    public function test_delete_requires_authentication_and_permission(): void
+    {
+        $site = Site::factory()->create();
+        $source = $this->wordpress($site);
+        $staging = $this->wordpress($site, $source, 'staging.example.com');
+        $url = "/api/sites/{$site->site_id}/wordpress/{$source->getKey()}/staging/{$staging->getKey()}";
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->never())->method('delete');
+        $this->app->instance(WpStagingService::class, $service);
+        $this->deleteJson($url)->assertUnauthorized();
+
+        $user = User::factory()->create();
+        $headers = ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+        $this->deleteJson($url, [], $headers)->assertForbidden();
+    }
 }

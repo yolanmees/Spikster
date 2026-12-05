@@ -238,6 +238,75 @@ class WpStagingController extends Controller
         return $this->result($result, ['output' => (string) ($result['output'] ?? '')]);
     }
 
+    /**
+     * Delete a staging copy.
+     *
+     * @OA\Delete(
+     *     path="/sites/{site_id}/wordpress/{wordpress}/staging/{staging}",
+     *     summary="Delete a WordPress staging copy",
+     *     description="Deletes the staging files and the cloned database. Only users with the manageWordPress permission can use this call.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="wordpress",
+     *         in="path",
+     *         required=true,
+     *         description="WordPress install identifier",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="staging",
+     *         in="path",
+     *         required=true,
+     *         description="Staging copy identifier",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Staging copy deleted",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Staging copy deleted."),
+     *             @OA\Property(property="output", type="string", example="staging files removed")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No manageWordPress permission"),
+     *     @OA\Response(response=404, description="Site or staging copy not found"),
+     *     @OA\Response(response=422, description="Could not delete the staging copy")
+     * )
+     */
+    public function destroy(string $siteId, Wordpress $wordpress, Wordpress $staging): JsonResponse
+    {
+        $site = $this->findSite($siteId, $wordpress);
+        $this->authorize('manageWordPress', $site);
+
+        if ((string) $staging->staging_of !== (string) $wordpress->getKey()) {
+            abort(404, 'Staging copy not found');
+        }
+
+        $result = $this->staging->delete($site, $staging);
+
+        return $this->result($result, ['output' => (string) ($result['output'] ?? '')]);
+    }
+
     private function findSite(string $siteId, Wordpress $wordpress): Site
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();

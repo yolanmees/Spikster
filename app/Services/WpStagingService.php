@@ -159,6 +159,56 @@ class WpStagingService
     }
 
     /**
+     * Remove a staging copy, its cloned database and its files on the server.
+     *
+     * @return array{success: bool, message?: string, output?: string}
+     */
+    public function delete(Site $site, Wordpress $staging): array
+    {
+        if ($staging->staging_of === null || ! $staging->stagingSource instanceof Wordpress) {
+            return $this->error('This install is not a staging copy.');
+        }
+
+        if ((string) $staging->site_id !== (string) $site->site_id
+            || (string) $staging->stagingSource->site_id !== (string) $site->site_id) {
+            return $this->error('This staging copy does not belong to the site.');
+        }
+
+        $database = $staging->database;
+        if (! $database instanceof Database || (string) $database->site_id !== (string) $site->site_id) {
+            return $this->error('The staging database was not found.');
+        }
+
+        try {
+            $result = $this->daemon->send($site->server, 'site.wp-staging-delete', [
+                'username' => (string) $site->username,
+                'path' => (string) $staging->path,
+            ]);
+        } catch (Throwable $e) {
+            Log::error('WordPress staging delete failed', ['site_id' => $site->getKey(), 'error' => $e->getMessage()]);
+
+            return $this->error('Could not delete the staging copy.');
+        }
+
+        if (! ($result['success'] ?? false)) {
+            return $this->error('Could not delete the staging copy.');
+        }
+
+        $removed = $this->databases->deleteDatabase($database->getKey(), $site->site_id);
+        if (! ($removed['success'] ?? false)) {
+            return $this->error('Staging files were removed, but the database was not deleted.');
+        }
+
+        $staging->delete();
+
+        return [
+            'success' => true,
+            'message' => 'Staging copy deleted.',
+            'output' => (string) ($result['output'] ?? ''),
+        ];
+    }
+
+    /**
      * @return array{success: bool, message: string}
      */
     private function error(string $message): array

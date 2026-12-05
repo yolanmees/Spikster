@@ -197,6 +197,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/wordpress/{wordpress}/staging', [WpStagingController::class, 'index']);
     Route::post('/sites/{site_id}/wordpress/{wordpress}/staging', [WpStagingController::class, 'create'])->middleware('idempotency');
     Route::post('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push', [WpStagingController::class, 'push'])->middleware('idempotency');
+    Route::delete('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}', [WpStagingController::class, 'destroy'])->middleware('idempotency');
 
     // SSH Key Management
     Route::get('/sites/{site_id}/ssh-keys', [SshKeyController::class, 'index']);

@@ -1,6 +1,8 @@
 package wordpress
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -64,5 +66,40 @@ func TestValidateStagingPathStaysInsideTheSiteHome(t *testing.T) {
 	}
 	if err := validateStagingPath("siteuser", "/etc/wordpress"); err == nil {
 		t.Fatal("expected a path outside /home to be rejected")
+	}
+}
+
+func TestStagingDeleteRemovesOnlyTheStagingDirectory(t *testing.T) {
+	// The validation helper requires paths under /home, so use a unique test directory there.
+	target := filepath.Join("/home", "siteuser", "staging-delete-test-"+strings.ReplaceAll(t.Name(), "/", "_"))
+	if err := os.MkdirAll(target, 0755); err != nil {
+		if os.IsPermission(err) {
+			t.Skip("cannot create test directory in /home")
+		}
+		t.Fatalf("create target failed: %v", err)
+	}
+	defer os.RemoveAll(target)
+
+	out, err := StagingDelete("siteuser", target)
+	if err != nil {
+		t.Fatalf("StagingDelete returned an error: %v", err)
+	}
+	if !strings.Contains(out, "removed") {
+		t.Fatalf("unexpected output: %s", out)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("staging directory still exists: %v", err)
+	}
+}
+
+func TestStagingDeleteRejectsUnsafePaths(t *testing.T) {
+	if _, err := StagingDelete("siteuser", "/home/otheruser/staging"); err == nil {
+		t.Fatal("expected another user's path to be rejected")
+	}
+	if _, err := StagingDelete("siteuser", "/etc/staging"); err == nil {
+		t.Fatal("expected a path outside /home to be rejected")
+	}
+	if _, err := StagingDelete("siteuser", "/home/siteuser"); err == nil {
+		t.Fatal("expected the user home itself to be rejected")
 	}
 }
