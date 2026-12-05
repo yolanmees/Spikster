@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire;
 use App\Livewire\Site\SiteTable;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\BulkBackupService;
 use App\Services\DaemonService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,6 +116,40 @@ class BulkSiteActionsTest extends TestCase
             ->set('selectedSites', [$site->site_id])
             ->call('bulkSuspend')
             ->assertSee('Suspended 0 sites. Skipped 1.');
+    }
+
+    public function test_bulk_backup_queues_backups_for_selected_sites(): void
+    {
+        $first = Site::factory()->create();
+        $second = Site::factory()->create();
+
+        $service = $this->createMock(BulkBackupService::class);
+        $service->expects($this->once())
+            ->method('backup')
+            ->with($this->callback(fn (array $ids): bool => count($ids) === 2), $this->isInstanceOf(User::class))
+            ->willReturn(['results' => [], 'queued' => 2, 'skipped' => 0, 'failed' => 0]);
+        $this->app->instance(BulkBackupService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->call('bulkBackup')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Queued backups for 2 sites.');
+    }
+
+    public function test_bulk_backup_reports_skipped_and_failed_sites(): void
+    {
+        $site = Site::factory()->create();
+
+        $service = $this->createMock(BulkBackupService::class);
+        $service->method('backup')
+            ->willReturn(['results' => [], 'queued' => 1, 'skipped' => 1, 'failed' => 1]);
+        $this->app->instance(BulkBackupService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkBackup')
+            ->assertSee('Queued backups for 1 sites. Skipped 1. Failed 1.');
     }
 
     public function test_select_all_toggles_sites_on_the_current_page(): void
