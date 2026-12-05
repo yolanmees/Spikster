@@ -39,16 +39,16 @@ func TestReplaceDBNameRejectsUnsafeInputAndMissingConstant(t *testing.T) {
 }
 
 func TestParseStagingPartsAllowsOnlyKnownParts(t *testing.T) {
-	parts, err := parseStagingParts("uploads, DATABASE,uploads")
+	parts, err := parseStagingParts("uploads, DATABASE,uploads,themes,plugins")
 	if err != nil {
 		t.Fatalf("parseStagingParts returned an error: %v", err)
 	}
-	if !reflect.DeepEqual(parts, []string{"database", "uploads"}) {
+	if !reflect.DeepEqual(parts, []string{"database", "plugins", "themes", "uploads"}) {
 		t.Fatalf("unexpected parts: %v", parts)
 	}
 
-	if _, err := parseStagingParts("plugins"); err == nil {
-		t.Fatal("expected plugins to be rejected")
+	if _, err := parseStagingParts("mu-plugins"); err == nil {
+		t.Fatal("expected an unknown part to be rejected")
 	}
 	if _, err := parseStagingParts(""); err == nil {
 		t.Fatal("expected an empty selection to be rejected")

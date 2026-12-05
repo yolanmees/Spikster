@@ -115,6 +115,39 @@ class WpStagingTest extends TestCase
             ->assertSee('database pushed');
     }
 
+    public function test_push_accepts_plugins_and_themes(): void
+    {
+        $site = Site::factory()->create(['domain' => 'old.example.com']);
+        $source = $this->wordpress($site);
+        $staging = Wordpress::create([
+            'path' => '/home/'.$site->username.'/staging-staging-example-com',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $source->database_user_id,
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $service = $this->createMock(WpStagingService::class);
+        $service->expects($this->once())->method('push')
+            ->with(
+                $this->anything(),
+                $this->callback(fn ($arg) => $arg->getKey() === $staging->getKey()),
+                ['plugins', 'themes']
+            )
+            ->willReturn(['success' => true, 'message' => 'Pushed plugins and themes.', 'output' => 'plugins pushed']);
+        $this->app->instance(WpStagingService::class, $service);
+
+        Livewire::test(WpStaging::class, ['site' => $site, 'wordpress' => $source])
+            ->set('stagingId', $staging->getKey())
+            ->set('parts', ['plugins', 'themes'])
+            ->call('push')
+            ->assertSet('message', 'Pushed plugins and themes.')
+            ->assertSee('plugins pushed');
+    }
+
     public function test_actions_are_denied_without_permission(): void
     {
         $site = Site::factory()->create();
