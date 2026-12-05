@@ -296,7 +296,7 @@ class DatabaseController extends Controller
         $this->authorize('manageDatabases', $site);
         $request->validate([
             'link_id' => ['required', 'integer'],
-            'privileges' => ['required', 'string', 'in:all,read'],
+            'privileges' => ['required', 'string', 'in:all,admin,read,write'],
         ]);
 
         $link = DatabaseUserLink::with(['databaseUser', 'database'])->findOrFail($request->input('link_id'));

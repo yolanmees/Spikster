@@ -16,9 +16,14 @@ use Illuminate\Support\Facades\Process;
  */
 class DatabaseUserPrivilegeService
 {
+    /** Kept for links saved before the admin level was added. */
     public const ALL = 'all';
 
+    public const ADMIN = 'admin';
+
     public const READ = 'read';
+
+    public const WRITE = 'write';
 
     /** @return array{success: bool, message: string} */
     public function set(DatabaseUserLink $link, string $privileges): array
@@ -42,7 +47,7 @@ class DatabaseUserPrivilegeService
             return $this->error('Invalid database or user name.');
         }
 
-        $previous = $this->supported((string) $link->privileges) ? (string) $link->privileges : self::ALL;
+        $previous = $this->supported((string) $link->privileges) ? (string) $link->privileges : self::ADMIN;
 
         if (! $this->run($this->revokeSql($databaseName, $username))) {
             return $this->error('Unable to change database user rights.');
@@ -76,12 +81,16 @@ class DatabaseUserPrivilegeService
 
     private function supported(string $privileges): bool
     {
-        return in_array($privileges, [self::ALL, self::READ], true);
+        return in_array($privileges, [self::ALL, self::ADMIN, self::READ, self::WRITE], true);
     }
 
     private function grantSql(string $privileges, string $database, string $username): string
     {
-        $rights = $privileges === self::READ ? 'SELECT' : 'ALL PRIVILEGES';
+        $rights = match ($privileges) {
+            self::READ => 'SELECT',
+            self::WRITE => 'INSERT, UPDATE, DELETE',
+            default => 'ALL PRIVILEGES',
+        };
 
         return 'GRANT '.$rights.' ON `'.$database.'`.* TO \''.$username.'\'@\'localhost\'';
     }
