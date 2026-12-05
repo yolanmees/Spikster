@@ -25,6 +25,19 @@
         <livewire:server.system-services :server_id="$server_id" />
     </x-card>
 
+    {{-- Replication --}}
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0 2.21 3.582 4 8 4m8 0c0 2.21-3.582 4-8 4" />
+                </svg>
+                Replication Status
+            </div>
+        </x-slot>
+        <livewire:server.replication-status />
+    </x-card>
+
     {{-- Logs --}}
     <x-site-management-card
         title="Server Logs"
