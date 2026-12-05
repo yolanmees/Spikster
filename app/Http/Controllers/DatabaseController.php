@@ -7,6 +7,7 @@ use App\Models\DatabaseUser;
 use App\Models\Site;
 use App\Services\DatabaseExportService;
 use App\Services\DatabaseImportService;
+use App\Services\DatabaseInfoService;
 use App\Services\DatabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,14 +21,18 @@ class DatabaseController extends Controller
 
     protected DatabaseImportService $databaseImportService;
 
+    protected DatabaseInfoService $databaseInfoService;
+
     public function __construct(
         DatabaseService $databaseService,
         DatabaseExportService $databaseExportService,
-        DatabaseImportService $databaseImportService
+        DatabaseImportService $databaseImportService,
+        DatabaseInfoService $databaseInfoService
     ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
         $this->databaseImportService = $databaseImportService;
+        $this->databaseInfoService = $databaseInfoService;
     }
 
     public function index($siteId): View
@@ -36,8 +41,9 @@ class DatabaseController extends Controller
         $this->authorize('manageDatabases', $site);
         $databases = Database::with('users')->where('site_id', $siteId)->get();
         $databaseUsers = DatabaseUser::where('site_id', $siteId)->get();
+        $databaseInfo = $this->databaseInfoService->detailsFor($databases);
 
-        return view('site.database.index', compact('databases', 'databaseUsers', 'siteId'));
+        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'siteId'));
     }
 
     public function createDatabase(Request $request, $siteId): RedirectResponse

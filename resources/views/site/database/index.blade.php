@@ -178,6 +178,8 @@
                             <tr>
                                 <th class="px-4 py-3 border-b border-gray-200 dark:border-gray-600">Database Name</th>
                                 <th class="px-4 py-3 border-b border-gray-200 dark:border-gray-600">Database Usernames</th>
+                                <th class="px-4 py-3 border-b border-gray-200 dark:border-gray-600">Charset</th>
+                                <th class="px-4 py-3 border-b border-gray-200 dark:border-gray-600">Size</th>
                                 <th class="px-4 py-3 border-b border-gray-200 dark:border-gray-600">Actions</th>
                             </tr>
                         </thead>
@@ -200,6 +202,25 @@
                                                 @endforeach
                                             @else
                                                 <span class="text-gray-400 dark:text-gray-500">No Mysqluser</span>
+                                            @endif
+                                        </td>
+                                        @php
+                                            $info = $databaseInfo[$database->database_name] ?? null;
+                                        @endphp
+                                        <td class="px-4 py-3 text-center text-gray-900 dark:text-white">
+                                            @if ($info && $info['charset'] !== '')
+                                                {{ $info['charset'] }}
+                                                <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $info['collation'] }}</span>
+                                            @else
+                                                <span class="text-gray-400 dark:text-gray-500">Unknown</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3 text-center text-gray-900 dark:text-white">
+                                            @if ($info)
+                                                {{ App\Services\DatabaseInfoService::formatSize($info['size_bytes']) }}
+                                                <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $info['table_count'] }} tables</span>
+                                            @else
+                                                <span class="text-gray-400 dark:text-gray-500">Unknown</span>
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-center">

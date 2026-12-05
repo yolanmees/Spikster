@@ -5,53 +5,46 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Database;
 use App\Models\Site;
+use App\Services\DatabaseInfoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class DatabaseMetricsController extends Controller
 {
+    public function __construct(protected DatabaseInfoService $infoService) {}
+
     /**
-     * Return size and active connection count for all databases belonging to a site.
+     * Return charset, size and active connection count for all databases of a site.
      */
     public function metrics(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
         $this->authorize('view', $site);
 
-        $databases = Database::where('site_id', $site_id)->pluck('database_name');
+        $databases = Database::where('site_id', $site_id)->get();
 
         if ($databases->isEmpty()) {
             return response()->json([]);
         }
 
-        // Size per database from information_schema
-        $placeholders = implode(',', array_fill(0, $databases->count(), '?'));
-
-        $sizes = DB::select(
-            "SELECT table_schema AS db_name,
-                    ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS size_mb,
-                    COUNT(table_name) AS table_count
-             FROM information_schema.tables
-             WHERE table_schema IN ({$placeholders})
-             GROUP BY table_schema",
-            $databases->values()->toArray()
-        );
-
-        $sizeMap = collect($sizes)->keyBy('db_name');
+        $info = $this->infoService->detailsFor($databases);
 
         // Active connections per database from SHOW PROCESSLIST
-        $processList = DB::select('SHOW PROCESSLIST');
-        $connMap = collect($processList)
+        $connMap = collect(DB::select('SHOW PROCESSLIST'))
             ->groupBy('db')
             ->map(fn ($rows) => $rows->count());
 
-        $result = $databases->map(function (string $name) use ($sizeMap, $connMap) {
-            $info = $sizeMap->get($name);
+        $result = $databases->map(function (Database $database) use ($info, $connMap) {
+            $name = (string) $database->database_name;
+            $details = $info[$name] ?? null;
 
             return [
                 'database' => $name,
-                'size_mb' => $info ? (float) $info->size_mb : 0.0,
-                'table_count' => $info ? (int) $info->table_count : 0,
+                'charset' => $details['charset'] ?? '',
+                'collation' => $details['collation'] ?? '',
+                'size_bytes' => $details['size_bytes'] ?? 0,
+                'size_mb' => round(($details['size_bytes'] ?? 0) / 1048576, 2),
+                'table_count' => $details['table_count'] ?? 0,
                 'connections' => (int) ($connMap->get($name) ?? 0),
             ];
         });
