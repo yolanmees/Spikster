@@ -34,6 +34,12 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/databases/{database_id}/sql/import/preview']);
             $this->assertArrayHasKey('/sites/{site_id}/databases/{database_id}/sql/import', $spec['paths']);
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/databases/{database_id}/sql/import']);
+            $this->assertArrayHasKey('/sites/{site_id}/email/queue', $spec['paths']);
+            $this->assertArrayHasKey('get', $spec['paths']['/sites/{site_id}/email/queue']);
+            $this->assertArrayHasKey('/sites/{site_id}/email/queue/{queue_id}/hold', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/email/queue/{queue_id}/hold']);
+            $this->assertArrayHasKey('/sites/{site_id}/email/queue/{queue_id}/release', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/email/queue/{queue_id}/release']);
             $this->assertArrayHasKey('/dns/templates', $spec['paths']);
             $this->assertArrayHasKey('get', $spec['paths']['/dns/templates']);
             $this->assertArrayHasKey('/domains/{domain_id}/dns/templates', $spec['paths']);

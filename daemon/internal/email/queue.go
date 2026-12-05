@@ -3,11 +3,12 @@ package email
 import (
 	"encoding/json"
 	"fmt"
+	"net/mail"
 	"os/exec"
 	"strings"
 )
 
-// MailQueueItem represents a single entry in the Postfix mail queue.
+// MailQueueItem is one message from the Postfix mail queue.
 type MailQueueItem struct {
 	ID      string `json:"id"`
 	Size    string `json:"size"`
@@ -16,70 +17,154 @@ type MailQueueItem struct {
 	Recip   string `json:"recipient"`
 }
 
-// QueueList returns all messages in the Postfix mail queue.
-func QueueList() (string, error) {
+// QueueList returns the messages in the Postfix mail queue. The filter is a
+// plain substring match on ID, sender or recipient and is never passed to a
+// shell, so panel input cannot reach a command line.
+func QueueList(filter string) (string, error) {
 	out, err := exec.Command("mailq").Output()
 	if err != nil {
 		return "", fmt.Errorf("mailq: %w", err)
 	}
 
-	lines := strings.Split(string(out), "\n")
-	var items []MailQueueItem
+	items := parseMailQueue(string(out), filter)
+	encoded, err := json.Marshal(items)
+	if err != nil {
+		return "", err
+	}
 
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "-") ||
-			strings.Contains(line, "Mail queue is empty") ||
-			strings.Contains(line, "queue is empty") {
+	return string(encoded), nil
+}
+
+// parseMailQueue turns mailq text into a filtered list of queue items.
+func parseMailQueue(out, filter string) []MailQueueItem {
+	filter = strings.ToLower(strings.TrimSpace(filter))
+	if len(filter) > 128 {
+		filter = filter[:128]
+	}
+
+	result := []MailQueueItem{}
+	var current *MailQueueItem
+
+	for _, raw := range strings.Split(out, "\n") {
+		if raw == "" || strings.HasPrefix(raw, "-") ||
+			strings.Contains(raw, "Mail queue is empty") ||
+			strings.Contains(raw, "queue is empty") {
 			continue
 		}
-		// Parse mailq output: ID SPACE SIZE SPACE DATE SPACE SENDER
-		fields := strings.Fields(line)
-		if len(fields) < 5 {
+		fields := strings.Fields(raw)
+		if len(fields) == 0 {
 			continue
 		}
-		// Skip lines that are recipients (indented)
-		if fields[0] != line || line[0] == ' ' {
+
+		if raw[0] != ' ' && len(fields) >= 5 {
+			item := MailQueueItem{
+				ID:      fields[0],
+				Size:    fields[1],
+				Arrival: strings.Join(fields[2:len(fields)-1], " "),
+				Sender:  fields[len(fields)-1],
+			}
+			result = append(result, item)
+			current = &result[len(result)-1]
 			continue
 		}
-		item := MailQueueItem{
-			ID:      fields[0],
-			Size:    fields[1],
-			Arrival: strings.Join(fields[2:len(fields)-1], " "),
-			Sender:  fields[len(fields)-1],
+
+		if raw[0] != ' ' || current == nil {
+			continue
+		}
+		for _, field := range fields {
+			if _, err := mail.ParseAddress(field); err != nil {
+				continue
+			}
+			if current.Recip != "" {
+				current.Recip += ", "
+			}
+			current.Recip += field
+		}
+	}
+
+	items := result[:0]
+	for _, item := range result {
+		if filter != "" {
+			matches := strings.Contains(strings.ToLower(item.ID), filter) ||
+				strings.Contains(strings.ToLower(item.Sender), filter) ||
+				strings.Contains(strings.ToLower(item.Recip), filter)
+			if !matches {
+				continue
+			}
 		}
 		items = append(items, item)
 	}
 
-	result, err := json.Marshal(items)
-	if err != nil {
-		return "", err
+	return items
+}
+
+// ValidQueueID reports whether a queue ID is safe for postsuper and postqueue.
+func ValidQueueID(queueID string) bool {
+	if len(queueID) < 6 || len(queueID) > 32 {
+		return false
 	}
-	return string(result), nil
+	for _, r := range queueID {
+		if !((r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9')) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// QueueHold puts a message on hold so delivery pauses.
+func QueueHold(queueID string) error {
+	if !ValidQueueID(queueID) {
+		return fmt.Errorf("invalid queue ID")
+	}
+	out, err := exec.Command("postsuper", "-h", queueID).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("postsuper hold: %s: %w", strings.TrimSpace(string(out)), err)
+	}
+
+	return nil
+}
+
+// QueueRelease takes a held message off hold so delivery resumes.
+func QueueRelease(queueID string) error {
+	if !ValidQueueID(queueID) {
+		return fmt.Errorf("invalid queue ID")
+	}
+	out, err := exec.Command("postsuper", "-H", queueID).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("postsuper release: %s: %w", strings.TrimSpace(string(out)), err)
+	}
+
+	return nil
 }
 
 // QueueRetry forces delivery of a specific queue item or the entire queue.
 func QueueRetry(queueID string) error {
 	args := []string{"-f"}
 	if queueID != "" {
+		if !ValidQueueID(queueID) {
+			return fmt.Errorf("invalid queue ID")
+		}
 		args = append(args, queueID)
 	}
 	out, err := exec.Command("postqueue", args...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("postqueue retry: %s: %w", strings.TrimSpace(string(out)), err)
 	}
+
 	return nil
 }
 
 // QueueDelete removes a specific message from the Postfix queue.
 func QueueDelete(queueID string) error {
-	if queueID == "" {
-		return fmt.Errorf("queue ID is required")
+	if !ValidQueueID(queueID) {
+		return fmt.Errorf("invalid queue ID")
 	}
 	out, err := exec.Command("postsuper", "-d", queueID).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("postsuper delete: %s: %w", strings.TrimSpace(string(out)), err)
 	}
+
 	return nil
 }
 
@@ -92,5 +177,6 @@ func LogTail(lines int) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("tail mail.log: %w", err)
 	}
+
 	return string(out), nil
 }

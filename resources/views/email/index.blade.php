@@ -48,6 +48,12 @@
                     @livewire('email.webmail-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Mail Queue --}}
+                <x-card>
+                    <x-slot name="header">Mail Queue</x-slot>
+                    @livewire('email.mail-queue-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>
