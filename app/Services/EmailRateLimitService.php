@@ -12,7 +12,10 @@ use InvalidArgumentException;
 
 class EmailRateLimitService
 {
-    public function __construct(private WebhookService $webhooks) {}
+    public function __construct(
+        private WebhookService $webhooks,
+        private EmailSendBlockService $blocks
+    ) {}
 
     /**
      * Get all rules configured for a site.
@@ -164,7 +167,8 @@ class EmailRateLimitService
             ? substr($sender, (int) strrpos($sender, '@') + 1)
             : strtolower($site->domain);
 
-        $allowed = true;
+        $blocked = $this->blocks->isBlocked($site, $sender);
+        $allowed = ! $blocked;
         $warning = false;
         $rows = [];
 
@@ -188,9 +192,12 @@ class EmailRateLimitService
             'domain' => $domain,
             'allowed' => $allowed,
             'warning' => $warning,
-            'message' => $allowed
-                ? ($warning ? 'The sender is close to a rate limit.' : 'Sending is allowed.')
-                : 'The outbound rate limit is reached.',
+            'blocked' => $blocked,
+            'message' => $blocked
+                ? 'Sending is blocked for this mailbox.'
+                : ($allowed
+                    ? ($warning ? 'The sender is close to a rate limit.' : 'Sending is allowed.')
+                    : 'The outbound rate limit is reached.'),
             'rules' => $rows,
         ];
     }
