@@ -221,6 +221,10 @@ func dispatch(req Request) (string, error) {
 		err := site.RevokeSSL(req.Params["username"], req.Params["domain"])
 		if err != nil { return "", err }
 		return "ssl revoked and reissued", nil
+	case "site.ssl-wildcard":
+		err := site.EnableWildcardSSL(req.Params["username"], req.Params["domain"], req.Params["token"])
+		if err != nil { return "", err }
+		return "wildcard ssl enabled", nil
 	case "site.ssl-custom":
 		err := site.InstallCustomCertificate(
 			req.Params["username"], req.Params["domain"],
