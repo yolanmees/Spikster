@@ -718,6 +718,15 @@ class DaemonService
     }
 
     /**
+     * Renew a wildcard certificate with the saved certbot renewal config.
+     * The Cloudflare token stays on the server and is never sent again.
+     */
+    public function renewWildcardSSL(string $domain): bool
+    {
+        return $this->send('site.ssl-wildcard-renew', compact('domain'))['success'] ?? false;
+    }
+
+    /**
      * Install a user supplied certificate chain and key for a site.
      */
     public function installCustomSSL(string $username, string $domain, string $certificate, string $chain, string $privateKey): bool

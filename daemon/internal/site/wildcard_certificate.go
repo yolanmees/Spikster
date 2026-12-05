@@ -15,6 +15,7 @@ import (
 var (
 	wildcardCertDir       = "/etc/spikster"
 	wildcardCertAvailable = "/etc/nginx/sites-available"
+	wildcardHookDir       = "/etc/letsencrypt/renewal-hooks/deploy"
 	wildcardCertRun       = func(args ...string) error { return run(args...) }
 	wildcardCertTest      = func(conf string) error { return run("nginx", "-t") }
 	wildcardCertFile      = "certbot-cloudflare.ini"
@@ -22,6 +23,8 @@ var (
 	wildcardCertEnd       = "    # spikster-wildcard-cert-end"
 	wildcardCertReload    = func() error { return reloadService("nginx") }
 )
+
+const wildcardHookContent = "#!/bin/sh\n# spikster wildcard certificate deployed\n/usr/sbin/nginx -s reload\n"
 
 var cloudflareTokenPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{20,200}$`)
 
@@ -48,6 +51,31 @@ func wildcardCertbotArgs(domain, credentials string) []string {
 		"-d", "*." + domain,
 		"--non-interactive", "--agree-tos", "--register-unsafely-without-email",
 	}
+}
+
+// wildcardRenewArgs builds a renewal command that uses the saved certbot
+// renewal config. That config keeps the DNS plugin and the root only
+// credentials file from the first issuance, so no token is needed here.
+func wildcardRenewArgs(domain string) []string {
+	return []string{
+		"certbot", "renew",
+		"--cert-name", domain,
+		"--non-interactive",
+	}
+}
+
+// writeWildcardRenewHook installs a deploy hook that reloads nginx after
+// certbot renews a wildcard certificate. Certbot calls deploy hooks only when
+// a certificate is actually renewed. Writing the same file again is harmless.
+func writeWildcardRenewHook() error {
+	if err := os.MkdirAll(wildcardHookDir, 0755); err != nil {
+		return err
+	}
+	path := filepath.Join(wildcardHookDir, "spikster-wildcard")
+	if err := os.WriteFile(path, []byte(wildcardHookContent), 0755); err != nil {
+		return err
+	}
+	return os.Chmod(path, 0755)
 }
 
 // writeCloudflareCredentials writes a root only ini file for the certbot DNS
@@ -125,6 +153,9 @@ func EnableWildcardSSL(username, domain, token string) error {
 	if err := wildcardCertRun(wildcardCertbotArgs(domain, credentials)...); err != nil {
 		return fmt.Errorf("[certbot dns-01] %w", err)
 	}
+	if err := writeWildcardRenewHook(); err != nil {
+		return fmt.Errorf("[renew hook] %w", err)
+	}
 
 	available := filepath.Join(wildcardCertAvailable, username+".conf")
 	oldConf, err := os.ReadFile(available)
@@ -148,6 +179,22 @@ func EnableWildcardSSL(username, domain, token string) error {
 	}
 	if err := wildcardCertTest(available); err != nil {
 		return rollback(fmt.Errorf("nginx config test failed: %w", err))
+	}
+	return wildcardCertReload()
+}
+
+// RenewWildcardSSL renews a wildcard certificate using the saved certbot
+// renewal config. The DNS plugin and credentials file stay on the server, so
+// this needs no Cloudflare token from the panel.
+func RenewWildcardSSL(domain string) error {
+	if err := validateDomain(domain); err != nil {
+		return err
+	}
+	if err := writeWildcardRenewHook(); err != nil {
+		return fmt.Errorf("[renew hook] %w", err)
+	}
+	if err := wildcardCertRun(wildcardRenewArgs(domain)...); err != nil {
+		return fmt.Errorf("[certbot renew] %w", err)
 	}
 	return wildcardCertReload()
 }

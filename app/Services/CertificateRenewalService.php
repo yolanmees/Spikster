@@ -67,7 +67,10 @@ class CertificateRenewalService
     public function renewCertificate(Site $site): bool
     {
         try {
-            $success = $this->daemonService->enableSSL($site->username, $site->domain);
+            $success = $this->coversWildcard($site)
+                ? $this->daemonService->renewWildcardSSL($site->domain)
+                : $this->daemonService->enableSSL($site->username, $site->domain);
+
             Cache::forget("ssl_cert_{$site->domain}");
             Log::info("Certificate renewed for {$site->domain}: ".($success ? 'success' : 'failed'));
 
@@ -77,6 +80,24 @@ class CertificateRenewalService
 
             return false;
         }
+    }
+
+    /**
+     * A wildcard certificate needs DNS validation. The normal HTTP challenge
+     * cannot renew it, so use certbot's saved DNS renewal config instead.
+     */
+    protected function coversWildcard(Site $site): bool
+    {
+        $names = $this->certService->getCertificateInfo($site)['subject_alt_names'] ?? [];
+        $wildcard = '*.'.$site->domain;
+
+        foreach ($names as $name) {
+            if (strtolower(trim((string) $name)) === $wildcard) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function shouldRenew(Site $site): bool
