@@ -9,6 +9,7 @@ use App\Models\Site;
 use App\Services\BackupService;
 use App\Services\PointInTimeRestoreService;
 use App\Services\RestoreAllSitesService;
+use App\Services\RestoreToOtherServerService;
 use App\Services\RestoreToSiteService;
 use App\Services\SiteService;
 use Carbon\Carbon;
@@ -35,13 +36,16 @@ class BackupController extends Controller
 
     protected PointInTimeRestoreService $pointInTimeRestoreService;
 
-    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService, PointInTimeRestoreService $pointInTimeRestoreService)
+    protected RestoreToOtherServerService $restoreToOtherServerService;
+
+    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService, PointInTimeRestoreService $pointInTimeRestoreService, RestoreToOtherServerService $restoreToOtherServerService)
     {
         $this->backupService = $backupService;
         $this->siteService = $siteService;
         $this->restoreAllService = $restoreAllService;
         $this->restoreToSiteService = $restoreToSiteService;
         $this->pointInTimeRestoreService = $pointInTimeRestoreService;
+        $this->restoreToOtherServerService = $restoreToOtherServerService;
     }
 
     /**
@@ -478,6 +482,80 @@ class BackupController extends Controller
 
         if (! $queued) {
             return response()->json(['message' => 'Backup cannot be restored to that site'], 400);
+        }
+
+        return response()->json([
+            'message' => "Backup restore queued for {$target->domain}",
+            'target_site_id' => (string) $target->site_id,
+        ], 202);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/backups/{backup_id}/restore-to-other-server",
+     *     tags={"Backups"},
+     *     summary="Restore a backup to a site on another server",
+     *
+     *     @OA\Parameter(
+     *         name="backup_id",
+     *         in="path",
+     *         required=true,
+     *
+     *         @OA\Schema(type="string", format="uuid")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"confirm", "target_site_id"},
+     *
+     *             @OA\Property(property="confirm", type="boolean"),
+     *             @OA\Property(property="target_site_id", type="string", format="uuid"),
+     *             @OA\Property(property="restore_files", type="boolean"),
+     *             @OA\Property(property="restore_database", type="boolean"),
+     *             @OA\Property(property="password", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=202, description="Restore queued"),
+     *     @OA\Response(response=400, description="Restore not possible"),
+     *     @OA\Response(response=404, description="Backup or site not found")
+     * )
+     */
+    public function restoreToOtherServer(Request $request, string $backupId): JsonResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'accepted'],
+            'target_site_id' => ['required', 'string'],
+            'restore_files' => ['boolean'],
+            'restore_database' => ['boolean'],
+            'password' => ['nullable', 'string', 'min:8', 'max:255'],
+        ]);
+
+        $backup = Backup::findOrFail($backupId);
+        $this->authorize('manageBackups', $backup->site);
+        $target = Site::where('site_id', $data['target_site_id'])->firstOrFail();
+        $this->authorize('manageBackups', $target);
+
+        $restoreFiles = array_key_exists('restore_files', $data) ? (bool) $data['restore_files'] : true;
+        $restoreDatabase = array_key_exists('restore_database', $data) ? (bool) $data['restore_database'] : true;
+
+        if (! $restoreFiles && ! $restoreDatabase) {
+            return response()->json(['message' => 'Pick files or the database to restore'], 422);
+        }
+
+        $queued = $this->restoreToOtherServerService->restore(
+            $backup,
+            $target,
+            $restoreFiles,
+            $restoreDatabase,
+            (string) ($data['password'] ?? ''),
+            auth()->user()
+        );
+
+        if (! $queued) {
+            return response()->json(['message' => 'Backup cannot be restored to that server'], 400);
         }
 
         return response()->json([
