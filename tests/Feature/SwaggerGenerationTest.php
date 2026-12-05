@@ -86,6 +86,11 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('delete', $spec['paths']['/sites/templates/{id}']);
             $this->assertArrayHasKey('/api/sites/{site_id}/ssl/wildcard', $spec['paths']);
             $this->assertArrayHasKey('post', $spec['paths']['/api/sites/{site_id}/ssl/wildcard']);
+            $this->assertArrayHasKey('/sites/{site_id}/wordpress/{wordpress}/staging', $spec['paths']);
+            $this->assertArrayHasKey('get', $spec['paths']['/sites/{site_id}/wordpress/{wordpress}/staging']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/wordpress/{wordpress}/staging']);
+            $this->assertArrayHasKey('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push']);
         } finally {
             File::deleteDirectory($docsPath);
         }
