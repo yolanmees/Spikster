@@ -86,6 +86,27 @@ class ThemeManager extends Component
         }
     }
 
+    public function updateAllThemes()
+    {
+        try {
+            $wpCli = app(WPCLIService::class);
+            $result = $wpCli->updateAllThemes($this->installation);
+
+            if (! $result['success']) {
+                session()->flash('error', 'Bulk update failed: '.$result['output']);
+
+                return;
+            }
+
+            $wpCli->syncThemes($this->installation);
+            $this->loadThemes();
+
+            session()->flash('success', 'All themes updated successfully');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Bulk update failed: '.$e->getMessage());
+        }
+    }
+
     public function openInstallModal()
     {
         $this->showInstallModal = true;

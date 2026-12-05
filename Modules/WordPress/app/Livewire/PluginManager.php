@@ -99,6 +99,27 @@ class PluginManager extends Component
         }
     }
 
+    public function updateAllPlugins()
+    {
+        try {
+            $wpCli = app(WPCLIService::class);
+            $result = $wpCli->updateAllPlugins($this->installation);
+
+            if (! $result['success']) {
+                session()->flash('error', 'Bulk update failed: '.$result['output']);
+
+                return;
+            }
+
+            $wpCli->syncPlugins($this->installation);
+            $this->loadPlugins();
+
+            session()->flash('success', 'All plugins updated successfully');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Bulk update failed: '.$e->getMessage());
+        }
+    }
+
     public function openInstallModal()
     {
         $this->showInstallModal = true;
