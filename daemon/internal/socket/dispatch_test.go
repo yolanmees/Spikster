@@ -246,8 +246,8 @@ func TestDispatchRejectsUnsafeProcessKill(t *testing.T) {
 
 func TestDispatchRejectsUnsafePHPLimits(t *testing.T) {
 	params := map[string]string{
-		"username":               "webuser",
-		"php":                    "8.4",
+		"username":                "webuser",
+		"php":                     "8.4",
 		"php_upload_max_filesize": "64M; deny all;",
 	}
 	_, err := dispatch(Request{Action: "site.php-settings", Params: params})
@@ -296,11 +296,27 @@ func TestDispatchRejectsUnsafeProxyTarget(t *testing.T) {
 
 func TestSiteFromParamsMapsUploadLimit(t *testing.T) {
 	s := siteFromParams(map[string]string{
-		"username":               "webuser",
-		"php":                    "8.4",
+		"username":                "webuser",
+		"php":                     "8.4",
 		"php_upload_max_filesize": "64M",
 	})
 	if s.PHPUploadMaxSize != "64M" {
 		t.Errorf("PHPUploadMaxSize = %q, want 64M", s.PHPUploadMaxSize)
+	}
+}
+
+func TestDispatchRejectsBadQuarantineID(t *testing.T) {
+	for _, action := range []string{"email.quarantine-view", "email.quarantine-release", "email.quarantine-delete"} {
+		_, err := dispatch(Request{Action: action, Params: map[string]string{"id": "../SPAM001.eml"}})
+		if err == nil || !strings.Contains(err.Error(), "invalid quarantine ID") {
+			t.Errorf("dispatch(%s) error = %v, want invalid quarantine ID", action, err)
+		}
+	}
+}
+
+func TestDispatchRejectsBadQuarantineDomain(t *testing.T) {
+	_, err := dispatch(Request{Action: "email.quarantine-list", Params: map[string]string{"domain": "bad;id"}})
+	if err == nil || !strings.Contains(err.Error(), "invalid domain") {
+		t.Errorf("dispatch quarantine list error = %v, want invalid domain", err)
 	}
 }

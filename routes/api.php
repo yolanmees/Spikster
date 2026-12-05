@@ -32,6 +32,7 @@ use App\Http\Controllers\ServerController;
 use App\Http\Controllers\ServerMetricsController;
 use App\Http\Controllers\Site\AliasController;
 use App\Http\Controllers\Site\CredentialController;
+use App\Http\Controllers\Site\MailQuarantineController;
 use App\Http\Controllers\Site\MailQueueController;
 use App\Http\Controllers\Site\MailStatusController;
 use App\Http\Controllers\Site\SshKeyController;
@@ -252,6 +253,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/email/queue/{queue_id}/retry', [MailQueueController::class, 'retry']);
     Route::delete('/sites/{site_id}/email/queue/{queue_id}', [MailQueueController::class, 'destroy']);
     Route::get('/sites/{site_id}/email/logs', [MailQueueController::class, 'logs']);
+    Route::get('/sites/{site_id}/email/quarantine', [MailQuarantineController::class, 'index']);
+    Route::get('/sites/{site_id}/email/quarantine/{id}', [MailQuarantineController::class, 'show']);
+    Route::post('/sites/{site_id}/email/quarantine/{id}/release', [MailQuarantineController::class, 'release']);
+    Route::delete('/sites/{site_id}/email/quarantine/{id}', [MailQuarantineController::class, 'destroy']);
 
 }); // end auth:sanctum
 

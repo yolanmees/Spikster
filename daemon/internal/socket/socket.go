@@ -868,6 +868,24 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "email.quarantine-list":
+		out, err := email.QuarantineList(req.Params["domain"], req.Params["filter"])
+		if err != nil { return "", err }
+		return out, nil
+
+	case "email.quarantine-view":
+		out, err := email.QuarantineView(req.Params["id"])
+		if err != nil { return "", err }
+		return out, nil
+
+	case "email.quarantine-release":
+		if err := email.QuarantineRelease(req.Params["id"]); err != nil { return "", err }
+		return "quarantine item released", nil
+
+	case "email.quarantine-delete":
+		if err := email.QuarantineDelete(req.Params["id"]); err != nil { return "", err }
+		return "quarantine item deleted", nil
+
 	// ── Fail2ban management ───────────────────────────────────────────────────
 	case "fail2ban.ban":
 		ip := req.Params["ip"]

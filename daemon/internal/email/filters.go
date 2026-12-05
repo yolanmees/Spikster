@@ -41,6 +41,8 @@ func SetFilters(p SpamFilterParams) error {
 		sb.WriteString("$final_spam_destiny = D_REJECT;\n")
 	case "discard":
 		sb.WriteString("$final_spam_destiny = D_DISCARD;\n")
+	case "quarantine":
+		sb.WriteString("$final_spam_destiny = D_QUARANTINE;\n")
 	default:
 		sb.WriteString("$final_spam_destiny = D_PASS;\n")
 	}
