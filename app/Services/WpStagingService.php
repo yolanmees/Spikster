@@ -17,7 +17,7 @@ class WpStagingService
 {
     private const DOMAIN_PATTERN = '/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/';
 
-    private const ALLOWED_PARTS = ['database', 'uploads'];
+    private const ALLOWED_PARTS = ['database', 'uploads', 'plugins', 'themes'];
 
     public function __construct(
         private readonly RemoteDaemonService $daemon,
@@ -129,7 +129,7 @@ class WpStagingService
         $parts = array_values(array_unique(array_map('strtolower', $parts)));
         sort($parts);
         if ($parts === [] || array_diff($parts, self::ALLOWED_PARTS) !== []) {
-            return $this->error('Choose database, uploads or both.');
+            return $this->error('Choose one or more of database, uploads, plugins and themes.');
         }
 
         try {

@@ -174,17 +174,18 @@ class WpStagingServiceTest extends TestCase
                 $this->callback(fn ($params) => $params['username'] === 'siteuser'
                     && $params['path'] === '/home/siteuser/wordpress'
                     && $params['staging_path'] === '/home/siteuser/staging-example'
-                    && $params['parts'] === 'database,uploads'
+                    && $params['parts'] === 'database,plugins,themes,uploads'
                     && $params['from'] === 'staging.example.com'
                     && $params['to'] === 'old.example.com')
             )
-            ->willReturn(['success' => true, 'output' => 'uploads pushed']);
+            ->willReturn(['success' => true, 'output' => "uploads pushed\nplugins pushed\nthemes pushed"]);
 
-        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $this->createMock(DatabaseService::class)))->push($site, $staging, ['uploads', 'database', 'database']);
+        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $this->createMock(DatabaseService::class)))->push($site, $staging, ['uploads', 'plugins', 'themes', 'database', 'database']);
 
         $this->assertTrue($result['success']);
-        $this->assertSame('uploads pushed', $result['output']);
-        $this->assertStringContainsString('database and uploads', $result['message']);
+        $this->assertStringContainsString('plugins pushed', $result['output']);
+        $this->assertStringContainsString('themes pushed', $result['output']);
+        $this->assertStringContainsString('database and plugins and themes and uploads', $result['message']);
     }
 
     public function test_push_rejects_unknown_parts_and_non_staging_installs(): void
@@ -216,10 +217,10 @@ class WpStagingServiceTest extends TestCase
             'staging_of' => $source->getKey(),
         ]);
         $this->assertSame(
-            'Choose database, uploads or both.',
-            $service->push($site, $staging, ['plugins'])['message']
+            'Choose one or more of database, uploads, plugins and themes.',
+            $service->push($site, $staging, ['mu-plugins'])['message']
         );
-        $this->assertSame('Choose database, uploads or both.', $service->push($site, $staging, [])['message']);
+        $this->assertSame('Choose one or more of database, uploads, plugins and themes.', $service->push($site, $staging, [])['message']);
     }
 
     public function test_push_hides_daemon_error_details(): void

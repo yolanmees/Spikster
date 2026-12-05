@@ -142,6 +142,24 @@ func StagingPush(p StagingPushParams) (string, error) {
 		output = append(output, "uploads pushed")
 	}
 
+	for _, part := range []string{"plugins", "themes"} {
+		if !containsPart(parts, part) {
+			continue
+		}
+		sourceDir := filepath.Join(staging, "wp-content", part)
+		targetDir := filepath.Join(target, "wp-content", part)
+		if info, err := os.Stat(sourceDir); err != nil || !info.IsDir() {
+			return "", fmt.Errorf("staging %s not found: %q", part, sourceDir)
+		}
+		if err := os.MkdirAll(targetDir, 0755); err != nil {
+			return "", fmt.Errorf("create %s directory: %w", part, err)
+		}
+		if out, err := exec.Command("cp", "-a", sourceDir+"/.", targetDir+"/").CombinedOutput(); err != nil {
+			return "", fmt.Errorf("push %s failed: %w\n%s", part, err, strings.TrimSpace(string(out)))
+		}
+		output = append(output, part+" pushed")
+	}
+
 	if containsPart(parts, "database") {
 		wpCli, err := findWPCLI()
 		if err != nil {
@@ -200,7 +218,7 @@ func replaceDBName(config []byte, dbName string) ([]byte, error) {
 }
 
 func parseStagingParts(raw string) ([]string, error) {
-	allowed := map[string]bool{"database": true, "uploads": true}
+	allowed := map[string]bool{"database": true, "uploads": true, "plugins": true, "themes": true}
 	seen := map[string]bool{}
 	var parts []string
 	for _, part := range strings.Split(raw, ",") {

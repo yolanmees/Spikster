@@ -20,7 +20,7 @@
                 @endforeach
             </select>
             <div class="mt-2 flex flex-wrap gap-4">
-                @foreach (['database', 'uploads'] as $part)
+                @foreach (['database', 'uploads', 'plugins', 'themes'] as $part)
                     <label class="flex items-center gap-1.5">
                         <input type="checkbox" value="{{ $part }}" wire:model="parts">
                         <span>{{ $part }}</span>
