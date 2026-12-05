@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PythonRuntimeController;
 use App\Http\Controllers\Api\QueueWorkerController;
+use App\Http\Controllers\Api\RewriteRulesController;
 use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteDeployKeyController;
 use App\Http\Controllers\Api\SiteHealthController;
@@ -185,6 +186,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::patch('/sites/{site_id}', [SiteController::class, 'edit']);
     Route::delete('/sites/{site_id}', [SiteController::class, 'destroy']);
     Route::get('/sites/{site_id}', [SiteController::class, 'show']);
+    Route::get('/sites/{site_id}/rewrite-rules', [RewriteRulesController::class, 'index']);
+    Route::put('/sites/{site_id}/rewrite-rules', [RewriteRulesController::class, 'update']);
     Route::post('/sites/{site_id}/ssl', [SiteController::class, 'ssl']);
     Route::post('/sites/{site_id}/ssl/replace', [SiteController::class, 'replaceSsl']);
     Route::post('/sites/{site_id}/ssl/revoke', [SiteController::class, 'revokeSsl']);
