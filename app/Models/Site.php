@@ -262,6 +262,16 @@ class Site extends Model
     }
 
     /**
+     * Get the push webhook used for automatic publishes of this site.
+     *
+     * @return HasOne<SitePushWebhook, $this>
+     */
+    public function pushWebhook(): HasOne
+    {
+        return $this->hasOne(SitePushWebhook::class, 'site_id', 'site_id');
+    }
+
+    /**
      * Get all domains for this site.
      *
      * @return HasMany<Domain, $this>
