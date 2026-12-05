@@ -29,6 +29,8 @@
             </div>
             <button type="button" wire:click="push" class="mt-2 rounded bg-blue-600 px-3 py-2 text-sm text-white">Push selected parts</button>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">A push saves a backup before it changes the production URLs.</p>
+            <button type="button" wire:click="delete" wire:confirm="Delete this staging copy, its database and its files?"
+                    class="mt-2 rounded bg-red-600 px-3 py-2 text-sm text-white">Delete staging copy</button>
         </div>
     @endif
 

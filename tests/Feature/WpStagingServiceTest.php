@@ -249,4 +249,149 @@ class WpStagingServiceTest extends TestCase
         $this->assertSame('Could not push the staging copy.', $result['message']);
         $this->assertStringNotContainsString('secret daemon detail', json_encode($result) ?: '');
     }
+
+    public function test_delete_removes_files_database_and_the_staging_record(): void
+    {
+        $site = Site::factory()->create(['domain' => 'old.example.com', 'username' => 'siteuser']);
+        $dbUser = $this->databaseUser($site);
+        $source = $this->wordpress($site, $dbUser);
+        $stagingDatabase = $this->database($site, 'wp_stg_ab12cd34');
+        $staging = Wordpress::create([
+            'path' => '/home/siteuser/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $stagingDatabase->getKey(),
+            'database_user_id' => $dbUser->getKey(),
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->expects($this->once())->method('send')
+            ->with(
+                $this->callback(fn ($arg) => $arg->getKey() === $site->server->getKey()),
+                'site.wp-staging-delete',
+                $this->callback(fn ($params) => $params['username'] === 'siteuser'
+                    && $params['path'] === '/home/siteuser/staging-example'
+                    && count($params) === 2)
+            )
+            ->willReturn(['success' => true, 'output' => 'staging files removed']);
+
+        $databases = $this->createMock(DatabaseService::class);
+        $databases->expects($this->once())->method('deleteDatabase')
+            ->with($stagingDatabase->getKey(), $site->site_id)
+            ->willReturn(['success' => true, 'message' => 'Database deleted.']);
+
+        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $databases))
+            ->delete($site, $staging);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('Staging copy deleted.', $result['message']);
+        $this->assertStringContainsString('staging files removed', $result['output']);
+        $this->assertDatabaseMissing('wordpresses', ['id' => $staging->getKey()]);
+    }
+
+    public function test_delete_rejects_non_staging_and_foreign_installs_without_daemon_work(): void
+    {
+        $site = Site::factory()->create(['username' => 'siteuser']);
+        $dbUser = $this->databaseUser($site);
+        $source = $this->wordpress($site, $dbUser);
+        $foreignSite = Site::factory()->create();
+        $foreign = $this->wordpress($foreignSite, $this->databaseUser($foreignSite), $source);
+
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $databases = $this->createMock(DatabaseService::class);
+        $databases->expects($this->never())->method('deleteDatabase');
+        $service = new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $databases);
+
+        $this->assertSame('This install is not a staging copy.', $service->delete($site, $source)['message']);
+        $this->assertSame('This staging copy does not belong to the site.', $service->delete($site, $foreign)['message']);
+    }
+
+    public function test_delete_keeps_the_record_when_the_database_delete_fails(): void
+    {
+        $site = Site::factory()->create(['username' => 'siteuser']);
+        $dbUser = $this->databaseUser($site);
+        $source = $this->wordpress($site, $dbUser);
+        $stagingDatabase = $this->database($site, 'wp_stg_ab12cd34');
+        $staging = Wordpress::create([
+            'path' => '/home/siteuser/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $stagingDatabase->getKey(),
+            'database_user_id' => $dbUser->getKey(),
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->method('send')->willReturn(['success' => true]);
+        $databases = $this->createMock(DatabaseService::class);
+        $databases->method('deleteDatabase')->willReturn(['success' => false, 'message' => 'failed']);
+
+        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $databases))
+            ->delete($site, $staging);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('Staging files were removed, but the database was not deleted.', $result['message']);
+        $this->assertDatabaseHas('wordpresses', ['id' => $staging->getKey()]);
+    }
+
+    public function test_delete_keeps_the_record_when_the_daemon_fails(): void
+    {
+        $site = Site::factory()->create(['username' => 'siteuser']);
+        $dbUser = $this->databaseUser($site);
+        $source = $this->wordpress($site, $dbUser);
+        $staging = Wordpress::create([
+            'path' => '/home/siteuser/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $dbUser->getKey(),
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->method('send')->willReturn(['success' => false]);
+        $databases = $this->createMock(DatabaseService::class);
+        $databases->expects($this->never())->method('deleteDatabase');
+
+        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $databases))
+            ->delete($site, $staging);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('Could not delete the staging copy.', $result['message']);
+        $this->assertDatabaseHas('wordpresses', ['id' => $staging->getKey()]);
+    }
+
+    public function test_delete_hides_daemon_error_details(): void
+    {
+        $site = Site::factory()->create(['username' => 'siteuser']);
+        $dbUser = $this->databaseUser($site);
+        $source = $this->wordpress($site, $dbUser);
+        $staging = Wordpress::create([
+            'path' => '/home/siteuser/staging-example',
+            'username' => 'admin',
+            'password' => 'secret',
+            'site_id' => $site->site_id,
+            'database_id' => $source->database_id,
+            'database_user_id' => $dbUser->getKey(),
+            'staging_domain' => 'staging.example.com',
+            'staging_of' => $source->getKey(),
+        ]);
+
+        $daemon = $this->createMock(RemoteDaemonService::class);
+        $daemon->method('send')->willThrowException(new \RuntimeException('secret daemon detail'));
+
+        $result = (new WpStagingService($daemon, $this->createMock(DatabaseCloneService::class), $this->createMock(DatabaseService::class)))
+            ->delete($site, $staging);
+
+        $this->assertSame('Could not delete the staging copy.', $result['message']);
+        $this->assertStringNotContainsString('secret daemon detail', json_encode($result) ?: '');
+    }
 }

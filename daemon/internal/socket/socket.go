@@ -1003,6 +1003,9 @@ func dispatch(req Request) (string, error) {
 		})
 		return out, err
 
+	case "site.wp-staging-delete":
+		return wordpress.StagingDelete(req.Params["username"], req.Params["path"])
+
 	case "email.log-tail":
 		lines := 100
 		if n, err := strconv.Atoi(req.Params["lines"]); err == nil && n > 0 {

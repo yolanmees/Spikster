@@ -201,6 +201,33 @@ func validateStagingPath(username, path string) error {
 	return nil
 }
 
+// StagingDelete removes a staging directory after checking it belongs to the
+// site user and stays inside that user's home. It never follows a symlink.
+func StagingDelete(username, path string) (string, error) {
+	if err := validateStagingPath(username, path); err != nil {
+		return "", err
+	}
+	target := filepath.Clean(path)
+	home := filepath.Clean("/home/" + username)
+	if target == home || !strings.HasPrefix(target+"/", home+"/") {
+		return "", fmt.Errorf("staging path is not inside the user home")
+	}
+	info, err := os.Lstat(target)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "staging path already absent", nil
+		}
+		return "", fmt.Errorf("staging path check failed: %w", err)
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return "", fmt.Errorf("staging path is not a real directory")
+	}
+	if err := os.RemoveAll(target); err != nil {
+		return "", fmt.Errorf("remove staging files failed: %w", err)
+	}
+	return "staging files removed", nil
+}
+
 // replaceDBName changes only the DB_NAME constant in wp-config.php.
 func replaceDBName(config []byte, dbName string) ([]byte, error) {
 	if !validDBNameRegex.MatchString(dbName) {

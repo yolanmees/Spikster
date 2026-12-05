@@ -72,4 +72,28 @@ class WpStaging extends Component
 
         return view('livewire.wordpress.wp-staging', compact('stagingCopies'));
     }
+
+    public function delete(WpStagingService $service): void
+    {
+        $this->authorize('manageWordPress', $this->site);
+
+        $staging = Wordpress::where('site_id', $this->site->site_id)
+            ->where('staging_of', $this->wordpress->getKey())
+            ->find($this->stagingId);
+
+        if (! $staging instanceof Wordpress) {
+            $this->message = 'Choose a staging copy first.';
+            $this->output = '';
+
+            return;
+        }
+
+        $result = $service->delete($this->site, $staging);
+        $this->message = (string) ($result['message'] ?? '');
+        $this->output = $result['success'] ? (string) ($result['output'] ?? '') : '';
+        if ($result['success']) {
+            $this->stagingId = null;
+            $this->parts = [];
+        }
+    }
 }
