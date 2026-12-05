@@ -5435,6 +5435,102 @@
                 ]
             }
         },
+        "/migrations/preview-file": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Preview an uploaded migration export",
+                "description": "Reads a JSON export file and reports counts and conflicts without creating anything.",
+                "operationId": "202b3834bdc884fa96dc01c06022f441",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "file": {
+                                        "description": "JSON export, at most 2 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Migration checked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "dry_run": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "estimated_imports": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "domain_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "dns_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source, file or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/migrations/import": {
             "post": {
                 "tags": [

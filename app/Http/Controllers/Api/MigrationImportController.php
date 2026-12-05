@@ -7,6 +7,11 @@ use App\Models\Site;
 use App\Services\MigrationImporterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use JsonException;
 
 class MigrationImportController extends Controller
 {
@@ -76,6 +81,72 @@ class MigrationImportController extends Controller
     }
 
     /**
+     * Check a migration export uploaded as a JSON file. Nothing is created.
+     *
+     * @OA\Post(
+     *     path="/migrations/preview-file",
+     *     summary="Preview an uploaded migration export",
+     *     description="Reads a JSON export file and reports counts and conflicts without creating anything.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *
+     *             @OA\Schema(
+     *                 required={"source","file"},
+     *
+     *                 @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *                 @OA\Property(property="file", type="string", format="binary", description="JSON export, at most 2 MB")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Migration checked",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="dry_run", type="boolean", example=true),
+     *             @OA\Property(property="estimated_imports", type="integer", example=2),
+     *             @OA\Property(property="domain_conflicts", type="array", @OA\Items(type="string")),
+     *             @OA\Property(property="dns_conflicts", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source, file or data")
+     * )
+     */
+    public function previewFile(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'file' => ['required', 'file', 'max:2048'],
+        ]);
+
+        $data = $this->validateExportData($this->decodeExport($validated['file']));
+
+        $report = $this->importer->getDryRunReport($data);
+        $preflight = $this->importer->preflight($data['preflight'] ?? $data);
+
+        return response()->json(array_merge([
+            'success' => true,
+            'source' => $validated['source'],
+            'preflight' => $preflight,
+        ], $report));
+    }
+
+    /**
      * Import sites, databases, DNS records and mailboxes from an export.
      *
      * @OA\Post(
@@ -130,11 +201,54 @@ class MigrationImportController extends Controller
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function decodeExport(UploadedFile $file): array
+    {
+        $contents = file_get_contents($file->getRealPath());
+
+        if ($contents === false) {
+            throw ValidationException::withMessages(['file' => 'The export file could not be read.']);
+        }
+
+        try {
+            $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw ValidationException::withMessages(['file' => 'The export file must contain valid JSON.']);
+        }
+
+        if (! is_array($decoded)) {
+            throw ValidationException::withMessages(['file' => 'The export file must contain a JSON object.']);
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function validateExportData(array $data): array
+    {
+        $rules = Arr::except($this->payloadRules(), ['source']);
+
+        return Validator::make(['data' => $data], $rules)->validate()['data'];
+    }
+
+    /**
      * @return array{source: string, data: array<string, mixed>}
      */
     private function validatePayload(Request $request): array
     {
-        return $request->validate([
+        return $request->validate($this->payloadRules());
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    private function payloadRules(): array
+    {
+        return [
             'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
             'data' => ['required', 'array'],
             'data.preflight' => ['sometimes', 'array'],
@@ -174,6 +288,6 @@ class MigrationImportController extends Controller
             'data.mailboxes.*.forwarders' => ['sometimes', 'array', 'max:50'],
             'data.mailboxes.*.forwarders.*.destination' => ['required', 'email', 'max:255'],
             'data.mailboxes.*.forwarders.*.source' => ['sometimes', 'email', 'max:255'],
-        ]);
+        ];
     }
 }
