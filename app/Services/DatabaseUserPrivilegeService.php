@@ -79,7 +79,45 @@ class DatabaseUserPrivilegeService
         return ['success' => true, 'message' => 'Database user rights updated.'];
     }
 
-    private function supported(string $privileges): bool
+    /**
+     * Grant the rights already stored on a link that was just created.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function grant(DatabaseUserLink $link): array
+    {
+        $link->loadMissing(['database', 'databaseUser']);
+        $database = $link->database;
+        $user = $link->databaseUser;
+
+        if (! $database || ! $user) {
+            return $this->error('Link not found.');
+        }
+
+        $databaseName = (string) $database->database_name;
+        $username = (string) $user->username;
+        $privileges = (string) $link->privileges;
+
+        if (! $this->supported($privileges)) {
+            return $this->error('Invalid privilege level.');
+        }
+
+        if (! DatabaseImportService::isValidName($databaseName) || ! DatabaseImportService::isValidName($username)) {
+            return $this->error('Invalid database or user name.');
+        }
+
+        if (! $this->run($this->grantSql($privileges, $databaseName, $username))) {
+            return $this->error('Unable to set database user rights.');
+        }
+
+        if (! $this->run('FLUSH PRIVILEGES')) {
+            return $this->error('Unable to refresh database user rights.');
+        }
+
+        return ['success' => true, 'message' => 'Database user rights granted.'];
+    }
+
+    public function supported(string $privileges): bool
     {
         return in_array($privileges, [self::ALL, self::ADMIN, self::READ, self::WRITE], true);
     }

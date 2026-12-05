@@ -19,7 +19,7 @@ class DatabaseUserPrivilegeController extends Controller
      * @OA\Post(
      *     path="/sites/{site_id}/databases/links/{link_id}/privileges",
      *     summary="Change database user rights",
-     *     description="Sets read, write or admin rights for one linked user. Write grants INSERT, UPDATE and DELETE. Admin grants all rights. The link changes only after MySQL accepts the grant.",
+     *     description="Rights levels: read gives SELECT only. write gives INSERT, UPDATE and DELETE. admin gives all rights. all is the old name for admin and stays valid for older links. The link changes only after MySQL accepts the grant.",
      *     tags={"Database"},
      *     security={{"sanctum": {}}},
      *
@@ -47,7 +47,7 @@ class DatabaseUserPrivilegeController extends Controller
      *         @OA\JsonContent(
      *             required={"privileges"},
      *
-     *             @OA\Property(property="privileges", type="string", enum={"read", "write", "admin", "all"}, example="write", description="all is the old name for admin")
+     *             @OA\Property(property="privileges", type="string", enum={"read", "write", "admin", "all"}, example="write", description="read: SELECT only. write: INSERT, UPDATE, DELETE. admin: all rights. all: old name for admin, kept for older links.")
      *         )
      *     ),
      *

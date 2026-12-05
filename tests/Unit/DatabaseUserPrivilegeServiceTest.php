@@ -95,6 +95,32 @@ class DatabaseUserPrivilegeServiceTest extends TestCase
         Process::assertNotRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT SELECT'));
     }
 
+    public function test_grant_uses_the_rights_saved_on_a_new_link(): void
+    {
+        Process::fake(['*' => Process::result()]);
+        $link = $this->link('write');
+
+        $result = (new DatabaseUserPrivilegeService)->grant($link);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('Database user rights granted.', $result['message']);
+        $this->assertSame('write', $link->fresh()->privileges);
+        Process::assertRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT INSERT, UPDATE, DELETE ON `site_db`.* TO \'site_user\'@\'localhost\''));
+        Process::assertNotRan(fn ($process): bool => str_contains((string) ($process->command[4] ?? ''), 'GRANT ALL PRIVILEGES'));
+    }
+
+    public function test_grant_rejects_an_unknown_level_without_running_mysql(): void
+    {
+        Process::fake();
+        $link = $this->link('root');
+
+        $result = (new DatabaseUserPrivilegeService)->grant($link);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('Invalid privilege level.', $result['message']);
+        Process::assertNothingRan();
+    }
+
     public function test_set_rejects_an_unknown_level_without_running_mysql(): void
     {
         Process::fake();
