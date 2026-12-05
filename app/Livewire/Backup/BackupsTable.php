@@ -28,6 +28,12 @@ class BackupsTable extends Component
 
     public bool $integrityOk = false;
 
+    public bool $restoreDatabase = true;
+
+    public bool $restoreFiles = true;
+
+    public string $restoreMessage = '';
+
     // Filters
     public $filterType = '';
 
@@ -104,7 +110,15 @@ class BackupsTable extends Component
 
     public function openRestoreModal($backupId)
     {
+        $this->authorize('manageBackups', $this->site);
+
         $this->selectedBackup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+        $this->reset('restoreMessage');
+        $this->restoreDatabase = (bool) $this->selectedBackup?->includes_database;
+        $this->restoreFiles = (bool) $this->selectedBackup?->includes_files;
+        if (! $this->restoreDatabase && ! $this->restoreFiles) {
+            $this->restoreDatabase = true;
+        }
         $this->showRestoreModal = true;
     }
 
@@ -130,16 +144,37 @@ class BackupsTable extends Component
 
     public function confirmRestore()
     {
-        if (! $this->selectedBackup) {
+        $this->authorize('manageBackups', $this->site);
+
+        if (! $this->selectedBackup || ! $this->selectedBackup->isComplete()
+            || $this->selectedBackup->site_id !== $this->site->site_id) {
+            $this->restoreMessage = 'Only a finished backup from this site can be restored.';
+
+            return;
+        }
+
+        if (! $this->restoreDatabase && ! $this->restoreFiles) {
+            $this->restoreMessage = 'Pick files or the database to restore.';
+
+            return;
+        }
+
+        if (($this->restoreDatabase && ! $this->selectedBackup->includes_database)
+            || ($this->restoreFiles && ! $this->selectedBackup->includes_files)) {
+            $this->restoreMessage = 'This backup does not contain the chosen parts.';
+
             return;
         }
 
         $backupService = app(BackupService::class);
-        $backupService->restoreBackup($this->selectedBackup, [
-            'restore_database' => true,
-            'restore_files' => true,
-            'restore_email' => false,
-        ]);
+        if (! $backupService->restoreBackup($this->selectedBackup, [
+            'restore_database' => $this->restoreDatabase,
+            'restore_files' => $this->restoreFiles,
+        ])) {
+            $this->restoreMessage = 'Backup restore could not be queued.';
+
+            return;
+        }
 
         $this->closeRestoreModal();
         $this->dispatch('backup-restored');

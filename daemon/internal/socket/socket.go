@@ -739,9 +739,11 @@ func dispatch(req Request) (string, error) {
 
 	case "backup.restore":
 		p := req.Params
+		files, database := backup.RestoreFlags(p)
 		r := backup.RestoreRequest{
 			ArchivePath: p["archive"], Username: p["username"],
 			DBName: p["db_name"], DBRoot: p["db_root"], SiteRoot: p["site_root"],
+			RestoreFiles: files, RestoreDatabase: database,
 		}
 		if err := backup.Restore(r); err != nil { return "", err }
 		return "restored", nil
