@@ -54,6 +54,12 @@
                     @livewire('email.mail-queue-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Quarantine --}}
+                <x-card>
+                    <x-slot name="header">Spam Quarantine</x-slot>
+                    @livewire('email.quarantine-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>
