@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Site;
+use App\Services\MigrationImporterService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class MigrationImportController extends Controller
+{
+    /**
+     * @var array<int, string>
+     */
+    private const SOURCES = ['plesk', 'cpanel', 'directadmin'];
+
+    public function __construct(protected MigrationImporterService $importer) {}
+
+    /**
+     * Check migration data without writing anything.
+     *
+     * @OA\Post(
+     *     path="/migrations/preview",
+     *     summary="Preview a migration import",
+     *     description="Checks Plesk, cPanel or DirectAdmin data and reports counts and conflicts. Nothing is created.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","data"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="data", type="object", description="Export data with sites, databases, dns and mailboxes")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Migration checked",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="dry_run", type="boolean", example=true),
+     *             @OA\Property(property="estimated_imports", type="integer", example=2),
+     *             @OA\Property(property="domain_conflicts", type="array", @OA\Items(type="string")),
+     *             @OA\Property(property="dns_conflicts", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source or data")
+     * )
+     */
+    public function preview(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $this->validatePayload($request);
+        $data = $validated['data'];
+
+        $report = $this->importer->getDryRunReport($data);
+        $preflight = $this->importer->preflight($data['preflight'] ?? $data);
+
+        return response()->json(array_merge([
+            'success' => true,
+            'source' => $validated['source'],
+            'preflight' => $preflight,
+        ], $report));
+    }
+
+    /**
+     * Import sites, databases, DNS records and mailboxes from an export.
+     *
+     * @OA\Post(
+     *     path="/migrations/import",
+     *     summary="Import migration data",
+     *     description="Creates sites, databases, DNS records and mailboxes from checked export data. Existing domains are skipped. Use the preview call first.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","data"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="data", type="object", description="Export data with sites, databases, dns and mailboxes")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Import finished",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="completed", type="boolean", example=true),
+     *             @OA\Property(property="success_count", type="integer", example=2),
+     *             @OA\Property(property="fail_count", type="integer", example=0),
+     *             @OA\Property(property="log", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source or data")
+     * )
+     */
+    public function import(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $this->validatePayload($request);
+        $result = $this->importer->import($validated['data'], $validated['source']);
+
+        return response()->json(array_merge([
+            'success' => true,
+            'source' => $validated['source'],
+        ], $result));
+    }
+
+    /**
+     * @return array{source: string, data: array<string, mixed>}
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'data' => ['required', 'array'],
+            'data.preflight' => ['sometimes', 'array'],
+            'data.sites' => ['sometimes', 'array', 'max:100'],
+            'data.sites.*' => ['array'],
+            'data.sites.*.domain' => ['required', 'string', 'max:255'],
+            'data.sites.*.username' => ['sometimes', 'string', 'max:64'],
+            'data.sites.*.password' => ['sometimes', 'string', 'max:255'],
+            'data.sites.*.db_password' => ['sometimes', 'string', 'max:255'],
+            'data.sites.*.php' => ['sometimes', 'string', 'max:16'],
+            'data.sites.*.basepath' => ['sometimes', 'string', 'max:255'],
+            'data.sites.*.aliases' => ['sometimes', 'array', 'max:50'],
+            'data.sites.*.aliases.*' => ['string', 'max:255'],
+            'data.databases' => ['sometimes', 'array', 'max:100'],
+            'data.databases.*' => ['array'],
+            'data.databases.*.name' => ['required', 'string', 'max:64'],
+            'data.databases.*.site_domain' => ['sometimes', 'string', 'max:255'],
+            'data.databases.*.users' => ['sometimes', 'array', 'max:50'],
+            'data.databases.*.users.*.username' => ['required', 'string', 'max:64'],
+            'data.databases.*.users.*.password' => ['sometimes', 'string', 'max:255'],
+            'data.dns' => ['sometimes', 'array', 'max:500'],
+            'data.dns.*' => ['array'],
+            'data.dns.*.zone' => ['required', 'string', 'max:255'],
+            'data.dns.*.value' => ['required', 'string', 'max:4096'],
+            'data.dns.*.domain' => ['sometimes', 'string', 'max:255'],
+            'data.dns.*.domain_id' => ['sometimes', 'string', 'max:64'],
+            'data.dns.*.site_id' => ['sometimes', 'string', 'max:64'],
+            'data.dns.*.type' => ['sometimes', 'string', 'max:32'],
+            'data.dns.*.ttl' => ['sometimes', 'integer', 'min:0', 'max:2147483647'],
+            'data.dns.*.priority' => ['sometimes', 'nullable', 'integer'],
+            'data.mailboxes' => ['sometimes', 'array', 'max:200'],
+            'data.mailboxes.*' => ['array'],
+            'data.mailboxes.*.email' => ['required', 'email', 'max:255'],
+            'data.mailboxes.*.domain' => ['sometimes', 'string', 'max:255'],
+            'data.mailboxes.*.password' => ['sometimes', 'string', 'max:255'],
+            'data.mailboxes.*.quota_mb' => ['sometimes', 'integer', 'min:1', 'max:1048576'],
+            'data.mailboxes.*.forwarders' => ['sometimes', 'array', 'max:50'],
+            'data.mailboxes.*.forwarders.*.destination' => ['required', 'email', 'max:255'],
+            'data.mailboxes.*.forwarders.*.source' => ['sometimes', 'email', 'max:255'],
+        ]);
+    }
+}
