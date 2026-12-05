@@ -74,6 +74,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Backup Management
     Route::get('/backups/restore-all', fn () => view('backup.restore-all'))->name('backups.restore-all');
     Route::get('/sites/{site}/backups/restore-to-site', fn (Site $site) => view('backup.restore-to-site', ['site' => $site]))->name('backups.restore-to-site');
+    Route::get('/sites/{site}/backups/point-in-time', fn (Site $site) => view('backup.point-in-time', ['site' => $site]))->name('backups.point-in-time');
 
     Route::get('/sites/{site}/backups', function (Site $site) {
         return view('backup.index', ['site' => $site]);

@@ -7,9 +7,11 @@ use App\Models\BackupSchedule;
 use App\Models\BackupStorageLocation;
 use App\Models\Site;
 use App\Services\BackupService;
+use App\Services\PointInTimeRestoreService;
 use App\Services\RestoreAllSitesService;
 use App\Services\RestoreToSiteService;
 use App\Services\SiteService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,12 +33,15 @@ class BackupController extends Controller
 
     protected RestoreToSiteService $restoreToSiteService;
 
-    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService)
+    protected PointInTimeRestoreService $pointInTimeRestoreService;
+
+    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService, PointInTimeRestoreService $pointInTimeRestoreService)
     {
         $this->backupService = $backupService;
         $this->siteService = $siteService;
         $this->restoreAllService = $restoreAllService;
         $this->restoreToSiteService = $restoreToSiteService;
+        $this->pointInTimeRestoreService = $pointInTimeRestoreService;
     }
 
     /**
@@ -345,6 +350,63 @@ class BackupController extends Controller
             'queued' => $outcome['queued'],
             'skipped' => $outcome['skipped'],
             'results' => $outcome['results'],
+        ], 202);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/backups/point-in-time",
+     *     tags={"Backups"},
+     *     summary="Restore a database to a chosen time",
+     *     description="The newest finished database backup made at or before the chosen time is queued. Site files are not restored.",
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"confirm", "site_id", "target_time"},
+     *
+     *             @OA\Property(property="confirm", type="boolean", example=true),
+     *             @OA\Property(property="site_id", type="string", format="uuid", example="ste_abc123"),
+     *             @OA\Property(property="target_time", type="string", format="date-time", example="2026-12-05T12:00"),
+     *             @OA\Property(property="password", type="string", format="password", example="a-strong-backup-password")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=202, description="Database restore queued"),
+     *     @OA\Response(response=400, description="No usable backup at that time"),
+     *     @OA\Response(response=403, description="Site not allowed"),
+     *     @OA\Response(response=422, description="Confirmation or time missing")
+     * )
+     */
+    public function pointInTimeRestore(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'accepted'],
+            'site_id' => ['required', 'string'],
+            'target_time' => ['required', 'date_format:Y-m-d\TH:i'],
+            'password' => ['nullable', 'string', 'min:8', 'max:255'],
+        ]);
+
+        $site = Site::where('site_id', $data['site_id'])->firstOrFail();
+        $this->authorize('manageBackups', $site);
+
+        $target = Carbon::createFromFormat('!Y-m-d\TH:i', $data['target_time']);
+        if (! $target) {
+            return response()->json(['message' => 'Pick a valid date and time'], 422);
+        }
+
+        $queued = $this->pointInTimeRestoreService->restore(
+            auth()->user(), $site, $target, (string) ($data['password'] ?? '')
+        );
+
+        if (! $queued) {
+            return response()->json(['message' => 'No database backup can be restored at that time'], 400);
+        }
+
+        return response()->json([
+            'message' => "Database restore queued for {$site->domain}",
+            'site_id' => (string) $site->site_id,
         ], 202);
     }
 

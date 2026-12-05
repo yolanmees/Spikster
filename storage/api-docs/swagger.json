@@ -1612,6 +1612,66 @@
                 }
             }
         },
+        "/api/backups/point-in-time": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Restore a database to a chosen time",
+                "description": "The newest finished database backup made at or before the chosen time is queued. Site files are not restored.",
+                "operationId": "91274807b297508832c737c136f9288a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "confirm",
+                                    "site_id",
+                                    "target_time"
+                                ],
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "site_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "ste_abc123"
+                                    },
+                                    "target_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-12-05T12:00"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "a-strong-backup-password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Database restore queued"
+                    },
+                    "400": {
+                        "description": "No usable backup at that time"
+                    },
+                    "403": {
+                        "description": "Site not allowed"
+                    },
+                    "422": {
+                        "description": "Confirmation or time missing"
+                    }
+                }
+            }
+        },
         "/api/backups/restore-all": {
             "post": {
                 "tags": [
