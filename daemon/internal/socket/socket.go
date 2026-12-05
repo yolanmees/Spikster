@@ -319,6 +319,8 @@ func dispatch(req Request) (string, error) {
 			NPM:           req.Params["npm"] == "true",
 			ArtisanMig:    req.Params["artisan_migrate"] == "true",
 			ArtisanCache:  req.Params["artisan_cache"] == "true",
+			BuildCommand:  req.Params["build_command"],
+			PublishDir:    req.Params["publish_dir"],
 		}
 		out, err := site.Deploy(d)
 		if err != nil { return "", err }

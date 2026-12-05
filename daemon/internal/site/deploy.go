@@ -5,20 +5,23 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
 // DeployParams holds the parameters for a site deployment.
 type DeployParams struct {
-	Username   string // system user for the site
-	RepoURL    string // git repository URL
-	Branch     string // git branch/tag to deploy
-	PHP        string // PHP version (e.g. "8.3")
-	DeployKey  bool   // use the site deploy key for SSH git access
-	Composer   bool   // run composer install
-	NPM        bool   // run npm install && npm run build
-	ArtisanMig bool   // run php artisan migrate --force
-	ArtisanCache bool // run php artisan cache:clear && config:clear && view:clear
+	Username     string // system user for the site
+	RepoURL      string // git repository URL
+	Branch       string // git branch/tag to deploy
+	PHP          string // PHP version (e.g. "8.3")
+	DeployKey    bool   // use the site deploy key for SSH git access
+	Composer     bool   // run composer install
+	NPM          bool   // run npm install && npm run build
+	ArtisanMig   bool   // run php artisan migrate --force
+	ArtisanCache bool   // run php artisan cache:clear && config:clear && view:clear
+	BuildCommand string // optional short build command
+	PublishDir   string // optional publish directory inside the site
 }
 
 // Deploy runs a full site deployment: git clone/pull, composer, npm, artisan.
@@ -105,6 +108,29 @@ func Deploy(p DeployParams) (string, error) {
 			if out, err := cmd.CombinedOutput(); err != nil {
 				return "", fmt.Errorf("artisan cache clear: %s: %w", strings.TrimSpace(string(out)), err)
 			}
+		}
+	}
+
+	// Run the saved build command as the site user when one is configured.
+	if p.BuildCommand != "" {
+		if err := validateBuildCommand(p.BuildCommand); err != nil {
+			return "", err
+		}
+		cmd := exec.Command("su", "-", p.Username, "-c",
+			fmt.Sprintf("cd %s && %s", shellEsc(siteRoot), p.BuildCommand))
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return "", fmt.Errorf("build command: %s: %w", strings.TrimSpace(string(out)), err)
+		}
+	}
+
+	// Point nginx at the saved publish directory when one is configured.
+	if p.PublishDir != "" {
+		dir, err := normalizePublishDir(p.PublishDir)
+		if err != nil {
+			return "", err
+		}
+		if err := SetDocumentRoot(p.Username, dir); err != nil {
+			return "", fmt.Errorf("publish dir: %w", err)
 		}
 	}
 
@@ -201,6 +227,45 @@ func safeCommitHash(hash string) bool {
 		}
 	}
 	return len(hash) >= 7 && len(hash) <= 40
+}
+
+// validateBuildCommand allows only short plain commands with simple arguments.
+// Shell chaining and expansion stay out so a saved setting cannot run a second
+// command or read files outside the site.
+func validateBuildCommand(command string) error {
+	command = strings.TrimSpace(command)
+	if command == "" || len(command) > 500 {
+		return fmt.Errorf("invalid build command")
+	}
+	if strings.ContainsAny(command, "\n\r;`|$><&()!\\\"'") {
+		return fmt.Errorf("unsafe build command")
+	}
+	parts := strings.Fields(command)
+	for _, part := range parts {
+		if !buildCommandPart.MatchString(part) {
+			return fmt.Errorf("unsafe build command part %q", part)
+		}
+	}
+	return nil
+}
+
+var buildCommandPart = regexp.MustCompile(`^\.{0,2}/?[A-Za-z0-9][A-Za-z0-9._/-]*$|^--[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+// normalizePublishDir returns a path inside the site web root.
+func normalizePublishDir(dir string) (string, error) {
+	dir = strings.TrimSpace(strings.TrimPrefix(dir, "/"))
+	if dir == "" || len(dir) > 255 || strings.Contains(dir, "..") || strings.Contains(dir, `\`) {
+		return "", fmt.Errorf("invalid publish dir %q", dir)
+	}
+	if strings.HasPrefix(dir, "home/") {
+		return "", fmt.Errorf("invalid publish dir %q", dir)
+	}
+	for _, part := range strings.Split(dir, "/") {
+		if !documentRootSegment.MatchString(part) {
+			return "", fmt.Errorf("invalid publish dir %q", dir)
+		}
+	}
+	return "/" + dir, nil
 }
 
 func isAllowedPHP(version string) bool {

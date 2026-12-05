@@ -43,6 +43,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $supervisor
  * @property string|null $nginx
  * @property string|null $deploy
+ * @property string|null $build_command
+ * @property string|null $publish_dir
  * @property bool $panel
  * @property bool $https_redirect
  * @property bool $hsts
@@ -119,6 +121,8 @@ class Site extends Model
         'supervisor',
         'nginx',
         'deploy',
+        'build_command',
+        'publish_dir',
         'panel',
         'https_redirect',
         'hsts',
