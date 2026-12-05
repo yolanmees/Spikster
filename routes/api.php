@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CanonicalHostController;
+use App\Http\Controllers\Api\DatabaseImportController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DnsExportController;
@@ -259,6 +260,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/createuser', [DatabaseController::class, 'createUser'])->name('createUser');
     Route::post('/linkdatabuser', [DatabaseController::class, 'linkDatabaseUser'])->name('linkdatabuser');
     Route::get('/sites/{site_id}/databases/metrics', [DatabaseMetricsController::class, 'metrics']);
+    Route::post('/sites/{site_id}/databases/{database_id}/sql/import/preview', [DatabaseImportController::class, 'preview']);
+    Route::post('/sites/{site_id}/databases/{database_id}/sql/import', [DatabaseImportController::class, 'store']);
 });
 
 // File manager routes are defined in web.php (behind auth:sanctum)
