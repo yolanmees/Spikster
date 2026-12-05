@@ -37,6 +37,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('/site/{site_id}/database/import/preview', [DatabaseController::class, 'previewImport'])->name('site.database.import.preview');
     Route::post('/site/{site_id}/database/import', [DatabaseController::class, 'importDatabase'])->name('site.database.import');
     Route::post('/site/{site_id}/database/clone', [DatabaseController::class, 'cloneDatabase'])->name('site.database.clone');
+    Route::post('/site/{site_id}/database/rename', [DatabaseController::class, 'renameDatabase'])->name('site.database.rename');
     Route::post('/site/{site_id}/database/maintenance', [DatabaseController::class, 'maintainDatabase'])->name('site.database.maintenance');
     Route::delete('/site/{site_id}/database/delete/database', [DatabaseController::class, 'deleteDatabase'])->name('site.database.delete.database');
     Route::delete('/site/{site_id}/database/delete/user', [DatabaseController::class, 'deleteUser'])->name('site.database.delete.user');
