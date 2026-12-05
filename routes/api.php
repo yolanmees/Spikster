@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\WpStagingController;
 use App\Http\Controllers\Api\ZoneTemplateController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CronExecutionController;
@@ -191,6 +192,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/ssl/wildcard', [SiteController::class, 'wildcardSsl']);
     Route::post('/sites/{site_id}/reset/ssh', [CredentialController::class, 'resetSsh']);
     Route::post('/sites/{site_id}/reset/db', [CredentialController::class, 'resetDb']);
+
+    // WordPress staging
+    Route::get('/sites/{site_id}/wordpress/{wordpress}/staging', [WpStagingController::class, 'index']);
+    Route::post('/sites/{site_id}/wordpress/{wordpress}/staging', [WpStagingController::class, 'create'])->middleware('idempotency');
+    Route::post('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push', [WpStagingController::class, 'push'])->middleware('idempotency');
 
     // SSH Key Management
     Route::get('/sites/{site_id}/ssh-keys', [SshKeyController::class, 'index']);
