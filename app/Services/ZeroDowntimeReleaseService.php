@@ -20,17 +20,24 @@ class ZeroDowntimeReleaseService
     /**
      * @return array{success: bool, release_dir: string|null, deployment: Deployment|null, message: string}
      */
-    public function activate(Site $site, ?string $branch = null, ?string $userId = null): array
-    {
+    public function activate(
+        Site $site,
+        ?string $branch = null,
+        ?string $userId = null,
+        string $triggeredBy = 'user',
+        ?string $commitHash = null
+    ): array {
         $branch = $this->validateBranch($branch ?? $site->branch ?? 'main');
         $publishDir = $this->validatePublishDir($site->publish_dir);
+        $triggeredBy = in_array($triggeredBy, ['user', 'webhook'], true) ? $triggeredBy : 'user';
 
         $deployment = Deployment::create([
             'site_id' => $site->site_id,
             'server_id' => $site->server_id,
             'status' => 'running',
             'branch' => $branch,
-            'triggered_by' => 'user',
+            'commit_hash' => $commitHash,
+            'triggered_by' => $triggeredBy,
             'user_id' => $userId,
             'started_at' => now(),
         ]);

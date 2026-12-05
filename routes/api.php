@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
+use App\Http\Controllers\Api\GitHubPushWebhookController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\QueueWorkerController;
 use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteDeployKeyController;
 use App\Http\Controllers\Api\SiteHealthController;
+use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\WebhookController;
@@ -69,6 +71,10 @@ Route::get('/health', function () {
         'timestamp' => now()->toIso8601String(),
     ]);
 });
+
+// Signed GitHub push hook. No panel login, each site has its own secret.
+Route::post('/webhooks/github/push/{site_id}', [GitHubPushWebhookController::class, 'handle'])
+    ->middleware('throttle:30,1');
 
 // All protected routes
 Route::middleware(['api.unified-auth'])->group(function () {
@@ -228,6 +234,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/deployments', [DeployController::class, 'history']);
     Route::post('/sites/{site_id}/deployments/{deployment}/rollback', [DeployController::class, 'rollback'])->middleware('idempotency');
     Route::post('/sites/{site_id}/release/activate', [DeployController::class, 'activateRelease'])->middleware('idempotency');
+    Route::get('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'show']);
+    Route::post('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'store'])->middleware('idempotency');
+    Route::patch('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'update']);
+    Route::delete('/sites/{site_id}/push-webhook', [SitePushWebhookController::class, 'destroy']);
     Route::post('/sites/{site_id}/preview/pr', [DeployController::class, 'createPrPreview'])->middleware('idempotency');
     Route::delete('/sites/{site_id}/preview/pr/{pull_request}', [DeployController::class, 'removePrPreview'])->middleware('idempotency');
     Route::get('/sites/{site_id}/git-history', [DeployController::class, 'gitHistory']);
