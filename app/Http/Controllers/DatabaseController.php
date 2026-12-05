@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\Site;
+use App\Services\DatabaseExportService;
 use App\Services\DatabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,9 +15,12 @@ class DatabaseController extends Controller
 {
     protected DatabaseService $databaseService;
 
-    public function __construct(DatabaseService $databaseService)
+    protected DatabaseExportService $databaseExportService;
+
+    public function __construct(DatabaseService $databaseService, DatabaseExportService $databaseExportService)
     {
         $this->databaseService = $databaseService;
+        $this->databaseExportService = $databaseExportService;
     }
 
     public function index($siteId): View
@@ -82,6 +86,28 @@ class DatabaseController extends Controller
         return $response['success']
             ? redirect()->back()->with('success', $response['message'])
             : redirect()->back()->with('failed', $response['message']);
+    }
+
+    public function exportDatabase(Request $request, $siteId)
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate(['database_id' => ['required', 'integer']]);
+
+        $database = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $result = $this->databaseExportService->dump($database);
+
+        if (! $result['success']) {
+            return redirect()->back()->with('failed', $result['message']);
+        }
+
+        return response($result['sql'], 200, [
+            'Content-Type' => 'application/sql',
+            'Content-Disposition' => 'attachment; filename="'.$result['filename'].'"',
+        ]);
     }
 
     public function deleteDatabase(Request $request, $siteId): RedirectResponse
