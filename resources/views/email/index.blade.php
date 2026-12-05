@@ -72,6 +72,12 @@
                     @livewire('email.mail-block-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Mail IP Reputation --}}
+                <x-card>
+                    <x-slot name="header">Mail IP Reputation</x-slot>
+                    @livewire('email.mail-ip-reputation', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>

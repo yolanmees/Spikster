@@ -864,6 +864,11 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "email.ip-reputation":
+		out, err := email.IPReputation(req.Params["ip"])
+		if err != nil { return "", err }
+		return out, nil
+
 	case "email.log-tail":
 		lines := 100
 		if n, err := strconv.Atoi(req.Params["lines"]); err == nil && n > 0 {
