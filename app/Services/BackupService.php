@@ -29,7 +29,7 @@ class BackupService
             'includes_database' => $options['include_database'] ?? true,
             'includes_files' => $options['include_files'] ?? true,
             'includes_email' => $options['include_email'] ?? true,
-            'is_encrypted' => $options['encrypt'] ?? false,
+            'is_encrypted' => false,
             'storage_location' => $options['storage_location'] ?? 'local',
         ]);
 
@@ -53,7 +53,21 @@ class BackupService
             $backup->update(['filepath' => $path]);
 
             try {
-                $checksum = app(DaemonService::class)->checkBackupChecksum($path);
+                $this->encryptBackup($backup, $options);
+            } catch (\Throwable $e) {
+                Log::warning('Backup encryption failed', [
+                    'backup_id' => $backup->id,
+                ]);
+                $backup->update([
+                    'status' => 'failed',
+                    'error_message' => 'Backup encryption failed.',
+                ]);
+
+                return $backup->fresh();
+            }
+
+            try {
+                $checksum = app(DaemonService::class)->checkBackupChecksum((string) $backup->filepath);
                 if (($checksum['success'] ?? false) && ! empty($checksum['output'])) {
                     $backup->update(['checksum' => $checksum['output']]);
                 }
@@ -99,7 +113,7 @@ class BackupService
             'includes_database' => $options['include_database'] ?? true,
             'includes_files' => $options['include_files'] ?? true,
             'includes_email' => $options['include_email'] ?? false,
-            'is_encrypted' => $options['encrypt'] ?? false,
+            'is_encrypted' => false,
             'storage_location' => $options['storage_location'] ?? 'local',
             'metadata' => [
                 'base_backup_id' => $lastBackup->id,
@@ -138,7 +152,7 @@ class BackupService
             'includes_database' => true,
             'includes_files' => false,
             'includes_email' => false,
-            'is_encrypted' => $options['encrypt'] ?? false,
+            'is_encrypted' => false,
             'storage_location' => $options['storage_location'] ?? 'local',
         ]);
 
@@ -172,7 +186,7 @@ class BackupService
             'includes_database' => false,
             'includes_files' => true,
             'includes_email' => $options['include_email'] ?? false,
-            'is_encrypted' => $options['encrypt'] ?? false,
+            'is_encrypted' => false,
             'storage_location' => $options['storage_location'] ?? 'local',
         ]);
 
@@ -190,6 +204,38 @@ class BackupService
         ]);
 
         return $backup;
+    }
+
+    /**
+     * Encrypt a finished backup through the daemon and store the new path.
+     * The password is never kept in the panel and is passed to the daemon
+     * only for this single action.
+     */
+    private function encryptBackup(Backup $backup, array $options): void
+    {
+        if (empty($options['encrypt']) || empty($options['password'])) {
+            return;
+        }
+
+        $path = (string) ($backup->filepath ?? '');
+        if ($path === '') {
+            return;
+        }
+
+        $result = app(DaemonService::class)->send('backup.encrypt', [
+            'filepath' => $path,
+            'password' => (string) $options['password'],
+        ]);
+
+        if (! ($result['success'] ?? false) || empty($result['output'])) {
+            throw new \RuntimeException('Backup encryption failed.');
+        }
+
+        $backup->update([
+            'filepath' => (string) $result['output'],
+            'is_encrypted' => true,
+            'encryption_method' => 'aes-256-gcm',
+        ]);
     }
 
     /**
@@ -225,9 +271,36 @@ class BackupService
             return false;
         }
 
+        $archive = $backup->filepath;
+        if ($backup->is_encrypted) {
+            $password = (string) ($options['password'] ?? '');
+            if ($password === '') {
+                Log::error('Encrypted backup restore needs a password', [
+                    'backup_id' => $backup->id,
+                ]);
+
+                return false;
+            }
+
+            $decrypt = app(DaemonService::class)->send('backup.decrypt', [
+                'filepath' => $backup->filepath,
+                'password' => $password,
+            ]);
+
+            if (! ($decrypt['success'] ?? false) || empty($decrypt['output'])) {
+                Log::error('Encrypted backup could not be decrypted', [
+                    'backup_id' => $backup->id,
+                ]);
+
+                return false;
+            }
+
+            $archive = (string) $decrypt['output'];
+        }
+
         // Dispatch SSH job to restore the backup
         app(DaemonService::class)->send('backup.restore', [
-            'archive' => $backup->filepath,
+            'archive' => $archive,
             'username' => $backup->site->username,
             'db_name' => $backup->site->username,
             'db_root' => $backup->site->server->database,

@@ -9,6 +9,7 @@ use App\Models\Site;
 use App\Services\BackupService;
 use App\Services\SiteService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -83,6 +84,7 @@ class BackupController extends Controller
      *             @OA\Property(property="include_files", type="boolean", example=true),
      *             @OA\Property(property="include_email", type="boolean", example=false),
      *             @OA\Property(property="encrypt", type="boolean", example=false),
+     *             @OA\Property(property="password", type="string", format="password", example="a-strong-backup-password", description="Required when encrypt is true"),
      *             @OA\Property(property="storage_location", type="string", example="local")
      *         )
      *     ),
@@ -101,6 +103,7 @@ class BackupController extends Controller
             'include_files' => 'boolean',
             'include_email' => 'boolean',
             'encrypt' => 'boolean',
+            'password' => 'nullable|string|min:8|max:255',
             'storage_location' => 'string|in:local,s3,ftp,sftp',
         ]);
 
@@ -242,7 +245,8 @@ class BackupController extends Controller
      *
      *             @OA\Property(property="restore_database", type="boolean", example=true),
      *             @OA\Property(property="restore_files", type="boolean", example=true),
-     *             @OA\Property(property="restore_email", type="boolean", example=false)
+     *             @OA\Property(property="restore_email", type="boolean", example=false),
+     *             @OA\Property(property="password", type="string", format="password", example="a-strong-backup-password", description="Required to restore an encrypted backup")
      *         )
      *     ),
      *
@@ -261,6 +265,7 @@ class BackupController extends Controller
             'restore_database' => 'boolean',
             'restore_files' => 'boolean',
             'restore_email' => 'boolean',
+            'password' => 'nullable|string|min:8|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -734,5 +739,51 @@ class BackupController extends Controller
         return response()->json([
             'message' => 'Storage location deleted successfully',
         ]);
+    }
+
+    /** Queue a full backup and encrypt it with a password from the panel. */
+    public function createEncryptedBackup(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('manageBackups', $site);
+
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'max:255'],
+        ]);
+
+        $backup = $this->backupService->createFullBackup($site, [
+            'include_database' => true,
+            'include_files' => true,
+            'include_email' => false,
+            'encrypt' => true,
+            'password' => $data['password'],
+        ]);
+
+        if ($backup->status === 'failed') {
+            return redirect()->back()->with('failed', 'Encrypted backup failed.');
+        }
+
+        return redirect()->back()->with('success', 'Encrypted backup queued.');
+    }
+
+    /** Decrypt an encrypted backup with a password from the panel, then restore it. */
+    public function restoreEncryptedBackup(Request $request, Site $site, Backup $backup): RedirectResponse
+    {
+        $this->authorize('manageBackups', $site);
+        abort_unless($backup->site_id === $site->site_id, 404);
+
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'max:255'],
+        ]);
+
+        $restored = $this->backupService->restoreBackup($backup, [
+            'password' => $data['password'],
+            'restore_database' => true,
+            'restore_files' => true,
+            'restore_email' => false,
+        ]);
+
+        return $restored
+            ? redirect()->back()->with('success', 'Encrypted backup restore queued.')
+            : redirect()->back()->with('failed', 'Encrypted backup could not be restored.');
     }
 }

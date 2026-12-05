@@ -70,12 +70,20 @@
                     @endif
                 </div>
 
-                <div class="flex gap-2 shrink-0">
+                <div class="flex flex-wrap items-end gap-2">
                     <x-button variant="info" wire:click="createDatabaseBackup" wire:loading.attr="disabled" wire:target="createDatabaseBackup">Database Only</x-button>
                     <x-primary-button wire:click="createFullBackup" wire:loading.attr="disabled" wire:target="createFullBackup">
                         <x-icon icon="plus" class="h-4 w-4 -ml-1 mr-1.5" />
                         Create Backup
                     </x-primary-button>
+                    <form method="POST" action="{{ route('backups.encrypted.store', $site) }}" class="flex items-end gap-2">
+                        @csrf
+                        <label class="text-xs text-gray-500 dark:text-gray-400" for="backup-password">
+                            Encrypt with password
+                            <input id="backup-password" type="password" name="password" minlength="8" maxlength="255" required autocomplete="new-password" class="mt-1 block w-44 rounded-md border-gray-300 text-sm dark:bg-zinc-800 dark:border-zinc-700">
+                        </label>
+                        <x-primary-button type="submit">Encrypted Backup</x-primary-button>
+                    </form>
                 </div>
             </div>
         </x-slot>
@@ -196,9 +204,22 @@
                 </div>
             </div>
 
+            @if ($selectedBackup->is_encrypted)
+                <form method="POST" action="{{ route('backups.encrypted.restore', [$site, $selectedBackup]) }}" class="pt-2">
+                    @csrf
+                    <label class="block text-sm text-gray-700 dark:text-gray-300" for="restore-password">Backup password</label>
+                    <input id="restore-password" type="password" name="password" minlength="8" maxlength="255" required autocomplete="off" class="mt-1 block w-full rounded-md border-gray-300 text-sm dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="mt-3">
+                        <x-primary-button type="submit">Decrypt and Restore</x-primary-button>
+                    </div>
+                </form>
+            @endif
+
             <x-slot name="footer">
                 <x-secondary-button wire:click="closeRestoreModal">Cancel</x-secondary-button>
-                <x-button variant="success" wire:click="confirmRestore">Restore Backup</x-button>
+                @unless ($selectedBackup->is_encrypted)
+                    <x-button variant="success" wire:click="confirmRestore">Restore Backup</x-button>
+                @endunless
             </x-slot>
         </x-modal>
     @endif
