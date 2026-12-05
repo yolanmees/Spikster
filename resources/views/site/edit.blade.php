@@ -118,9 +118,16 @@
                 <textarea id="deploykey" readonly
                     class="w-full h-36 px-4 py-2.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-950 dark:text-white font-mono"></textarea>
             </div>
+            <div>
+                <label for="sitedeploykey" class="form-label">Deploy key for this site</label>
+                <textarea id="sitedeploykey" readonly
+                    class="w-full h-28 px-4 py-2.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-950 dark:text-white font-mono"></textarea>
+                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Add this public key to your Git host to deploy over SSH.</p>
+            </div>
         </div>
         <x-slot name="footer">
             <x-secondary-button @click="open = false">Cancel</x-secondary-button>
+            <x-secondary-button id="sitedeploykeygenerate">Generate site key</x-secondary-button>
             <x-primary-button id="repositorysubmit">{{ __('spikster.confirm') }}</x-primary-button>
         </x-slot>
     </x-modal>
@@ -203,6 +210,7 @@
                 val('server_id', data.server_id);
                 val('sitesupervisor', data.supervisor);
                 html('deploykey', data.deploy_key);
+                val('sitedeploykey', data.site_deploy_key || '');
                 html('repodeployinfouser1', data.username);
                 html('repodeployinfouser2', data.username);
                 html('repodeployinfoip', data.server_ip);
@@ -329,6 +337,11 @@
 
         // Repository
         on('sitesetrepo', 'click', () => window.dispatchEvent(new CustomEvent('open-modal', { detail: 'repository-modal' })));
+        on('sitedeploykeygenerate', 'click', () => {
+            api('/api/sites/' + SITE_ID + '/deploy-key', 'POST').then(data => {
+                if (data.success) siteInit(); else alert(data.message || 'Could not create the deploy key.');
+            });
+        });
         on('repositorysubmit', 'click', () => {
             show('repositoryloading');
             api('/api/sites/' + SITE_ID, 'PATCH', {

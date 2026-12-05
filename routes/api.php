@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PythonRuntimeController;
 use App\Http\Controllers\Api\QueueWorkerController;
 use App\Http\Controllers\Api\RubyRuntimeController;
+use App\Http\Controllers\Api\SiteDeployKeyController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
@@ -221,6 +222,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     // Deployments
     Route::post('/sites/{site_id}/deploy', [DeployController::class, 'deploy'])->middleware('idempotency');
+    Route::get('/sites/{site_id}/deploy-key', [SiteDeployKeyController::class, 'show']);
+    Route::post('/sites/{site_id}/deploy-key', [SiteDeployKeyController::class, 'store']);
+    Route::delete('/sites/{site_id}/deploy-key', [SiteDeployKeyController::class, 'destroy']);
     Route::get('/sites/{site_id}/deployments', [DeployController::class, 'history']);
     Route::post('/sites/{site_id}/deployments/{deployment}/rollback', [DeployController::class, 'rollback'])->middleware('idempotency');
     Route::get('/sites/{site_id}/git-history', [DeployController::class, 'gitHistory']);

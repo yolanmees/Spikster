@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -244,6 +245,16 @@ class Site extends Model
     public function envVariables(): HasMany
     {
         return $this->hasMany(SiteEnvVariable::class);
+    }
+
+    /**
+     * Get the deploy key used for Git operations of this site.
+     *
+     * @return HasOne<SiteDeployKey, $this>
+     */
+    public function deployKey(): HasOne
+    {
+        return $this->hasOne(SiteDeployKey::class, 'site_id', 'site_id');
     }
 
     /**

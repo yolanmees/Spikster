@@ -314,6 +314,7 @@ func dispatch(req Request) (string, error) {
 			RepoURL:       req.Params["repo_url"],
 			Branch:        req.Params["branch"],
 			PHP:           req.Params["php"],
+			DeployKey:     req.Params["deploy_key"] == "true",
 			Composer:      req.Params["composer"] == "true",
 			NPM:           req.Params["npm"] == "true",
 			ArtisanMig:    req.Params["artisan_migrate"] == "true",
@@ -322,6 +323,15 @@ func dispatch(req Request) (string, error) {
 		out, err := site.Deploy(d)
 		if err != nil { return "", err }
 		return out, nil
+
+	case "site.deploy-key-generate":
+		out, err := site.GenerateDeployKey(req.Params["username"])
+		if err != nil { return "", err }
+		return out, nil
+
+	case "site.deploy-key-remove":
+		if err := site.RemoveDeployKey(req.Params["username"]); err != nil { return "", err }
+		return "deploy key removed", nil
 
 	case "site.deploy-rollback":
 		out, err := site.DeployRollback(req.Params["username"], req.Params["commit_hash"])
