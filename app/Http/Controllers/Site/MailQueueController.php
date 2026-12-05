@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Services\RemoteDaemonService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Throwable;
 
 class MailQueueController extends Controller
 {
@@ -191,6 +192,53 @@ class MailQueueController extends Controller
             'domain' => $site->domain,
             'lines' => $result['lines'] ?? [],
             'count' => count($result['lines'] ?? []),
+        ]);
+    }
+
+    /**
+     * Show the recent mail log lines for one queue message.
+     *
+     * GET /sites/{site_id}/email/queue/{queue_id}/trace
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/email/queue/{queue_id}/trace",
+     *     tags={"Email"},
+     *     summary="Trace one mail queue message",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *     @OA\Parameter(name="queue_id", in="path", required=true),
+     *
+     *     @OA\Response(response=200, description="Mail log lines for the message")
+     * )
+     */
+    public function trace(string $site_id, string $queue_id): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
+        $this->authorize('manageEmail', $site);
+
+        if (! preg_match('/^[A-F0-9]{6,32}$/i', $queue_id)) {
+            return response()->json(['message' => 'Invalid queue ID format.'], 422);
+        }
+
+        try {
+            $result = $this->daemon->send($site->server, 'email.queue-trace', [
+                'queue_id' => $queue_id,
+            ]);
+        } catch (Throwable) {
+            return response()->json(['message' => 'Could not load the message trace.'], 502);
+        }
+
+        if (! ($result['success'] ?? false)) {
+            return response()->json(['message' => 'Could not load the message trace.'], 502);
+        }
+
+        $lines = json_decode((string) ($result['output'] ?? ''), true);
+
+        return response()->json([
+            'site_id' => $site_id,
+            'queue_id' => $queue_id,
+            'lines' => is_array($lines) ? $lines : [],
+            'count' => is_array($lines) ? count($lines) : 0,
         ]);
     }
 }

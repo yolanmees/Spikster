@@ -66,3 +66,38 @@ func TestQueueHoldAndReleaseRejectBadIDs(t *testing.T) {
 		t.Errorf("QueueRelease error = %v, want invalid queue ID", err)
 	}
 }
+
+func TestCollectTraceLinesKeepsOnlyMatchingLines(t *testing.T) {
+	log := strings.Join([]string{
+		"Dec  5 08:00:00 mail postfix/smtp[1]: ABCDEF1234: sent",
+		"Dec  5 08:00:01 mail postfix/smtp[1]: OTHERID5678: sent",
+		"Dec  5 08:00:02 mail postfix/cleanup[2]: ABCDEF1234: message-id=<a@b>",
+	}, "\n")
+
+	lines := collectTraceLines(strings.NewReader(log), "ABCDEF1234", 10)
+	if len(lines) != 2 || !strings.Contains(lines[0], "sent") || !strings.Contains(lines[1], "message-id") {
+		t.Errorf("trace lines = %v, want the two ABCDEF1234 lines in order", lines)
+	}
+	for _, line := range lines {
+		if strings.Contains(line, "OTHERID5678") {
+			t.Errorf("trace line %q contains another queue ID", line)
+		}
+	}
+}
+
+func TestCollectTraceLinesCapsTheResult(t *testing.T) {
+	log := strings.Join([]string{
+		"line 1 ABCDEF1234", "line 2 ABCDEF1234", "line 3 ABCDEF1234",
+	}, "\n")
+
+	lines := collectTraceLines(strings.NewReader(log), "ABCDEF1234", 2)
+	if len(lines) != 2 || !strings.Contains(lines[0], "line 2") || !strings.Contains(lines[1], "line 3") {
+		t.Errorf("capped trace lines = %v, want the last two matches", lines)
+	}
+}
+
+func TestQueueTraceRejectsBadIDs(t *testing.T) {
+	if _, err := QueueTrace("ABCDEF;cat /etc/passwd"); err == nil || !strings.Contains(err.Error(), "invalid queue ID") {
+		t.Errorf("QueueTrace error = %v, want invalid queue ID", err)
+	}
+}

@@ -255,6 +255,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/email/queue/{queue_id}/retry', [MailQueueController::class, 'retry']);
     Route::delete('/sites/{site_id}/email/queue/{queue_id}', [MailQueueController::class, 'destroy']);
     Route::get('/sites/{site_id}/email/logs', [MailQueueController::class, 'logs']);
+    Route::get('/sites/{site_id}/email/queue/{queue_id}/trace', [MailQueueController::class, 'trace']);
     Route::get('/sites/{site_id}/email/quarantine', [MailQuarantineController::class, 'index']);
     Route::get('/sites/{site_id}/email/quarantine/{id}', [MailQuarantineController::class, 'show']);
     Route::post('/sites/{site_id}/email/quarantine/{id}/release', [MailQuarantineController::class, 'release']);

@@ -859,6 +859,11 @@ func dispatch(req Request) (string, error) {
 		if err := email.QueueDelete(req.Params["queue_id"]); err != nil { return "", err }
 		return "queue item deleted", nil
 
+	case "email.queue-trace":
+		out, err := email.QueueTrace(req.Params["queue_id"])
+		if err != nil { return "", err }
+		return out, nil
+
 	case "email.log-tail":
 		lines := 100
 		if n, err := strconv.Atoi(req.Params["lines"]); err == nil && n > 0 {

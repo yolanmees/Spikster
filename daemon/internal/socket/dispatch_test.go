@@ -320,3 +320,10 @@ func TestDispatchRejectsBadQuarantineDomain(t *testing.T) {
 		t.Errorf("dispatch quarantine list error = %v, want invalid domain", err)
 	}
 }
+
+func TestDispatchRejectsBadTraceQueueID(t *testing.T) {
+	_, err := dispatch(Request{Action: "email.queue-trace", Params: map[string]string{"queue_id": "bad;id"}})
+	if err == nil || !strings.Contains(err.Error(), "invalid queue ID") {
+		t.Errorf("dispatch queue trace error = %v, want invalid queue ID", err)
+	}
+}
