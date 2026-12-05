@@ -57,7 +57,7 @@ class DatabaseController extends Controller
             ];
         }
 
-        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'maintenance', 'siteId'));
+        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'maintenance', 'siteId', 'site'));
     }
 
     public function createDatabase(Request $request, $siteId): RedirectResponse

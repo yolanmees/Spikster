@@ -18,6 +18,10 @@
         </div>
     @endif
 
+    <div class="mb-6">
+        @livewire('database.phpmyadmin-manager', ['site' => $site])
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Create Database Card -->
         <x-card size="md" dark="false">
