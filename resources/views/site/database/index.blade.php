@@ -212,6 +212,17 @@
                                                         Export SQL
                                                     </button>
                                                 </form>
+                                                <form action="{{ route('site.database.import.preview', $siteId) }}"
+                                                    method="post" enctype="multipart/form-data">
+                                                    @csrf
+                                                    <input type="hidden" name="database_id" value="{{ $database->id }}">
+                                                    <label
+                                                        class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer">
+                                                        Import SQL
+                                                        <input type="file" name="sql_file" accept=".sql,.txt" class="hidden"
+                                                            onchange="this.form.submit()">
+                                                    </label>
+                                                </form>
                                                 <form action="{{ route('site.database.delete.database', $siteId) }}"
                                                     method="post">
                                                     @csrf
