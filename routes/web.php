@@ -5,6 +5,7 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\WordPressOverviewController;
 use App\Models\Site;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/dashboard', function () {
         return view('dashboard');
     });
+
+    Route::get('/wordpress', [WordPressOverviewController::class, 'index'])->name('wordpress.overview');
 
     Route::get('/design', function () {
         return view('design');

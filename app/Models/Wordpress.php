@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property-read Database|null $database
+ * @property-read Site|null $site
  */
 class Wordpress extends Model
 {
@@ -31,9 +32,10 @@ class Wordpress extends Model
         'database_user_id' => 'integer',
     ];
 
-    public function site()
+    /** @return BelongsTo<Site, $this> */
+    public function site(): BelongsTo
     {
-        return $this->belongsTo(Site::class);
+        return $this->belongsTo(Site::class, 'site_id', 'site_id');
     }
 
     /** @return BelongsTo<Database, $this> */
