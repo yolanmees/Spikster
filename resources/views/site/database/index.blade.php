@@ -264,5 +264,98 @@
                 </div>
             </x-card>
         </div>
+
+        <!-- Slow queries and table health -->
+        <div class="lg:col-span-2">
+            <x-card size="lg" dark="false">
+                <x-slot name="header">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Slow queries and table health
+                    </div>
+                </x-slot>
+                @foreach ($databases as $database)
+                    @php
+                        $health = $maintenance[$database->database_name] ?? [
+                            'tables' => [],
+                            'slow' => ['available' => false, 'queries' => []],
+                        ];
+                    @endphp
+                    <div class="mb-6">
+                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">{{ $database->database_name }}</h3>
+                        <p class="text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">Slow queries</p>
+                        @if (!$health['slow']['available'])
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Slow query stats are not available on this server.</p>
+                        @elseif ($health['slow']['queries'] === [])
+                            <p class="text-sm text-gray-500 dark:text-gray-400">No slow queries found.</p>
+                        @else
+                            <div class="overflow-x-auto mb-3">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                                        <tr>
+                                            <th class="px-3 py-2 border-b border-gray-200 dark:border-gray-600">Query</th>
+                                            <th class="px-3 py-2 border-b border-gray-200 dark:border-gray-600">Calls</th>
+                                            <th class="px-3 py-2 border-b border-gray-200 dark:border-gray-600">Total ms</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($health['slow']['queries'] as $slowQuery)
+                                            <tr class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                                                <td class="px-3 py-2 text-gray-900 dark:text-white">{{ \Illuminate\Support\Str::limit($slowQuery['query'], 120) }}</td>
+                                                <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $slowQuery['calls'] }}</td>
+                                                <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $slowQuery['total_ms'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+
+                        <p class="text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">Tables</p>
+                        @if ($health['tables'] === [])
+                            <p class="text-sm text-gray-500 dark:text-gray-400">No tables found.</p>
+                        @else
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                                        <tr>
+                                            <th class="px-3 py-2 border-b border-gray-200 dark:border-gray-600">Table</th>
+                                            <th class="px-3 py-2 border-b border-gray-200 dark:border-gray-600">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($health['tables'] as $table)
+                                            <tr class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                                                <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $table }}</td>
+                                                <td class="px-3 py-2">
+                                                    <div class="inline-flex items-center gap-2">
+                                                        @foreach (['check', 'optimize', 'repair'] as $operation)
+                                                            <form action="{{ route('site.database.maintenance', $siteId) }}" method="post">
+                                                                @csrf
+                                                                <input type="hidden" name="database_id" value="{{ $database->id }}">
+                                                                <input type="hidden" name="table" value="{{ $table }}">
+                                                                <input type="hidden" name="operation" value="{{ $operation }}">
+                                                                <button
+                                                                    class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg transition-all duration-200">
+                                                                    {{ ucfirst($operation) }}
+                                                                </button>
+                                                            </form>
+                                                        @endforeach
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </x-card>
+        </div>
     </div>
 @endsection
