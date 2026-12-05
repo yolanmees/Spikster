@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"strconv"
 	"time"
 )
 
@@ -32,7 +33,7 @@ func NewClient(host string, port int, token string) *Client {
 }
 
 func (c *Client) Send(action string, params map[string]string) (*Response, error) {
-	addr := fmt.Sprintf("%s:%d", c.Host, c.Port)
+	addr := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
 	conn, err := net.DialTimeout("tcp", addr, c.Timeout)
 	if err != nil {
 		return nil, fmt.Errorf("connect to %s: %w", addr, err)
