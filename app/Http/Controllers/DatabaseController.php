@@ -122,12 +122,14 @@ class DatabaseController extends Controller
         $request->validate([
             'username' => ['required', 'integer'],
             'database' => ['required', 'integer'],
+            'privileges' => ['sometimes', 'string', 'in:all,admin,read,write'],
         ]);
 
         $response = $this->databaseService->linkDatabaseUser(
             $request->input('username'),
             $request->input('database'),
-            $siteId
+            $siteId,
+            (string) $request->input('privileges', 'all')
         );
 
         return $response['success']

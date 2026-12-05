@@ -40,6 +40,11 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/databases/{database_id}/sql/import']);
             $this->assertArrayHasKey('/sites/{site_id}/databases/links/{link_id}/privileges', $spec['paths']);
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/databases/links/{link_id}/privileges']);
+            $rights = $spec['paths']['/sites/{site_id}/databases/links/{link_id}/privileges']['post'];
+            $this->assertStringContainsString('read gives SELECT only', $rights['description']);
+            $this->assertStringContainsString('admin gives all rights', $rights['description']);
+            $this->assertStringContainsString('old name for admin', $rights['description']);
+            $this->assertStringContainsString('old name for admin', $rights['requestBody']['content']['application/json']['schema']['properties']['privileges']['description']);
             $this->assertArrayHasKey('/sites/{site_id}/email/queue', $spec['paths']);
             $this->assertArrayHasKey('get', $spec['paths']['/sites/{site_id}/email/queue']);
             $this->assertArrayHasKey('/sites/{site_id}/email/queue/{queue_id}/hold', $spec['paths']);

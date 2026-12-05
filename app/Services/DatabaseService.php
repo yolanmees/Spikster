@@ -14,6 +14,13 @@ use PDOException;
 
 class DatabaseService
 {
+    protected DatabaseUserPrivilegeService $privilegeService;
+
+    public function __construct(DatabaseUserPrivilegeService $privilegeService)
+    {
+        $this->privilegeService = $privilegeService;
+    }
+
     /** Queue the phpMyAdmin package install on the site server. */
     public function installPhpMyAdmin(Site $site): void
     {
@@ -100,9 +107,8 @@ class DatabaseService
         }
     }
 
-    public function linkDatabaseUser($userId, $databaseId, $siteId): array
+    public function linkDatabaseUser($userId, $databaseId, $siteId, string $privileges = 'all'): array
     {
-        $pdo = $this->pdoConnect();
         $databaseUser = DatabaseUser::where('id', $userId)->where('site_id', $siteId)->first();
         $database = Database::where('id', $databaseId)->where('site_id', $siteId)->first();
 
@@ -110,20 +116,25 @@ class DatabaseService
             return ['success' => false, 'message' => 'User or database not found.'];
         }
 
-        // Both names have already been validated on creation
-        try {
-            $pdo->exec("GRANT ALL PRIVILEGES ON `{$database->database_name}`.* TO '{$databaseUser->username}'@'localhost';");
-            $pdo->exec('FLUSH PRIVILEGES;');
-
-            $link = new DatabaseUserLink;
-            $link->database_id = $database->id;
-            $link->database_user_id = $databaseUser->id;
-            $link->save();
-
-            return ['success' => true, 'message' => 'Linked.', 'link' => $link];
-        } catch (PDOException $e) {
-            return ['success' => false, 'message' => 'Unable to link: '.$e->getMessage()];
+        if (! $this->privilegeService->supported($privileges)) {
+            return ['success' => false, 'message' => 'Invalid privilege level.'];
         }
+
+        $link = new DatabaseUserLink;
+        $link->database_id = $database->id;
+        $link->database_user_id = $databaseUser->id;
+        $link->privileges = $privileges;
+        $link->save();
+
+        $result = $this->privilegeService->grant($link);
+
+        if (! $result['success']) {
+            $link->delete();
+
+            return $result;
+        }
+
+        return ['success' => true, 'message' => 'Linked.', 'link' => $link];
     }
 
     public function deleteDatabase($databaseId, $siteId): array
