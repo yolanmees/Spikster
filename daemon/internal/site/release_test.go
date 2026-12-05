@@ -134,3 +134,45 @@ func TestReleaseNginxRoot(t *testing.T) {
 		}
 	}
 }
+
+func TestPreviousReleasePicksTheBuildBeforeCurrent(t *testing.T) {
+	dir := t.TempDir()
+	names := []string{
+		"release-20261205-100000.000000000",
+		"release-20261205-110000.000000000",
+		"release-20261205-120000.000000000",
+		"other-folder",
+	}
+	for _, name := range names {
+		if err := os.Mkdir(filepath.Join(dir, name), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	want := filepath.Join(dir, "release-20261205-110000.000000000")
+	got, err := previousRelease(dir, "release-20261205-120000.000000000")
+	if err != nil || got != want {
+		t.Fatalf("previousRelease = %q, %v; want %q", got, err, want)
+	}
+	if _, err := previousRelease(dir, "release-20261205-100000.000000000"); err == nil {
+		t.Fatal("first release should not have a previous build")
+	}
+}
+
+func TestValidateReleaseDirStaysInsideReleaseHome(t *testing.T) {
+	home := "/home/webuser/releases"
+	valid := filepath.Join(home, "release-20261205-120000.000000000")
+	if got, err := validateReleaseDir(home, valid); err != nil || got != valid {
+		t.Fatalf("validateReleaseDir = %q, %v; want %q", got, err, valid)
+	}
+
+	for _, bad := range []string{
+		"/etc/passwd",
+		filepath.Join(home, "release-bad"),
+		filepath.Join(home, "sub", "release-20261205-120000.000000000"),
+	} {
+		if _, err := validateReleaseDir(home, bad); err == nil {
+			t.Fatalf("invalid release dir accepted: %s", bad)
+		}
+	}
+}

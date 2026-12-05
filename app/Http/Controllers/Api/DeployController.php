@@ -376,6 +376,86 @@ class DeployController extends Controller
     }
 
     /**
+     * Roll back to the previous release.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/release/rollback",
+     *     summary="Roll back a release",
+     *     description="Points the site at the previous release, or at a chosen release folder. The old build is kept on disk.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="release_dir", type="string", nullable=true, example="/home/user/releases/release-20261205-120000.000000000")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Release rolled back",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Release rolled back."),
+     *             @OA\Property(property="release_dir", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No deploy permission"),
+     *     @OA\Response(response=404, description="Site not found"),
+     *     @OA\Response(response=422, description="Invalid release directory"),
+     *     @OA\Response(response=500, description="Rollback failed")
+     * )
+     */
+    public function rollbackRelease(Request $request, string $siteId): JsonResponse
+    {
+        $site = $this->findSite($siteId);
+        $this->authorize('deploy', $site);
+
+        $validated = $request->validate([
+            'release_dir' => 'sometimes|string|max:255',
+        ]);
+
+        try {
+            $result = $this->releaseService->rollback(
+                $site,
+                $validated['release_dir'] ?? null,
+                (string) $request->user()?->id
+            );
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        }
+
+        if (! $result['success']) {
+            return $this->error($result['message'], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $result['message'],
+            'release_dir' => $result['release_dir'],
+            'deployment' => [
+                'id' => $result['deployment']->id,
+                'status' => $result['deployment']->status,
+            ],
+        ]);
+    }
+
+    /**
      * Create a preview for one pull request.
      *
      * @OA\Post(

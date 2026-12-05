@@ -101,6 +101,66 @@ class ZeroDowntimeReleaseService
         }
     }
 
+    /**
+     * Point the site at the previous release, or at one chosen release dir.
+     *
+     * @return array{success: bool, release_dir: string|null, deployment: Deployment|null, message: string}
+     */
+    public function rollback(Site $site, ?string $releaseDir = null, ?string $userId = null): array
+    {
+        $target = $releaseDir !== null ? $this->validateReleaseDir($site, $releaseDir) : '';
+
+        $deployment = Deployment::create([
+            'site_id' => $site->site_id,
+            'server_id' => $site->server_id,
+            'status' => 'running',
+            'branch' => 'rollback',
+            'triggered_by' => 'user',
+            'user_id' => $userId,
+            'started_at' => now(),
+        ]);
+
+        try {
+            $result = $this->daemon->send($site->server, 'site.release-rollback', [
+                'username' => $site->username,
+                'release_dir' => $target,
+            ]);
+
+            if (! ($result['success'] ?? false)) {
+                $error = trim((string) ($result['error'] ?? ''));
+                $message = $error !== '' ? $error : 'Could not roll back the release.';
+                $deployment->markAsFailed($message);
+
+                return $this->failed($deployment, $message);
+            }
+
+            $activated = trim((string) ($result['output'] ?? ''));
+
+            if ($activated === '' || ! str_starts_with($activated, '/home/'.$site->username.'/releases/release-')) {
+                $deployment->markAsFailed('The daemon returned an invalid release path.');
+
+                return $this->failed($deployment, 'The daemon returned an invalid release path.');
+            }
+
+            $deployment->markAsCompleted([
+                'commit_message' => "Rolled back to release {$activated}",
+                'steps' => ['swap symlink'],
+            ]);
+
+            return [
+                'success' => true,
+                'release_dir' => $activated,
+                'deployment' => $deployment,
+                'message' => 'Release rolled back.',
+            ];
+        } catch (\Throwable $e) {
+            $message = $e->getMessage() !== '' ? $e->getMessage() : 'Could not reach the daemon.';
+            $deployment->markAsFailed($message);
+
+            return $this->failed($deployment, $message);
+        }
+    }
+
     protected function validateBranch(string $branch): string
     {
         if (! preg_match('/^[a-zA-Z0-9\/_.-]{1,255}$/', $branch)) {
@@ -119,6 +179,24 @@ class ZeroDowntimeReleaseService
         }
 
         return $url;
+    }
+
+    protected function validateReleaseDir(Site $site, string $dir): string
+    {
+        $dir = trim($dir);
+        $prefix = '/home/'.$site->username.'/releases/';
+
+        if (! str_starts_with($dir, $prefix)) {
+            throw new InvalidArgumentException('Invalid release directory.');
+        }
+
+        $name = substr($dir, strlen($prefix));
+
+        if (! preg_match('/^release-[0-9]{8}-[0-9]{6}\.[0-9]{9}$/', $name)) {
+            throw new InvalidArgumentException('Invalid release directory.');
+        }
+
+        return $dir;
     }
 
     protected function validatePublishDir(?string $dir): string

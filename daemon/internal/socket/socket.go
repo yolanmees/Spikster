@@ -354,6 +354,11 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "site.release-rollback":
+		out, err := site.RollbackRelease(req.Params["username"], req.Params["release_dir"])
+		if err != nil { return "", err }
+		return out, nil
+
 	case "site.release-root":
 		if err := site.SetReleaseRoot(req.Params["username"], req.Params["publish_dir"]); err != nil {
 			return "", err
