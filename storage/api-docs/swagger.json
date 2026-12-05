@@ -1717,6 +1717,69 @@
                 }
             }
         },
+        "/api/backups/{backup_id}/restore-to-other-server": {
+            "post": {
+                "tags": [
+                    "Backups"
+                ],
+                "summary": "Restore a backup to a site on another server",
+                "operationId": "92376a0020052724fc6e0a4fc82d45c6",
+                "parameters": [
+                    {
+                        "name": "backup_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "confirm",
+                                    "target_site_id"
+                                ],
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean"
+                                    },
+                                    "target_site_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "restore_files": {
+                                        "type": "boolean"
+                                    },
+                                    "restore_database": {
+                                        "type": "boolean"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Restore queued"
+                    },
+                    "400": {
+                        "description": "Restore not possible"
+                    },
+                    "404": {
+                        "description": "Backup or site not found"
+                    }
+                }
+            }
+        },
         "/api/backups/{backup_id}/restore-to-site": {
             "post": {
                 "tags": [
