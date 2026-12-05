@@ -8,6 +8,7 @@ use App\Models\Site;
 use App\Services\DatabaseExportService;
 use App\Services\DatabaseImportService;
 use App\Services\DatabaseInfoService;
+use App\Services\DatabaseMaintenanceService;
 use App\Services\DatabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,16 +24,20 @@ class DatabaseController extends Controller
 
     protected DatabaseInfoService $databaseInfoService;
 
+    protected DatabaseMaintenanceService $databaseMaintenanceService;
+
     public function __construct(
         DatabaseService $databaseService,
         DatabaseExportService $databaseExportService,
         DatabaseImportService $databaseImportService,
-        DatabaseInfoService $databaseInfoService
+        DatabaseInfoService $databaseInfoService,
+        DatabaseMaintenanceService $databaseMaintenanceService
     ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
         $this->databaseImportService = $databaseImportService;
         $this->databaseInfoService = $databaseInfoService;
+        $this->databaseMaintenanceService = $databaseMaintenanceService;
     }
 
     public function index($siteId): View
@@ -43,7 +48,16 @@ class DatabaseController extends Controller
         $databaseUsers = DatabaseUser::where('site_id', $siteId)->get();
         $databaseInfo = $this->databaseInfoService->detailsFor($databases);
 
-        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'siteId'));
+        $maintenance = [];
+        foreach ($databases as $database) {
+            $name = (string) $database->database_name;
+            $maintenance[$name] = [
+                'tables' => $this->databaseMaintenanceService->tables($name),
+                'slow' => $this->databaseMaintenanceService->slowQueries($name),
+            ];
+        }
+
+        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'maintenance', 'siteId'));
     }
 
     public function createDatabase(Request $request, $siteId): RedirectResponse
@@ -163,6 +177,30 @@ class DatabaseController extends Controller
             ->firstOrFail();
 
         $result = $this->databaseImportService->import($database, (string) $request->input('token'));
+
+        return redirect()->route('site.database', $siteId)
+            ->with($result['success'] ? 'success' : 'failed', $result['message']);
+    }
+
+    public function maintainDatabase(Request $request, $siteId): RedirectResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'database_id' => ['required', 'integer'],
+            'table' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/'],
+            'operation' => ['required', 'string', 'in:check,optimize,repair'],
+        ]);
+
+        $database = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $result = $this->databaseMaintenanceService->run(
+            $database,
+            (string) $request->input('table'),
+            (string) $request->input('operation')
+        );
 
         return redirect()->route('site.database', $siteId)
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
