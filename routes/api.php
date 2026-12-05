@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppCatalogController;
 use App\Http\Controllers\Api\CanonicalHostController;
 use App\Http\Controllers\Api\CloudflareDnsSyncController;
 use App\Http\Controllers\Api\DatabaseImportController;
@@ -167,6 +168,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/cron-jobs/{cronJob}/executions', [CronExecutionController::class, 'index']);
     Route::get('/cron-executions/{execution}', [CronExecutionController::class, 'show']);
     Route::delete('/cron-executions/{execution}', [CronExecutionController::class, 'destroy']);
+
+    // Curated app catalog
+    Route::get('/apps', [AppCatalogController::class, 'index']);
+    Route::post('/apps/{key}/install', [AppCatalogController::class, 'install'])
+        ->middleware('idempotency')->middleware('throttle:sensitive');
 
     // Sites
     Route::get('/sites', [SiteController::class, 'index']);

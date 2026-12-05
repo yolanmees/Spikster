@@ -35,6 +35,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         return view('dashboard');
     });
 
+    Route::get('/apps', fn () => view('app-catalog.index'))->name('apps.index');
+
     Route::get('/wordpress', [WordPressOverviewController::class, 'index'])->name('wordpress.overview');
 
     Route::get('/design', function () {
