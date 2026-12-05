@@ -6,6 +6,7 @@ use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\Site;
 use App\Services\DatabaseExportService;
+use App\Services\DatabaseImportService;
 use App\Services\DatabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,10 +18,16 @@ class DatabaseController extends Controller
 
     protected DatabaseExportService $databaseExportService;
 
-    public function __construct(DatabaseService $databaseService, DatabaseExportService $databaseExportService)
-    {
+    protected DatabaseImportService $databaseImportService;
+
+    public function __construct(
+        DatabaseService $databaseService,
+        DatabaseExportService $databaseExportService,
+        DatabaseImportService $databaseImportService
+    ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
+        $this->databaseImportService = $databaseImportService;
     }
 
     public function index($siteId): View
@@ -108,6 +115,51 @@ class DatabaseController extends Controller
             'Content-Type' => 'application/sql',
             'Content-Disposition' => 'attachment; filename="'.$result['filename'].'"',
         ]);
+    }
+
+    public function previewImport(Request $request, $siteId)
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'database_id' => ['required', 'integer'],
+            'sql_file' => ['required', 'file', 'max:2048'],
+        ]);
+
+        $database = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $preview = $this->databaseImportService->preview($database, $request->file('sql_file'));
+
+        if (! $preview['success']) {
+            return redirect()->back()->with('failed', $preview['message']);
+        }
+
+        return view('site.database.import-preview', [
+            'preview' => $preview,
+            'database' => $database,
+            'siteId' => $siteId,
+        ]);
+    }
+
+    public function importDatabase(Request $request, $siteId): RedirectResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'database_id' => ['required', 'integer'],
+            'token' => ['required', 'string', 'size:32'],
+        ]);
+
+        $database = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $result = $this->databaseImportService->import($database, (string) $request->input('token'));
+
+        return redirect()->route('site.database', $siteId)
+            ->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
     public function deleteDatabase(Request $request, $siteId): RedirectResponse
