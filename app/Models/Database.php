@@ -23,6 +23,7 @@ class Database extends Model
     /** @return BelongsToMany<DatabaseUser, $this> */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(DatabaseUser::class, 'database_user_links', 'database_id', 'database_user_id');
+        return $this->belongsToMany(DatabaseUser::class, 'database_user_links', 'database_id', 'database_user_id')
+            ->withPivot(['id', 'privileges']);
     }
 }

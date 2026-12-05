@@ -13,6 +13,7 @@ class DatabaseUserLink extends Model
     protected $fillable = [
         'database_user_id',
         'database_id',
+        'privileges',
     ];
 
     /** @return BelongsTo<DatabaseUser, $this> */

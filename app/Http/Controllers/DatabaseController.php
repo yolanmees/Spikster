@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Database;
 use App\Models\DatabaseUser;
+use App\Models\DatabaseUserLink;
 use App\Models\Site;
 use App\Services\DatabaseCloneService;
 use App\Services\DatabaseExportService;
@@ -12,6 +13,7 @@ use App\Services\DatabaseInfoService;
 use App\Services\DatabaseMaintenanceService;
 use App\Services\DatabaseRenameService;
 use App\Services\DatabaseService;
+use App\Services\DatabaseUserPrivilegeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,6 +34,8 @@ class DatabaseController extends Controller
 
     protected DatabaseRenameService $databaseRenameService;
 
+    protected DatabaseUserPrivilegeService $databaseUserPrivilegeService;
+
     public function __construct(
         DatabaseService $databaseService,
         DatabaseExportService $databaseExportService,
@@ -39,7 +43,8 @@ class DatabaseController extends Controller
         DatabaseInfoService $databaseInfoService,
         DatabaseMaintenanceService $databaseMaintenanceService,
         DatabaseCloneService $databaseCloneService,
-        DatabaseRenameService $databaseRenameService
+        DatabaseRenameService $databaseRenameService,
+        DatabaseUserPrivilegeService $databaseUserPrivilegeService
     ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
@@ -48,6 +53,7 @@ class DatabaseController extends Controller
         $this->databaseInfoService = $databaseInfoService;
         $this->databaseMaintenanceService = $databaseMaintenanceService;
         $this->databaseRenameService = $databaseRenameService;
+        $this->databaseUserPrivilegeService = $databaseUserPrivilegeService;
     }
 
     public function index($siteId): View
@@ -56,6 +62,10 @@ class DatabaseController extends Controller
         $this->authorize('manageDatabases', $site);
         $databases = Database::with('users')->where('site_id', $siteId)->get();
         $databaseUsers = DatabaseUser::where('site_id', $siteId)->get();
+        $links = DatabaseUserLink::with(['databaseUser', 'database'])
+            ->whereHas('database', fn ($query) => $query->where('site_id', $siteId))
+            ->whereHas('databaseUser', fn ($query) => $query->where('site_id', $siteId))
+            ->get();
         $databaseInfo = $this->databaseInfoService->detailsFor($databases);
 
         $maintenance = [];
@@ -67,7 +77,7 @@ class DatabaseController extends Controller
             ];
         }
 
-        return view('site.database.index', compact('databases', 'databaseUsers', 'databaseInfo', 'maintenance', 'siteId', 'site'));
+        return view('site.database.index', compact('databases', 'databaseUsers', 'links', 'databaseInfo', 'maintenance', 'siteId', 'site'));
     }
 
     public function createDatabase(Request $request, $siteId): RedirectResponse
@@ -278,6 +288,29 @@ class DatabaseController extends Controller
         return $response['success']
             ? redirect()->back()->with('success', $response['message'])
             : redirect()->back()->with('failed', $response['message']);
+    }
+
+    public function updatePrivileges(Request $request, $siteId): RedirectResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'link_id' => ['required', 'integer'],
+            'privileges' => ['required', 'string', 'in:all,read'],
+        ]);
+
+        $link = DatabaseUserLink::with(['databaseUser', 'database'])->findOrFail($request->input('link_id'));
+
+        if (
+            (string) ($link->database?->site_id) !== (string) $siteId
+            || (string) ($link->databaseUser?->site_id) !== (string) $siteId
+        ) {
+            abort(404);
+        }
+
+        $result = $this->databaseUserPrivilegeService->set($link, (string) $request->input('privileges'));
+
+        return redirect()->back()->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
     public function deleteLink(Request $request, $siteId): RedirectResponse
