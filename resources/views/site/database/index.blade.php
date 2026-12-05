@@ -203,16 +203,26 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-center">
-                                            <form action="{{ route('site.database.delete.database', $siteId) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <input type="hidden" name="database_id" value="{{ $database->id }}">
-                                                <button
-                                                    class="inline-flex items-center gap-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-all duration-200">
-                                                    Delete
-                                                </button>
-                                            </form>
+                                            <div class="inline-flex items-center gap-2">
+                                                <form action="{{ route('site.database.export', $siteId) }}" method="post">
+                                                    @csrf
+                                                    <input type="hidden" name="database_id" value="{{ $database->id }}">
+                                                    <button
+                                                        class="inline-flex items-center gap-2 px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold rounded-lg transition-all duration-200">
+                                                        Export SQL
+                                                    </button>
+                                                </form>
+                                                <form action="{{ route('site.database.delete.database', $siteId) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="database_id" value="{{ $database->id }}">
+                                                    <button
+                                                        class="inline-flex items-center gap-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-all duration-200">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
