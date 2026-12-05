@@ -10,6 +10,7 @@ use App\Services\DatabaseExportService;
 use App\Services\DatabaseImportService;
 use App\Services\DatabaseInfoService;
 use App\Services\DatabaseMaintenanceService;
+use App\Services\DatabaseRenameService;
 use App\Services\DatabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,13 +30,16 @@ class DatabaseController extends Controller
 
     protected DatabaseMaintenanceService $databaseMaintenanceService;
 
+    protected DatabaseRenameService $databaseRenameService;
+
     public function __construct(
         DatabaseService $databaseService,
         DatabaseExportService $databaseExportService,
         DatabaseImportService $databaseImportService,
         DatabaseInfoService $databaseInfoService,
         DatabaseMaintenanceService $databaseMaintenanceService,
-        DatabaseCloneService $databaseCloneService
+        DatabaseCloneService $databaseCloneService,
+        DatabaseRenameService $databaseRenameService
     ) {
         $this->databaseService = $databaseService;
         $this->databaseExportService = $databaseExportService;
@@ -43,6 +47,7 @@ class DatabaseController extends Controller
         $this->databaseImportService = $databaseImportService;
         $this->databaseInfoService = $databaseInfoService;
         $this->databaseMaintenanceService = $databaseMaintenanceService;
+        $this->databaseRenameService = $databaseRenameService;
     }
 
     public function index($siteId): View
@@ -201,6 +206,25 @@ class DatabaseController extends Controller
             ->firstOrFail();
 
         $result = $this->databaseCloneService->clone($source, (string) $request->input('database_name'));
+
+        return redirect()->route('site.database', $siteId)
+            ->with($result['success'] ? 'success' : 'failed', $result['message']);
+    }
+
+    public function renameDatabase(Request $request, $siteId): RedirectResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('manageDatabases', $site);
+        $request->validate([
+            'database_id' => ['required', 'integer'],
+            'database_name' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z][a-zA-Z0-9_]{1,63}$/'],
+        ]);
+
+        $database = Database::where('id', $request->input('database_id'))
+            ->where('site_id', $siteId)
+            ->firstOrFail();
+
+        $result = $this->databaseRenameService->rename($database, (string) $request->input('database_name'));
 
         return redirect()->route('site.database', $siteId)
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
