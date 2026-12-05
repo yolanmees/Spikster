@@ -189,9 +189,19 @@ class WPCLIService
         return $this->executeCommand($installation, 'theme update '.$themeSlug);
     }
 
+    public function updateAllThemes(WordPressInstallation $installation): array
+    {
+        return $this->executeCommand($installation, 'theme update --all');
+    }
+
     public function updatePlugin(WordPressInstallation $installation, string $pluginSlug): array
     {
         return $this->executeCommand($installation, 'plugin update '.$pluginSlug);
+    }
+
+    public function updateAllPlugins(WordPressInstallation $installation): array
+    {
+        return $this->executeCommand($installation, 'plugin update --all');
     }
 
     public function updateCore(WordPressInstallation $installation): array

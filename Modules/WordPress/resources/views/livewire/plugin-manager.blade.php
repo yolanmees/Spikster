@@ -9,6 +9,11 @@
                 class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                 Sync Plugins
             </button>
+            <button wire:click="updateAllPlugins"
+                onclick="return confirm('Update all plugins to their latest versions?')"
+                class="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">
+                Update All
+            </button>
             <button wire:click="openBrowseModal"
                 class="px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
                 Browse WordPress.org
