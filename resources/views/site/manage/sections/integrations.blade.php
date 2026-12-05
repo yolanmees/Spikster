@@ -12,6 +12,16 @@
         </x-slot>
         <div class="space-y-4">
             <p class="text-sm text-zinc-600 dark:text-zinc-400">Configure your repository and deployment scripts.</p>
+            <div class="grid grid-cols-1 gap-2 text-sm">
+                <div>
+                    <span class="text-zinc-500 dark:text-zinc-400">Build command:</span>
+                    <code class="ml-1 font-mono text-xs text-zinc-700 dark:text-zinc-200" id="buildcommandinfo">-</code>
+                </div>
+                <div>
+                    <span class="text-zinc-500 dark:text-zinc-400">Publish directory:</span>
+                    <code class="ml-1 font-mono text-xs text-zinc-700 dark:text-zinc-200" id="publishdirinfo">-</code>
+                </div>
+            </div>
             <div class="grid grid-cols-1 gap-2">
                 <button type="button" id="sitesetrepo"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white font-semibold rounded-lg transform hover:scale-105 active:scale-95 transition-all">

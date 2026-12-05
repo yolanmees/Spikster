@@ -36,6 +36,8 @@ class UpdateSiteRequest extends FormRequest
             'supervisor' => 'sometimes|nullable|string',
             'nginx' => 'sometimes|nullable|string',
             'deploy' => 'sometimes|nullable|string',
+            'build_command' => 'sometimes|nullable|string|max:500',
+            'publish_dir' => 'sometimes|nullable|string|max:255',
         ];
     }
 

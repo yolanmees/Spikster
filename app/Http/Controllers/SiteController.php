@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Traits\ApiQueryHelper;
 use App\Models\Server;
 use App\Models\Site;
+use App\Services\BuildSettingsService;
 use App\Services\CertificateImportService;
 use App\Services\CertificateReplaceService;
 use App\Services\CertificateRevokeService;
@@ -804,6 +805,29 @@ class SiteController extends Controller
             }
         }
 
+        if ($request->has('build_command') || $request->has('publish_dir')) {
+            try {
+                $build = BuildSettingsService::normalizeAll([
+                    'build_command' => $request->input('build_command'),
+                    'publish_dir' => $request->input('publish_dir'),
+                ]);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => 'invalid_build_settings',
+                ], 422);
+            }
+
+            if ($site->build_command !== $build['build_command'] || $site->publish_dir !== $build['publish_dir']) {
+                app(BuildSettingsService::class)->save($site, $build['build_command'], $build['publish_dir']);
+                if ($build['publish_dir'] !== null) {
+                    app(DaemonService::class)->setDocumentRoot($site->username, '/'.ltrim($build['publish_dir'], '/'));
+                } else {
+                    app(DaemonService::class)->setDocumentRoot($site->username, $site->basepath ?? '/public');
+                }
+            }
+        }
+
         $deploy_patch = false;
 
         if ($request->deploy) {
@@ -861,6 +885,8 @@ class SiteController extends Controller
             'deploy_key' => $site->server->github_key,
             'site_deploy_key' => $site->deployKey?->public_key,
             'supervisor' => $site->supervisor,
+            'build_command' => $site->build_command,
+            'publish_dir' => $site->publish_dir,
             'aliases' => count($site->aliases),
         ]);
     }
@@ -1052,6 +1078,8 @@ class SiteController extends Controller
             'deploy' => $site->deploy,
             'deploy_key' => $site->server->github_key,
             'site_deploy_key' => $site->deployKey?->public_key,
+            'build_command' => $site->build_command,
+            'publish_dir' => $site->publish_dir,
             'nginx' => $site->nginx,
             'supervisor' => $site->supervisor,
             'rootpath' => $site->rootpath,

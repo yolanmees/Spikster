@@ -69,12 +69,15 @@ class DeploymentService
                 'npm' => 'true',
                 'artisan_migrate' => 'true',
                 'artisan_cache' => 'true',
+                'build_command' => $site->build_command ?? '',
+                'publish_dir' => $site->publish_dir ?? '',
             ]);
 
             return [
                 'success' => $result['success'] ?? false,
                 'message' => $result['output'] ?? 'Deployment completed',
                 'error' => $result['error'] ?? null,
+                'steps' => $result['steps'] ?? [],
             ];
         } catch (\Exception $e) {
             return [
@@ -105,6 +108,8 @@ class DeploymentService
             'npm' => 'false',
             'artisan_migrate' => 'false',
             'artisan_cache' => 'false',
+            'build_command' => '',
+            'publish_dir' => '',
         ]);
 
         return $result['success'] ?? false;

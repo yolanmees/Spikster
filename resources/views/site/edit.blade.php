@@ -112,6 +112,16 @@
                 <input class="form-input" type="text" id="repositorybranch" placeholder="e.g. develop" autocomplete="off" />
             </div>
             <div>
+                <label for="buildcommand" class="form-label">Build command</label>
+                <input class="form-input" type="text" id="buildcommand" placeholder="e.g. npm run build" autocomplete="off" />
+                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">One short command. Chain commands in a deploy script.</p>
+            </div>
+            <div>
+                <label for="publishdir" class="form-label">Publish directory</label>
+                <input class="form-input" type="text" id="publishdir" placeholder="e.g. dist" autocomplete="off" />
+                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">A folder inside the site. Leave empty for the web root.</p>
+            </div>
+            <div>
                 <label for="deploykey" class="form-label">
                     {{ __('spikster.repository_deploy_key') }} {!! __('spikster.repository_deploy_key_info') !!}
                 </label>
@@ -216,6 +226,10 @@
                 html('repodeployinfoip', data.server_ip);
                 val('repositoryproject', data.repository);
                 val('repositorybranch', data.branch);
+                val('buildcommand', data.build_command || '');
+                val('publishdir', data.publish_dir || '');
+                html('buildcommandinfo', data.build_command || '-');
+                html('publishdirinfo', data.publish_dir || '-');
                 if (typeof deploy !== 'undefined') deploy.session.setValue(data.deploy || '');
                 if (typeof nginxEditor !== 'undefined') nginxEditor.session.setValue(data.nginx || '');
                 if (data.server_id) api('/api/servers/' + data.server_id + '/domains');
@@ -347,6 +361,8 @@
             api('/api/sites/' + SITE_ID, 'PATCH', {
                 repository: el('repositoryproject')?.value,
                 branch: el('repositorybranch')?.value,
+                build_command: el('buildcommand')?.value,
+                publish_dir: el('publishdir')?.value,
             }).then(() => {
                 hide('repositoryloading');
                 window.dispatchEvent(new CustomEvent('close-modal'));
