@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AppCatalogController;
 use App\Http\Controllers\Api\CanonicalHostController;
 use App\Http\Controllers\Api\CloudflareDnsSyncController;
+use App\Http\Controllers\Api\ConfigFileController;
 use App\Http\Controllers\Api\DatabaseImportController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DeployController;
@@ -201,6 +202,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/wordpress/{wordpress}/staging', [WpStagingController::class, 'create'])->middleware('idempotency');
     Route::post('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push', [WpStagingController::class, 'push'])->middleware('idempotency');
     Route::delete('/sites/{site_id}/wordpress/{wordpress}/staging/{staging}', [WpStagingController::class, 'destroy'])->middleware('idempotency');
+
+    // App config files in the site document root
+    Route::get('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'show']);
+    Route::put('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'update']);
 
     // SSH Key Management
     Route::get('/sites/{site_id}/ssh-keys', [SshKeyController::class, 'index']);

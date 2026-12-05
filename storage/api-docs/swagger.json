@@ -414,6 +414,181 @@
                 ]
             }
         },
+        "/sites/{site_id}/config-files/{file}": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Read a site config file",
+                "description": "Reads .htaccess or web.config from the site document root. Only users with the manageFiles permission can use this call.",
+                "operationId": "a293f45884e6ecc9e6b4ed67a208cc1a",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "file",
+                        "in": "path",
+                        "description": "File name, .htaccess or web.config",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                ".htaccess",
+                                "web.config"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "File content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "file": {
+                                            "type": "string",
+                                            "example": ".htaccess"
+                                        },
+                                        "content": {
+                                            "type": "string",
+                                            "example": ""
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid file name or file too large"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Save a site config file",
+                "description": "Replaces .htaccess or web.config in the site document root. The old file is kept as a backup. nginx does not read these files. Only users with the manageFiles permission can use this call.",
+                "operationId": "1ffba755381ee64a53f2cd04ef6106ac",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "file",
+                        "in": "path",
+                        "description": "File name, .htaccess or web.config",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                ".htaccess",
+                                "web.config"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "content"
+                                ],
+                                "properties": {
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Options -Indexes"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "File saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Config file saved."
+                                        },
+                                        "file": {
+                                            "type": "string",
+                                            "example": ".htaccess"
+                                        },
+                                        "content": {
+                                            "type": "string",
+                                            "example": "Options -Indexes"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid content or failed write"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/error-pages": {
             "get": {
                 "tags": [
