@@ -636,6 +636,11 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return path, nil
 
+	case "backup.checksum":
+		sum, err := backup.Checksum(req.Params["filepath"])
+		if err != nil { return "", err }
+		return sum, nil
+
 	case "backup.decrypt":
 		path, err := backup.DecryptBackup(req.Params["filepath"], req.Params["password"])
 		if err != nil { return "", err }

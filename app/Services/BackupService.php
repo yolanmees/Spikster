@@ -24,6 +24,8 @@ class BackupService
             'backup_schedule_id' => $options['schedule_id'] ?? null,
             'type' => 'full',
             'status' => 'pending',
+            'filename' => '',
+            'filepath' => '',
             'includes_database' => $options['include_database'] ?? true,
             'includes_files' => $options['include_files'] ?? true,
             'includes_email' => $options['include_email'] ?? true,
@@ -45,6 +47,22 @@ class BackupService
             'status' => $result['success'] ? 'completed' : 'failed',
             'filename' => $result['output'] ?? null,
         ]);
+
+        $path = $result['success'] ? (string) ($result['output'] ?? '') : '';
+        if ($path !== '') {
+            $backup->update(['filepath' => $path]);
+
+            try {
+                $checksum = app(DaemonService::class)->checkBackupChecksum($path);
+                if (($checksum['success'] ?? false) && ! empty($checksum['output'])) {
+                    $backup->update(['checksum' => $checksum['output']]);
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Backup checksum could not be stored', [
+                    'backup_id' => $backup->id,
+                ]);
+            }
+        }
 
         Log::info("Full backup for site {$site->domain}: ".($result['success'] ? 'completed' : 'failed'), [
             'backup_id' => $backup->id,

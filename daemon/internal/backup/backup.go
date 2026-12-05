@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const backupBase = "/home/spikster/backups"
+var backupBase = "/home/spikster/backups"
 
 type BackupRequest struct {
 	SiteID   string

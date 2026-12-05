@@ -7,6 +7,10 @@
         <livewire:components.alert type="error" :message="session('error')" :dismissible="true" />
     @endif
 
+    @if ($integrityMessage !== '')
+        <livewire:components.alert :type="$integrityOk ? 'success' : 'error'" :message="$integrityMessage" :dismissible="true" />
+    @endif
+
     {{-- Stats Cards --}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <x-stat-card
@@ -113,15 +117,15 @@
                                 </td>
                                 <td class="table-cell">
                                     <span>{{ $backup->getFormattedSize() }}</span>
-                                    @if ($backup->compression_ratio)
-                                        <span class="text-xs text-gray-400 dark:text-gray-500">({{ $backup->compression_ratio }}%)</span>
+                                    @if ($backup->getCompressionRatio() > 0)
+                                        <span class="text-xs text-gray-400 dark:text-gray-500">({{ $backup->getCompressionRatio() }}%)</span>
                                     @endif
                                 </td>
                                 <td class="table-cell">
-                                    @php $colors = $backup->getBadgeColors(); @endphp
-                                    <span class="badge {{ $colors['bg'] }} {{ $colors['text'] }}">
-                                        {{ ucfirst(str_replace('_', ' ', $backup->status)) }}
-                                    </span>
+                                    <x-badge
+                                        :color="$backup->getStatusBadgeColor()"
+                                        :text="ucfirst(str_replace('_', ' ', $backup->status))"
+                                    />
                                 </td>
                                 <td class="table-cell">
                                     <span>{{ $backup->created_at->diffForHumans() }}</span>
@@ -130,6 +134,7 @@
                                 <td class="table-cell text-right space-x-2 whitespace-nowrap">
                                     @if ($backup->isComplete())
                                         <x-action-button wire:click="openRestoreModal({{ $backup->id }})">Restore</x-action-button>
+                                        <x-action-button wire:click="checkIntegrity({{ $backup->id }})">Check</x-action-button>
                                         <x-action-button wire:click="downloadBackup({{ $backup->id }})">Download</x-action-button>
                                     @endif
                                     <x-danger-button size="sm" wire:click="openDeleteModal({{ $backup->id }})">Delete</x-danger-button>

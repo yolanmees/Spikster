@@ -5,8 +5,10 @@ namespace App\Livewire\Backup;
 use App\Models\Backup;
 use App\Models\Site;
 use App\Services\BackupService;
+use App\Services\DaemonService;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Throwable;
 
 class BackupsTable extends Component
 {
@@ -21,6 +23,10 @@ class BackupsTable extends Component
     public $showDeleteModal = false;
 
     public $deleteFile = false;
+
+    public string $integrityMessage = '';
+
+    public bool $integrityOk = false;
 
     // Filters
     public $filterType = '';
@@ -42,7 +48,7 @@ class BackupsTable extends Component
 
     public function render()
     {
-        $backups = Backup::where('site_id', $this->site->id)
+        $backups = Backup::where('site_id', $this->site->site_id)
             ->with(['backupSchedule', 'server'])
             ->when($this->filterType, function ($query) {
                 $query->where('type', $this->filterType);
@@ -98,7 +104,7 @@ class BackupsTable extends Component
 
     public function openRestoreModal($backupId)
     {
-        $this->selectedBackup = Backup::where('site_id', $this->site->id)->find($backupId);
+        $this->selectedBackup = Backup::where('site_id', $this->site->site_id)->find($backupId);
         $this->showRestoreModal = true;
     }
 
@@ -110,7 +116,7 @@ class BackupsTable extends Component
 
     public function openDeleteModal($backupId)
     {
-        $this->selectedBackup = Backup::where('site_id', $this->site->id)->find($backupId);
+        $this->selectedBackup = Backup::where('site_id', $this->site->site_id)->find($backupId);
         $this->showDeleteModal = true;
         $this->deleteFile = false;
     }
@@ -156,7 +162,7 @@ class BackupsTable extends Component
 
     public function downloadBackup($backupId)
     {
-        $backup = Backup::where('site_id', $this->site->id)->find($backupId);
+        $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
 
         if (! $backup || ! $backup->isComplete()) {
             session()->flash('error', 'Backup file not available for download');
@@ -166,6 +172,49 @@ class BackupsTable extends Component
 
         // Redirect to download route
         return redirect()->route('backups.download', ['backup' => $backupId]);
+    }
+
+    public function checkIntegrity($backupId): void
+    {
+        $this->authorize('manageBackups', $this->site);
+
+        $this->reset('integrityMessage', 'integrityOk');
+
+        $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+
+        if (! $backup || ! $backup->isComplete()) {
+            $this->integrityMessage = 'Only a finished backup from this site can be checked.';
+
+            return;
+        }
+
+        if ($backup->storage_location !== 'local') {
+            $this->integrityMessage = 'Only local backups can be checked here.';
+
+            return;
+        }
+
+        if (! $backup->checksum || ! $backup->filepath) {
+            $this->integrityMessage = 'This backup has no saved checksum.';
+
+            return;
+        }
+
+        try {
+            $result = app(DaemonService::class)->checkBackupChecksum($backup->filepath);
+            $actual = (string) ($result['output'] ?? '');
+
+            if (($result['success'] ?? false) && hash_equals($backup->checksum, $actual)) {
+                $this->integrityOk = true;
+                $this->integrityMessage = 'Backup integrity is valid.';
+
+                return;
+            }
+
+            $this->integrityMessage = 'Backup integrity check failed. Do not restore this backup.';
+        } catch (Throwable) {
+            $this->integrityMessage = 'Backup integrity could not be checked right now.';
+        }
     }
 
     public function resetFilters()

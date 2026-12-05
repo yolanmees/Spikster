@@ -153,7 +153,7 @@ class Backup extends Model
      */
     public function getFormattedSize(): string
     {
-        return $this->formatBytes($this->size_bytes);
+        return self::formatBytes($this->size_bytes);
     }
 
     /**
@@ -161,7 +161,7 @@ class Backup extends Model
      */
     public function getFormattedCompressedSize(): string
     {
-        return $this->formatBytes($this->compressed_size_bytes);
+        return self::formatBytes($this->compressed_size_bytes);
     }
 
     /**
@@ -311,7 +311,7 @@ class Backup extends Model
     /**
      * Format bytes to human-readable size.
      */
-    protected function formatBytes(int $bytes, int $precision = 2): string
+    public static function formatBytes(int $bytes, int $precision = 2): string
     {
         $units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
