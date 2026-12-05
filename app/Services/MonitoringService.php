@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Log;
 
 class MonitoringService
 {
+    public function __construct(
+        protected AlertThresholdService $alertThresholdService
+    ) {}
+
     /**
      * Get the latest metrics for a server.
      *
@@ -88,7 +92,7 @@ class MonitoringService
         }
 
         $issues = [];
-        $thresholds = config('monitoring.thresholds', []);
+        $thresholds = $this->alertThresholdService->thresholds();
 
         // Check CPU
         if (isset($thresholds['cpu']['critical']) && $metric->cpu_percent >= $thresholds['cpu']['critical']) {
@@ -190,7 +194,7 @@ class MonitoringService
      */
     private function getMetricStatus(float $value, string $type): string
     {
-        $thresholds = config("monitoring.thresholds.{$type}", []);
+        $thresholds = $this->alertThresholdService->thresholds()[$type] ?? [];
 
         if (isset($thresholds['critical']) && $value >= $thresholds['critical']) {
             return 'critical';

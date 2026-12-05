@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Log;
 class AlertingService
 {
     public function __construct(
-        protected WebhookService $webhookService
+        protected WebhookService $webhookService,
+        protected AlertThresholdService $alertThresholdService
     ) {}
 
     public function checkAndAlert(Server $server): array
@@ -21,7 +22,7 @@ class AlertingService
             return ['status' => 'unknown', 'alerts_sent' => false, 'issues' => []];
         }
 
-        $thresholds = config('monitoring.thresholds', []);
+        $thresholds = $this->alertThresholdService->thresholds();
         $alerts = [];
 
         if ($this->thresholdExceeded((float) $metric->cpu_percent, $thresholds['cpu']['critical'] ?? 90)) {
