@@ -247,6 +247,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/{site_id}/email/accounts/{account_id}/webmail', [EmailController::class, 'getWebmailUrl']);
     Route::get('/sites/{site_id}/email/status', [MailStatusController::class, 'status']);
     Route::get('/sites/{site_id}/email/queue', [MailQueueController::class, 'index']);
+    Route::post('/sites/{site_id}/email/queue/{queue_id}/hold', [MailQueueController::class, 'hold']);
+    Route::post('/sites/{site_id}/email/queue/{queue_id}/release', [MailQueueController::class, 'release']);
     Route::post('/sites/{site_id}/email/queue/{queue_id}/retry', [MailQueueController::class, 'retry']);
     Route::delete('/sites/{site_id}/email/queue/{queue_id}', [MailQueueController::class, 'destroy']);
     Route::get('/sites/{site_id}/email/logs', [MailQueueController::class, 'logs']);

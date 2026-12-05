@@ -839,13 +839,21 @@ func dispatch(req Request) (string, error) {
 		return "spam filters updated", nil
 
 	case "email.queue-list":
-		out, err := email.QueueList()
+		out, err := email.QueueList(req.Params["filter"])
 		if err != nil { return "", err }
 		return out, nil
 
 	case "email.queue-retry":
 		if err := email.QueueRetry(req.Params["queue_id"]); err != nil { return "", err }
 		return "queue retry triggered", nil
+
+	case "email.queue-hold":
+		if err := email.QueueHold(req.Params["queue_id"]); err != nil { return "", err }
+		return "queue item held", nil
+
+	case "email.queue-release":
+		if err := email.QueueRelease(req.Params["queue_id"]); err != nil { return "", err }
+		return "queue item released", nil
 
 	case "email.queue-delete":
 		if err := email.QueueDelete(req.Params["queue_id"]); err != nil { return "", err }

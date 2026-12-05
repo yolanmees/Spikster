@@ -15,24 +15,102 @@ class MailQueueController extends Controller
     /**
      * List messages currently in the mail queue for this site's server.
      *
-     * Returns an array of queue entries from `postqueue -j` output,
-     * filtered to messages involving the site's domain (if any).
-     *
      * GET /sites/{site_id}/email/queue
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/email/queue",
+     *     tags={"Email"},
+     *     summary="Search the mail queue",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *     @OA\Parameter(
+     *         name="filter",
+     *         in="query",
+     *         required=false,
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(response=200, description="Queue messages")
+     * )
      */
-    public function index(string $site_id): JsonResponse
+    public function index(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
 
+        $filter = mb_substr(preg_replace('/[^\w@.\-]/', '', (string) $request->query('filter', '')), 0, 128);
+
         $result = $this->daemon->send($site->server, 'email.queue-list', [
             'domain' => $site->domain,
+            'filter' => $filter,
         ]);
+
+        $queue = json_decode((string) ($result['output'] ?? ''), true);
+        if (! is_array($queue)) {
+            $queue = [];
+        }
 
         return response()->json([
             'site_id' => $site_id,
             'domain' => $site->domain,
-            'queue' => $result['queue'] ?? [],
-            'total' => count($result['queue'] ?? []),
+            'filter' => $filter,
+            'queue' => $queue,
+            'total' => count($queue),
+        ]);
+    }
+
+    /**
+     * Hold a message so delivery pauses.
+     *
+     * POST /sites/{site_id}/email/queue/{queue_id}/hold
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/email/queue/{queue_id}/hold",
+     *     tags={"Email"},
+     *     summary="Hold a mail queue message",
+     *
+     *     @OA\Response(response=200, description="Message held")
+     * )
+     */
+    public function hold(string $site_id, string $queue_id): JsonResponse
+    {
+        return $this->changeState($site_id, $queue_id, 'email.queue-hold');
+    }
+
+    /**
+     * Release a held message so delivery resumes.
+     *
+     * POST /sites/{site_id}/email/queue/{queue_id}/release
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/email/queue/{queue_id}/release",
+     *     tags={"Email"},
+     *     summary="Release a held mail queue message",
+     *
+     *     @OA\Response(response=200, description="Message released")
+     * )
+     */
+    public function release(string $site_id, string $queue_id): JsonResponse
+    {
+        return $this->changeState($site_id, $queue_id, 'email.queue-release');
+    }
+
+    private function changeState(string $site_id, string $queue_id, string $action): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
+        $this->authorize('manageEmail', $site);
+
+        if (! preg_match('/^[A-F0-9]{6,32}$/i', $queue_id)) {
+            return response()->json(['message' => 'Invalid queue ID format.'], 422);
+        }
+
+        $result = $this->daemon->send($site->server, $action, [
+            'queue_id' => $queue_id,
+        ]);
+
+        return response()->json([
+            'success' => $result['success'] ?? false,
+            'message' => $result['success'] ?? false ? ($result['output'] ?? '') : ($result['error'] ?? 'Queue action failed.'),
         ]);
     }
 
