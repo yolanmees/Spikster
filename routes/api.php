@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PythonRuntimeController;
+use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
@@ -187,6 +188,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Python runtime
     Route::get('/sites/{site_id}/python-runtime', [PythonRuntimeController::class, 'show']);
     Route::post('/sites/{site_id}/python-runtime', [PythonRuntimeController::class, 'run']);
+
+    // Ruby runtime
+    Route::get('/sites/{site_id}/ruby-runtime', [RubyRuntimeController::class, 'show']);
+    Route::post('/sites/{site_id}/ruby-runtime', [RubyRuntimeController::class, 'run']);
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);

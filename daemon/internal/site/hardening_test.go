@@ -29,6 +29,10 @@ func TestUsernameValidatedBeforeSideEffects(t *testing.T) {
 			_, err := PythonAppCommand(u, "start", "app.py", "8000")
 			return err
 		}},
+		{"RubyAppCommand", func(u string) error {
+			_, err := RubyAppCommand(u, "start", "config.ru", "9292")
+			return err
+		}},
 		{"WritePHPPool", func(u string) error { return WritePHPPool(Site{Username: u}) }},
 		{"WriteCustomNginxConfig", func(u string) error { return WriteCustomNginxConfig(Site{Username: u}) }},
 	}

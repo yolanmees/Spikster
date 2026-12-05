@@ -29,6 +29,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $python_script
  * @property int|null $python_port
  * @property bool $python_status
+ * @property string|null $ruby_script
+ * @property int|null $ruby_port
+ * @property bool $ruby_status
  * @property string $php
  * @property string|null $supervisor
  * @property string|null $nginx
@@ -90,6 +93,9 @@ class Site extends Model
         'python_script',
         'python_port',
         'python_status',
+        'ruby_script',
+        'ruby_port',
+        'ruby_status',
         'php_memory_limit',
         'php_upload_max_filesize',
         'php_max_execution_time',
@@ -170,6 +176,8 @@ class Site extends Model
         'node_status' => 'boolean',
         'python_port' => 'integer',
         'python_status' => 'boolean',
+        'ruby_port' => 'integer',
+        'ruby_status' => 'boolean',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
         'error_pages' => 'array',

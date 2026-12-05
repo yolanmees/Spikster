@@ -594,6 +594,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return out, err }
 		return out, nil
 
+	// ── Ruby ──────────────────────────────────────────────────────────────────
+	case "site.ruby-app":
+		out, err := site.RunRubyApp(req.Params["username"], req.Params["action"], req.Params["script"], req.Params["port"])
+		if err != nil { return out, err }
+		return out, nil
+
 	// ── Backup ───────────────────────────────────────────────────────────────
 	case "backup.create":
 		p := req.Params
