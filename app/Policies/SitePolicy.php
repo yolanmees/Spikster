@@ -197,4 +197,12 @@ class SitePolicy
     {
         return $user->can('site.configure') || $site->server->user_id === $user->id;
     }
+
+    /**
+     * Whether the user may install phpMyAdmin on the site server.
+     */
+    public function installPhpMyAdmin(User $user, Site $site): bool
+    {
+        return $user->can('site.configure') || $site->server->user_id === $user->id;
+    }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Jobs\Database\InstallPhpMyAdminSSH;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\DatabaseUserLink;
+use App\Models\Site;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use PDO;
@@ -12,6 +14,12 @@ use PDOException;
 
 class DatabaseService
 {
+    /** Queue the phpMyAdmin package install on the site server. */
+    public function installPhpMyAdmin(Site $site): void
+    {
+        InstallPhpMyAdminSSH::dispatch($site);
+    }
+
     /** Allowed chars for database names and usernames: letters, digits, underscore, max 64. */
     protected function validateIdentifier(string $name): bool
     {
