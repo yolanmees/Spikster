@@ -340,6 +340,26 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "site.release-activate":
+		p := site.ReleaseParams{
+			Username:     req.Params["username"],
+			RepoURL:      req.Params["repo_url"],
+			Branch:       req.Params["branch"],
+			PHP:          req.Params["php"],
+			DeployKey:    req.Params["deploy_key"] == "true",
+			BuildCommand: req.Params["build_command"],
+			PublishDir:   req.Params["publish_dir"],
+		}
+		out, err := site.ActivateRelease(p)
+		if err != nil { return "", err }
+		return out, nil
+
+	case "site.release-root":
+		if err := site.SetReleaseRoot(req.Params["username"], req.Params["publish_dir"]); err != nil {
+			return "", err
+		}
+		return "release root updated", nil
+
 	case "site.deploy-history":
 		count := 10
 		if n, err := strconv.Atoi(req.Params["count"]); err == nil && n > 0 {

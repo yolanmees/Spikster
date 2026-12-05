@@ -227,6 +227,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::delete('/sites/{site_id}/deploy-key', [SiteDeployKeyController::class, 'destroy']);
     Route::get('/sites/{site_id}/deployments', [DeployController::class, 'history']);
     Route::post('/sites/{site_id}/deployments/{deployment}/rollback', [DeployController::class, 'rollback'])->middleware('idempotency');
+    Route::post('/sites/{site_id}/release/activate', [DeployController::class, 'activateRelease'])->middleware('idempotency');
     Route::get('/sites/{site_id}/git-history', [DeployController::class, 'gitHistory']);
 
     // Email Management
