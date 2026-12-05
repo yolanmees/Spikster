@@ -60,6 +60,12 @@
                     @livewire('email.quarantine-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Rate Limits --}}
+                <x-card>
+                    <x-slot name="header">Outbound Rate Limits</x-slot>
+                    @livewire('email.rate-limit-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Test Delivery --}}
                 <x-card>
                     <x-slot name="header">Test Email Delivery</x-slot>
