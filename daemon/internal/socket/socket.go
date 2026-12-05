@@ -583,20 +583,10 @@ func dispatch(req Request) (string, error) {
 		return "panel ssl enabled", nil
 
 	// ── Node.js ───────────────────────────────────────────────────────────────
-	case "nodejs.setup":
-		port := 3000
-		if p := req.Params["port"]; p != "" {
-			if n, err := strconv.Atoi(p); err == nil && n > 1024 && n < 65535 {
-				port = n
-			}
-		}
-		err := site.SetupNodejs(req.Params["username"], port, req.Params["script"])
-		if err != nil { return "", err }
-		return "nodejs setup", nil
-
-	case "nodejs.stop":
-		if err := site.StopNodejs(req.Params["username"]); err != nil { return "", err }
-		return "nodejs stopped", nil
+	case "site.node-app":
+		out, err := site.RunNodeApp(req.Params["username"], req.Params["action"], req.Params["script"], req.Params["port"])
+		if err != nil { return out, err }
+		return out, nil
 
 	// ── Backup ───────────────────────────────────────────────────────────────
 	case "backup.create":

@@ -24,7 +24,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $repository
  * @property string|null $branch
  * @property string|null $node_script
- * @property int|null $node_status
+ * @property int|null $node_port
+ * @property bool $node_status
  * @property string $php
  * @property string|null $supervisor
  * @property string|null $nginx
@@ -80,6 +81,9 @@ class Site extends Model
         'repository',
         'branch',
         'php',
+        'node_script',
+        'node_port',
+        'node_status',
         'php_memory_limit',
         'php_upload_max_filesize',
         'php_max_execution_time',
@@ -156,6 +160,8 @@ class Site extends Model
         'compression_mode' => 'string',
         'browser_cache' => 'boolean',
         'preview_port' => 'integer',
+        'node_port' => 'integer',
+        'node_status' => 'boolean',
         'maintenance_mode' => 'boolean',
         'maintenance_bypass_ips' => 'array',
         'error_pages' => 'array',

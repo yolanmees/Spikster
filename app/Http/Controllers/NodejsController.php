@@ -184,10 +184,15 @@ class NodejsController extends Controller
         }
 
         $site->node_script = $request->path;
-        $site->node_status = 1;
+        $site->node_status = true;
         $site->save();
 
-        app(DaemonService::class)->send('nodejs.setup', ['username' => $site->username, 'script' => $site->node_script ?? 'app.js']);
+        app(DaemonService::class)->send('site.node-app', [
+            'username' => $site->username,
+            'action' => 'start',
+            'script' => $site->node_script ?? 'app.js',
+            'port' => '3000',
+        ]);
 
         return response()->json([
             'site_id' => $site->site_id,
@@ -384,10 +389,15 @@ class NodejsController extends Controller
             ], 404);
         }
 
-        $site->node_status = 0;
+        $site->node_status = false;
         $site->save();
 
-        app(DaemonService::class)->send('nodejs.stop', ['username' => $site->username]);
+        app(DaemonService::class)->send('site.node-app', [
+            'username' => $site->username,
+            'action' => 'stop',
+            'script' => $site->node_script ?? 'app.js',
+            'port' => '3000',
+        ]);
 
         return response()->json([
             'site_id' => $site->site_id,

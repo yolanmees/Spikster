@@ -21,8 +21,10 @@ func TestUsernameValidatedBeforeSideEffects(t *testing.T) {
 		{"UpdateSupervisor", func(u string) error { return UpdateSupervisor(u, "worker") }},
 		{"WriteDeployScript", func(u string) error { return WriteDeployScript(u, "echo hi") }},
 		{"ExecCommand", func(u string) error { _, err := ExecCommand(u, "id"); return err }},
-		{"SetupNodejs", func(u string) error { return SetupNodejs(u, 3000, "app.js") }},
-		{"StopNodejs", StopNodejs},
+		{"NodeAppCommand", func(u string) error {
+			_, err := NodeAppCommand(u, "start", "app.js", "3000")
+			return err
+		}},
 		{"WritePHPPool", func(u string) error { return WritePHPPool(Site{Username: u}) }},
 		{"WriteCustomNginxConfig", func(u string) error { return WriteCustomNginxConfig(Site{Username: u}) }},
 	}

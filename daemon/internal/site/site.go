@@ -770,29 +770,3 @@ func EnablePanelSSL(domain string) error {
 	return nil
 }
 
-// ─── Node.js ──────────────────────────────────────────────────────────────────
-
-func SetupNodejs(username string, port int, script string) error {
-	if err := validateUsername(username); err != nil {
-		return err
-	}
-	// Validate script name to prevent command injection
-	if script == "" || strings.ContainsAny(script, ";&|`$(){}[]!<>#~'\"\n\r\\") {
-		return fmt.Errorf("invalid script name: %q", script)
-	}
-	if strings.Contains(script, "..") || strings.HasPrefix(script, "/") {
-		return fmt.Errorf("script name must be a filename, not a path: %q", script)
-	}
-	// Install PM2 if needed
-	run("npm", "install", "-g", "pm2")
-	// Start app using exec.Command with separate args (no shell)
-	return run("su", "-", username, "-c",
-		fmt.Sprintf("cd ~/web && pm2 start '%s' --name '%s' --watch", script, username))
-}
-
-func StopNodejs(username string) error {
-	if err := validateUsername(username); err != nil {
-		return err
-	}
-	return run("su", "-", username, "-c", fmt.Sprintf("pm2 delete %s", username))
-}
