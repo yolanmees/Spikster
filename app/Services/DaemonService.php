@@ -379,6 +379,21 @@ class DaemonService
     }
 
     /**
+     * Start or stop queue workers for one site. The daemon allowlists both
+     * actions and validates the queue name and process count before it writes
+     * a supervisor program.
+     */
+    public function runQueueWorker(string $username, string $action, string $queue = '', int $processes = 1): array
+    {
+        return $this->send('site.queue-worker', [
+            'username' => $username,
+            'action' => $action,
+            'queue' => $queue,
+            'processes' => (string) $processes,
+        ]);
+    }
+
+    /**
      * Reload the PHP FPM service that serves one site pool.
      */
     public function reloadSitePHP(string $username, string $php): bool

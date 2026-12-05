@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PythonRuntimeController;
+use App\Http\Controllers\Api\QueueWorkerController;
 use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SiteTemplateController;
@@ -197,6 +198,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // .NET runtime
     Route::get('/sites/{site_id}/dotnet-runtime', [DotNetRuntimeController::class, 'show']);
     Route::post('/sites/{site_id}/dotnet-runtime', [DotNetRuntimeController::class, 'run']);
+
+    // Queue worker
+    Route::get('/sites/{site_id}/queue-worker', [QueueWorkerController::class, 'show']);
+    Route::post('/sites/{site_id}/queue-worker', [QueueWorkerController::class, 'run']);
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
