@@ -577,6 +577,16 @@ func dispatch(req Request) (string, error) {
 		}
 		return "compression updated", nil
 
+	case "site.pagecache":
+		ttl, err := strconv.Atoi(req.Params["ttl"])
+		if err != nil {
+			return "", fmt.Errorf("invalid page cache TTL")
+		}
+		if err := site.SetPageCache(req.Params["username"], ttl); err != nil {
+			return "", err
+		}
+		return "page cache updated", nil
+
 	case "site.env-vars":
 		if err := site.SetEnvVariables(req.Params["username"], req.Params["basepath"], req.Params["variables"]); err != nil {
 			return "", err
