@@ -243,8 +243,8 @@ class BackupController extends Controller
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="restore_database", type="boolean", example=true),
-     *             @OA\Property(property="restore_files", type="boolean", example=true),
+     *             @OA\Property(property="restore_database", type="boolean", example=true, description="Restore the database dump when present"),
+     *             @OA\Property(property="restore_files", type="boolean", example=true, description="Restore the site files when present"),
      *             @OA\Property(property="restore_email", type="boolean", example=false),
      *             @OA\Property(property="password", type="string", format="password", example="a-strong-backup-password", description="Required to restore an encrypted backup")
      *         )
@@ -270,6 +270,11 @@ class BackupController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        if ($request->exists('restore_database') && $request->exists('restore_files')
+            && ! $request->boolean('restore_database') && ! $request->boolean('restore_files')) {
+            return response()->json(['message' => 'Pick files or the database to restore'], 422);
         }
 
         $success = $this->backupService->restoreBackup($backup, $request->all());
@@ -773,13 +778,25 @@ class BackupController extends Controller
 
         $data = $request->validate([
             'password' => ['required', 'string', 'min:8', 'max:255'],
+            'restore_database' => ['boolean'],
+            'restore_files' => ['boolean'],
         ]);
+
+        $restoreDatabase = array_key_exists('restore_database', $data)
+            ? (bool) $data['restore_database']
+            : true;
+        $restoreFiles = array_key_exists('restore_files', $data)
+            ? (bool) $data['restore_files']
+            : true;
+
+        if (! $restoreDatabase && ! $restoreFiles) {
+            return redirect()->back()->with('failed', 'Pick files or the database to restore.');
+        }
 
         $restored = $this->backupService->restoreBackup($backup, [
             'password' => $data['password'],
-            'restore_database' => true,
-            'restore_files' => true,
-            'restore_email' => false,
+            'restore_database' => $restoreDatabase,
+            'restore_files' => $restoreFiles,
         ]);
 
         return $restored

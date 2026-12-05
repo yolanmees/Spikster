@@ -243,6 +243,17 @@ class BackupService
      */
     public function restoreBackup(Backup $backup, array $options = []): bool
     {
+        $restoreDatabase = $this->restoreFlag($options, 'restore_database');
+        $restoreFiles = $this->restoreFlag($options, 'restore_files');
+
+        if (! $restoreDatabase && ! $restoreFiles) {
+            Log::error('Restore needs files or database', [
+                'backup_id' => $backup->id,
+            ]);
+
+            return false;
+        }
+
         if (! $backup->isComplete()) {
             Log::error('Cannot restore incomplete backup', [
                 'backup_id' => $backup->id,
@@ -298,23 +309,36 @@ class BackupService
             $archive = (string) $decrypt['output'];
         }
 
-        // Dispatch SSH job to restore the backup
+        // Dispatch SSH job to restore the chosen parts
         app(DaemonService::class)->send('backup.restore', [
             'archive' => $archive,
             'username' => $backup->site->username,
             'db_name' => $backup->site->username,
             'db_root' => $backup->site->server->database,
             'site_root' => '/home/'.$backup->site->username.'/web',
+            'restore_database' => $restoreDatabase ? 'true' : 'false',
+            'restore_files' => $restoreFiles ? 'true' : 'false',
         ]);
 
         Log::info('Restore queued for backup', [
             'backup_id' => $backup->id,
             'site_id' => $backup->site_id,
-            'restore_database' => $options['restore_database'] ?? true,
-            'restore_files' => $options['restore_files'] ?? true,
+            'restore_database' => $restoreDatabase,
+            'restore_files' => $restoreFiles,
         ]);
 
         return true;
+    }
+
+    private function restoreFlag(array $options, string $key, bool $default = true): bool
+    {
+        if (! array_key_exists($key, $options)) {
+            return $default;
+        }
+
+        $value = filter_var($options[$key], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        return $value === null ? $default : $value;
     }
 
     /**

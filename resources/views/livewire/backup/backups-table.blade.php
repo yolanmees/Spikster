@@ -11,6 +11,10 @@
         <livewire:components.alert :type="$integrityOk ? 'success' : 'error'" :message="$integrityMessage" :dismissible="true" />
     @endif
 
+    @if ($restoreMessage !== '')
+        <livewire:components.alert type="error" :message="$restoreMessage" :dismissible="true" />
+    @endif
+
     {{-- Stats Cards --}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <x-stat-card
@@ -202,11 +206,23 @@
                 <div class="rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 px-3 py-2 text-sm text-yellow-800 dark:text-yellow-300">
                     ⚠️ <strong>Warning:</strong> This action cannot be undone. Consider creating a backup before restoring.
                 </div>
+                <div class="flex flex-wrap gap-4">
+                    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="checkbox" wire:model="restoreFiles" class="h-4 w-4 rounded border-gray-300 text-red-600" @disabled(! $selectedBackup->includes_files)>
+                        Site files
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="checkbox" wire:model="restoreDatabase" class="h-4 w-4 rounded border-gray-300 text-red-600" @disabled(! $selectedBackup->includes_database)>
+                        Database
+                    </label>
+                </div>
             </div>
 
             @if ($selectedBackup->is_encrypted)
                 <form method="POST" action="{{ route('backups.encrypted.restore', [$site, $selectedBackup]) }}" class="pt-2">
                     @csrf
+                    <input type="hidden" name="restore_database" value="{{ $restoreDatabase ? '1' : '0' }}">
+                    <input type="hidden" name="restore_files" value="{{ $restoreFiles ? '1' : '0' }}">
                     <label class="block text-sm text-gray-700 dark:text-gray-300" for="restore-password">Backup password</label>
                     <input id="restore-password" type="password" name="password" minlength="8" maxlength="255" required autocomplete="off" class="mt-1 block w-full rounded-md border-gray-300 text-sm dark:bg-zinc-800 dark:border-zinc-700">
                     <div class="mt-3">
