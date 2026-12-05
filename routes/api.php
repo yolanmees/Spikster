@@ -34,6 +34,7 @@ use App\Http\Controllers\Site\AliasController;
 use App\Http\Controllers\Site\CredentialController;
 use App\Http\Controllers\Site\MailQuarantineController;
 use App\Http\Controllers\Site\MailQueueController;
+use App\Http\Controllers\Site\MailRateLimitController;
 use App\Http\Controllers\Site\MailStatusController;
 use App\Http\Controllers\Site\SshKeyController;
 use App\Http\Controllers\SiteController;
@@ -257,6 +258,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/sites/{site_id}/email/quarantine/{id}', [MailQuarantineController::class, 'show']);
     Route::post('/sites/{site_id}/email/quarantine/{id}/release', [MailQuarantineController::class, 'release']);
     Route::delete('/sites/{site_id}/email/quarantine/{id}', [MailQuarantineController::class, 'destroy']);
+    Route::get('/sites/{site_id}/email/rate-limits', [MailRateLimitController::class, 'index']);
+    Route::post('/sites/{site_id}/email/rate-limits', [MailRateLimitController::class, 'store']);
+    Route::post('/sites/{site_id}/email/rate-limits/check', [MailRateLimitController::class, 'check']);
+    Route::post('/sites/{site_id}/email/rate-limits/register', [MailRateLimitController::class, 'register']);
+    Route::delete('/sites/{site_id}/email/rate-limits/{id}', [MailRateLimitController::class, 'destroy']);
 
 }); // end auth:sanctum
 

@@ -20,6 +20,7 @@ class WebhookService
         'backup.failed',
         'user.registered',
         'monitoring.alert',
+        'email.rate-limit',
     ];
 
     public function dispatch(string $event, array $payload = []): void
