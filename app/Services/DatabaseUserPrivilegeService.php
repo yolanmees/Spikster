@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\DatabaseUserLink;
+use App\Models\ExternalDatabaseServer;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\Process;
  * The link is only saved after mysql accepted the new grant. A failed
  * grant restores the previous rights, so the panel and the server stay
  * in step. The password is passed through the environment, never in the
- * command line.
+ * command line. External databases are handled over their saved server
+ * connection instead of the local mysql client.
  */
 class DatabaseUserPrivilegeService
 {
@@ -24,6 +26,13 @@ class DatabaseUserPrivilegeService
     public const READ = 'read';
 
     public const WRITE = 'write';
+
+    protected ExternalDatabaseServerService $external;
+
+    public function __construct(?ExternalDatabaseServerService $external = null)
+    {
+        $this->external = $external ?? app(ExternalDatabaseServerService::class);
+    }
 
     /** @return array{success: bool, message: string} */
     public function set(DatabaseUserLink $link, string $privileges): array
@@ -48,6 +57,31 @@ class DatabaseUserPrivilegeService
         }
 
         $previous = $this->supported((string) $link->privileges) ? (string) $link->privileges : self::ADMIN;
+
+        [$server, $externalError] = $this->externalServer($database, $user);
+        if ($externalError) {
+            return $externalError;
+        }
+
+        if ($server) {
+            $result = $this->external->replacePrivileges($server, $databaseName, $username, $privileges);
+            if (! $result['success']) {
+                return $result;
+            }
+
+            $link->privileges = $privileges;
+            $link->save();
+
+            AuditService::log(
+                'update',
+                $link,
+                'Set rights for '.$username.' on '.$databaseName.' to '.$privileges.' on external server',
+                ['privileges' => $previous],
+                ['privileges' => $privileges]
+            );
+
+            return ['success' => true, 'message' => 'Database user rights updated on the external server.'];
+        }
 
         if (! $this->run($this->revokeSql($databaseName, $username))) {
             return $this->error('Unable to change database user rights.');
@@ -106,6 +140,15 @@ class DatabaseUserPrivilegeService
             return $this->error('Invalid database or user name.');
         }
 
+        [$server, $externalError] = $this->externalServer($database, $user);
+        if ($externalError) {
+            return $externalError;
+        }
+
+        if ($server) {
+            return $this->external->grantPrivileges($server, $databaseName, $username, $privileges);
+        }
+
         if (! $this->run($this->grantSql($privileges, $databaseName, $username))) {
             return $this->error('Unable to set database user rights.');
         }
@@ -120,6 +163,26 @@ class DatabaseUserPrivilegeService
     public function supported(string $privileges): bool
     {
         return in_array($privileges, [self::ALL, self::ADMIN, self::READ, self::WRITE], true);
+    }
+
+    /** @return array{0: ?ExternalDatabaseServer, 1: ?array{success: bool, message: string}} */
+    private function externalServer($database, $user): array
+    {
+        $id = $database->external_database_server_id ?? null;
+
+        if (! $id) {
+            return [null, null];
+        }
+
+        if ((int) ($user->external_database_server_id ?? 0) !== (int) $id) {
+            return [null, $this->error('User and database are on different servers.')];
+        }
+
+        $server = ExternalDatabaseServer::find($id);
+
+        return $server
+            ? [$server, null]
+            : [null, $this->error('External database server not found.')];
     }
 
     private function grantSql(string $privileges, string $database, string $username): string

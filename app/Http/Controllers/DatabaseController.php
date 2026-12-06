@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\DatabaseUserLink;
+use App\Models\ExternalDatabaseServer;
 use App\Models\Site;
 use App\Services\DatabaseCloneService;
 use App\Services\DatabaseExportService;
@@ -16,6 +17,7 @@ use App\Services\DatabaseService;
 use App\Services\DatabaseUserPrivilegeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DatabaseController extends Controller
@@ -67,6 +69,7 @@ class DatabaseController extends Controller
             ->whereHas('databaseUser', fn ($query) => $query->where('site_id', $siteId))
             ->get();
         $databaseInfo = $this->databaseInfoService->detailsFor($databases);
+        $externalServers = ExternalDatabaseServer::where('user_id', Auth::id())->orderBy('name')->get();
 
         $maintenance = [];
         foreach ($databases as $database) {
@@ -77,7 +80,7 @@ class DatabaseController extends Controller
             ];
         }
 
-        return view('site.database.index', compact('databases', 'databaseUsers', 'links', 'databaseInfo', 'maintenance', 'siteId', 'site'));
+        return view('site.database.index', compact('databases', 'databaseUsers', 'links', 'databaseInfo', 'maintenance', 'siteId', 'site', 'externalServers'));
     }
 
     public function createDatabase(Request $request, $siteId): RedirectResponse
@@ -86,9 +89,14 @@ class DatabaseController extends Controller
         $this->authorize('manageDatabases', $site);
         $request->validate([
             'database_name' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z][a-zA-Z0-9_]{1,63}$/'],
+            'external_server_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
-        $response = $this->databaseService->createDatabase($request->input('database_name'), $siteId);
+        $response = $this->databaseService->createDatabase(
+            $request->input('database_name'),
+            $siteId,
+            $request->integer('external_server_id') ?: null
+        );
 
         return $response['success']
             ? redirect()->back()->with('success', $response['message'])
@@ -102,12 +110,14 @@ class DatabaseController extends Controller
         $request->validate([
             'username' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z][a-zA-Z0-9_]{1,63}$/'],
             'password' => ['required', 'string', 'min:8'],
+            'external_server_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
         $response = $this->databaseService->createUser(
             $request->input('username'),
             $request->input('password'),
-            $siteId
+            $siteId,
+            $request->integer('external_server_id') ?: null
         );
 
         return $response['success']

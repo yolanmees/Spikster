@@ -3,7 +3,9 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\Database\ExternalServers;
+use App\Models\Database;
 use App\Models\ExternalDatabaseServer;
+use App\Models\Site;
 use App\Models\User;
 use App\Services\ExternalDatabaseServerService;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -102,5 +104,34 @@ class ExternalServersTest extends TestCase
 
         Livewire::test(ExternalServers::class)
             ->call('test', $server->id);
+    }
+
+    public function test_server_in_use_cannot_be_removed(): void
+    {
+        $user = User::factory()->create()->assignRole('Super Admin');
+        $server = ExternalDatabaseServer::create([
+            'user_id' => $user->id,
+            'name' => 'Analytics',
+            'host' => 'db.example.com',
+            'port' => 3306,
+            'username' => 'reader',
+            'password' => 'secret-pass',
+        ]);
+        $site = Site::factory()->create();
+        Database::create([
+            'site_id' => $site->site_id,
+            'user_id' => $user->id,
+            'database_name' => 'site_db',
+            'external_database_server_id' => $server->id,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ExternalServers::class)
+            ->call('remove', $server->id)
+            ->assertSet('error', true)
+            ->assertSet('message', 'Remove the databases and users on this server first.');
+
+        $this->assertDatabaseHas('external_database_servers', ['id' => $server->id]);
     }
 }

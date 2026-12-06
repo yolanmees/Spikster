@@ -18,6 +18,7 @@ class Database extends Model
         'site_id',
         'user_id',
         'database_name',
+        'external_database_server_id',
     ];
 
     /** @return BelongsToMany<DatabaseUser, $this> */

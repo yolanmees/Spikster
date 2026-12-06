@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Database;
 
+use App\Models\Database;
+use App\Models\DatabaseUser;
 use App\Models\ExternalDatabaseServer;
 use App\Services\ExternalDatabaseServerService;
 use Illuminate\Support\Facades\Auth;
@@ -76,7 +78,19 @@ class ExternalServers extends Component
     {
         $this->authorize('database.delete');
 
-        ExternalDatabaseServer::where('user_id', Auth::id())->findOrFail($serverId)->delete();
+        $server = ExternalDatabaseServer::where('user_id', Auth::id())->findOrFail($serverId);
+
+        if (
+            Database::where('external_database_server_id', $serverId)->exists()
+            || DatabaseUser::where('external_database_server_id', $serverId)->exists()
+        ) {
+            $this->error = true;
+            $this->message = 'Remove the databases and users on this server first.';
+
+            return;
+        }
+
+        $server->delete();
 
         $this->reset('message', 'error');
         $this->message = 'External database server removed.';
