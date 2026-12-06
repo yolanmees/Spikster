@@ -43,6 +43,21 @@ class ResellerDelegationService
         return User::whereIn('id', $ids)->get()->toArray();
     }
 
+    /**
+     * Customer ids grouped by reseller id, for the settings page.
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function allAssignments(): array
+    {
+        return DB::table('reseller_customer')
+            ->orderBy('reseller_id')
+            ->get(['reseller_id', 'customer_id'])
+            ->groupBy('reseller_id')
+            ->map(fn ($rows) => $rows->pluck('customer_id')->map(fn ($id) => (int) $id)->all())
+            ->toArray();
+    }
+
     public function getCustomerResellers(User $customer): array
     {
         $ids = DB::table('reseller_customer')
