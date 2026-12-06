@@ -109,6 +109,9 @@
             </div>
         </x-slot>
         <livewire:server.disk-manager :server_id="$server_id" />
+        <div class="mt-4 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+            <livewire:server.mount-manager :server_id="$server_id" />
+        </div>
     </x-card>
 
     {{-- Security updates --}}
