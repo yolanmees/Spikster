@@ -215,6 +215,75 @@ func AddMount(path string, entry MountEntry) error {
 	return nil
 }
 
+// EditMount replaces the device, file system and options of an existing
+// fstab entry. The mount point itself cannot change here. The old file is
+// kept as a backup. The new entry is checked before anything is written.
+func EditMount(path string, entry MountEntry) error {
+	if err := validateMount(entry); err != nil {
+		return err
+	}
+
+	entries, err := parseFstab(path)
+	if err != nil {
+		return err
+	}
+
+	found := false
+	for _, existing := range entries {
+		if existing.MountPoint == entry.MountPoint {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return fmt.Errorf("mount entry not found: %s", entry.MountPoint)
+	}
+
+	original, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	updated, changed := replaceFstabEntry(string(original), entry)
+	if !changed {
+		return fmt.Errorf("mount entry not found: %s", entry.MountPoint)
+	}
+
+	backup := path + mountBackupSuffix
+	if err := os.WriteFile(backup, original, 0600); err != nil {
+		return fmt.Errorf("write backup: %w", err)
+	}
+	if err := os.WriteFile(path, []byte(updated), 0644); err != nil {
+		if restoreErr := os.WriteFile(path, original, 0644); restoreErr != nil {
+			return fmt.Errorf("write %s: %v, restore failed: %w", path, err, restoreErr)
+		}
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+
+	return nil
+}
+
+// replaceFstabEntry rewrites the first line with the exact mount point.
+// Comments and all other lines stay in place.
+func replaceFstabEntry(content string, entry MountEntry) (string, bool) {
+	lines := strings.Split(content, "\n")
+	changed := false
+
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		fields := strings.Fields(trimmed)
+		if len(fields) >= 2 && fields[1] == entry.MountPoint {
+			lines[i] = mountEntryLine(entry)
+			changed = true
+			break
+		}
+	}
+
+	return strings.Join(lines, "\n"), changed
+}
+
 // findMountEntry returns the fstab entry for one checked mount point.
 func findMountEntry(path, mountPoint string) (MountEntry, error) {
 	entries, err := parseFstab(path)

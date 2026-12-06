@@ -165,6 +165,25 @@ func dispatch(req Request) (string, error) {
 		if err := server.AddMount("/etc/fstab", entry); err != nil { return "", err }
 		return "mount entry added", nil
 
+	case "server.mount-edit":
+		entry := server.MountEntry{
+			Device:     req.Params["device"],
+			MountPoint: req.Params["mount_point"],
+			FsType:     req.Params["fs_type"],
+			Options:    req.Params["options"],
+		}
+		if err := server.EditMount("/etc/fstab", entry); err != nil { return "", err }
+		return "mount entry updated", nil
+
+	case "server.partition-create":
+		if err := server.CreatePartition(
+			req.Params["device"],
+			req.Params["start"],
+			req.Params["size"],
+			req.Params["confirm"] == "yes",
+		); err != nil { return "", err }
+		return "partition created", nil
+
 	case "server.mount-apply":
 		if err := server.ApplyMount("/etc/fstab", req.Params["mount_point"]); err != nil { return "", err }
 		return "mount applied", nil

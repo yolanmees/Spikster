@@ -259,6 +259,164 @@ class MountManagerTest extends TestCase
             ->assertSee('mount entry not found: /mnt/backup');
     }
 
+    public function test_start_edit_fills_the_form_from_the_entry(): void
+    {
+        $server = Server::factory()->create();
+        $this->app->instance(DaemonService::class, $this->daemonReturning(self::MOUNT_JSON));
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('startEdit', '/mnt/backup')
+            ->assertSet('editingMountPoint', '/mnt/backup')
+            ->assertSet('device', '/dev/sdb1')
+            ->assertSet('fsType', 'ext4')
+            ->assertSee('Editing /mnt/backup');
+    }
+
+    public function test_start_edit_rejects_an_unknown_mount_point(): void
+    {
+        $server = Server::factory()->create();
+        $this->app->instance(DaemonService::class, $this->daemonReturning(self::MOUNT_JSON));
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('startEdit', '/etc')
+            ->assertSet('editingMountPoint', null)
+            ->assertSet('error', 'Use a mount point under /mnt, /srv or /media.');
+    }
+
+    public function test_update_mount_sends_the_checked_values_and_refreshes(): void
+    {
+        $server = Server::factory()->create();
+        $sent = [];
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturnCallback(function (string $action, array $params = []) use (&$sent) {
+            $sent[] = [$action, $params];
+
+            return $action === 'server.mount-edit'
+                ? ['success' => true, 'output' => 'mount entry updated']
+                : ['success' => true, 'output' => self::MOUNT_JSON];
+        });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('startEdit', '/mnt/backup')
+            ->set('device', '/dev/sdc1')
+            ->set('fsType', 'xfs')
+            ->set('options', 'rw,noatime')
+            ->call('updateMount')
+            ->assertSet('message', 'Mount entry updated. It will be used on the next boot.')
+            ->assertSet('editingMountPoint', null)
+            ->assertSet('error', null);
+
+        $this->assertSame('server.mount-edit', $sent[1][0]);
+        $this->assertSame([
+            'device' => '/dev/sdc1',
+            'mount_point' => '/mnt/backup',
+            'fs_type' => 'xfs',
+            'options' => 'rw,noatime',
+        ], $sent[1][1]);
+        $this->assertSame('server.mount-list', $sent[2][0]);
+    }
+
+    public function test_update_mount_rejects_an_unsafe_device(): void
+    {
+        $server = Server::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-list')
+            ->willReturn(['success' => true, 'output' => self::MOUNT_JSON]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('startEdit', '/mnt/backup')
+            ->set('device', '/dev/sda; reboot')
+            ->call('updateMount')
+            ->assertSet('error', 'Use a device such as /dev/sdb1, UUID or LABEL.');
+    }
+
+    public function test_update_mount_shows_a_daemon_error(): void
+    {
+        $server = Server::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturnCallback(function (string $action, array $params = []) {
+            return $action === 'server.mount-edit'
+                ? ['success' => false, 'output' => '', 'error' => 'mount entry not found: /mnt/backup']
+                : ['success' => true, 'output' => self::MOUNT_JSON];
+        });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('startEdit', '/mnt/backup')
+            ->call('updateMount')
+            ->assertSet('message', null)
+            ->assertSee('mount entry not found: /mnt/backup');
+    }
+
+    public function test_create_partition_sends_checked_values(): void
+    {
+        $server = Server::factory()->create();
+        $sent = [];
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturnCallback(function (string $action, array $params = []) use (&$sent) {
+            $sent[] = [$action, $params];
+
+            return $action === 'server.partition-create'
+                ? ['success' => true, 'output' => 'partition created']
+                : ['success' => true, 'output' => self::MOUNT_JSON];
+        });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->set('partitionDevice', '/dev/nvme0n1')
+            ->set('partitionStart', '2M')
+            ->set('partitionSize', '20G')
+            ->set('partitionConfirm', true)
+            ->call('createPartition')
+            ->assertSet('message', 'Partition created. Format it before adding a mount entry.')
+            ->assertSet('error', null)
+            ->assertSet('partitionConfirm', false);
+
+        $this->assertSame('server.partition-create', $sent[1][0]);
+        $this->assertSame([
+            'device' => '/dev/nvme0n1',
+            'start' => '2M',
+            'size' => '20G',
+            'confirm' => 'yes',
+        ], $sent[1][1]);
+    }
+
+    public function test_create_partition_rejects_a_partition_device(): void
+    {
+        $server = Server::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-list')
+            ->willReturn(['success' => true, 'output' => self::MOUNT_JSON]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->set('partitionDevice', '/dev/sdb1')
+            ->set('partitionConfirm', true)
+            ->call('createPartition')
+            ->assertSet('error', 'Use a whole disk such as /dev/sdb.');
+    }
+
+    public function test_create_partition_needs_confirmation(): void
+    {
+        $server = Server::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-list')
+            ->willReturn(['success' => true, 'output' => self::MOUNT_JSON]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(MountManager::class, ['server_id' => $server->server_id])
+            ->call('createPartition')
+            ->assertSet('error', 'Confirm that you want to change the partition table.');
+    }
+
     public function test_missing_server_shows_an_error(): void
     {
         Livewire::test(MountManager::class, ['server_id' => 'missing-server'])
