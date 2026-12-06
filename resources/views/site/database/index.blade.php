@@ -22,6 +22,13 @@
         @livewire('database.phpmyadmin-manager', ['site' => $site])
     </div>
 
+    <div class="mb-6">
+        <x-card size="md" dark="false">
+            <x-slot name="header">External Database Servers</x-slot>
+            @livewire('database.external-servers')
+        </x-card>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Create Database Card -->
         <x-card size="md" dark="false">
