@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\BulkBackupService;
 use App\Services\DaemonService;
+use App\Services\PhpFpmReloadService;
 use App\Services\PhpSettingsService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
@@ -296,6 +297,60 @@ class SiteTable extends Component
         }
 
         $message = "Updated PHP version for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Restart the PHP FPM pool for every selected site the user may update.
+     * The daemon checks the pool file before it reloads. Panel sites and sites
+     * without update rights are skipped. One failure does not stop the rest.
+     */
+    public function bulkRestartPhpFpm(PhpFpmReloadService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        $restarted = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->reload($site)) {
+                    $restarted++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = "Restarted PHP FPM for {$restarted} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
