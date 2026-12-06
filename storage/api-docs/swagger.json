@@ -5531,6 +5531,204 @@
                 ]
             }
         },
+        "/migrations/preview-backup": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Preview a migration backup",
+                "description": "Reads a JSON export from a tar.gz backup and reports counts and conflicts. Nothing is created.",
+                "operationId": "a97405004e0f456818bd8b2595cc4400",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "file": {
+                                        "description": "tar.gz backup with a JSON export, at most 20 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Backup checked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "dry_run": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "export_file": {
+                                            "type": "string",
+                                            "example": "migration.json"
+                                        },
+                                        "estimated_imports": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "domain_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "dns_conflicts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source, backup or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/migrations/import-backup": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Import a migration backup",
+                "description": "Reads a JSON export from a tar.gz backup and creates sites, databases, DNS records and mailboxes. Conflicts block the import. Use the preview call first.",
+                "operationId": "56bfe350939132ab2bae9d46e84a3367",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "file": {
+                                        "description": "tar.gz backup with a JSON export, at most 20 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Import finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "export_file": {
+                                            "type": "string",
+                                            "example": "migration.json"
+                                        },
+                                        "completed": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "success_count": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "fail_count": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "log": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source, backup, data or conflicts"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/migrations/preview-remote": {
             "post": {
                 "tags": [
