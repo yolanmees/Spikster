@@ -218,6 +218,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // App config files in the site document root
     Route::get('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'show']);
     Route::put('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'update']);
+    Route::post('/sites/{site_id}/config-files/{file}/restore', [ConfigFileController::class, 'restore']);
 
     // Image conversion in the site folder
     Route::post('/sites/{site_id}/files/image-convert', [ImageConversionController::class, 'convert']);

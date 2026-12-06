@@ -109,6 +109,51 @@ class ApiConfigFilesTest extends TestCase
         $this->assertFileDoesNotExist($this->base.'/webuser/web/public/.htaccess');
     }
 
+    public function test_restore_puts_back_the_saved_config_file(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+        $path = $this->base.'/webuser/web/public/.htaccess';
+        mkdir(dirname($path), 0755, true);
+        file_put_contents($path, 'deny from all');
+
+        $this->putJson("/api/sites/{$site->site_id}/config-files/.htaccess", [
+            'content' => 'allow from all',
+        ], $this->headers)->assertOk();
+
+        $this->postJson("/api/sites/{$site->site_id}/config-files/.htaccess/restore", [], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Config file restored.')
+            ->assertJsonPath('content', 'deny from all');
+
+        $this->assertSame('deny from all', file_get_contents($path));
+        $this->assertSame('allow from all', file_get_contents($path.'.spikster-backup'));
+    }
+
+    public function test_restore_without_a_saved_version_returns_422(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+
+        $this->postJson("/api/sites/{$site->site_id}/config-files/.htaccess/restore", [], $this->headers)
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'No saved version of this config file.');
+    }
+
+    public function test_show_reports_when_a_saved_version_exists(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+        $path = $this->base.'/webuser/web/public/.htaccess';
+        mkdir(dirname($path), 0755, true);
+        file_put_contents($path, 'old rules');
+
+        app(ConfigFileService::class)->write($site, '.htaccess', 'new rules');
+
+        $this->getJson("/api/sites/{$site->site_id}/config-files/.htaccess", $this->headers)
+            ->assertOk()
+            ->assertJsonPath('has_backup', true);
+    }
+
     private function removeTree(string $dir): void
     {
         if (! is_dir($dir)) {

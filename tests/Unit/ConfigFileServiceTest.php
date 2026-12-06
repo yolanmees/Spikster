@@ -123,6 +123,40 @@ class ConfigFileServiceTest extends TestCase
         $this->files->read($site, '.htaccess');
     }
 
+    public function test_restore_puts_back_the_saved_version_and_keeps_the_live_one(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+        $path = $this->files->path($site, '.htaccess');
+        mkdir(dirname($path), 0755, true);
+        file_put_contents($path, 'old rules');
+
+        $this->assertTrue($this->files->write($site, '.htaccess', 'new rules'));
+        $this->assertTrue($this->files->hasBackup($site, '.htaccess'));
+        $this->assertTrue($this->files->restore($site, '.htaccess'));
+
+        $this->assertSame('old rules', file_get_contents($path));
+        $this->assertSame('new rules', file_get_contents($path.'.spikster-backup'));
+    }
+
+    public function test_restore_without_a_saved_version_returns_false(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+
+        $this->assertFalse($this->files->hasBackup($site, '.htaccess'));
+        $this->assertFalse($this->files->restore($site, '.htaccess'));
+    }
+
+    public function test_restore_rejects_the_panel_site(): void
+    {
+        $site = Site::factory()->panel()->create(['username' => 'webuser', 'basepath' => '/public']);
+        $backup = $this->files->path($site, '.htaccess').'.spikster-backup';
+        mkdir(dirname($backup), 0755, true);
+        file_put_contents($backup, 'old rules');
+
+        $this->expectException(\RuntimeException::class);
+        $this->files->restore($site, '.htaccess');
+    }
+
     private function removeTree(string $dir): void
     {
         if (! is_dir($dir)) {
