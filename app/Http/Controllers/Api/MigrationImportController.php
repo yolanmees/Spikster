@@ -305,7 +305,7 @@ class MigrationImportController extends Controller
      * @OA\Post(
      *     path="/migrations/restore-backup",
      *     summary="Restore from a migration backup",
-     *     description="Reads files.tar.gz and database.sql.gz from a migration backup and queues a restore on a site on this server through the backup restore service.",
+     *     description="Reads files.tar.gz and database.sql.gz from a migration backup and queues a restore on a site on this server or another managed server through the existing backup restore services.",
      *     tags={"Migration"},
      *     security={{"sanctum": {}}},
      *

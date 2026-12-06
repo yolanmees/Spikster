@@ -16,7 +16,7 @@
             </x-slot>
 
             <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-                Export in backup: <span class="font-semibold">{{ $preview['export_file'] }}</span>. Pick at least one part below. The restore runs on a site on the default server. Nothing is changed until you confirm.
+                Export in backup: <span class="font-semibold">{{ $preview['export_file'] }}</span>. Pick at least one part below. The restore runs on a site you manage on this server or another managed server. Nothing is changed until you confirm.
             </p>
 
             <form method="POST" action="{{ route('migration.restore.store') }}" class="space-y-4" x-data="{ confirmRestore: false }">
@@ -28,7 +28,9 @@
                     <select id="target_site_id" name="target_site_id" required
                         class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                         @foreach ($targets as $target)
-                            <option value="{{ $target->site_id }}">{{ $target->domain }}</option>
+                            <option value="{{ $target->site_id }}">
+                                {{ $target->domain }}@if ($target->server && ! $target->server->isDefault()) ({{ $target->server->name }})@endif
+                            </option>
                         @endforeach
                     </select>
                     @if ($targets->isEmpty())

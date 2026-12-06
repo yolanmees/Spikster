@@ -29,6 +29,7 @@ class MigrationBackupRestoreService
     public function __construct(
         private MigrationBackupReader $reader,
         private BackupService $backupService,
+        private RestoreToOtherServerService $crossServer,
         private Gate $gate,
     ) {}
 
@@ -43,7 +44,12 @@ class MigrationBackupRestoreService
             return false;
         }
 
-        if (! $this->allowed($user, $target) || ! $this->localTarget($target)) {
+        if (! $this->allowed($user, $target)) {
+            return false;
+        }
+
+        $source = $this->sourceFor($user, $target);
+        if (! $source instanceof Site) {
             return false;
         }
 
@@ -82,8 +88,8 @@ class MigrationBackupRestoreService
                 $this->run(['tar', '-czf', $archive, '-C', $dir, 'migration']);
 
                 $backup = new Backup([
-                    'site_id' => $target->site_id,
-                    'server_id' => $target->server_id,
+                    'site_id' => $source->site_id,
+                    'server_id' => $source->server_id,
                     'type' => 'full',
                     'status' => 'completed',
                     'filename' => $file->getClientOriginalName(),
@@ -97,15 +103,27 @@ class MigrationBackupRestoreService
                     'metadata' => ['source' => 'migration_backup'],
                 ]);
 
-                $queued = $this->backupService->restoreBackup($backup, [
-                    'target_site' => $target,
-                    'restore_files' => $restoreFiles,
-                    'restore_database' => $restoreDatabase,
-                ]);
+                if ((string) $source->server_id === (string) $target->server_id) {
+                    $queued = $this->backupService->restoreBackup($backup, [
+                        'target_site' => $target,
+                        'restore_files' => $restoreFiles,
+                        'restore_database' => $restoreDatabase,
+                    ]);
+                } else {
+                    $queued = $this->crossServer->restore(
+                        $backup,
+                        $target,
+                        $restoreFiles,
+                        $restoreDatabase,
+                        '',
+                        $user,
+                    );
+                }
 
                 if ($queued) {
                     Log::info('Migration backup restore queued', [
                         'target_site_id' => $target->site_id,
+                        'target_server_id' => $target->server_id,
                         'restore_files' => $restoreFiles,
                         'restore_database' => $restoreDatabase,
                     ]);
@@ -162,14 +180,40 @@ class MigrationBackupRestoreService
         return $this->gate->allows('manageBackups', $target);
     }
 
-    private function localTarget(Site $target): bool
+    /**
+     * Find the site the staged backup belongs to for a target.
+     * Local targets use themselves. Remote targets need a local site on the
+     * panel server so the cross server restore can send the archive there.
+     */
+    public function sourceFor(?Authenticatable $user, Site $target): ?Site
     {
         if ($target->isPanel()) {
-            return false;
+            return null;
         }
 
         $server = $target->server;
+        if (! $server instanceof Server) {
+            return null;
+        }
 
-        return $server instanceof Server && $server->isDefault();
+        if ($server->isDefault()) {
+            return $this->allowed($user, $target) ? $target : null;
+        }
+
+        $default = Server::where('default', true)->first();
+        if (! $default instanceof Server) {
+            return null;
+        }
+
+        foreach (Site::whereHas('server', fn ($query) => $query->where('default', true))
+            ->where('panel', false)
+            ->orderBy('domain')
+            ->get() as $source) {
+            if ($this->allowed($user, $source)) {
+                return $source;
+            }
+        }
+
+        return null;
     }
 }
