@@ -7,7 +7,9 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\BulkBackupService;
 use App\Services\DaemonService;
+use App\Services\PhpFpmReloadService;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -313,6 +315,79 @@ class BulkSiteActionsTest extends TestCase
             ->assertSee('Updated PHP version for 0 sites. Skipped 2.');
 
         $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php' => '8.2']);
+    }
+
+    public function test_bulk_php_fpm_restart_restarts_selected_sites(): void
+    {
+        $first = Site::factory()->create();
+        $second = Site::factory()->create();
+
+        $service = $this->createMock(PhpFpmReloadService::class);
+        $service->expects($this->exactly(2))
+            ->method('reload')
+            ->with($this->callback(fn (Model $site): bool => in_array($site->getKey(), [$first->getKey(), $second->getKey()], true)))
+            ->willReturn(true);
+        $this->app->instance(PhpFpmReloadService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->assertSee('Restart PHP FPM')
+            ->call('bulkRestartPhpFpm')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Restarted PHP FPM for 2 sites.');
+    }
+
+    public function test_bulk_php_fpm_restart_skips_panel_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create();
+        $site = Site::factory()->create();
+        $this->actingAs(User::factory()->create());
+
+        $service = $this->createMock(PhpFpmReloadService::class);
+        $service->expects($this->never())->method('reload');
+        $this->app->instance(PhpFpmReloadService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $site->site_id])
+            ->call('bulkRestartPhpFpm')
+            ->assertSee('Restarted PHP FPM for 0 sites. Skipped 2.');
+    }
+
+    public function test_bulk_php_fpm_restart_reports_daemon_failure(): void
+    {
+        $site = Site::factory()->create();
+
+        $service = $this->createMock(PhpFpmReloadService::class);
+        $service->expects($this->once())->method('reload')->willReturn(false);
+        $this->app->instance(PhpFpmReloadService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkRestartPhpFpm')
+            ->assertSee('Restarted PHP FPM for 0 sites. Failed 1.');
+    }
+
+    public function test_bulk_php_fpm_restart_keeps_going_after_a_service_error(): void
+    {
+        $first = Site::factory()->create();
+        $second = Site::factory()->create();
+
+        $service = $this->createMock(PhpFpmReloadService::class);
+        $service->expects($this->exactly(2))
+            ->method('reload')
+            ->willReturnCallback(static function (Model $site) use ($first): bool {
+                if ($site->getKey() === $first->getKey()) {
+                    throw new \RuntimeException('daemon offline');
+                }
+
+                return true;
+            });
+        $this->app->instance(PhpFpmReloadService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->call('bulkRestartPhpFpm')
+            ->assertSee('Restarted PHP FPM for 1 sites. Failed 1.');
     }
 
     public function test_select_all_toggles_sites_on_the_current_page(): void
