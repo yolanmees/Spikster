@@ -1,7 +1,5 @@
 <p align="center">
-  <img src="assets/readme/spikster-logo.svg" alt="Spikster logo" width="120">
-
-<p align="center"><img src="utility/design/banner.png" alt="Spikster banner" width="960"></p>
+  <img src="assets/readme/spikster-brand.jpg" alt="Spikster" width="480">
 </p>
 
 <p align="center">
