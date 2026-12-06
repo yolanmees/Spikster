@@ -105,6 +105,57 @@ class ModuleManager extends Component
         $this->moduleDetails = null;
     }
 
+    /**
+     * List modules found on disk that are not in the database yet.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getDiscoveredProperty(): array
+    {
+        $registered = Module::query()->pluck('alias')->all();
+        $rows = [];
+
+        foreach (app(ModuleRegistry::class)->discover() as $item) {
+            $alias = (string) ($item['alias'] ?? '');
+
+            if ($alias !== '' && ! in_array($alias, $registered, true)) {
+                $rows[] = [
+                    'alias' => $alias,
+                    'name' => (string) ($item['name'] ?? $alias),
+                    'description' => (string) ($item['description'] ?? ''),
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /** Register a discovered module so it can be enabled from the panel. */
+    public function installModule(string $alias): void
+    {
+        if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $alias)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Invalid module alias',
+            ]);
+
+            return;
+        }
+
+        try {
+            $module = app(ModuleRegistry::class)->register($alias);
+            $this->dispatch('notify', [
+                'type' => 'success',
+                'message' => "{$module->name} installed successfully",
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function toggleModule($moduleId)
     {
         $module = Module::find($moduleId);

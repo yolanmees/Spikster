@@ -50,6 +50,26 @@
         </article>
     </div>
 
+    {{-- Discover and install --}}
+    @if($this->discovered)
+        <section class="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Available extensions</h3>
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Modules found on disk that are not installed yet. Install one to enable and disable it below.</p>
+            <div class="mt-3 space-y-2">
+                @foreach($this->discovered as $item)
+                    <div class="flex items-center justify-between gap-3 rounded-lg border border-zinc-100 px-3 py-2 dark:border-zinc-800">
+                        <div>
+                            <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['name'] }}</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $item['description'] }}</p>
+                        </div>
+                        <button type="button" wire:click="installModule('{{ $item['alias'] }}')" wire:loading.attr="disabled"
+                            class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800 disabled:opacity-50">Install</button>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Filters --}}
     <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-col gap-2 sm:flex-row">
