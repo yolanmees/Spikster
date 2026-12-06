@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DatabaseImportController;
 use App\Http\Controllers\Api\DatabaseMetricsController;
 use App\Http\Controllers\Api\DatabaseUserPrivilegeController;
 use App\Http\Controllers\Api\DeployController;
+use App\Http\Controllers\Api\DiskMountController;
 use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
@@ -124,6 +125,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/servers/{server_id}/services/manage', [MonitoringController::class, 'manageService']);
     Route::get('/servers/{server_id}/processes', [ProcessController::class, 'index']);
     Route::get('/servers/{server_id}/disks', [DiskController::class, 'index']);
+    Route::patch('/servers/{server_id}/disks/mounts', [DiskMountController::class, 'editMount'])->middleware('idempotency');
+    Route::post('/servers/{server_id}/disks/partitions', [DiskMountController::class, 'createPartition'])->middleware('idempotency');
     Route::post('/servers/{server_id}/processes/kill', [ProcessController::class, 'kill'])->middleware('throttle:ssh');
 
     Route::get('/servers/{server_id}/uptime', fn (string $server_id, UptimeService $uptime) => response()->json(
