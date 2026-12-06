@@ -108,7 +108,7 @@ class MigrationRemotePreviewServiceTest extends TestCase
 
     public function test_remote_reader_only_allows_plain_json_in_safe_folders(): void
     {
-        $reader = new MigrationRemoteReader();
+        $reader = new MigrationRemoteReader;
 
         $this->assertTrue($reader->isAllowedPath('/tmp/export.json'));
         $this->assertTrue($reader->isAllowedPath('/root/plesk-export.json'));
