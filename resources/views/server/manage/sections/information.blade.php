@@ -98,6 +98,19 @@
         <livewire:server.process-manager :server_id="$server_id" />
     </x-card>
 
+    {{-- Disks --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                Disks and mounts
+            </div>
+        </x-slot>
+        <livewire:server.disk-manager :server_id="$server_id" />
+    </x-card>
+
     {{-- Uptime --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
