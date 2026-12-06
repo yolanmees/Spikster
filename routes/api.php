@@ -438,6 +438,7 @@ Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
 // Migration import from Plesk, cPanel and DirectAdmin exports
 Route::middleware(['api.unified-auth'])->prefix('migrations')->group(function () {
     Route::post('/preview', [MigrationImportController::class, 'preview']);
+    Route::post('/preview-file', [MigrationImportController::class, 'previewFile']);
     Route::post('/preview-remote', [MigrationImportController::class, 'previewRemote']);
     Route::post('/import', [MigrationImportController::class, 'import']);
 });
