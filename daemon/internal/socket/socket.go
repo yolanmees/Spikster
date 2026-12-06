@@ -150,6 +150,12 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	// ── Security updates ─────────────────────────────────────────────────
+	case "server.security-updates":
+		out, err := server.SecurityUpdatesJSON()
+		if err != nil { return "", err }
+		return out, nil
+
 	// ── Web server config check ──────────────────────────────────────────
 	case "server.nginx.test":
 		out, err := server.TestNginxConfig()
