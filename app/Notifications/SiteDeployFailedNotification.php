@@ -3,7 +3,9 @@
 namespace App\Notifications;
 
 use App\Models\Site;
+use App\Models\User;
 use App\Services\UserNotificationPreferenceService;
+use App\Services\UserNotificationTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -34,11 +36,16 @@ class SiteDeployFailedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $server = $this->site->server;
+        $text = app(UserNotificationTemplateService::class)->render(
+            UserNotificationTemplateService::DEPLOY_FAILED,
+            ['domain' => $this->site->domain],
+            $notifiable instanceof User ? $notifiable : null
+        );
 
         return (new MailMessage)
             ->error()
-            ->subject("Deploy Failed: {$this->site->domain}")
-            ->line('A deployment has failed for your site.')
+            ->subject($text['subject'])
+            ->line($text['intro'])
             ->line('**Server:** '.$server->name.' ('.$server->ip.')')
             ->line('**Site:** '.$this->site->domain)
             ->when($this->deployBranch, fn ($mail) => $mail->line('**Branch:** '.$this->deployBranch))
