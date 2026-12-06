@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\BulkBackupService;
 use App\Services\DaemonService;
+use App\Services\OpcacheService;
 use App\Services\PhpFpmReloadService;
 use App\Services\PhpSettingsService;
 use App\Services\SiteCloneService;
@@ -48,6 +49,8 @@ class SiteTable extends Component
     public string $bulkMemoryLimit = '';
 
     public string $bulkPhpVersion = '';
+
+    public string $bulkOpcache = '';
 
     public $polling = false;
 
@@ -351,6 +354,70 @@ class SiteTable extends Component
         }
 
         $message = "Restarted PHP FPM for {$restarted} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Turn OPcache on or off for the selected sites. The service writes the
+     * daemon change first and the database only after the daemon accepted it.
+     * Panel sites, sites already in the requested state and sites without
+     * update rights are skipped. One failure does not stop the rest.
+     */
+    public function bulkApplyOpcache(OpcacheService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        if (! in_array($this->bulkOpcache, ['1', '0'], true)) {
+            session()->flash('error', 'Choose an OPcache state first.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        $enabled = $this->bulkOpcache === '1';
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || (bool) $site->opcache_enabled === $enabled || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->set($site, $enabled)) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $state = $enabled ? 'on' : 'off';
+        $message = "Set OPcache {$state} for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
