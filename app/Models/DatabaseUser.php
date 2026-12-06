@@ -12,6 +12,8 @@ class DatabaseUser extends Model
     protected $fillable = [
         'username',
         'password',
+        'site_id',
+        'user_id',
     ];
 
     protected $hidden = [

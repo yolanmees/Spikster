@@ -8,6 +8,7 @@ use App\Models\Site;
 use App\Services\MigrationBackupReader;
 use App\Services\MigrationImporterService;
 use App\Services\MigrationRemotePreviewService;
+use App\Services\MigrationResyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -27,6 +28,7 @@ class MigrationImportController extends Controller
         protected MigrationImporterService $importer,
         protected MigrationRemotePreviewService $remotePreview,
         protected MigrationBackupReader $backupReader,
+        protected MigrationResyncService $resync,
     ) {}
 
     /**
@@ -297,6 +299,103 @@ class MigrationImportController extends Controller
     }
 
     /**
+     * Check which databases and mailboxes a resync would change. Nothing is written.
+     *
+     * @OA\Post(
+     *     path="/migrations/resync-preview",
+     *     summary="Preview a migration resync",
+     *     description="Checks database and mailbox data against existing sites and reports planned changes. Nothing is created or updated.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","data"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="data", type="object", description="Export data with databases and mailboxes")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Resync checked",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="dry_run", type="boolean", example=true),
+     *             @OA\Property(property="estimated_changes", type="integer", example=3),
+     *             @OA\Property(property="skipped", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source or data")
+     * )
+     */
+    public function previewResync(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $this->validatePayload($request);
+
+        return response()->json($this->resync->preview($validated['data']));
+    }
+
+    /**
+     * Sync databases and mailboxes from export data into existing sites.
+     *
+     * @OA\Post(
+     *     path="/migrations/resync",
+     *     summary="Resync migration databases and mailboxes",
+     *     description="Creates missing databases and mailboxes and updates existing ones. Sites and DNS records are not changed.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","data"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="data", type="object", description="Export data with databases and mailboxes")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Resync finished",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="created", type="integer", example=2),
+     *             @OA\Property(property="updated", type="integer", example=1),
+     *             @OA\Property(property="skipped", type="integer", example=0),
+     *             @OA\Property(property="failed", type="integer", example=0),
+     *             @OA\Property(property="log", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source or data")
+     * )
+     */
+    public function resync(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $this->validatePayload($request);
+
+        return response()->json($this->resync->resync($validated['data']));
+    }
+
+    /**
      * Check a migration export on a managed server over SFTP. Nothing is created.
      *
      * @OA\Post(
@@ -553,6 +652,7 @@ class MigrationImportController extends Controller
             'data.mailboxes.*.domain' => ['sometimes', 'string', 'max:255'],
             'data.mailboxes.*.password' => ['sometimes', 'string', 'max:255'],
             'data.mailboxes.*.quota_mb' => ['sometimes', 'integer', 'min:1', 'max:1048576'],
+            'data.mailboxes.*.active' => ['sometimes', 'boolean'],
             'data.mailboxes.*.forwarders' => ['sometimes', 'array', 'max:50'],
             'data.mailboxes.*.forwarders.*.destination' => ['required', 'email', 'max:255'],
             'data.mailboxes.*.forwarders.*.source' => ['sometimes', 'email', 'max:255'],
