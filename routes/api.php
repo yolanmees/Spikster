@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\RewriteRulesController;
 use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteDeployKeyController;
+use App\Http\Controllers\Api\SiteFileTransferController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
@@ -224,6 +225,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     // Image conversion in the site folder
     Route::post('/sites/{site_id}/files/image-convert', [ImageConversionController::class, 'convert']);
+
+    // Copy or move one file between two site folders
+    Route::post('/sites/{site_id}/files/copy-to-site', [SiteFileTransferController::class, 'copy']);
+    Route::post('/sites/{site_id}/files/move-to-site', [SiteFileTransferController::class, 'move']);
 
     // SSH Key Management
     Route::get('/sites/{site_id}/ssh-keys', [SshKeyController::class, 'index']);

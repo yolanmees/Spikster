@@ -7704,6 +7704,192 @@
                 ]
             }
         },
+        "/sites/{site_id}/files/copy-to-site": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Copy a file to another site",
+                "description": "Copies one small file from this site web folder to another site web folder. The user needs the manageFiles right on both sites. The target file must not exist.",
+                "operationId": "64740bdc36c9e590aecd11d7d314d31b",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Source site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "target_site_id",
+                                    "source_path",
+                                    "target_path"
+                                ],
+                                "properties": {
+                                    "target_site_id": {
+                                        "type": "string",
+                                        "example": "site_target123"
+                                    },
+                                    "source_path": {
+                                        "type": "string",
+                                        "example": "public/photo.png"
+                                    },
+                                    "target_path": {
+                                        "type": "string",
+                                        "example": "public/photo.png"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "File copied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "File copied to the target site."
+                                        },
+                                        "path": {
+                                            "type": "string",
+                                            "example": "/home/web/web/public/photo.png"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid path or target file exists"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/sites/{site_id}/files/move-to-site": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Move a file to another site",
+                "description": "Moves one small file from this site web folder to another site web folder. The user needs the manageFiles right on both sites. The source is removed only after the copy succeeds.",
+                "operationId": "74a4f824639c733168e2999af4682ae0",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Source site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "target_site_id",
+                                    "source_path",
+                                    "target_path"
+                                ],
+                                "properties": {
+                                    "target_site_id": {
+                                        "type": "string",
+                                        "example": "site_target123"
+                                    },
+                                    "source_path": {
+                                        "type": "string",
+                                        "example": "public/photo.png"
+                                    },
+                                    "target_path": {
+                                        "type": "string",
+                                        "example": "public/photo.png"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "File moved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "File moved to the target site."
+                                        },
+                                        "path": {
+                                            "type": "string",
+                                            "example": "/home/web/web/public/photo.png"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid path or target file exists"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/email/mailing-lists": {
             "get": {
                 "tags": [
