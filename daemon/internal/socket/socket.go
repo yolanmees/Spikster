@@ -1022,6 +1022,10 @@ func dispatch(req Request) (string, error) {
 		if err := email.InstallRoundcube(par); err != nil { return "", err }
 		return "roundcube installed", nil
 
+	case "email.dav-setup":
+		if err := email.SetupDav(); err != nil { return "", err }
+		return "caldav and carddav configured", nil
+
 	case "email.set-filters":
 		p := req.Params
 		par := email.SpamFilterParams{

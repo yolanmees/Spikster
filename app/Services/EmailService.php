@@ -9,6 +9,7 @@ use App\Jobs\Email\DeleteAliasSSH;
 use App\Jobs\Email\DeleteEmailAccountSSH;
 use App\Jobs\Email\DeleteForwarderSSH;
 use App\Jobs\Email\InstallRoundcubeSSH;
+use App\Jobs\Email\SetupDavSSH;
 use App\Jobs\Email\SetupDKIMSSH;
 use App\Jobs\Email\UpdateAutoResponderSSH;
 use App\Jobs\Email\UpdateEmailFiltersSSH;
@@ -473,6 +474,18 @@ class EmailService
     public function installRoundcube(Site $site): void
     {
         InstallRoundcubeSSH::dispatch($site);
+    }
+
+    /**
+     * Enable CalDAV and CardDAV on the site server.
+     */
+    public function setupDav(Site $site): void
+    {
+        $server = $site->server;
+
+        if ($server) {
+            SetupDavSSH::dispatch($server);
+        }
     }
 
     /**
