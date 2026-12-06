@@ -40,6 +40,27 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set execution time
             </button>
+            <input type="text" wire:model="bulkUploadMaxFileSize" placeholder="Upload size, for example 16M"
+                aria-label="PHP upload size for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+            <button type="button" wire:click="bulkApplyUploadMaxFileSize" wire:loading.attr="disabled" wire:target="bulkApplyUploadMaxFileSize"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set upload size
+            </button>
+            <input type="text" wire:model="bulkPostMaxSize" placeholder="Post size, for example 32M"
+                aria-label="PHP post size for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+            <button type="button" wire:click="bulkApplyPostMaxSize" wire:loading.attr="disabled" wire:target="bulkApplyPostMaxSize"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set post size
+            </button>
+            <input type="text" wire:model="bulkMaxInputVars" placeholder="Input vars, for example 2000"
+                aria-label="PHP input var limit for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+            <button type="button" wire:click="bulkApplyMaxInputVars" wire:loading.attr="disabled" wire:target="bulkApplyMaxInputVars"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set input vars
+            </button>
             <select wire:model="bulkPhpVersion" aria-label="PHP version for selected sites"
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 <option value="">PHP version...</option>
