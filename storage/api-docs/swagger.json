@@ -5931,6 +5931,180 @@
                 ]
             }
         },
+        "/migrations/resync-preview": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Preview a migration resync",
+                "description": "Checks database and mailbox data against existing sites and reports planned changes. Nothing is created or updated.",
+                "operationId": "2165eed0b87cbb6f633bd236e1fc4253",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "data"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "data": {
+                                        "description": "Export data with databases and mailboxes",
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Resync checked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "dry_run": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "estimated_changes": {
+                                            "type": "integer",
+                                            "example": 3
+                                        },
+                                        "skipped": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/migrations/resync": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Resync migration databases and mailboxes",
+                "description": "Creates missing databases and mailboxes and updates existing ones. Sites and DNS records are not changed.",
+                "operationId": "bdc9cd3367d599b1d7679e4aeb742f03",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "data"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "data": {
+                                        "description": "Export data with databases and mailboxes",
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Resync finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "created": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "updated": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "skipped": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "failed": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "log": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source or data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/migrations/import": {
             "post": {
                 "tags": [
