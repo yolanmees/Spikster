@@ -54,7 +54,7 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"variables":   `[]`,
 		"action":      "install",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-wildcard", "site.ssl-custom", "site.php-settings", "site.opcache", "site.php-reload", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "site.compression", "site.pagecache", "site.env-vars", "site.composer", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-wildcard", "site.ssl-custom", "site.php-settings", "site.opcache", "site.php-reload", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.waf-filter", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "site.compression", "site.pagecache", "site.env-vars", "site.composer", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)

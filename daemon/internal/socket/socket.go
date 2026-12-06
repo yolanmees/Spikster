@@ -672,6 +672,12 @@ func dispatch(req Request) (string, error) {
 		}
 		return "preferred domain updated", nil
 
+	case "site.waf-filter":
+		if err := site.SetWafFilter(req.Params["username"], req.Params["ips"]); err != nil {
+			return "", err
+		}
+		return "request filter updated", nil
+
 	case "site.preview":
 		port, err := strconv.Atoi(req.Params["port"])
 		if err != nil { return "", err }

@@ -51,6 +51,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $hsts_max_age
  * @property string|null $min_tls_version
  * @property string|null $canonical_mode
+ * @property array<int, string>|null $waf_blocked_ips
  * @property array<int, mixed>|null $http_headers
  * @property array<int, mixed>|null $nginx_directives
  * @property array<int, mixed>|null $mime_types
@@ -145,6 +146,7 @@ class Site extends Model
         'browser_cache',
         'page_cache_ttl',
         'canonical_mode',
+        'waf_blocked_ips',
         'preview_port',
         'maintenance_mode',
         'maintenance_bypass_ips',
@@ -178,6 +180,7 @@ class Site extends Model
         'hsts_max_age' => 'integer',
         'opcache_enabled' => 'boolean',
         'min_tls_version' => 'string',
+        'waf_blocked_ips' => 'array',
         'directory_listing' => 'boolean',
         'index_order' => 'string',
         'rewrite_rules' => 'array',
