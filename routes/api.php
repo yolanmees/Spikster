@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PhpSettingsController;
 use App\Http\Controllers\Api\PythonRuntimeController;
 use App\Http\Controllers\Api\QueueWorkerController;
+use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\RewriteRulesController;
 use App\Http\Controllers\Api\RubyRuntimeController;
 use App\Http\Controllers\Api\SiteDeployKeyController;
@@ -499,4 +500,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/status-page', fn (DrRunbookService $runbook) => response()->json(
         $runbook->getStatusPageData()
     ));
+});
+
+Route::middleware(['api.unified-auth'])->prefix('resellers')->group(function () {
+    Route::get('/', [ResellerController::class, 'index']);
+    Route::post('/assign', [ResellerController::class, 'assign']);
+    Route::post('/remove', [ResellerController::class, 'remove']);
+    Route::get('/{reseller_id}/stats', [ResellerController::class, 'stats']);
 });

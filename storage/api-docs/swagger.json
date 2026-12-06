@@ -6,6 +6,259 @@
         "version": "1.0"
     },
     "paths": {
+        "/resellers": {
+            "get": {
+                "tags": [
+                    "Reseller"
+                ],
+                "summary": "List resellers and customers",
+                "description": "Returns reseller and customer users with the customer ids assigned to each reseller.",
+                "operationId": "reseller-delegation-index",
+                "responses": {
+                    "200": {
+                        "description": "Reseller delegation overview",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "resellers": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "customers": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "customers_by_reseller": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/resellers/assign": {
+            "post": {
+                "tags": [
+                    "Reseller"
+                ],
+                "summary": "Assign a customer to a reseller",
+                "description": "Links a customer user to a reseller user. Both users must already have the right role.",
+                "operationId": "reseller-delegation-assign",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "reseller_id",
+                                    "customer_id"
+                                ],
+                                "properties": {
+                                    "reseller_id": {
+                                        "type": "integer",
+                                        "example": 12
+                                    },
+                                    "customer_id": {
+                                        "type": "integer",
+                                        "example": 34
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Customer assigned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Customer assigned to reseller"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed or wrong role"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/resellers/remove": {
+            "post": {
+                "tags": [
+                    "Reseller"
+                ],
+                "summary": "Remove a customer from a reseller",
+                "description": "Removes the link between a reseller user and a customer user.",
+                "operationId": "reseller-delegation-remove",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "reseller_id",
+                                    "customer_id"
+                                ],
+                                "properties": {
+                                    "reseller_id": {
+                                        "type": "integer",
+                                        "example": 12
+                                    },
+                                    "customer_id": {
+                                        "type": "integer",
+                                        "example": 34
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Customer removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Customer removed from reseller"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/resellers/{reseller_id}/stats": {
+            "get": {
+                "tags": [
+                    "Reseller"
+                ],
+                "summary": "Show reseller statistics",
+                "description": "Returns the customer count, customer list, server count and site count for one reseller.",
+                "operationId": "reseller-delegation-stats",
+                "parameters": [
+                    {
+                        "name": "reseller_id",
+                        "in": "path",
+                        "description": "Reseller user id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Reseller statistics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "stats": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Reseller not found"
+                    },
+                    "422": {
+                        "description": "User is not a reseller"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/preferred-domain": {
             "get": {
                 "tags": [
@@ -7586,6 +7839,10 @@
         {
             "name": "Servers",
             "description": "Servers"
+        },
+        {
+            "name": "Reseller",
+            "description": "Reseller"
         }
     ]
 }
