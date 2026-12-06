@@ -6,6 +6,10 @@
     <div class="space-y-6">
         <x-page-header title="Import migration" subtitle="Upload a Plesk, cPanel or DirectAdmin export">
             <x-slot name="actions">
+                <a href="{{ route('migration.resync.show') }}" wire:navigate
+                    class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800">
+                    Resync migration data
+                </a>
                 <x-back-button :href="route('site.list')" label="Back to Sites" />
             </x-slot>
         </x-page-header>

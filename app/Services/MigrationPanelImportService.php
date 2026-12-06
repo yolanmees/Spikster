@@ -36,6 +36,33 @@ class MigrationPanelImportService
      */
     public function preview(string $source, ?UploadedFile $file): array
     {
+        $prepared = $this->prepare($source, $file);
+
+        $report = $this->importer->getDryRunReport($prepared['data']);
+        $token = bin2hex(random_bytes(16));
+        Cache::put($this->cacheKey($token), [
+            'source' => $source,
+            'data' => $prepared['data'],
+            'filename' => $prepared['filename'],
+        ], now()->addMinutes(self::TOKEN_TTL_MINUTES));
+
+        return array_merge($report, [
+            'token' => $token,
+            'source' => $source,
+            'filename' => $prepared['filename'],
+            'export_file' => $prepared['export_file'],
+            'other_files' => $prepared['other_files'],
+        ]);
+    }
+
+    /**
+     * Validate an uploaded export without caching or writing anything.
+     * Shared with the resync panel so both flows accept the same files.
+     *
+     * @return array<string, mixed>
+     */
+    public function prepare(string $source, ?UploadedFile $file): array
+    {
         if (! in_array($source, self::SOURCES, true)) {
             throw ValidationException::withMessages(['source' => 'Choose Plesk, cPanel or DirectAdmin.']);
         }
@@ -74,21 +101,13 @@ class MigrationPanelImportService
 
         $data = Validator::make(['data' => $decoded], $this->rules())->validate()['data'];
 
-        $report = $this->importer->getDryRunReport($data);
-        $token = bin2hex(random_bytes(16));
-        Cache::put($this->cacheKey($token), [
+        return [
             'source' => $source,
             'data' => $data,
             'filename' => $file->getClientOriginalName(),
-        ], now()->addMinutes(self::TOKEN_TTL_MINUTES));
-
-        return array_merge($report, [
-            'token' => $token,
-            'source' => $source,
-            'filename' => $file->getClientOriginalName(),
             'export_file' => $isBackup ? $backup['export_file'] : null,
             'other_files' => $isBackup ? $backup['other_files'] : [],
-        ]);
+        ];
     }
 
     /**
