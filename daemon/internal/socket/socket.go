@@ -150,6 +150,21 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	case "server.mount-list":
+		out, err := server.MountListJSON("/etc/fstab")
+		if err != nil { return "", err }
+		return out, nil
+
+	case "server.mount-add":
+		entry := server.MountEntry{
+			Device:     req.Params["device"],
+			MountPoint: req.Params["mount_point"],
+			FsType:     req.Params["fs_type"],
+			Options:    req.Params["options"],
+		}
+		if err := server.AddMount("/etc/fstab", entry); err != nil { return "", err }
+		return "mount entry added", nil
+
 	// ── Security updates ─────────────────────────────────────────────────
 	case "server.security-updates":
 		out, err := server.SecurityUpdatesJSON()
