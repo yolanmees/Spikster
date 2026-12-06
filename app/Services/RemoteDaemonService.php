@@ -388,6 +388,11 @@ class RemoteDaemonService
         ])['success'] ?? false;
     }
 
+    public function setupDav(Server $server): bool
+    {
+        return $this->send($server, 'email.dav-setup')['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(Server $server, string $ip, string $jail = 'sshd'): bool

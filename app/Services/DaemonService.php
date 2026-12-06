@@ -921,6 +921,11 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setupDav(): bool
+    {
+        return $this->send('email.dav-setup')['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(string $ip, string $jail = 'sshd'): bool

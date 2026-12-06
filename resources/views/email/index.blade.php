@@ -55,6 +55,12 @@
                     @livewire('email.webmail-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Calendar and contacts --}}
+                <x-card>
+                    <x-slot name="header">Calendar and Contacts</x-slot>
+                    @livewire('email.dav-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Shared mailboxes --}}
                 <x-card>
                     <x-slot name="header">Shared Mailboxes</x-slot>
