@@ -7,6 +7,8 @@ use App\Models\EmailAlias;
 use App\Models\EmailForwarder;
 use App\Models\EmailMailingList;
 use App\Models\Site;
+use App\Models\User;
+use App\Services\EmailAccountShareService;
 use App\Services\EmailMailingListService;
 use App\Services\EmailService;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +18,8 @@ use Illuminate\Validation\ValidationException;
 class EmailController extends Controller
 {
     public function __construct(
-        protected EmailService $emailService
+        protected EmailService $emailService,
+        protected EmailAccountShareService $shares
     ) {}
 
     /**
@@ -527,9 +530,8 @@ class EmailController extends Controller
      *     @OA\RequestBody(
      *
      *         @OA\JsonContent(
-     *             required={"password"},
      *
-     *             @OA\Property(property="password", type="string", description="Account password")
+     *             @OA\Property(property="password", type="string", description="Optional account password")
      *         )
      *     ),
      *
@@ -539,16 +541,23 @@ class EmailController extends Controller
      */
     public function getWebmailUrl(Request $request, string $site_id, string $account_id): JsonResponse
     {
-        $this->authorize('email.view');
         $request->validate([
-            'password' => 'required|string',
+            'password' => 'nullable|string',
         ]);
 
         $account = EmailAccount::where('id', $account_id)
             ->whereHas('site', fn ($q) => $q->where('site_id', $site_id))
             ->firstOrFail();
 
-        $webmailUrl = $this->emailService->getWebmailUrl($account, $request->password);
+        $user = $request->user();
+        if (! $user instanceof User || ! $this->shares->canView($account, $user)
+            || (! $user->can('email.view') && $this->shares->accessFor($account, $user) === 'none')) {
+            abort(403, 'You do not have access to this mailbox.');
+        }
+
+        $webmailUrl = $this->shares->accessFor($account, $user) === 'none'
+            ? $this->emailService->getWebmailUrl($account, (string) $request->password)
+            : $this->emailService->getSharedWebmailUrl($account, $user);
 
         return response()->json([
             'message' => 'Webmail URL generated',

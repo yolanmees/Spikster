@@ -144,6 +144,9 @@ func Create(a Account) error {
 	if err := run("systemctl", "reload", "postfix"); err != nil {
 		return err
 	}
+	if err := SetupAcl(); err != nil {
+		return err
+	}
 	return run("systemctl", "reload", "dovecot")
 }
 

@@ -2,6 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Jobs\Email\DeleteMailboxAclSSH;
+use App\Jobs\Email\SetMailboxAclSSH;
+use App\Jobs\Email\SetMasterPasswordSSH;
 use App\Models\EmailAccount;
 use App\Models\EmailAccountShare;
 use App\Models\Site;
@@ -10,6 +13,7 @@ use App\Services\EmailAccountShareService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
 
 class EmailAccountShareServiceTest extends UnitTestCase
@@ -27,6 +31,7 @@ class EmailAccountShareServiceTest extends UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Bus::fake();
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->manager = User::factory()->create()->assignRole('Super Admin');
@@ -140,5 +145,46 @@ class EmailAccountShareServiceTest extends UnitTestCase
         $this->assertCount(1, $visible);
         $this->assertSame($this->account->id, $visible->first()->id);
         $this->assertNotSame($other->id, $visible->first()->id);
+    }
+
+    public function test_grant_queues_the_dovecot_acl_and_master_password(): void
+    {
+        $service = new EmailAccountShareService;
+
+        $share = $service->grant($this->manager, $this->account, $this->delegate->email, 'read');
+
+        Bus::assertDispatched(SetMailboxAclSSH::class, fn (SetMailboxAclSSH $job) => $job->owner === $this->account->email
+            && $job->delegate === $this->delegate->email
+            && $job->access === 'read');
+        Bus::assertDispatched(SetMasterPasswordSSH::class, fn (SetMasterPasswordSSH $job) => $job->email === $this->delegate->email
+            && str_starts_with($job->passwordHash, '{BCRYPT}'));
+        $this->assertSame(1, $share->id);
+    }
+
+    public function test_revoke_queues_an_acl_removal(): void
+    {
+        $service = new EmailAccountShareService;
+        $share = $service->grant($this->manager, $this->account, $this->delegate->email, 'manage');
+        Bus::fake();
+
+        $service->revoke($this->manager, $this->account, $share->id);
+
+        Bus::assertDispatched(DeleteMailboxAclSSH::class, fn (DeleteMailboxAclSSH $job) => $job->owner === $this->account->email
+            && $job->delegate === $this->delegate->email);
+    }
+
+    public function test_read_access_still_maps_to_a_shared_imap_login(): void
+    {
+        $service = new EmailAccountShareService;
+        $service->grant($this->manager, $this->account, $this->delegate->email, 'read');
+
+        $settings = $service->clientSettings($this->account, $this->delegate);
+
+        $this->assertSame(
+            strtolower($this->account->email).'*'.strtolower($this->delegate->email),
+            $settings['username']
+        );
+        $this->assertSame(993, $settings['imap_port']);
+        $this->assertSame(587, $settings['smtp_port']);
     }
 }

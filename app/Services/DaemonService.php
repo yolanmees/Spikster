@@ -888,6 +888,28 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setupMailboxAcl(): bool
+    {
+        return $this->send('email.acl-setup')['success'] ?? false;
+    }
+
+    public function setMailboxAcl(string $owner, string $delegate, string $access): bool
+    {
+        return $this->send('email.acl-set', compact('owner', 'delegate', 'access'))['success'] ?? false;
+    }
+
+    public function deleteMailboxAcl(string $owner, string $delegate): bool
+    {
+        return $this->send('email.acl-delete', compact('owner', 'delegate'))['success'] ?? false;
+    }
+
+    public function setMasterPassword(string $email, string $passwordHash): bool
+    {
+        return $this->send('email.master-password-set', [
+            'email' => $email, 'password_hash' => $passwordHash,
+        ])['success'] ?? false;
+    }
+
     public function installRoundcube(
         string $domain, string $siteRoot, string $dbName,
         string $dbUser, string $dbPass, string $php

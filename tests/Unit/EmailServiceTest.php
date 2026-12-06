@@ -22,7 +22,7 @@ class EmailServiceTest extends UnitTestCase
             'password' => 'secret123',
         ]);
 
-        $service = new EmailService;
+        $service = app(EmailService::class);
 
         $this->assertSame($account->id, $service->getEmailAccount((string) $account->id)->id);
         $this->assertNull($service->getEmailAccount('999999'));
@@ -33,7 +33,7 @@ class EmailServiceTest extends UnitTestCase
         Queue::fake();
         $site = Site::factory()->create();
 
-        $forwarder = (new EmailService)->createForwarder($site, [
+        $forwarder = (app(EmailService::class))->createForwarder($site, [
             'source' => '@'.$site->domain,
             'destination' => 'admin@example.com',
             'keep_copy' => true,
@@ -60,7 +60,7 @@ class EmailServiceTest extends UnitTestCase
             'checked_at' => now(),
         ]);
 
-        $usage = (new EmailService)->getQuotaUsage($account);
+        $usage = (app(EmailService::class))->getQuotaUsage($account);
 
         $this->assertSame(1024, $usage['used_mb']);
         $this->assertSame('1.00 GB', $usage['used_formatted']);

@@ -993,6 +993,25 @@ func dispatch(req Request) (string, error) {
 		if err := email.UpdateAutoresponder(par); err != nil { return "", err }
 		return "autoresponder updated", nil
 
+	case "email.acl-setup":
+		if err := email.SetupAcl(); err != nil { return "", err }
+		return "mailbox acl configured", nil
+
+	case "email.acl-set":
+		p := req.Params
+		if err := email.SetAcl(p["owner"], p["delegate"], p["access"]); err != nil { return "", err }
+		return "mailbox acl saved", nil
+
+	case "email.acl-delete":
+		p := req.Params
+		if err := email.DeleteAcl(p["owner"], p["delegate"]); err != nil { return "", err }
+		return "mailbox acl removed", nil
+
+	case "email.master-password-set":
+		p := req.Params
+		if err := email.SetMasterPassword(p["email"], p["password_hash"]); err != nil { return "", err }
+		return "master password saved", nil
+
 	case "email.roundcube-install":
 		p := req.Params
 		par := email.RoundcubeParams{

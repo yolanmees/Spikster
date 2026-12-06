@@ -20,12 +20,15 @@ use App\Models\EmailAutoresponder;
 use App\Models\EmailDkimKey;
 use App\Models\EmailForwarder;
 use App\Models\Site;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class EmailService
 {
+    public function __construct(protected EmailAccountShareService $shares) {}
+
     /**
      * Create a new email account.
      *
@@ -475,10 +478,10 @@ class EmailService
     /**
      * Generate Roundcube auto-login token.
      */
-    public function generateWebmailToken(EmailAccount $account, string $password): string
+    public function generateWebmailToken(EmailAccount $account, string $password, ?string $login = null): string
     {
         $data = [
-            'email' => $account->email,
+            'email' => $login ?? $account->email,
             'password' => $password,
             'timestamp' => now()->timestamp,
         ];
@@ -495,6 +498,24 @@ class EmailService
     public function getWebmailUrl(EmailAccount $account, string $password): string
     {
         $token = $this->generateWebmailToken($account, $password);
+        $domain = $account->site->domain;
+
+        return "https://{$domain}/webmail?autologin={$token}";
+    }
+
+    /**
+     * Generate a webmail URL for a mailbox shared with the current user.
+     *
+     * The login name follows Dovecot master user syntax, so a delegate uses
+     * their panel password in Roundcube and in normal IMAP clients.
+     */
+    public function getSharedWebmailUrl(EmailAccount $account, User $user): string
+    {
+        $token = $this->generateWebmailToken(
+            $account,
+            $user->getAuthPassword() ?: $account->email,
+            $this->shares->webmailLogin($account, $user)
+        );
         $domain = $account->site->domain;
 
         return "https://{$domain}/webmail?autologin={$token}";
