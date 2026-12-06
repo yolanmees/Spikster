@@ -406,6 +406,11 @@ class RemoteDaemonService
         ])['success'] ?? false;
     }
 
+    public function setupMailTls(Server $server, string $domain): bool
+    {
+        return $this->send($server, 'email.mail-tls-setup', ['domain' => $domain])['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(Server $server, string $ip, string $jail = 'sshd'): bool

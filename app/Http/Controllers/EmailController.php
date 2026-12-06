@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\EmailAccountShareService;
 use App\Services\EmailMailingListService;
 use App\Services\EmailService;
+use App\Services\MailTlsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -563,6 +564,55 @@ class EmailController extends Controller
 
         return response()->json([
             'message' => 'Calendar and contacts folders queued',
+        ], 202);
+    }
+
+    /**
+     * Get certificate status for webmail, mail and DAV.
+     *
+     * @OA\Get(
+     *     path="/api/sites/{site_id}/email/tls",
+     *     summary="Get mail certificate status",
+     *     tags={"Email"},
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true, @OA\Schema(type="string")),
+     *
+     *     @OA\Response(response=200, description="Certificate status returned"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function tlsStatus(string $site_id, MailTlsService $tls): JsonResponse
+    {
+        $this->authorize('email.configure');
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        return response()->json(['tls' => $tls->status($site)]);
+    }
+
+    /**
+     * Queue the site certificate for Dovecot and Postfix.
+     *
+     * @OA\Post(
+     *     path="/api/sites/{site_id}/email/tls/apply",
+     *     summary="Apply site certificate to mail services",
+     *     tags={"Email"},
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true, @OA\Schema(type="string")),
+     *
+     *     @OA\Response(response=202, description="Certificate application queued"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function applyTls(string $site_id, MailTlsService $tls): JsonResponse
+    {
+        $this->authorize('email.configure');
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        $tls->apply($site);
+
+        return response()->json([
+            'message' => 'Mail certificate queued',
+            'tls' => $tls->status($site),
         ], 202);
     }
 

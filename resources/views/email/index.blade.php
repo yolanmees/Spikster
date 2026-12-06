@@ -61,6 +61,12 @@
                     @livewire('email.dav-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Mail certificate --}}
+                <x-card>
+                    <x-slot name="header">Mail Certificate</x-slot>
+                    @livewire('email.mail-tls-manager', ['site' => $site])
+                </x-card>
+
                 {{-- Shared mailboxes --}}
                 <x-card>
                     <x-slot name="header">Shared Mailboxes</x-slot>
