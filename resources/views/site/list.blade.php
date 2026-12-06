@@ -14,6 +14,10 @@
                     class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800">
                     Import migration
                 </a>
+                <a href="{{ route('migration.restore.show') }}" wire:navigate
+                    class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800">
+                    Restore migration backup
+                </a>
                 <a href="{{ route('site.create') }}" wire:navigate>
                     <x-primary-button>
                         <x-icon icon="plus" class="-ml-1 mr-2 h-5 w-5" />

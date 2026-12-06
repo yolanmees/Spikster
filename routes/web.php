@@ -3,6 +3,7 @@
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\FileManagerController;
 use App\Http\Controllers\MigrationImportPanelController;
+use App\Http\Controllers\MigrationRestorePanelController;
 use App\Http\Controllers\MigrationResyncPanelController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
@@ -49,6 +50,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/migrations/resync', [MigrationResyncPanelController::class, 'show'])->name('migration.resync.show');
     Route::post('/migrations/resync/preview', [MigrationResyncPanelController::class, 'preview'])->name('migration.resync.preview');
     Route::post('/migrations/resync/store', [MigrationResyncPanelController::class, 'resync'])->name('migration.resync.store');
+
+    // Migration restore panel: check backup parts, pick a target and confirm the restore.
+    Route::get('/migrations/restore', [MigrationRestorePanelController::class, 'show'])->name('migration.restore.show');
+    Route::post('/migrations/restore/preview', [MigrationRestorePanelController::class, 'preview'])->name('migration.restore.preview');
+    Route::post('/migrations/restore/store', [MigrationRestorePanelController::class, 'restore'])->name('migration.restore.store');
 
     Route::get('/wordpress', [WordPressOverviewController::class, 'index'])->name('wordpress.overview');
 
