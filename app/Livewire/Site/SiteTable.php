@@ -51,6 +51,12 @@ class SiteTable extends Component
 
     public string $bulkExecutionTime = '';
 
+    public string $bulkUploadMaxFileSize = '';
+
+    public string $bulkPostMaxSize = '';
+
+    public string $bulkMaxInputVars = '';
+
     public string $bulkPhpVersion = '';
 
     public string $bulkOpcache = '';
@@ -310,6 +316,51 @@ class SiteTable extends Component
     }
 
     /**
+     * Apply one PHP upload size to the selected sites. The same validation and
+     * daemon write as the single site form are used.
+     */
+    public function bulkApplyUploadMaxFileSize(PhpSettingsService $service): void
+    {
+        $this->bulkApplySizedPhpSetting(
+            $service,
+            'php_upload_max_filesize',
+            $this->bulkUploadMaxFileSize,
+            'upload size',
+            'PHP upload size'
+        );
+    }
+
+    /**
+     * Apply one PHP post size to the selected sites. The same validation and
+     * daemon write as the single site form are used.
+     */
+    public function bulkApplyPostMaxSize(PhpSettingsService $service): void
+    {
+        $this->bulkApplySizedPhpSetting(
+            $service,
+            'php_post_max_size',
+            $this->bulkPostMaxSize,
+            'post size',
+            'PHP post size'
+        );
+    }
+
+    /**
+     * Apply one PHP input var limit to the selected sites. The same validation
+     * and daemon write as the single site form are used.
+     */
+    public function bulkApplyMaxInputVars(PhpSettingsService $service): void
+    {
+        $this->bulkApplySizedPhpSetting(
+            $service,
+            'php_max_input_vars',
+            $this->bulkMaxInputVars,
+            'input var limit',
+            'PHP input var limit'
+        );
+    }
+
+    /**
      * Apply one PHP version to the selected sites. The daemon rewrites the site
      * vhost first, so the database keeps the old version when that write fails.
      * Panel sites, sites already on the version and sites without update rights
@@ -549,6 +600,7 @@ class SiteTable extends Component
         }
 
         $running = $action === 'start';
+
         $changed = 0;
         $failed = 0;
         $skipped = 0;
@@ -580,6 +632,86 @@ class SiteTable extends Component
 
         $state = $running ? 'Started' : 'Stopped';
         $message = "{$state} queue workers for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Apply one size or count PHP setting to the selected sites. Panel sites,
+     * sites already at the value and sites without update rights are skipped.
+     */
+    private function bulkApplySizedPhpSetting(
+        PhpSettingsService $service,
+        string $field,
+        string $input,
+        string $label,
+        string $messageLabel
+    ): void {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        try {
+            $value = PhpSettingsService::normalize($field, $input);
+        } catch (\InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        if ($value === '') {
+            session()->flash('error', "Enter a {$label} first.");
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || $site->{$field} === $value) {
+                $skipped++;
+
+                continue;
+            }
+
+            if (! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->save($site, [$field => $value])) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = "Updated {$messageLabel} for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
