@@ -3,6 +3,7 @@
 namespace App\Livewire\Server;
 
 use App\Models\Server;
+use App\Models\Site;
 use App\Services\RdpService;
 use Livewire\Component;
 use Throwable;
@@ -18,6 +19,8 @@ class RdpManager extends Component
     public bool $error = false;
 
     public bool $isInstalling = false;
+
+    public bool $isOpeningFirewall = false;
 
     public function mount($server_id): void
     {
@@ -40,6 +43,27 @@ class RdpManager extends Component
             $this->message = 'Could not queue the RDP install.';
         } finally {
             $this->isInstalling = false;
+        }
+    }
+
+    public function openFirewall(string $siteId, RdpService $rdpService): void
+    {
+        $this->authorize('update', $this->server);
+
+        $site = Site::where('site_id', $siteId)->where('server_id', $this->server->id)->firstOrFail();
+        $this->authorize('update', $site);
+
+        $this->reset('message', 'error');
+        $this->isOpeningFirewall = true;
+
+        try {
+            $rdpService->allowFirewall($site);
+            $this->message = 'Port 3389 has been opened on the site server.';
+        } catch (Throwable) {
+            $this->error = true;
+            $this->message = 'Could not open port 3389.';
+        } finally {
+            $this->isOpeningFirewall = false;
         }
     }
 
