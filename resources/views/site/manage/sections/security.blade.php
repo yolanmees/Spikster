@@ -40,6 +40,19 @@
         </div>
     </x-card>
 
+    {{-- File Integrity --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <x-icon icon="check" class="h-5 w-5 text-green-600 dark:text-green-400" />
+                File Integrity
+            </div>
+        </x-slot>
+        <div class="space-y-4">
+            @livewire('site.file-integrity', ['site' => $site])
+        </div>
+    </x-card>
+
     {{-- SSL and Credential Resets --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
