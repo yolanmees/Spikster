@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FileManager;
+use App\Services\ImageConversionService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -411,6 +412,23 @@ class FileManagerController extends Controller
         }
 
         return redirect()->back()->with('success', 'Archive extracted to '.basename($folder));
+    }
+
+    /** Write a WebP or AVIF copy of a selected image. */
+    public function convertImage(Request $request, ImageConversionService $images)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+            'format' => 'required|string|in:webp,avif',
+        ]);
+
+        $converted = $images->convert($validated['pathName'], $validated['format']);
+
+        if ($converted === false) {
+            return redirect()->back()->with('error', 'Image could not be converted. Check the file and format.');
+        }
+
+        return redirect()->back()->with('success', 'Image converted: '.basename($converted));
     }
 
     /**
