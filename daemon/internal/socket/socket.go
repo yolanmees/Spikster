@@ -1040,6 +1040,10 @@ func dispatch(req Request) (string, error) {
 		if err := email.ProvisionDav(p["domain"], users); err != nil { return "", err }
 		return "caldav mailboxes provisioned", nil
 
+	case "email.mail-tls-setup":
+		if err := email.SetupMailTls(req.Params["domain"]); err != nil { return "", err }
+		return "mail tls configured", nil
+
 	case "email.set-filters":
 		p := req.Params
 		par := email.SpamFilterParams{

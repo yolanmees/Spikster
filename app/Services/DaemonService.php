@@ -936,6 +936,11 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function setupMailTls(string $domain): bool
+    {
+        return $this->send('email.mail-tls-setup', ['domain' => $domain])['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(string $ip, string $jail = 'sshd'): bool

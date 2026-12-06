@@ -2544,6 +2544,62 @@
                 }
             }
         },
+        "/api/sites/{site_id}/email/tls": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Get mail certificate status",
+                "description": "Get certificate status for webmail, mail and DAV.",
+                "operationId": "83c61cf88d02b55bceedba2ccde9d9c3",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Certificate status returned"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/tls/apply": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Apply site certificate to mail services",
+                "description": "Queue the site certificate for Dovecot and Postfix.",
+                "operationId": "84bb620021e4ee284c02f754f8c5637d",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Certificate application queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
         "/api/sites/{site_id}/email/webmail/install": {
             "post": {
                 "tags": [
