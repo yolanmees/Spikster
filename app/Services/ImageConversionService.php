@@ -32,6 +32,12 @@ class ImageConversionService
 
     public function __construct(private string $allowedBase = '/home') {}
 
+    /** Root directory this service may write under. */
+    public function allowedBase(): string
+    {
+        return rtrim($this->allowedBase, '/');
+    }
+
     /** Formats this PHP build can actually write. */
     public static function supportedFormats(): array
     {

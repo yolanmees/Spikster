@@ -100,6 +100,8 @@ class SwaggerGenerationTest extends TestCase
             $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/wordpress/{wordpress}/staging/{staging}/push']);
             $this->assertArrayHasKey('/servers/{server_id}/disks', $spec['paths']);
             $this->assertArrayHasKey('get', $spec['paths']['/servers/{server_id}/disks']);
+            $this->assertArrayHasKey('/sites/{site_id}/files/image-convert', $spec['paths']);
+            $this->assertArrayHasKey('post', $spec['paths']['/sites/{site_id}/files/image-convert']);
         } finally {
             File::deleteDirectory($docsPath);
         }

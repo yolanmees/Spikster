@@ -6359,6 +6359,112 @@
                     }
                 ]
             }
+        },
+        "/sites/{site_id}/files/image-convert": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Convert an image to WebP or AVIF",
+                "description": "Writes a new image next to the source file. The source is never changed. Only users with the manageFiles right can use this call. The format must be supported by this PHP build and the target file must not exist.",
+                "operationId": "d461df72c9c727af47a57e07ccb048a5",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "pathName",
+                                    "format"
+                                ],
+                                "properties": {
+                                    "pathName": {
+                                        "type": "string",
+                                        "example": "/home/webuser/example.com/public/photo.png"
+                                    },
+                                    "format": {
+                                        "type": "string",
+                                        "enum": [
+                                            "webp",
+                                            "avif"
+                                        ],
+                                        "example": "webp"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Image converted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Image converted: photo.webp"
+                                        },
+                                        "path": {
+                                            "type": "string",
+                                            "example": "/home/webuser/example.com/public/photo.webp"
+                                        },
+                                        "format": {
+                                            "type": "string",
+                                            "example": "webp"
+                                        },
+                                        "supported_formats": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string",
+                                                "example": "webp"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid path, format or source file"
+                    },
+                    "500": {
+                        "description": "Could not write the converted image"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "tags": [
