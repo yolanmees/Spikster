@@ -2460,6 +2460,90 @@
                 }
             }
         },
+        "/api/sites/{site_id}/email/dav": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Get calendar and contacts discovery URLs",
+                "description": "Get CalDAV and CardDAV client discovery URLs.",
+                "operationId": "40fcc8387923b4c5cb87118e3d398f5b",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discovery URLs returned"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/dav/setup": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Enable calendar and contacts access",
+                "description": "Queue the CalDAV and CardDAV setup for a site.",
+                "operationId": "7b9785d8f2995697cc40bc02f66eeb96",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Setup queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
+        "/api/sites/{site_id}/email/dav/provision": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Create default calendar and contacts folders",
+                "description": "Queue default calendar and address book folders for site mailboxes.",
+                "operationId": "57edc41b65ee7c37f89a81d2fc9a49da",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Provisioning queued"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                }
+            }
+        },
         "/api/sites/{site_id}/email/webmail/install": {
             "post": {
                 "tags": [

@@ -9,6 +9,7 @@ use App\Jobs\Email\DeleteAliasSSH;
 use App\Jobs\Email\DeleteEmailAccountSSH;
 use App\Jobs\Email\DeleteForwarderSSH;
 use App\Jobs\Email\InstallRoundcubeSSH;
+use App\Jobs\Email\ProvisionDavSSH;
 use App\Jobs\Email\SetupDavSSH;
 use App\Jobs\Email\SetupDKIMSSH;
 use App\Jobs\Email\UpdateAutoResponderSSH;
@@ -72,6 +73,11 @@ class EmailService
 
         // Dispatch SSH job to create mailbox
         CreateEmailAccountSSH::dispatch($site->server, $account);
+
+        // Give the new mailbox a calendar and an address book
+        if ($site->server) {
+            ProvisionDavSSH::dispatch($site->server, $site->domain, [$account->username]);
+        }
 
         return $account;
     }
@@ -484,7 +490,52 @@ class EmailService
         $server = $site->server;
 
         if ($server) {
-            SetupDavSSH::dispatch($server);
+            SetupDavSSH::dispatch($server, $site->domain);
+        }
+    }
+
+    /**
+     * Client discovery URLs for CalDAV and CardDAV on a site.
+     *
+     * @return array<string, string>
+     */
+    public function davDiscovery(Site $site): array
+    {
+        return self::davDiscoveryUrls($site->domain);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function davDiscoveryUrls(string $domain): array
+    {
+        return [
+            'caldav_url' => "https://{$domain}/.well-known/caldav",
+            'carddav_url' => "https://{$domain}/.well-known/carddav",
+            'caldav_endpoint' => "https://{$domain}/caldav/",
+            'carddav_endpoint' => "https://{$domain}/carddav/",
+        ];
+    }
+
+    /**
+     * Create default calendars and address books for all site mailboxes.
+     */
+    public function provisionDav(Site $site): void
+    {
+        $server = $site->server;
+
+        if (! $server) {
+            return;
+        }
+
+        $usernames = EmailAccount::where('site_id', $site->id)
+            ->pluck('email')
+            ->map(fn (string $email) => explode('@', $email)[0])
+            ->values()
+            ->all();
+
+        if ($usernames !== []) {
+            ProvisionDavSSH::dispatch($server, $site->domain, $usernames);
         }
     }
 

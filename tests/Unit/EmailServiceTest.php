@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Jobs\Email\ProvisionDavSSH;
 use App\Models\EmailAccount;
 use App\Models\EmailQuotaUsage;
 use App\Models\Site;
@@ -26,6 +27,31 @@ class EmailServiceTest extends UnitTestCase
 
         $this->assertSame($account->id, $service->getEmailAccount((string) $account->id)->id);
         $this->assertNull($service->getEmailAccount('999999'));
+    }
+
+    public function test_dav_discovery_urls_use_the_site_domain(): void
+    {
+        $urls = EmailService::davDiscoveryUrls('example.test');
+
+        $this->assertSame('https://example.test/.well-known/caldav', $urls['caldav_url']);
+        $this->assertSame('https://example.test/.well-known/carddav', $urls['carddav_url']);
+        $this->assertSame('https://example.test/caldav/', $urls['caldav_endpoint']);
+        $this->assertSame('https://example.test/carddav/', $urls['carddav_endpoint']);
+    }
+
+    public function test_new_mailbox_gets_default_calendar_and_contacts_folders(): void
+    {
+        Queue::fake();
+        $site = Site::factory()->create(['domain' => 'example.test']);
+
+        (app(EmailService::class))->createEmailAccount($site, [
+            'email' => 'alice@example.test',
+            'password' => 'secret123',
+        ]);
+
+        Queue::assertPushed(ProvisionDavSSH::class, function (ProvisionDavSSH $job) {
+            return $job->domain === 'example.test' && $job->usernames === ['alice'];
+        });
     }
 
     public function test_create_forwarder_accepts_domain_wide_catch_all(): void

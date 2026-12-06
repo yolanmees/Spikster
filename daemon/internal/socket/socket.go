@@ -1024,7 +1024,21 @@ func dispatch(req Request) (string, error) {
 
 	case "email.dav-setup":
 		if err := email.SetupDav(); err != nil { return "", err }
+		if domain := strings.TrimSpace(req.Params["domain"]); domain != "" {
+			if err := email.SetupDavDiscovery(domain); err != nil { return "", err }
+		}
 		return "caldav and carddav configured", nil
+
+	case "email.dav-provision":
+		p := req.Params
+		users := []string{}
+		for _, user := range strings.Split(p["users"], ",") {
+			if strings.TrimSpace(user) != "" {
+				users = append(users, strings.TrimSpace(user))
+			}
+		}
+		if err := email.ProvisionDav(p["domain"], users); err != nil { return "", err }
+		return "caldav mailboxes provisioned", nil
 
 	case "email.set-filters":
 		p := req.Params

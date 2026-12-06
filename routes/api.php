@@ -322,6 +322,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     Route::post('/sites/{site_id}/email/webmail/install', [EmailController::class, 'installWebmail']);
     Route::post('/sites/{site_id}/email/accounts/{account_id}/webmail', [EmailController::class, 'getWebmailUrl']);
+    Route::get('/sites/{site_id}/email/dav', [EmailController::class, 'davDiscovery']);
+    Route::post('/sites/{site_id}/email/dav/setup', [EmailController::class, 'setupDav']);
+    Route::post('/sites/{site_id}/email/dav/provision', [EmailController::class, 'provisionDav']);
     Route::get('/sites/{site_id}/email/status', [MailStatusController::class, 'status']);
     Route::get('/sites/{site_id}/email/queue', [MailQueueController::class, 'index']);
     Route::post('/sites/{site_id}/email/queue/{queue_id}/hold', [MailQueueController::class, 'hold']);
