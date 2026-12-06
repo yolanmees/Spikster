@@ -2,11 +2,20 @@ package server
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
+	"os/exec"
 	"regexp"
 	"strings"
+	"time"
+)
+
+const (
+	mountBackupSuffix   = ".spikster-bak"
+	mountCommandTimeout = 30 * time.Second
 )
 
 var (
@@ -51,21 +60,17 @@ type MountEntry struct {
 
 // MountList is the JSON payload returned to the panel.
 type MountList struct {
-	Mounts []MountEntry `json:"mounts"`
-	Total  int          `json:"total"`
+	Mounts          []MountEntry `json:"mounts"`
+	Total           int          `json:"total"`
+	BackupAvailable bool         `json:"backup_available"`
 }
 
 func validateMount(entry MountEntry) error {
 	if !mountDevicePattern.MatchString(entry.Device) {
 		return fmt.Errorf("unsupported device: %q", entry.Device)
 	}
-	if !mountPointPattern.MatchString(entry.MountPoint) {
-		return fmt.Errorf("unsafe mount point: %q", entry.MountPoint)
-	}
-	for _, part := range strings.Split(strings.TrimPrefix(entry.MountPoint, "/"), "/") {
-		if part == "." || part == ".." {
-			return fmt.Errorf("unsafe mount point: %q", entry.MountPoint)
-		}
+	if err := validateMountPoint(entry.MountPoint); err != nil {
+		return err
 	}
 	if !allowedMountTypes[entry.FsType] {
 		return fmt.Errorf("unsupported file system: %q", entry.FsType)
@@ -81,6 +86,18 @@ func validateMount(entry MountEntry) error {
 		}
 	}
 
+	return nil
+}
+
+func validateMountPoint(mountPoint string) error {
+	if !mountPointPattern.MatchString(mountPoint) {
+		return fmt.Errorf("unsafe mount point: %q", mountPoint)
+	}
+	for _, part := range strings.Split(strings.TrimPrefix(mountPoint, "/"), "/") {
+		if part == "." || part == ".." {
+			return fmt.Errorf("unsafe mount point: %q", mountPoint)
+		}
+	}
 	return nil
 }
 
@@ -101,8 +118,12 @@ func parseFstab(path string) ([]MountEntry, error) {
 	}
 	defer file.Close()
 
+	return parseFstabReader(file)
+}
+
+func parseFstabReader(reader io.Reader) ([]MountEntry, error) {
 	entries := make([]MountEntry, 0)
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(reader)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -123,7 +144,7 @@ func parseFstab(path string) ([]MountEntry, error) {
 	}
 
 	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("scan %s: %w", path, err)
+		return nil, fmt.Errorf("scan fstab: %w", err)
 	}
 
 	return entries, nil
@@ -136,7 +157,13 @@ func MountListJSON(path string) (string, error) {
 		return "", err
 	}
 
-	data, err := json.Marshal(MountList{Mounts: entries, Total: len(entries)})
+	_, backupErr := os.Stat(path + mountBackupSuffix)
+	payload := MountList{
+		Mounts:          entries,
+		Total:           len(entries),
+		BackupAvailable: backupErr == nil,
+	}
+	data, err := json.Marshal(payload)
 	if err != nil {
 		return "", fmt.Errorf("marshal mounts: %w", err)
 	}
@@ -167,7 +194,7 @@ func AddMount(path string, entry MountEntry) error {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
 
-	backup := path + ".spikster-bak"
+	backup := path + mountBackupSuffix
 	if err := os.WriteFile(backup, original, 0600); err != nil {
 		return fmt.Errorf("write backup: %w", err)
 	}
@@ -182,6 +209,148 @@ func AddMount(path string, entry MountEntry) error {
 		if restoreErr := os.WriteFile(path, original, 0644); restoreErr != nil {
 			return fmt.Errorf("write %s: %v, restore failed: %w", path, err, restoreErr)
 		}
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+
+	return nil
+}
+
+// findMountEntry returns the fstab entry for one checked mount point.
+func findMountEntry(path, mountPoint string) (MountEntry, error) {
+	entries, err := parseFstab(path)
+	if err != nil {
+		return MountEntry{}, err
+	}
+	for _, entry := range entries {
+		if entry.MountPoint == mountPoint {
+			return entry, nil
+		}
+	}
+
+	return MountEntry{}, fmt.Errorf("mount entry not found: %s", mountPoint)
+}
+
+// ApplyMount mounts an entry that is already in fstab. The mount point, device
+// and options are checked again before the mount command runs.
+func ApplyMount(path, mountPoint string) error {
+	if err := validateMountPoint(mountPoint); err != nil {
+		return err
+	}
+
+	entry, err := findMountEntry(path, mountPoint)
+	if err != nil {
+		return err
+	}
+	if err := validateMount(entry); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(entry.MountPoint, 0755); err != nil {
+		return fmt.Errorf("create mount point: %w", err)
+	}
+
+	options := entry.Options
+	if options == "" {
+		options = "defaults"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), mountCommandTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "mount", "-t", entry.FsType, "-o", options, entry.Device, entry.MountPoint)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("mount %s: %s: %w", entry.MountPoint, strings.TrimSpace(string(out)), err)
+	}
+
+	return nil
+}
+
+// removeFstabEntry drops every line with the exact mount point. Comments and
+// all other entries stay in place.
+func removeFstabEntry(content, mountPoint string) (string, bool) {
+	lines := strings.Split(content, "\n")
+	kept := make([]string, 0, len(lines))
+	removed := false
+
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
+			fields := strings.Fields(trimmed)
+			if len(fields) >= 2 && fields[1] == mountPoint {
+				removed = true
+				continue
+			}
+		}
+		kept = append(kept, line)
+	}
+
+	return strings.Join(kept, "\n"), removed
+}
+
+// RemoveMount takes one entry out of fstab and unmounts it when it is in use.
+// The old fstab is kept as a backup next to the file.
+func RemoveMount(path, mountPoint string) error {
+	if err := validateMountPoint(mountPoint); err != nil {
+		return err
+	}
+	if _, err := findMountEntry(path, mountPoint); err != nil {
+		return err
+	}
+
+	original, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	updated, removed := removeFstabEntry(string(original), mountPoint)
+	if !removed {
+		return fmt.Errorf("mount entry not found: %s", mountPoint)
+	}
+
+	backup := path + mountBackupSuffix
+	if err := os.WriteFile(backup, original, 0600); err != nil {
+		return fmt.Errorf("write backup: %w", err)
+	}
+	if err := os.WriteFile(path, []byte(updated), 0644); err != nil {
+		if restoreErr := os.WriteFile(path, original, 0644); restoreErr != nil {
+			return fmt.Errorf("write %s: %v, restore failed: %w", path, err, restoreErr)
+		}
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), mountCommandTimeout)
+	defer cancel()
+	out, unmountErr := exec.CommandContext(ctx, "umount", mountPoint).CombinedOutput()
+	if unmountErr != nil && mountStillMounted(mountPoint) {
+		return fmt.Errorf("entry removed from fstab but could not unmount %s: %s: %w", mountPoint, strings.TrimSpace(string(out)), unmountErr)
+	}
+
+	return nil
+}
+
+func mountStillMounted(mountPoint string) bool {
+	content, err := os.ReadFile("/proc/mounts")
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(content), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[1] == mountPoint {
+			return true
+		}
+	}
+
+	return false
+}
+
+// RestoreMountBackup puts the exact saved fstab back. The backup is a copy
+// made by this daemon before the last change, so no entry is rewritten.
+func RestoreMountBackup(path string) error {
+	backup := path + mountBackupSuffix
+	content, err := os.ReadFile(backup)
+	if err != nil {
+		return fmt.Errorf("read backup: %w", err)
+	}
+
+	if err := os.WriteFile(path, content, 0644); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 

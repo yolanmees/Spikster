@@ -165,6 +165,18 @@ func dispatch(req Request) (string, error) {
 		if err := server.AddMount("/etc/fstab", entry); err != nil { return "", err }
 		return "mount entry added", nil
 
+	case "server.mount-apply":
+		if err := server.ApplyMount("/etc/fstab", req.Params["mount_point"]); err != nil { return "", err }
+		return "mount applied", nil
+
+	case "server.mount-remove":
+		if err := server.RemoveMount("/etc/fstab", req.Params["mount_point"]); err != nil { return "", err }
+		return "mount entry removed", nil
+
+	case "server.mount-backup-restore":
+		if err := server.RestoreMountBackup("/etc/fstab"); err != nil { return "", err }
+		return "fstab backup restored", nil
+
 	// ── Security updates ─────────────────────────────────────────────────
 	case "server.security-updates":
 		out, err := server.SecurityUpdatesJSON()
