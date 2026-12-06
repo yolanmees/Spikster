@@ -90,7 +90,7 @@ Open the **Setup URL** to create your admin account. Your server is already conn
 
 ![Site Management](assets/readme/site-overview.png)
 
-![WordPress Support](assets/readme/wordpress.png)
+![Domains & DNS](assets/readme/domains-dns.png)
 
 ---
 
