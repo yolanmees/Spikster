@@ -115,6 +115,14 @@ class ServerPolicy
     }
 
     /**
+     * Whether the user may change disk mount entries and partition tables.
+     */
+    public function manageDisks(User $user, Server $server): bool
+    {
+        return $user->can('server.configure') || $server->user_id === $user->id;
+    }
+
+    /**
      * Whether the user may manage fail2ban (ban/unban/whitelist IPs).
      */
     public function manageFail2ban(User $user, Server $server): bool

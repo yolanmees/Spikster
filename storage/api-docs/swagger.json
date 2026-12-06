@@ -6429,6 +6429,223 @@
                 ]
             }
         },
+        "/servers/{server_id}/disks/mounts": {
+            "patch": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Edit a saved mount entry",
+                "description": "Replaces one entry in the saved fstab file. The mount point must stay the same and must be under /mnt, /srv or /media. The change is used on the next boot. Only users with the server configure right can use this call.",
+                "operationId": "52c0d52d1c5b0473931ddfdf48f2a937",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mount_point",
+                                    "device",
+                                    "fs_type",
+                                    "options"
+                                ],
+                                "properties": {
+                                    "mount_point": {
+                                        "type": "string",
+                                        "example": "/mnt/backups"
+                                    },
+                                    "device": {
+                                        "type": "string",
+                                        "example": "/dev/sdb1"
+                                    },
+                                    "fs_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ext2",
+                                            "ext3",
+                                            "ext4",
+                                            "xfs",
+                                            "btrfs",
+                                            "vfat",
+                                            "tmpfs",
+                                            "nfs",
+                                            "nfs4"
+                                        ],
+                                        "example": "ext4"
+                                    },
+                                    "options": {
+                                        "type": "string",
+                                        "example": "defaults,noatime"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mount entry updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mount entry updated. It will be used on the next boot."
+                                        },
+                                        "mount_point": {
+                                            "type": "string",
+                                            "example": "/mnt/backups"
+                                        },
+                                        "device": {
+                                            "type": "string",
+                                            "example": "/dev/sdb1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "422": {
+                        "description": "Invalid mount entry"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/servers/{server_id}/disks/partitions": {
+            "post": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Create a partition on an unused disk",
+                "description": "Appends one partition with sfdisk through the Go daemon. The disk must be unused, the device must be a whole disk and confirm must be true. Format the new partition before adding a mount entry. Only users with the server configure right can use this call.",
+                "operationId": "71f5d6dadf7ebd77fc17a9711ba72bcc",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "device",
+                                    "start",
+                                    "size",
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "device": {
+                                        "type": "string",
+                                        "example": "/dev/sdb"
+                                    },
+                                    "start": {
+                                        "type": "string",
+                                        "example": "1M"
+                                    },
+                                    "size": {
+                                        "type": "string",
+                                        "example": "10G"
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Partition created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Partition created. Format it before adding a mount entry."
+                                        },
+                                        "device": {
+                                            "type": "string",
+                                            "example": "/dev/sdb"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "422": {
+                        "description": "Invalid disk, size or missing confirm"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/servers/{server_id}/disks": {
             "get": {
                 "tags": [
