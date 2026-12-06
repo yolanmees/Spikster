@@ -33,6 +33,17 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set memory limit
             </button>
+            <select wire:model="bulkPhpVersion" aria-label="PHP version for selected sites"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <option value="">PHP version...</option>
+                @foreach(config('spikster.phpvers', []) as $version)
+                    <option value="{{ $version }}">PHP {{ $version }}</option>
+                @endforeach
+            </select>
+            <button type="button" wire:click="bulkApplyPhpVersion" wire:loading.attr="disabled" wire:target="bulkApplyPhpVersion"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set PHP version
+            </button>
             <button type="button" wire:click="clearSelection"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 Clear

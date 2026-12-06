@@ -232,6 +232,89 @@ class BulkSiteActionsTest extends TestCase
         $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_memory_limit' => '256M']);
     }
 
+    public function test_bulk_php_version_updates_selected_sites(): void
+    {
+        $first = Site::factory()->create(['php' => '8.2']);
+        $second = Site::factory()->create(['php' => '8.2']);
+        $same = Site::factory()->create(['php' => '8.4']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('updateSitePHP')
+            ->with($this->isType('string'), '8.2', '8.4')
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id, $same->site_id])
+            ->set('bulkPhpVersion', '8.4')
+            ->call('bulkApplyPhpVersion')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Updated PHP version for 2 sites. Skipped 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'php' => '8.4']);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'php' => '8.4']);
+    }
+
+    public function test_bulk_php_version_rejects_empty_and_invalid_values(): void
+    {
+        $site = Site::factory()->create(['php' => '8.2']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHP');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkPhpVersion', '')
+            ->call('bulkApplyPhpVersion')
+            ->assertSee('Choose a PHP version first.');
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkPhpVersion', '9.9')
+            ->call('bulkApplyPhpVersion')
+            ->assertSee('PHP version is not allowed.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php' => '8.2']);
+    }
+
+    public function test_bulk_php_version_keeps_old_version_when_daemon_fails(): void
+    {
+        $site = Site::factory()->create(['php' => '8.2']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('updateSitePHP')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkPhpVersion', '8.4')
+            ->call('bulkApplyPhpVersion')
+            ->assertSee('Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php' => '8.2']);
+    }
+
+    public function test_bulk_php_version_skips_panel_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create(['php' => '8.2']);
+        $site = Site::factory()->create(['php' => '8.2']);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHP');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $site->site_id])
+            ->set('bulkPhpVersion', '8.4')
+            ->call('bulkApplyPhpVersion')
+            ->assertSee('Updated PHP version for 0 sites. Skipped 2.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php' => '8.2']);
+    }
+
     public function test_select_all_toggles_sites_on_the_current_page(): void
     {
         $site = Site::factory()->create();
