@@ -94,6 +94,7 @@
         <section class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 class="text-base font-semibold">Quick links</h2>
             <div class="mt-5 space-y-2">
+            @can('server.view')
                 <a href="{{ route('server.list') }}"
                     class="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 text-sm hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800 transition-colors">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
@@ -102,6 +103,8 @@
                     <span class="font-medium">Add server</span>
                     <i data-lucide="chevron-right" class="ml-auto h-4 w-4 text-zinc-400"></i>
                 </a>
+            @endcan
+            @can('site.view')
                 <a href="{{ route('site.list') }}"
                     class="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 text-sm hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800 transition-colors">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-700/15 text-purple-700 dark:text-purple-300">
@@ -110,6 +113,8 @@
                     <span class="font-medium">Sites</span>
                     <i data-lucide="chevron-right" class="ml-auto h-4 w-4 text-zinc-400"></i>
                 </a>
+            @endcan
+            @can('dns.view')
                 <a href="{{ route('domain.list') }}"
                     class="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 text-sm hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800 transition-colors">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
@@ -118,6 +123,8 @@
                     <span class="font-medium">Domains</span>
                     <i data-lucide="chevron-right" class="ml-auto h-4 w-4 text-zinc-400"></i>
                 </a>
+            @endcan
+            @can('settings.view')
                 <a href="{{ route('settings.general') }}"
                     class="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 text-sm hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800 transition-colors">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
@@ -126,6 +133,7 @@
                     <span class="font-medium">Settings</span>
                     <i data-lucide="chevron-right" class="ml-auto h-4 w-4 text-zinc-400"></i>
                 </a>
+            @endcan
             </div>
         </section>
     </div>
