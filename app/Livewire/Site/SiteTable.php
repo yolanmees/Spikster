@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\BulkBackupService;
+use App\Services\DaemonService;
 use App\Services\PhpSettingsService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
@@ -44,6 +45,8 @@ class SiteTable extends Component
     public array $selectedSites = [];
 
     public string $bulkMemoryLimit = '';
+
+    public string $bulkPhpVersion = '';
 
     public $polling = false;
 
@@ -208,6 +211,91 @@ class SiteTable extends Component
         }
 
         $message = "Updated PHP memory limit for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Apply one PHP version to the selected sites. The daemon rewrites the site
+     * vhost first, so the database keeps the old version when that write fails.
+     * Panel sites, sites already on the version and sites without update rights
+     * are skipped.
+     */
+    public function bulkApplyPhpVersion(DaemonService $daemon): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        $version = $this->bulkPhpVersion;
+        $allowed = config('spikster.phpvers', ['8.4', '8.3', '8.2', '8.1', '8.0', '7.4']);
+
+        if ($version === '') {
+            session()->flash('error', 'Choose a PHP version first.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        if (! in_array($version, $allowed, true)) {
+            session()->flash('error', 'PHP version is not allowed.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || $site->php === $version) {
+                $skipped++;
+
+                continue;
+            }
+
+            if (! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            $oldVersion = $site->php;
+
+            try {
+                if (! $daemon->updateSitePHP($site->username, $oldVersion, $version)) {
+                    $failed++;
+
+                    continue;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+
+                continue;
+            }
+
+            $site->update(['php' => $version]);
+            $changed++;
+        }
+
+        $message = "Updated PHP version for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
