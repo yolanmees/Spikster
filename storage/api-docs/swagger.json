@@ -6012,6 +6012,76 @@
                 ]
             }
         },
+        "/migrations/restore-backup": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Restore from a migration backup",
+                "description": "Reads files.tar.gz and database.sql.gz from a migration backup and queues a restore on a site on this server through the backup restore service.",
+                "operationId": "ca78ea33f491094acfe8dd92cd4b5baf",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "confirm",
+                                    "target_site_id",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "target_site_id": {
+                                        "type": "string",
+                                        "example": "ste_abc123"
+                                    },
+                                    "restore_files": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "restore_database": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "file": {
+                                        "description": "tar.gz migration backup, at most 20 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Restore queued"
+                    },
+                    "400": {
+                        "description": "Backup cannot be restored to that site"
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No backup permission"
+                    },
+                    "422": {
+                        "description": "Invalid file, site or selection"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/migrations/resync": {
             "post": {
                 "tags": [

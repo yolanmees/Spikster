@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\MigrationBackupReader;
+use App\Services\MigrationBackupRestoreService;
 use App\Services\MigrationImporterService;
 use App\Services\MigrationRemotePreviewService;
 use App\Services\MigrationResyncService;
@@ -296,6 +297,81 @@ class MigrationImportController extends Controller
             'export_file' => $backup['export_file'],
             'other_files' => $backup['other_files'],
         ], $this->importer->import($data, $validated['source'])));
+    }
+
+    /**
+     * Restore site files or a database from an uploaded migration backup.
+     *
+     * @OA\Post(
+     *     path="/migrations/restore-backup",
+     *     summary="Restore from a migration backup",
+     *     description="Reads files.tar.gz and database.sql.gz from a migration backup and queues a restore on a site on this server through the backup restore service.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *
+     *             @OA\Schema(
+     *                 required={"confirm","target_site_id","file"},
+     *
+     *                 @OA\Property(property="confirm", type="boolean", example=true),
+     *                 @OA\Property(property="target_site_id", type="string", example="ste_abc123"),
+     *                 @OA\Property(property="restore_files", type="boolean", example=true),
+     *                 @OA\Property(property="restore_database", type="boolean", example=true),
+     *                 @OA\Property(property="file", type="string", format="binary", description="tar.gz migration backup, at most 20 MB")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=202, description="Restore queued"),
+     *     @OA\Response(response=400, description="Backup cannot be restored to that site"),
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No backup permission"),
+     *     @OA\Response(response=422, description="Invalid file, site or selection")
+     * )
+     */
+    public function restoreBackup(Request $request, MigrationBackupRestoreService $restore): JsonResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'accepted'],
+            'target_site_id' => ['required', 'string'],
+            'file' => ['required', 'file', 'max:20480'],
+            'restore_files' => ['boolean'],
+            'restore_database' => ['boolean'],
+        ]);
+
+        $restoreFiles = array_key_exists('restore_files', $data) ? (bool) $data['restore_files'] : true;
+        $restoreDatabase = array_key_exists('restore_database', $data) ? (bool) $data['restore_database'] : true;
+
+        if (! $restoreFiles && ! $restoreDatabase) {
+            return response()->json(['message' => 'Pick files or the database to restore'], 422);
+        }
+
+        $target = Site::where('site_id', $data['target_site_id'])->firstOrFail();
+        $this->authorize('manageBackups', $target);
+
+        $queued = $restore->restore(
+            auth()->user(),
+            $request->file('file'),
+            $target,
+            $restoreFiles,
+            $restoreDatabase
+        );
+
+        if (! $queued) {
+            return response()->json(['message' => 'Migration backup cannot be restored to that site'], 400);
+        }
+
+        return response()->json([
+            'message' => "Migration backup restore queued for {$target->domain}",
+            'target_site_id' => (string) $target->site_id,
+            'restore_files' => $restoreFiles,
+            'restore_database' => $restoreDatabase,
+        ], 202);
     }
 
     /**

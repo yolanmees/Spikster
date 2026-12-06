@@ -441,6 +441,7 @@ Route::middleware(['api.unified-auth'])->prefix('migrations')->group(function ()
     Route::post('/preview-file', [MigrationImportController::class, 'previewFile']);
     Route::post('/preview-backup', [MigrationImportController::class, 'previewBackup']);
     Route::post('/import-backup', [MigrationImportController::class, 'importBackup']);
+    Route::post('/restore-backup', [MigrationImportController::class, 'restoreBackup']);
     Route::post('/resync-preview', [MigrationImportController::class, 'previewResync']);
     Route::post('/resync', [MigrationImportController::class, 'resync']);
     Route::post('/preview-remote', [MigrationImportController::class, 'previewRemote']);
