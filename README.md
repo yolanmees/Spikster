@@ -84,13 +84,9 @@ Open the **Setup URL** to create your admin account. Your server is already conn
 
 ---
 
-## Screenshots
+## Demo
 
-![Server Overview](assets/readme/server-overview.png)
-
-![Site Management](assets/readme/site-overview.png)
-
-![Domains & DNS](assets/readme/domains-dns.png)
+![Spikster demo](assets/readme/demo.gif)
 
 ---
 
