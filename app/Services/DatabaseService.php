@@ -6,6 +6,7 @@ use App\Jobs\Database\InstallPhpMyAdminSSH;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\DatabaseUserLink;
+use App\Models\ExternalDatabaseServer;
 use App\Models\Site;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,9 +17,12 @@ class DatabaseService
 {
     protected DatabaseUserPrivilegeService $privilegeService;
 
-    public function __construct(DatabaseUserPrivilegeService $privilegeService)
+    protected ExternalDatabaseServerService $external;
+
+    public function __construct(DatabaseUserPrivilegeService $privilegeService, ?ExternalDatabaseServerService $external = null)
     {
         $this->privilegeService = $privilegeService;
+        $this->external = $external ?? app(ExternalDatabaseServerService::class);
     }
 
     /** Queue the phpMyAdmin package install on the site server. */
@@ -50,22 +54,63 @@ class DatabaseService
         }
     }
 
-    public function createDatabase(string $databaseName, $siteId): array
+    /** @return array{0: ?ExternalDatabaseServer, 1: ?array{success: bool, message: string}} */
+    protected function externalServer(?int $externalServerId): array
+    {
+        if ($externalServerId === null) {
+            return [null, null];
+        }
+
+        $server = ExternalDatabaseServer::where('user_id', Auth::id())->find($externalServerId);
+
+        return $server
+            ? [$server, null]
+            : [null, ['success' => false, 'message' => 'External database server not found.']];
+    }
+
+    /** @return array{0: ?ExternalDatabaseServer, 1: ?array{success: bool, message: string}} */
+    protected function savedExternalServer(?int $externalServerId): array
+    {
+        if ($externalServerId === null) {
+            return [null, null];
+        }
+
+        $server = ExternalDatabaseServer::find($externalServerId);
+
+        return $server
+            ? [$server, null]
+            : [null, ['success' => false, 'message' => 'External database server not found.']];
+    }
+
+    public function createDatabase(string $databaseName, $siteId, ?int $externalServerId = null): array
     {
         if (! $this->validateIdentifier($databaseName)) {
             return ['success' => false, 'message' => 'Invalid database name.'];
         }
 
-        $pdo = $this->pdoConnect();
+        [$server, $error] = $this->externalServer($externalServerId);
+        if ($error) {
+            return $error;
+        }
+
+        if ($server) {
+            $result = $this->external->createDatabase($server, $databaseName);
+            if (! $result['success']) {
+                return $result;
+            }
+        }
 
         try {
             // Backtick-quoted identifiers are safe after validateIdentifier()
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$databaseName}`;");
+            if (! $server) {
+                $this->pdoConnect()->exec("CREATE DATABASE IF NOT EXISTS `{$databaseName}`;");
+            }
 
             $database = new Database;
             $database->user_id = Auth::id();
             $database->database_name = $databaseName;
             $database->site_id = $siteId;
+            $database->external_database_server_id = $server?->id;
             $database->save();
 
             return ['success' => true, 'message' => 'Database created.', 'database' => $database];
@@ -74,31 +119,46 @@ class DatabaseService
         }
     }
 
-    public function createUser(string $username, string $password, $siteId): array
+    public function createUser(string $username, string $password, $siteId, ?int $externalServerId = null): array
     {
         if (! $this->validateIdentifier($username)) {
             return ['success' => false, 'message' => 'Invalid username.'];
         }
 
-        $pdo = $this->pdoConnect();
+        [$server, $error] = $this->externalServer($externalServerId);
+        if ($error) {
+            return $error;
+        }
+
+        if ($server) {
+            $result = $this->external->createUser($server, $username, $password);
+            if (! $result['success']) {
+                return $result;
+            }
+        }
 
         try {
-            // Prepared statement for the existence check
-            $stmt = $pdo->prepare('SELECT user FROM mysql.user WHERE user = ?');
-            $stmt->execute([$username]);
-            if ($stmt->rowCount() > 0) {
-                return ['success' => false, 'message' => "User '{$username}' already exists."];
-            }
+            if (! $server) {
+                $pdo = $this->pdoConnect();
 
-            // CREATE USER requires identifier quoting; password is a value → use prepared stmt
-            $pdo->prepare("CREATE USER ?@'localhost' IDENTIFIED BY ?")->execute([$username, $password]);
-            $pdo->exec('FLUSH PRIVILEGES;');
+                // Prepared statement for the existence check
+                $stmt = $pdo->prepare('SELECT user FROM mysql.user WHERE user = ?');
+                $stmt->execute([$username]);
+                if ($stmt->rowCount() > 0) {
+                    return ['success' => false, 'message' => "User '{$username}' already exists."];
+                }
+
+                // CREATE USER requires identifier quoting; password is a value → use prepared stmt
+                $pdo->prepare("CREATE USER ?@'localhost' IDENTIFIED BY ?")->execute([$username, $password]);
+                $pdo->exec('FLUSH PRIVILEGES;');
+            }
 
             $databaseUser = new DatabaseUser;
             $databaseUser->user_id = Auth::id();
             $databaseUser->username = $username;
             $databaseUser->password = Hash::make($password);
             $databaseUser->site_id = $siteId;
+            $databaseUser->external_database_server_id = $server?->id;
             $databaseUser->save();
 
             return ['success' => true, 'message' => 'User added.', 'user' => $databaseUser];
@@ -114,6 +174,10 @@ class DatabaseService
 
         if (! $databaseUser || ! $database) {
             return ['success' => false, 'message' => 'User or database not found.'];
+        }
+
+        if (($database->external_database_server_id ?? null) !== ($databaseUser->external_database_server_id ?? null)) {
+            return ['success' => false, 'message' => 'User and database are on different servers.'];
         }
 
         if (! $this->privilegeService->supported($privileges)) {
@@ -139,15 +203,27 @@ class DatabaseService
 
     public function deleteDatabase($databaseId, $siteId): array
     {
-        $pdo = $this->pdoConnect();
         $database = Database::where('id', $databaseId)->where('site_id', $siteId)->first();
 
         if (! $database) {
             return ['success' => false, 'message' => 'Database not found.'];
         }
 
+        [$server, $error] = $this->savedExternalServer($database->external_database_server_id ? (int) $database->external_database_server_id : null);
+        if ($error) {
+            return $error;
+        }
+
         try {
-            $pdo->exec("DROP DATABASE IF EXISTS `{$database->database_name}`;");
+            if ($server) {
+                $result = $this->external->dropDatabase($server, (string) $database->database_name);
+                if (! $result['success']) {
+                    return $result;
+                }
+            } else {
+                $this->pdoConnect()->exec("DROP DATABASE IF EXISTS `{$database->database_name}`;");
+            }
+
             $database->delete();
 
             return ['success' => true, 'message' => 'Database deleted.'];
@@ -158,16 +234,29 @@ class DatabaseService
 
     public function deleteUser($userId, $siteId): array
     {
-        $pdo = $this->pdoConnect();
         $databaseUser = DatabaseUser::where('id', $userId)->where('site_id', $siteId)->first();
 
         if (! $databaseUser) {
             return ['success' => false, 'message' => 'User not found.'];
         }
 
+        [$server, $error] = $this->savedExternalServer($databaseUser->external_database_server_id ? (int) $databaseUser->external_database_server_id : null);
+        if ($error) {
+            return $error;
+        }
+
         try {
-            $pdo->prepare("DROP USER ?@'localhost'")->execute([$databaseUser->username]);
-            $pdo->exec('FLUSH PRIVILEGES;');
+            if ($server) {
+                $result = $this->external->dropUser($server, (string) $databaseUser->username);
+                if (! $result['success']) {
+                    return $result;
+                }
+            } else {
+                $pdo = $this->pdoConnect();
+                $pdo->prepare("DROP USER ?@'localhost'")->execute([$databaseUser->username]);
+                $pdo->exec('FLUSH PRIVILEGES;');
+            }
+
             $databaseUser->delete();
 
             return ['success' => true, 'message' => 'User deleted.'];
@@ -178,7 +267,6 @@ class DatabaseService
 
     public function unlinkDatabaseUser($linkId, $siteId): array
     {
-        $pdo = $this->pdoConnect();
         $link = DatabaseUserLink::with(['database', 'databaseUser'])->whereKey($linkId)->first();
 
         if (! $link) {
@@ -199,9 +287,27 @@ class DatabaseService
             return ['success' => true, 'message' => 'Orphaned link removed.'];
         }
 
+        [$server, $error] = $this->savedExternalServer($link->database->external_database_server_id ? (int) $link->database->external_database_server_id : null);
+        if ($error) {
+            return $error;
+        }
+
         try {
-            $pdo->exec("REVOKE ALL PRIVILEGES ON `{$link->database->database_name}`.* FROM '{$link->databaseUser->username}'@'localhost';");
-            $pdo->exec('FLUSH PRIVILEGES;');
+            if ($server) {
+                $result = $this->external->revokePrivileges(
+                    $server,
+                    (string) $link->database->database_name,
+                    (string) $link->databaseUser->username
+                );
+                if (! $result['success']) {
+                    return $result;
+                }
+            } else {
+                $pdo = $this->pdoConnect();
+                $pdo->exec("REVOKE ALL PRIVILEGES ON `{$link->database->database_name}`.* FROM '{$link->databaseUser->username}'@'localhost';");
+                $pdo->exec('FLUSH PRIVILEGES;');
+            }
+
             $link->delete();
 
             return ['success' => true, 'message' => 'Unlinked.'];

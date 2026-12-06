@@ -14,6 +14,7 @@ class DatabaseUser extends Model
         'password',
         'site_id',
         'user_id',
+        'external_database_server_id',
     ];
 
     protected $hidden = [
