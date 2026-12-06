@@ -6626,6 +6626,100 @@
                     }
                 ]
             }
+        },
+        "/sites/{site_id}/email/mailing-lists": {
+            "get": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "List mailing lists",
+                "description": "List distribution lists for a site.",
+                "operationId": "a875878d40b2313f1d42d8906fce88a3",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of mailing lists"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Create mailing list",
+                "description": "Create a distribution list.",
+                "operationId": "dc1af792917c95781bb0f1164fb4e0ce",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Mailing list created"
+                    }
+                }
+            }
+        },
+        "/sites/{site_id}/email/mailing-lists/{list_id}": {
+            "delete": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Delete mailing list",
+                "description": "Delete a distribution list.",
+                "operationId": "e5d1e42474f70f22dc3c297862590761",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "name": "list_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mailing list deleted"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Email"
+                ],
+                "summary": "Update mailing list",
+                "description": "Update a distribution list.",
+                "operationId": "1835d3c54bec33f651fd4571b5d29fa3",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "name": "list_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mailing list updated"
+                    }
+                }
+            }
         }
     },
     "tags": [

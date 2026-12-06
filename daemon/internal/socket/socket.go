@@ -910,6 +910,20 @@ func dispatch(req Request) (string, error) {
 		if err := email.DeleteAlias(req.Params["alias"]); err != nil { return "", err }
 		return "email alias deleted", nil
 
+	case "email.mailing-list-create":
+		members := []string{}
+		for _, member := range strings.Split(req.Params["members"], ",") {
+			if strings.TrimSpace(member) != "" {
+				members = append(members, strings.TrimSpace(member))
+			}
+		}
+		if err := email.CreateMailingList(req.Params["address"], members); err != nil { return "", err }
+		return "mailing list created", nil
+
+	case "email.mailing-list-delete":
+		if err := email.DeleteMailingList(req.Params["address"]); err != nil { return "", err }
+		return "mailing list deleted", nil
+
 	case "email.dkim-setup":
 		result, err := email.SetupDKIM(req.Params["domain"], req.Params["selector"])
 		if err != nil { return "", err }
