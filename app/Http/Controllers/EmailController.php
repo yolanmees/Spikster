@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\EmailAccount;
 use App\Models\EmailAlias;
 use App\Models\EmailForwarder;
+use App\Models\EmailMailingList;
 use App\Models\Site;
+use App\Services\EmailMailingListService;
 use App\Services\EmailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -555,5 +557,118 @@ class EmailController extends Controller
                 'expires_in' => 300, // 5 minutes
             ],
         ]);
+    }
+
+    /**
+     * List distribution lists for a site.
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/email/mailing-lists",
+     *     tags={"Email"},
+     *     summary="List mailing lists",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *
+     *     @OA\Response(response=200, description="List of mailing lists")
+     * )
+     */
+    public function indexMailingLists(string $site_id, EmailMailingListService $lists): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+        $this->authorize('manageEmail', $site);
+
+        return response()->json(['lists' => $lists->getListsBySite($site)]);
+    }
+
+    /**
+     * Create a distribution list.
+     *
+     * @OA\Post(
+     *     path="/sites/{site_id}/email/mailing-lists",
+     *     tags={"Email"},
+     *     summary="Create mailing list",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *
+     *     @OA\Response(response=201, description="Mailing list created")
+     * )
+     */
+    public function createMailingList(Request $request, string $site_id, EmailMailingListService $lists): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+        $this->authorize('manageEmail', $site);
+
+        try {
+            $list = $lists->createList($site, $request->all());
+        } catch (ValidationException $exception) {
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $exception->errors(),
+            ], 422);
+        }
+
+        return response()->json(['message' => 'Mailing list created.', 'list' => $list], 201);
+    }
+
+    /**
+     * Update a distribution list.
+     *
+     * @OA\Patch(
+     *     path="/sites/{site_id}/email/mailing-lists/{list_id}",
+     *     tags={"Email"},
+     *     summary="Update mailing list",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *     @OA\Parameter(name="list_id", in="path", required=true),
+     *
+     *     @OA\Response(response=200, description="Mailing list updated")
+     * )
+     */
+    public function updateMailingList(Request $request, string $site_id, int $list_id, EmailMailingListService $lists): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+        $this->authorize('manageEmail', $site);
+        $list = $this->findMailingList($site, $list_id);
+
+        try {
+            $updated = $lists->updateList($site, $list, $request->all());
+        } catch (ValidationException $exception) {
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $exception->errors(),
+            ], 422);
+        }
+
+        return response()->json(['message' => 'Mailing list updated.', 'list' => $updated]);
+    }
+
+    /**
+     * Delete a distribution list.
+     *
+     * @OA\Delete(
+     *     path="/sites/{site_id}/email/mailing-lists/{list_id}",
+     *     tags={"Email"},
+     *     summary="Delete mailing list",
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true),
+     *     @OA\Parameter(name="list_id", in="path", required=true),
+     *
+     *     @OA\Response(response=200, description="Mailing list deleted")
+     * )
+     */
+    public function deleteMailingList(string $site_id, int $list_id, EmailMailingListService $lists): JsonResponse
+    {
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+        $this->authorize('manageEmail', $site);
+        $lists->deleteList($site, $this->findMailingList($site, $list_id));
+
+        return response()->json(['message' => 'Mailing list deleted.']);
+    }
+
+    private function findMailingList(Site $site, int $listId): EmailMailingList
+    {
+        return EmailMailingList::where('id', $listId)
+            ->where('site_id', $site->id)
+            ->firstOrFail();
     }
 }

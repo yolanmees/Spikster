@@ -315,6 +315,19 @@ class RemoteDaemonService
         return $this->send($server, 'email.alias-delete', ['alias' => $alias])['success'] ?? false;
     }
 
+    public function createEmailMailingList(Server $server, string $address, array $members): bool
+    {
+        return $this->send($server, 'email.mailing-list-create', [
+            'address' => $address,
+            'members' => implode(',', $members),
+        ])['success'] ?? false;
+    }
+
+    public function deleteEmailMailingList(Server $server, string $address): bool
+    {
+        return $this->send($server, 'email.mailing-list-delete', ['address' => $address])['success'] ?? false;
+    }
+
     /**
      * @return array{PrivateKey: string, PublicKey: string}|array{}
      */

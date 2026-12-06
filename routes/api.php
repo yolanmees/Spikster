@@ -297,6 +297,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     Route::delete('/sites/{site_id}/email/aliases/{alias_id}', [EmailController::class, 'deleteAlias']);
 
+    Route::get('/sites/{site_id}/email/mailing-lists', [EmailController::class, 'indexMailingLists']);
+    Route::post('/sites/{site_id}/email/mailing-lists', [EmailController::class, 'createMailingList']);
+    Route::patch('/sites/{site_id}/email/mailing-lists/{list_id}', [EmailController::class, 'updateMailingList']);
+    Route::delete('/sites/{site_id}/email/mailing-lists/{list_id}', [EmailController::class, 'deleteMailingList']);
+
     Route::post('/sites/{site_id}/email/dkim', [EmailController::class, 'setupDKIM']);
     Route::post('/sites/{site_id}/email/spf', [EmailController::class, 'generateSPF']);
     Route::post('/sites/{site_id}/email/dmarc', [EmailController::class, 'generateDMARC']);
