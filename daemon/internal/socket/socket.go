@@ -841,6 +841,10 @@ func dispatch(req Request) (string, error) {
 		if err := server.PackageRemove(req.Params["package"]); err != nil { return "", err }
 		return "removed", nil
 
+	case "server.firewall-allow-rdp":
+		if err := server.FirewallAllowRdp(); err != nil { return "", err }
+		return "port 3389 open", nil
+
 
 	// ── Email management ──────────────────────────────────────────────────────
 	case "email.create":
