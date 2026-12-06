@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\MigrationImportController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NodeRuntimeController;
+use App\Http\Controllers\Api\PhpSettingsController;
 use App\Http\Controllers\Api\PythonRuntimeController;
 use App\Http\Controllers\Api\QueueWorkerController;
 use App\Http\Controllers\Api\RewriteRulesController;
@@ -227,6 +228,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Site Health
     Route::get('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'show']);
     Route::put('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'update']);
+
+    // PHP settings
+    Route::get('/sites/{site_id}/php-settings', [PhpSettingsController::class, 'show']);
+    Route::put('/sites/{site_id}/php-settings', [PhpSettingsController::class, 'update']);
 
     // Node.js runtime
     Route::get('/sites/{site_id}/node-runtime', [NodeRuntimeController::class, 'show']);
