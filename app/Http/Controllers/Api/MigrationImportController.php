@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Server;
 use App\Models\Site;
 use App\Services\MigrationImporterService;
+use App\Services\MigrationRemotePreviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,7 +17,10 @@ class MigrationImportController extends Controller
      */
     private const SOURCES = ['plesk', 'cpanel', 'directadmin'];
 
-    public function __construct(protected MigrationImporterService $importer) {}
+    public function __construct(
+        protected MigrationImporterService $importer,
+        protected MigrationRemotePreviewService $remotePreview,
+    ) {}
 
     /**
      * Check migration data without writing anything.
@@ -73,6 +78,64 @@ class MigrationImportController extends Controller
             'source' => $validated['source'],
             'preflight' => $preflight,
         ], $report));
+    }
+
+    /**
+     * Check a migration export on a managed server over SFTP. Nothing is created.
+     *
+     * @OA\Post(
+     *     path="/migrations/preview-remote",
+     *     summary="Preview a remote migration export",
+     *     description="Reads a JSON export from a managed server over SFTP and reports counts and conflicts. Nothing is created.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","server_id","path"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="server_id", type="integer", example=1),
+     *             @OA\Property(property="path", type="string", example="/tmp/export.json")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Migration checked",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="dry_run", type="boolean", example=true),
+     *             @OA\Property(property="estimated_imports", type="integer", example=2),
+     *             @OA\Property(property="domain_conflicts", type="array", @OA\Items(type="string")),
+     *             @OA\Property(property="dns_conflicts", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source, server, path or data")
+     * )
+     */
+    public function previewRemote(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'server_id' => ['required', 'integer', 'exists:servers,id'],
+            'path' => ['required', 'string', 'max:255'],
+        ]);
+
+        $server = Server::findOrFail($validated['server_id']);
+        $report = $this->remotePreview->preview($server, $validated['path'], $validated['source']);
+
+        return response()->json($report);
     }
 
     /**
