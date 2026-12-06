@@ -83,6 +83,35 @@ class ConfigFilesTest extends TestCase
             ->assertSee('Only .htaccess and web.config');
     }
 
+    public function test_restore_loads_the_saved_config_file(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+        $path = $this->base.'/webuser/web/public/.htaccess';
+        mkdir(dirname($path), 0755, true);
+        file_put_contents($path, 'old rules');
+
+        Livewire::test(ConfigFiles::class, ['site' => $site])
+            ->set('content', 'new rules')
+            ->call('save')
+            ->assertSet('hasBackup', true)
+            ->call('restore')
+            ->assertSet('content', 'old rules')
+            ->assertSee('restored from the saved version');
+
+        $this->assertSame('old rules', file_get_contents($path));
+        $this->assertSame('new rules', file_get_contents($path.'.spikster-backup'));
+    }
+
+    public function test_restore_without_a_saved_version_shows_an_error(): void
+    {
+        $site = Site::factory()->create(['username' => 'webuser', 'basepath' => '/public']);
+
+        Livewire::test(ConfigFiles::class, ['site' => $site])
+            ->call('restore')
+            ->assertSet('error', true)
+            ->assertSee('No saved version of this config file.');
+    }
+
     private function removeTree(string $dir): void
     {
         if (! is_dir($dir)) {

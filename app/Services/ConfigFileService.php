@@ -20,6 +20,8 @@ class ConfigFileService
 
     public const MAX_BYTES = 65536;
 
+    public const BACKUP_SUFFIX = '.spikster-backup';
+
     public function __construct(protected string $baseDir = '/home') {}
 
     /** Accept only the two known file names. */
@@ -101,7 +103,7 @@ class ConfigFileService
         $previous = $this->read($site, $name);
 
         if (is_file($path)) {
-            $backup = $path.'.spikster-backup';
+            $backup = $this->backupPath($site, $name);
             if (@file_put_contents($backup, $previous, LOCK_EX) === false) {
                 Log::error('ConfigFileService: could not write backup', ['path' => $backup]);
 
@@ -134,5 +136,46 @@ class ConfigFileService
         ]);
 
         return true;
+    }
+
+    /** True when an older version of this config file was saved. */
+    public function hasBackup(Site $site, string $name): bool
+    {
+        return is_file($this->backupPath($site, $name));
+    }
+
+    /**
+     * Put the saved version back. The version that was live becomes the new
+     * saved version, so a restore can be undone from the panel as well.
+     */
+    public function restore(Site $site, string $name): bool
+    {
+        if ($site->isPanel()) {
+            throw new \RuntimeException('Cannot edit config files for the panel site');
+        }
+
+        $name = self::fileName($name);
+        $backup = $this->backupPath($site, $name);
+
+        if (! is_file($backup)) {
+            return false;
+        }
+
+        $size = filesize($backup);
+        if ($size === false || $size > self::MAX_BYTES) {
+            throw new \RuntimeException('This saved config file is too large to restore');
+        }
+
+        $content = file_get_contents($backup);
+        if ($content === false) {
+            throw new \RuntimeException('Could not read the saved config file');
+        }
+
+        return $this->write($site, $name, $content);
+    }
+
+    private function backupPath(Site $site, string $name): string
+    {
+        return $this->path($site, $name).self::BACKUP_SUFFIX;
     }
 }

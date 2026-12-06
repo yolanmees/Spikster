@@ -589,6 +589,87 @@
                 ]
             }
         },
+        "/sites/{site_id}/config-files/{file}/restore": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Restore a saved site config file",
+                "description": "Puts the last saved version of .htaccess or web.config back. The version that was live becomes the new saved version. Only users with the manageFiles permission can use this call.",
+                "operationId": "1744879d0db0248c75e252aab878ab87",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "file",
+                        "in": "path",
+                        "description": "File name, .htaccess or web.config",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                ".htaccess",
+                                "web.config"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "File restored",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Config file restored."
+                                        },
+                                        "file": {
+                                            "type": "string",
+                                            "example": ".htaccess"
+                                        },
+                                        "content": {
+                                            "type": "string",
+                                            "example": "Options -Indexes"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "No saved version or invalid file name"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/php-settings": {
             "get": {
                 "tags": [
