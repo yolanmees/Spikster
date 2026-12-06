@@ -1,9 +1,40 @@
 package socket
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestDispatchSecurityUpdates(t *testing.T) {
+	dir := t.TempDir()
+	fakeApt := "#!/bin/sh\nprintf '%s\\n' 'Listing... Done' 'openssl/jammy-updates,jammy-security 3.0.2-0ubuntu1.19 amd64 [upgradable from: 3.0.2-0ubuntu1.18]'\n"
+	if err := os.WriteFile(filepath.Join(dir, "apt"), []byte(fakeApt), 0o755); err != nil {
+		t.Fatalf("write fake apt: %v", err)
+	}
+	t.Setenv("PATH", dir)
+
+	out, err := dispatch(Request{Action: "server.security-updates"})
+	if err != nil {
+		t.Fatalf("dispatch(server.security-updates) error = %v", err)
+	}
+
+	var payload struct {
+		Updates []struct {
+			Package  string `json:"package"`
+			Security bool   `json:"security"`
+		} `json:"updates"`
+		SecurityCount int `json:"security_count"`
+	}
+	if err := json.Unmarshal([]byte(out), &payload); err != nil {
+		t.Fatalf("unmarshal dispatch output %q: %v", out, err)
+	}
+	if payload.SecurityCount != 1 || len(payload.Updates) != 1 || payload.Updates[0].Package != "openssl" || !payload.Updates[0].Security {
+		t.Errorf("dispatch output = %s, want one security update for openssl", out)
+	}
+}
 
 func TestDispatchRejectsBadUsername(t *testing.T) {
 	params := map[string]string{

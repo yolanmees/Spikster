@@ -111,6 +111,19 @@
         <livewire:server.disk-manager :server_id="$server_id" />
     </x-card>
 
+    {{-- Security updates --}}
+    <x-card size="md" dark="false" class="xl:col-span-2">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.93 8h13.86c1.1 0 1.96-.99 1.78-2.08L18.7 5.4A2 2 0 0016.78 3.8H7.22a2 2 0 00-1.92 1.6L3.36 18.92C3.18 20.01 4.04 21 5.14 21z" />
+                </svg>
+                Security updates
+            </div>
+        </x-slot>
+        <livewire:server.security-updates :server_id="$server_id" />
+    </x-card>
+
     {{-- Uptime --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
