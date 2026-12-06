@@ -3,6 +3,7 @@
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\FileManagerController;
 use App\Http\Controllers\MigrationImportPanelController;
+use App\Http\Controllers\MigrationResyncPanelController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\Server\Fail2banController;
@@ -43,6 +44,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/migrations/import', [MigrationImportPanelController::class, 'show'])->name('migration.import.show');
     Route::post('/migrations/import/preview', [MigrationImportPanelController::class, 'preview'])->name('migration.import.preview');
     Route::post('/migrations/import/store', [MigrationImportPanelController::class, 'import'])->name('migration.import.store');
+
+    // Migration resync panel: dry run an export before updating databases and mailboxes.
+    Route::get('/migrations/resync', [MigrationResyncPanelController::class, 'show'])->name('migration.resync.show');
+    Route::post('/migrations/resync/preview', [MigrationResyncPanelController::class, 'preview'])->name('migration.resync.preview');
+    Route::post('/migrations/resync/store', [MigrationResyncPanelController::class, 'resync'])->name('migration.resync.store');
 
     Route::get('/wordpress', [WordPressOverviewController::class, 'index'])->name('wordpress.overview');
 
