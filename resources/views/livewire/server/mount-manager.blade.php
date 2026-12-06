@@ -25,7 +25,8 @@
                         <th class="py-1.5 pr-3 font-medium">Device</th>
                         <th class="py-1.5 pr-3 font-medium">Mount point</th>
                         <th class="py-1.5 pr-3 font-medium">File system</th>
-                        <th class="py-1.5 font-medium">Options</th>
+                        <th class="py-1.5 pr-3 font-medium">Options</th>
+                        <th class="py-1.5 font-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -34,7 +35,19 @@
                             <td class="py-2 pr-3 font-medium text-zinc-950 dark:text-white">{{ $mount['device'] ?? '' }}</td>
                             <td class="py-2 pr-3 text-zinc-600 dark:text-zinc-300">{{ $mount['mount_point'] ?? '' }}</td>
                             <td class="py-2 pr-3 text-zinc-600 dark:text-zinc-300">{{ $mount['fs_type'] ?? '' }}</td>
-                            <td class="py-2 text-zinc-600 dark:text-zinc-300">{{ $mount['options'] ?? '' }}</td>
+                            <td class="py-2 pr-3 text-zinc-600 dark:text-zinc-300">{{ $mount['options'] ?? '' }}</td>
+                            <td class="py-2">
+                                <div class="flex gap-2">
+                                    <button wire:click="applyMount('{{ $mount['mount_point'] ?? '' }}')" type="button"
+                                        class="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200">
+                                        Apply now
+                                    </button>
+                                    <button wire:click="removeMount('{{ $mount['mount_point'] ?? '' }}')" wire:confirm="Remove this mount entry?" type="button"
+                                        class="rounded-lg border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400">
+                                        Remove
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -74,4 +87,11 @@
         Add mount entry
     </button>
     <p class="text-xs text-zinc-500 dark:text-zinc-400">The entry is checked and written to fstab with a backup. It is used on the next boot.</p>
+
+    @if ($backupAvailable)
+        <button wire:click="restoreBackup" wire:confirm="Restore the saved fstab?" type="button"
+            class="inline-flex items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+            Restore fstab backup
+        </button>
+    @endif
 </div>

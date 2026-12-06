@@ -19,6 +19,8 @@ class MountManager extends Component
 
     public array $mounts = [];
 
+    public bool $backupAvailable = false;
+
     public string $device = '';
 
     public string $mountPoint = '';
@@ -41,6 +43,8 @@ class MountManager extends Component
     {
         $server = Server::where('server_id', $this->serverId)->first();
 
+        $this->backupAvailable = false;
+
         if (! $server) {
             $this->mounts = [];
             $this->error = 'Server not found.';
@@ -60,7 +64,8 @@ class MountManager extends Component
             }
 
             $this->mounts = array_values($decoded['mounts']);
-        } catch (\Throwable $exception) {
+            $this->backupAvailable = (bool) ($decoded['backup_available'] ?? false);
+        } catch (\Throwable) {
             $this->mounts = [];
             $this->error = 'Could not read the mount entries.';
         }
@@ -72,7 +77,6 @@ class MountManager extends Component
         $this->error = null;
 
         $deviceOk = (bool) preg_match('/^(?:\/dev\/[A-Za-z0-9._-]+|UUID=[A-Za-z0-9-]+|LABEL=[A-Za-z0-9._-]+)$/', $this->device);
-        $mountPointOk = (bool) preg_match('#^/(?:mnt|srv|media)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$#', $this->mountPoint);
 
         if (! $deviceOk) {
             $this->error = 'Use a device such as /dev/sdb1, UUID or LABEL.';
@@ -80,8 +84,7 @@ class MountManager extends Component
             return;
         }
 
-        if (! $mountPointOk || in_array('.', explode('/', trim($this->mountPoint, '/')), true)
-            || in_array('..', explode('/', trim($this->mountPoint, '/')), true)) {
+        if (! $this->validMountPoint($this->mountPoint)) {
             $this->error = 'Use a mount point under /mnt, /srv or /media.';
 
             return;
@@ -128,6 +131,98 @@ class MountManager extends Component
         $this->options = 'defaults';
         $this->fsType = 'ext4';
         $this->refresh();
+    }
+
+    public function applyMount(string $mountPoint): void
+    {
+        $this->message = null;
+        $this->error = null;
+
+        if (! $this->validMountPoint($mountPoint)) {
+            $this->error = 'Use a mount point under /mnt, /srv or /media.';
+
+            return;
+        }
+
+        try {
+            $result = app(DaemonService::class)->send('server.mount-apply', ['mount_point' => $mountPoint]);
+        } catch (\Throwable) {
+            $this->error = 'Could not apply the mount.';
+
+            return;
+        }
+
+        if (! ($result['success'] ?? false)) {
+            $this->error = $result['error'] ?? 'Could not apply the mount.';
+
+            return;
+        }
+
+        $this->message = 'Mount applied now.';
+        $this->refresh();
+    }
+
+    public function removeMount(string $mountPoint): void
+    {
+        $this->message = null;
+        $this->error = null;
+
+        if (! $this->validMountPoint($mountPoint)) {
+            $this->error = 'Use a mount point under /mnt, /srv or /media.';
+
+            return;
+        }
+
+        try {
+            $result = app(DaemonService::class)->send('server.mount-remove', ['mount_point' => $mountPoint]);
+        } catch (\Throwable) {
+            $this->error = 'Could not remove the mount entry.';
+
+            return;
+        }
+
+        if (! ($result['success'] ?? false)) {
+            $this->error = $result['error'] ?? 'Could not remove the mount entry.';
+
+            return;
+        }
+
+        $this->message = 'Mount entry removed. The old fstab is kept as a backup.';
+        $this->refresh();
+    }
+
+    public function restoreBackup(): void
+    {
+        $this->message = null;
+        $this->error = null;
+
+        try {
+            $result = app(DaemonService::class)->send('server.mount-backup-restore');
+        } catch (\Throwable) {
+            $this->error = 'Could not restore the fstab backup.';
+
+            return;
+        }
+
+        if (! ($result['success'] ?? false)) {
+            $this->error = $result['error'] ?? 'Could not restore the fstab backup.';
+
+            return;
+        }
+
+        $this->message = 'The previous fstab was restored.';
+        $this->refresh();
+    }
+
+    private function validMountPoint(string $mountPoint): bool
+    {
+        if (! (bool) preg_match('#^/(?:mnt|srv|media)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$#', $mountPoint)) {
+            return false;
+        }
+
+        $parts = explode('/', trim($mountPoint, '/'));
+
+        return ! in_array('.', $parts, true) && ! in_array('..', $parts, true);
     }
 
     public function render()
