@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\BackupTransferService;
 use App\Services\DaemonService;
+use App\Services\RemoteDaemonService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +22,11 @@ class MigrationRestorePanelTest extends TestCase
     /** @var array<int, array<string, mixed>> */
     private array $restoreParams = [];
 
+    /** @var array<int, array<string, mixed>> */
+    private array $remoteParams = [];
+
+    private string $uploadedPath = '';
+
     /** @var list<string> */
     private array $tempPaths = [];
 
@@ -29,6 +36,7 @@ class MigrationRestorePanelTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
         Server::factory()->default()->create(['name' => 'Default Server', 'ip' => '10.0.0.1']);
         $this->captureRestoreParams();
+        $this->captureRemoteRestore();
     }
 
     protected function tearDown(): void
@@ -92,6 +100,37 @@ class MigrationRestorePanelTest extends TestCase
             }
         );
         $this->app->instance(DaemonService::class, $daemon);
+    }
+
+    private function captureRemoteRestore(): void
+    {
+        $this->remoteParams = [];
+        $this->uploadedPath = '';
+
+        $transfer = $this->createMock(BackupTransferService::class);
+        $transfer->method('upload')->willReturnCallback(
+            function (Server $server, string $local, string $remote): bool {
+                $this->uploadedPath = $local;
+
+                return true;
+            }
+        );
+        $this->app->instance(BackupTransferService::class, $transfer);
+
+        $remote = $this->createMock(RemoteDaemonService::class);
+        $remote->method('send')->willReturnCallback(
+            function (Server $server, string $action, array $sent = []): array {
+                if ($action === 'backup.restore') {
+                    $this->remoteParams[] = $sent;
+                }
+
+                return [
+                    'success' => true,
+                    'output' => $action === 'backup.checksum' ? (string) hash_file('sha256', $this->uploadedPath) : '',
+                ];
+            }
+        );
+        $this->app->instance(RemoteDaemonService::class, $remote);
     }
 
     private function tokenFromPreview(User $user): string
@@ -250,21 +289,34 @@ class MigrationRestorePanelTest extends TestCase
         $this->assertCount(0, $this->restoreParams);
     }
 
-    public function test_target_on_another_server_is_refused(): void
+    public function test_remote_target_is_listed_and_restore_uses_the_cross_server_service(): void
     {
         $user = $this->admin();
-        $target = Site::factory()->create(['domain' => 'remote.example.com']);
-        $token = $this->tokenFromPreview($user);
+        $this->target();
+        $otherServer = Server::factory()->create(['name' => 'Other Server', 'ip' => '10.0.0.2']);
+        $remote = Site::factory()->forServer($otherServer)->create(['domain' => 'remote.example.com']);
+
+        $preview = $this->actingAs($user)
+            ->post(route('migration.restore.preview'), ['file' => $this->backupFile()]);
+        $preview->assertOk()
+            ->assertSee('remote.example.com')
+            ->assertSee('Other Server');
+        preg_match('/name="token" value="([a-f0-9]{32})"/', $preview->getContent(), $matches);
 
         $this->actingAs($user)
             ->post(route('migration.restore.store'), [
-                'token' => $token,
-                'target_site_id' => $target->site_id,
+                'token' => $matches[1],
+                'target_site_id' => $remote->site_id,
                 'confirm' => 1,
                 'restore_files' => 1,
             ])
-            ->assertSessionHas('error', 'Migration backup cannot be restored to that site.');
+            ->assertSessionHas('success', 'Restore queued for remote.example.com from restore-panel.tar.gz (files).');
 
+        $this->assertCount(1, $this->remoteParams);
+        $this->assertSame($remote->username, $this->remoteParams[0]['username']);
+        $this->assertSame('/home/'.$remote->username.'/web', $this->remoteParams[0]['site_root']);
+        $this->assertSame('true', $this->remoteParams[0]['restore_files']);
+        $this->assertSame('false', $this->remoteParams[0]['restore_database']);
         $this->assertCount(0, $this->restoreParams);
     }
 

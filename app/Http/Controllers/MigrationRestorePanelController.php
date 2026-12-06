@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
+use App\Services\MigrationBackupRestoreService;
 use App\Services\MigrationPanelRestoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,8 +19,11 @@ class MigrationRestorePanelController extends Controller
         return view('migration.restore');
     }
 
-    public function preview(Request $request, MigrationPanelRestoreService $service): View
-    {
+    public function preview(
+        Request $request,
+        MigrationPanelRestoreService $service,
+        MigrationBackupRestoreService $restore,
+    ): View {
         $this->authorize('create', Site::class);
 
         $validated = $request->validate([
@@ -29,9 +33,11 @@ class MigrationRestorePanelController extends Controller
         $preview = $service->preview($request->file('file'));
         $targets = Site::query()
             ->where('panel', false)
-            ->whereHas('server', fn ($query) => $query->where('default', true))
+            ->with('server')
+            ->orderBy('domain')
             ->get()
-            ->filter(fn (Site $site) => Gate::forUser($request->user())->allows('manageBackups', $site))
+            ->filter(fn (Site $site) => Gate::forUser($request->user())->allows('manageBackups', $site)
+                && $restore->sourceFor($request->user(), $site) instanceof Site)
             ->values();
 
         return view('migration.restore-preview', ['preview' => $preview, 'targets' => $targets]);

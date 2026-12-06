@@ -2,12 +2,15 @@
 
 namespace Tests\Unit;
 
+use App\Models\Backup;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\DaemonService;
 use App\Services\MigrationBackupRestoreService;
+use App\Services\RestoreToOtherServerService;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
@@ -113,21 +116,69 @@ class MigrationBackupRestoreServiceTest extends UnitTestCase
         ));
     }
 
-    public function test_targets_on_other_servers_panel_sites_and_other_users_are_blocked(): void
+    public function test_panel_sites_and_other_users_are_blocked(): void
     {
         $daemon = $this->createMock(DaemonService::class);
         $daemon->expects($this->never())->method('send');
         $this->app->instance(DaemonService::class, $daemon);
 
         $server = Server::factory()->default()->create();
-        $otherServer = Server::factory()->create();
-        $remote = Site::factory()->forServer($otherServer)->create();
         $panel = Site::factory()->forServer($server)->panel()->create();
         $file = $this->backupFile(['files.tar.gz', 'database.sql.gz']);
 
-        $this->assertFalse($this->service()->restore($this->admin(), $file, $remote, true, true));
         $this->assertFalse($this->service()->restore($this->admin(), $file, $panel, true, true));
         $this->assertFalse($this->service()->restore(User::factory()->create(), $file, $this->target(), true, true));
+    }
+
+    public function test_remote_target_uses_the_cross_server_restore_service(): void
+    {
+        $source = $this->target();
+        $remote = Site::factory()->forServer(Server::factory()->create(['name' => 'other server']))->create();
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $cross = $this->createMock(RestoreToOtherServerService::class);
+        $cross->expects($this->once())->method('restore')->willReturnCallback(
+            function (Backup $backup, Site $target, bool $files, bool $database, string $password, ?Authenticatable $user) use ($source, $remote): bool {
+                $this->assertSame($remote->site_id, $target->site_id);
+                $this->assertSame($source->site_id, $backup->site_id);
+                $this->assertSame($source->server_id, $backup->server_id);
+                $this->assertTrue($files);
+                $this->assertTrue($database);
+                $this->assertSame('', $password);
+
+                return true;
+            }
+        );
+        $this->app->instance(RestoreToOtherServerService::class, $cross);
+
+        $this->assertTrue($this->service()->restore(
+            $this->admin(),
+            $this->backupFile(['files.tar.gz', 'database.sql.gz']),
+            $remote,
+            true,
+            true
+        ));
+    }
+
+    public function test_remote_target_needs_a_local_source_site(): void
+    {
+        Server::factory()->default()->create();
+        $remote = Site::factory()->forServer(Server::factory()->create())->create();
+
+        $cross = $this->createMock(RestoreToOtherServerService::class);
+        $cross->expects($this->never())->method('restore');
+        $this->app->instance(RestoreToOtherServerService::class, $cross);
+
+        $this->assertFalse($this->service()->restore(
+            $this->admin(),
+            $this->backupFile(['files.tar.gz', 'database.sql.gz']),
+            $remote,
+            true,
+            true
+        ));
     }
 
     public function test_archive_without_a_migration_export_is_rejected(): void
