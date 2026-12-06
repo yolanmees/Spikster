@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\SiteDeployKeyController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
+use App\Http\Controllers\Api\SiteWafController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\WpStagingController;
@@ -235,6 +236,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Site Health
     Route::get('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'show']);
     Route::put('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'update']);
+
+    // Site request filter
+    Route::get('/sites/{site_id}/waf-filter', [SiteWafController::class, 'show']);
+    Route::put('/sites/{site_id}/waf-filter', [SiteWafController::class, 'update']);
 
     // PHP settings
     Route::get('/sites/{site_id}/php-settings', [PhpSettingsController::class, 'show']);
