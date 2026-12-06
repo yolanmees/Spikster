@@ -515,6 +515,109 @@ class BulkSiteActionsTest extends TestCase
             ->assertSee('Choose an OPcache state first.');
     }
 
+    public function test_bulk_execution_time_updates_selected_sites(): void
+    {
+        $first = Site::factory()->create(['php_max_execution_time' => '30']);
+        $second = Site::factory()->create(['php_max_execution_time' => '30']);
+        $same = Site::factory()->create(['php_max_execution_time' => '60']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('updateSitePHPSettings')
+            ->with(
+                $this->isInstanceOf(Site::class),
+                $this->callback(fn (array $values): bool => ($values['php_max_execution_time'] ?? null) === '60')
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id, $same->site_id])
+            ->set('bulkExecutionTime', '60')
+            ->call('bulkApplyExecutionTime')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Updated PHP execution time for 2 sites. Skipped 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'php_max_execution_time' => '60']);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'php_max_execution_time' => '60']);
+    }
+
+    public function test_bulk_execution_time_rejects_invalid_and_too_short_values(): void
+    {
+        $site = Site::factory()->create(['php_max_execution_time' => '30']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkExecutionTime', '60; deny all')
+            ->call('bulkApplyExecutionTime')
+            ->assertSee('Use a whole number, optionally followed by K, M or G.');
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkExecutionTime', '5')
+            ->call('bulkApplyExecutionTime')
+            ->assertSee('Execution time must be at least 10 seconds.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_max_execution_time' => '30']);
+    }
+
+    public function test_bulk_execution_time_requires_a_value(): void
+    {
+        $site = Site::factory()->create(['php_max_execution_time' => '30']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkExecutionTime', '')
+            ->call('bulkApplyExecutionTime')
+            ->assertSee('Enter an execution time first.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_max_execution_time' => '30']);
+    }
+
+    public function test_bulk_execution_time_keeps_old_value_when_daemon_fails(): void
+    {
+        $site = Site::factory()->create(['php_max_execution_time' => '30']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('updateSitePHPSettings')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkExecutionTime', '120')
+            ->call('bulkApplyExecutionTime')
+            ->assertSee('Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_max_execution_time' => '30']);
+    }
+
+    public function test_bulk_execution_time_skips_panel_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create(['php_max_execution_time' => '30']);
+        $site = Site::factory()->create(['php_max_execution_time' => '30']);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $site->site_id])
+            ->set('bulkExecutionTime', '120')
+            ->call('bulkApplyExecutionTime')
+            ->assertSee('Updated PHP execution time for 0 sites. Skipped 2.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_max_execution_time' => '30']);
+    }
+
     public function test_select_all_toggles_sites_on_the_current_page(): void
     {
         $site = Site::factory()->create();
