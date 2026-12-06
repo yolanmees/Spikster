@@ -12,6 +12,7 @@ use App\Services\PhpSettingsService;
 use App\Services\QueueWorkerService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
+use App\Services\SiteWafService;
 use App\Services\SuspensionService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -65,6 +66,8 @@ class SiteTable extends Component
     public string $bulkQueueWorker = '';
 
     public string $bulkMaintenance = '';
+
+    public string $bulkWafIps = '';
 
     public $polling = false;
 
@@ -617,6 +620,95 @@ class SiteTable extends Component
 
         $action = $enabled ? 'Enabled' : 'Disabled';
         $message = "{$action} maintenance for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Apply one request filter to the selected sites. The same validation as
+     * the single site form runs before any daemon call. Panel sites and sites
+     * without update rights are skipped. One failure does not stop the rest.
+     */
+    public function bulkApplyWafFilter(SiteWafService $service): void
+    {
+        try {
+            $ips = SiteWafService::normalize(preg_split('/\R+/', $this->bulkWafIps) ?: []);
+        } catch (\InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+
+            return;
+        }
+
+        $this->bulkRunWafFilter($service, $ips, 'Updated');
+    }
+
+    /**
+     * Clear the request filter for the selected sites.
+     */
+    public function bulkClearWafFilter(SiteWafService $service): void
+    {
+        $this->bulkRunWafFilter($service, [], 'Cleared');
+    }
+
+    /**
+     * Shared request filter action for the selected sites. The service writes
+     * the daemon change first and the database only after the daemon accepts
+     * it, so a failed nginx test never leaves the panel out of step.
+     *
+     * @param  array<int, string>  $ips
+     */
+    private function bulkRunWafFilter(SiteWafService $service, array $ips, string $action): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+        $this->bulkWafIps = '';
+
+        if ($ids === []) {
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            if (($site->waf_blocked_ips ?? []) === $ips) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->set($site, $ips)) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = "{$action} the request filter for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
