@@ -899,4 +899,101 @@ class BulkSiteActionsTest extends TestCase
             ->call('bulkApplyQueueWorkers')
             ->assertSee('Choose a queue worker state first.');
     }
+
+    public function test_bulk_maintenance_turns_maintenance_on_for_selected_sites(): void
+    {
+        $first = Site::factory()->create(['maintenance_mode' => false]);
+        $second = Site::factory()->create(['maintenance_mode' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('setMaintenanceMode')
+            ->with(
+                $this->isType('string'),
+                true,
+                $this->isType('array')
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->assertSee('Set maintenance')
+            ->set('bulkMaintenance', 'on')
+            ->call('bulkApplyMaintenance')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Enabled maintenance for 2 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'maintenance_mode' => true]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'maintenance_mode' => true]);
+    }
+
+    public function test_bulk_maintenance_turns_maintenance_off_for_selected_sites(): void
+    {
+        $site = Site::factory()->create(['maintenance_mode' => true]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('setMaintenanceMode')
+            ->with($site->username, false, $this->isType('array'))
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkMaintenance', 'off')
+            ->call('bulkApplyMaintenance')
+            ->assertSee('Disabled maintenance for 1 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'maintenance_mode' => false]);
+    }
+
+    public function test_bulk_maintenance_skips_panel_sites_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create(['maintenance_mode' => false]);
+        $already = Site::factory()->create(['maintenance_mode' => true]);
+        $site = Site::factory()->create(['maintenance_mode' => false]);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setMaintenanceMode');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $already->site_id, $site->site_id])
+            ->set('bulkMaintenance', 'on')
+            ->call('bulkApplyMaintenance')
+            ->assertSee('Enabled maintenance for 0 sites. Skipped 3.');
+    }
+
+    public function test_bulk_maintenance_reports_failed_daemon_change(): void
+    {
+        $site = Site::factory()->create(['maintenance_mode' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())->method('setMaintenanceMode')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkMaintenance', 'on')
+            ->call('bulkApplyMaintenance')
+            ->assertSee('Enabled maintenance for 0 sites. Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'maintenance_mode' => false]);
+    }
+
+    public function test_bulk_maintenance_requires_a_state_choice(): void
+    {
+        $site = Site::factory()->create(['maintenance_mode' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setMaintenanceMode');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkApplyMaintenance')
+            ->assertSee('Choose a maintenance state first.');
+    }
 }
