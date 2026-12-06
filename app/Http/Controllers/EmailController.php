@@ -490,6 +490,83 @@ class EmailController extends Controller
     }
 
     /**
+     * Get CalDAV and CardDAV client discovery URLs.
+     *
+     * @OA\Get(
+     *     path="/api/sites/{site_id}/email/dav",
+     *     summary="Get calendar and contacts discovery URLs",
+     *     tags={"Email"},
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true, @OA\Schema(type="string")),
+     *
+     *     @OA\Response(response=200, description="Discovery URLs returned"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function davDiscovery(string $site_id): JsonResponse
+    {
+        $this->authorize('email.configure');
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        return response()->json([
+            'discovery' => $this->emailService->davDiscovery($site),
+        ]);
+    }
+
+    /**
+     * Queue the CalDAV and CardDAV setup for a site.
+     *
+     * @OA\Post(
+     *     path="/api/sites/{site_id}/email/dav/setup",
+     *     summary="Enable calendar and contacts access",
+     *     tags={"Email"},
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true, @OA\Schema(type="string")),
+     *
+     *     @OA\Response(response=202, description="Setup queued"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function setupDav(string $site_id): JsonResponse
+    {
+        $this->authorize('email.configure');
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        $this->emailService->setupDav($site);
+
+        return response()->json([
+            'message' => 'Calendar and contacts setup queued',
+            'discovery' => $this->emailService->davDiscovery($site),
+        ], 202);
+    }
+
+    /**
+     * Queue default calendar and address book folders for site mailboxes.
+     *
+     * @OA\Post(
+     *     path="/api/sites/{site_id}/email/dav/provision",
+     *     summary="Create default calendar and contacts folders",
+     *     tags={"Email"},
+     *
+     *     @OA\Parameter(name="site_id", in="path", required=true, @OA\Schema(type="string")),
+     *
+     *     @OA\Response(response=202, description="Provisioning queued"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function provisionDav(string $site_id): JsonResponse
+    {
+        $this->authorize('email.configure');
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        $this->emailService->provisionDav($site);
+
+        return response()->json([
+            'message' => 'Calendar and contacts folders queued',
+        ], 202);
+    }
+
+    /**
      * Install Roundcube webmail.
      *
      * @OA\Post(

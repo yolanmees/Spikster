@@ -921,9 +921,19 @@ class DaemonService
         ])['success'] ?? false;
     }
 
-    public function setupDav(): bool
+    public function setupDav(?string $domain = null): bool
     {
-        return $this->send('email.dav-setup')['success'] ?? false;
+        $params = $domain ? ['domain' => $domain] : [];
+
+        return $this->send('email.dav-setup', $params)['success'] ?? false;
+    }
+
+    public function provisionDav(string $domain, array $usernames): bool
+    {
+        return $this->send('email.dav-provision', [
+            'domain' => $domain,
+            'users' => implode(',', $usernames),
+        ])['success'] ?? false;
     }
 
     // ─── Fail2ban management ──────────────────────────────────────────────────

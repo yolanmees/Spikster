@@ -20,12 +20,13 @@ class SetupDavSSH implements ShouldQueue
     public $tries = 3;
 
     public function __construct(
-        public Server $server
+        public Server $server,
+        public ?string $domain = null
     ) {}
 
     public function handle(RemoteDaemonService $daemon): void
     {
-        if (! $daemon->setupDav($this->server)) {
+        if (! $daemon->setupDav($this->server, $this->domain)) {
             Log::error('Failed to set up CalDAV and CardDAV on server '.$this->server->id);
             throw new \RuntimeException('Daemon returned failure for email.dav-setup');
         }
