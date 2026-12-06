@@ -67,6 +67,12 @@
                     @livewire('email.shared-mailbox-access', ['site' => $site])
                 </x-card>
 
+                {{-- Change settings of a shared mailbox --}}
+                <x-card>
+                    <x-slot name="header">Shared Mailbox Settings</x-slot>
+                    @livewire('email.shared-mailbox-settings', ['site' => $site])
+                </x-card>
+
                 {{-- Mail Queue --}}
                 <x-card>
                     <x-slot name="header">Mail Queue</x-slot>
