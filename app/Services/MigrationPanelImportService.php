@@ -19,12 +19,17 @@ class MigrationPanelImportService
 {
     public const MAX_FILE_BYTES = 2097152;
 
+    public const MAX_BACKUP_BYTES = 20971520;
+
     public const TOKEN_TTL_MINUTES = 15;
 
     /** @var list<string> */
     private const SOURCES = ['plesk', 'cpanel', 'directadmin'];
 
-    public function __construct(protected MigrationImporterService $importer) {}
+    public function __construct(
+        protected MigrationImporterService $importer,
+        protected MigrationBackupReader $backupReader,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -35,8 +40,16 @@ class MigrationPanelImportService
             throw ValidationException::withMessages(['source' => 'Choose Plesk, cPanel or DirectAdmin.']);
         }
 
-        if (! $file || ! $file->isValid() || $file->getSize() > self::MAX_FILE_BYTES) {
-            throw ValidationException::withMessages(['file' => 'Choose a JSON export file of at most 2 MB.']);
+        if (! $file || ! $file->isValid()) {
+            throw ValidationException::withMessages(['file' => 'Choose a JSON export or a backup archive.']);
+        }
+
+        $isBackup = $this->backupReader->isBackup($file);
+        $maxBytes = $isBackup ? self::MAX_BACKUP_BYTES : self::MAX_FILE_BYTES;
+        if ($file->getSize() > $maxBytes) {
+            throw ValidationException::withMessages([
+                'file' => $isBackup ? 'Choose a backup archive of at most 20 MB.' : 'Choose a JSON export file of at most 2 MB.',
+            ]);
         }
 
         $contents = file_get_contents((string) $file->getRealPath());
@@ -44,14 +57,19 @@ class MigrationPanelImportService
             throw ValidationException::withMessages(['file' => 'The export file could not be read.']);
         }
 
-        try {
-            $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw ValidationException::withMessages(['file' => 'The export file must contain valid JSON.']);
-        }
+        if ($isBackup) {
+            $backup = $this->backupReader->read($file);
+            $decoded = $backup['data'];
+        } else {
+            try {
+                $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw ValidationException::withMessages(['file' => 'The export file must contain valid JSON.']);
+            }
 
-        if (! is_array($decoded)) {
-            throw ValidationException::withMessages(['file' => 'The export file must contain a JSON object.']);
+            if (! is_array($decoded)) {
+                throw ValidationException::withMessages(['file' => 'The export file must contain a JSON object.']);
+            }
         }
 
         $data = Validator::make(['data' => $decoded], $this->rules())->validate()['data'];
@@ -68,6 +86,8 @@ class MigrationPanelImportService
             'token' => $token,
             'source' => $source,
             'filename' => $file->getClientOriginalName(),
+            'export_file' => $isBackup ? $backup['export_file'] : null,
+            'other_files' => $isBackup ? $backup['other_files'] : [],
         ]);
     }
 

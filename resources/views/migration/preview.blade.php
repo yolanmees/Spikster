@@ -26,6 +26,15 @@
                 Estimated items to import: <span class="font-semibold">{{ $preview['estimated_imports'] }}</span>. Nothing has been changed yet.
             </p>
 
+            @if (! empty($preview['export_file']))
+                <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    Export in backup: <span class="font-semibold">{{ $preview['export_file'] }}</span>.
+                    @if ($preview['other_files'] !== [])
+                        Other backup parts are not imported: {{ implode(', ', $preview['other_files']) }}.
+                    @endif
+                </p>
+            @endif
+
             @if ($preview['domain_conflicts'] !== [] || $preview['dns_conflicts'] !== [])
                 <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
                     <p class="font-semibold">Conflicts found. The import is blocked.</p>

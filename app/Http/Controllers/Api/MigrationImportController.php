@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Server;
 use App\Models\Site;
+use App\Services\MigrationBackupReader;
 use App\Services\MigrationImporterService;
 use App\Services\MigrationRemotePreviewService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class MigrationImportController extends Controller
     public function __construct(
         protected MigrationImporterService $importer,
         protected MigrationRemotePreviewService $remotePreview,
+        protected MigrationBackupReader $backupReader,
     ) {}
 
     /**
@@ -149,6 +151,149 @@ class MigrationImportController extends Controller
             'source' => $validated['source'],
             'preflight' => $preflight,
         ], $report));
+    }
+
+    /**
+     * Check a migration export inside an uploaded backup archive. Nothing is created.
+     *
+     * @OA\Post(
+     *     path="/migrations/preview-backup",
+     *     summary="Preview a migration backup",
+     *     description="Reads a JSON export from a tar.gz backup and reports counts and conflicts. Nothing is created.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *
+     *             @OA\Schema(
+     *                 required={"source","file"},
+     *
+     *                 @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *                 @OA\Property(property="file", type="string", format="binary", description="tar.gz backup with a JSON export, at most 20 MB")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Backup checked",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="dry_run", type="boolean", example=true),
+     *             @OA\Property(property="export_file", type="string", example="migration.json"),
+     *             @OA\Property(property="estimated_imports", type="integer", example=2),
+     *             @OA\Property(property="domain_conflicts", type="array", @OA\Items(type="string")),
+     *             @OA\Property(property="dns_conflicts", type="array", @OA\Items(type="string"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source, backup or data")
+     * )
+     */
+    public function previewBackup(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'file' => ['required', 'file', 'max:20480'],
+        ]);
+
+        $backup = $this->backupReader->read($request->file('file'));
+        $data = $this->validateExportData($backup['data']);
+
+        $report = $this->importer->getDryRunReport($data);
+        $preflight = $this->importer->preflight($data['preflight'] ?? $data);
+
+        return response()->json(array_merge([
+            'success' => true,
+            'source' => $validated['source'],
+            'preflight' => $preflight,
+            'export_file' => $backup['export_file'],
+            'other_files' => $backup['other_files'],
+        ], $report));
+    }
+
+    /**
+     * Import sites, databases, DNS records and mailboxes from a backup archive.
+     *
+     * @OA\Post(
+     *     path="/migrations/import-backup",
+     *     summary="Import a migration backup",
+     *     description="Reads a JSON export from a tar.gz backup and creates sites, databases, DNS records and mailboxes. Conflicts block the import. Use the preview call first.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *
+     *             @OA\Schema(
+     *                 required={"source","file"},
+     *
+     *                 @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *                 @OA\Property(property="file", type="string", format="binary", description="tar.gz backup with a JSON export, at most 20 MB")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Import finished",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="export_file", type="string", example="migration.json"),
+     *             @OA\Property(property="completed", type="boolean", example=true),
+     *             @OA\Property(property="success_count", type="integer", example=2),
+     *             @OA\Property(property="fail_count", type="integer", example=0),
+     *             @OA\Property(property="log", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source, backup, data or conflicts")
+     * )
+     */
+    public function importBackup(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'file' => ['required', 'file', 'max:20480'],
+        ]);
+
+        $backup = $this->backupReader->read($request->file('file'));
+        $data = $this->validateExportData($backup['data']);
+
+        $report = $this->importer->getDryRunReport($data);
+        if ($report['domain_conflicts'] !== [] || $report['dns_conflicts'] !== []) {
+            throw ValidationException::withMessages([
+                'file' => 'The backup has conflicts. Run a new preview after you fix them.',
+            ]);
+        }
+
+        return response()->json(array_merge([
+            'success' => true,
+            'source' => $validated['source'],
+            'export_file' => $backup['export_file'],
+            'other_files' => $backup['other_files'],
+        ], $this->importer->import($data, $validated['source'])));
     }
 
     /**

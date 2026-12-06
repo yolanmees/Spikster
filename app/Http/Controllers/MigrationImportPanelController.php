@@ -23,7 +23,7 @@ class MigrationImportPanelController extends Controller
 
         $validated = $request->validate([
             'source' => ['required', 'string', 'in:plesk,cpanel,directadmin'],
-            'file' => ['required', 'file', 'max:2048'],
+            'file' => ['required', 'file', 'max:20480'],
         ]);
 
         $preview = $service->preview($validated['source'], $request->file('file'));

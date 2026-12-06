@@ -16,7 +16,7 @@
             </x-slot>
 
             <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-                Pick the source of your export and upload the JSON file. The dry run shows what would be imported. Nothing is changed until you confirm on the next page.
+                Pick the source of your export and upload a JSON file or a tar.gz backup with a migration JSON export inside. The dry run shows what would be imported. Nothing is changed until you confirm on the next page.
             </p>
 
             @if ($errors->any())
@@ -38,10 +38,10 @@
                     </select>
                 </div>
                 <div>
-                    <label for="file" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">JSON export file</label>
-                    <input id="file" type="file" name="file" accept=".json,application/json"
+                    <label for="file" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">JSON export or backup archive</label>
+                    <input id="file" type="file" name="file" accept=".json,.tar.gz,.tgz,application/json,application/gzip"
                         class="mt-1 block w-full text-sm text-zinc-700 dark:text-zinc-300">
-                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">At most 2 MB.</p>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">JSON up to 2 MB. Backup archives up to 20 MB.</p>
                 </div>
                 <x-primary-button type="submit">Run dry run</x-primary-button>
             </form>
