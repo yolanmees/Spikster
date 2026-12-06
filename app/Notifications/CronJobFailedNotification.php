@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\CronJobExecution;
+use App\Services\UserNotificationPreferenceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +27,15 @@ class CronJobFailedNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        $channels = [];
+
+        if (app(UserNotificationPreferenceService::class)->allows($notifiable, UserNotificationPreferenceService::CRON_FAILED)) {
+            $channels[] = 'mail';
+        }
+
+        $channels[] = 'database';
+
+        return $channels;
     }
 
     /**

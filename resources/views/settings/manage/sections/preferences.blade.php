@@ -11,4 +11,8 @@
     <div>
         @livewire('settings.language-preferences')
     </div>
+
+    <div>
+        @livewire('settings.notification-preferences')
+    </div>
 </div>

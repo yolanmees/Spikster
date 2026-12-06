@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Site;
+use App\Services\UserNotificationPreferenceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -19,7 +20,15 @@ class SiteDeployFailedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        $channels = [];
+
+        if (app(UserNotificationPreferenceService::class)->allows($notifiable, UserNotificationPreferenceService::DEPLOY_FAILED)) {
+            $channels[] = 'mail';
+        }
+
+        $channels[] = 'database';
+
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage

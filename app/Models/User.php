@@ -12,6 +12,7 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property string|null $timezone
  * @property string|null $locale
+ * @property array<string, bool>|null $email_notification_preferences
  */
 class User extends Authenticatable
 {
@@ -28,6 +29,7 @@ class User extends Authenticatable
         'password',
         'timezone',
         'locale',
+        'email_notification_preferences',
     ];
 
     /**
@@ -47,6 +49,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'email_notification_preferences' => 'array',
     ];
 
     /**
