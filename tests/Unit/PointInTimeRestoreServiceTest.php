@@ -25,22 +25,23 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
     public function test_preview_picks_the_newest_backup_before_the_chosen_time(): void
     {
         $site = Site::factory()->create();
-        $this->makeBackup($site, '2026-12-05 10:00:00');
-        $chosen = $this->makeBackup($site, '2026-12-05 12:00:00');
-        $this->makeBackup($site, '2026-12-05 14:00:00');
+        $target = $this->target();
+        $this->makeBackup($site, $target->copy()->subHours(3)->toDateTimeString());
+        $chosen = $this->makeBackup($site, $target->copy()->subHour()->toDateTimeString());
+        $this->makeBackup($site, $target->copy()->addHour()->toDateTimeString());
 
-        $preview = $this->service()->preview($this->admin(), $site, Carbon::parse('2026-12-05 13:00:00'));
+        $preview = $this->service()->preview($this->admin(), $site, $target);
 
         $this->assertSame('ready', $preview['status']);
         $this->assertSame((string) $chosen->id, $preview['backup_id']);
-        $this->assertStringContainsString('12:00', $preview['backup_at']);
+        $this->assertStringContainsString($chosen->completed_at->format('H:i'), $preview['backup_at']);
     }
 
     public function test_preview_rejects_a_future_time_and_an_empty_window(): void
     {
         $site = Site::factory()->create();
-        $this->makeBackup($site, '2026-12-05 12:00:00');
-        $target = Carbon::parse('2026-12-05 13:00:00');
+        $target = $this->target();
+        $this->makeBackup($site, $target->copy()->subHour()->toDateTimeString());
 
         $future = $this->service()->preview($this->admin(), $site, $target->copy()->addDay());
         $empty = $this->service()->preview($this->admin(), $site, $target->copy()->subDay());
@@ -55,7 +56,7 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
         $server = Server::factory()->create();
         $site = Site::factory()->forServer($server)->create();
         $panel = Site::factory()->forServer($server)->panel()->create();
-        $target = Carbon::parse('2026-12-05 13:00:00');
+        $target = $this->target();
 
         $this->assertSame('blocked', $this->service()->preview($this->admin(), $panel, $target)['status']);
         $this->assertSame('blocked', $this->service()->preview(User::factory()->create(), $site, $target)['status']);
@@ -64,12 +65,11 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
     public function test_restore_queues_a_database_only_restore(): void
     {
         $site = Site::factory()->create();
-        $this->makeBackup($site, '2026-12-05 10:00:00');
+        $target = $this->target();
+        $this->makeBackup($site, $target->copy()->subHour()->toDateTimeString());
         $this->captureRestoreParams();
 
-        $queued = $this->service()->restore(
-            $this->admin(), $site, Carbon::parse('2026-12-05 13:00:00')
-        );
+        $queued = $this->service()->restore($this->admin(), $site, $target);
 
         $this->assertTrue($queued);
         $this->assertCount(1, $this->restoreParams);
@@ -82,14 +82,14 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
     public function test_restore_refuses_a_bad_time_or_a_files_only_backup(): void
     {
         $site = Site::factory()->create();
-        $this->makeBackup($site, '2026-12-05 10:00:00');
+        $target = $this->target();
+        $this->makeBackup($site, $target->copy()->subHour()->toDateTimeString());
         $daemon = $this->createMock(DaemonService::class);
         $daemon->expects($this->never())->method('send');
         $this->app->instance(DaemonService::class, $daemon);
 
         $filesOnlySite = Site::factory()->create();
-        $this->makeBackup($filesOnlySite, '2026-12-05 12:00:00', false);
-        $target = Carbon::parse('2026-12-05 13:00:00');
+        $this->makeBackup($filesOnlySite, $target->copy()->subMinute()->toDateTimeString(), false);
         $this->assertFalse($this->service()->restore($this->admin(), $site, $target->copy()->addDay()));
         $this->assertFalse($this->service()->restore($this->admin(), $site, $target->copy()->subDay()));
         $this->assertFalse($this->service()->restore($this->admin(), $filesOnlySite, $target));
@@ -99,6 +99,11 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
     private function service(): PointInTimeRestoreService
     {
         return app(PointInTimeRestoreService::class);
+    }
+
+    private function target(): Carbon
+    {
+        return now()->subHours(2)->startOfSecond();
     }
 
     private function admin(): User
