@@ -642,6 +642,17 @@ class DaemonService
     }
 
     /**
+     * Set the per site request filter. An empty list removes the deny rules.
+     */
+    public function setSiteWafFilter(string $username, array $ips): bool
+    {
+        return $this->send('site.waf-filter', [
+            'username' => $username,
+            'ips' => json_encode(array_values($ips), JSON_THROW_ON_ERROR),
+        ])['success'] ?? false;
+    }
+
+    /**
      * Set a temporary preview vhost for a site. Port 0 removes the vhost.
      */
     public function setPreview(string $username, string $php, string $basepath, int $port): bool
