@@ -25,6 +25,19 @@
         <livewire:server.system-services :server_id="$server_id" />
     </x-card>
 
+    {{-- Remote desktop --}}
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Remote Desktop
+            </div>
+        </x-slot>
+        <livewire:server.rdp-manager :server_id="$server_id" />
+    </x-card>
+
     {{-- Replication --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
