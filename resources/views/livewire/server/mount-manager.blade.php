@@ -38,11 +38,11 @@
                             <td class="py-2 pr-3 text-zinc-600 dark:text-zinc-300">{{ $mount['options'] ?? '' }}</td>
                             <td class="py-2">
                                 <div class="flex gap-2">
-                                    <button wire:click="applyMount('{{ $mount['mount_point'] ?? '' }}')" type="button"
+                                    <button wire:click="applyMount(@js($mount['mount_point'] ?? ''))" type="button"
                                         class="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200">
                                         Apply now
                                     </button>
-                                    <button wire:click="removeMount('{{ $mount['mount_point'] ?? '' }}')" wire:confirm="Remove this mount entry?" type="button"
+                                    <button wire:click="removeMount(@js($mount['mount_point'] ?? ''))" wire:confirm="Remove this mount entry?" type="button"
                                         class="rounded-lg border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400">
                                         Remove
                                     </button>
