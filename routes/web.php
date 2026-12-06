@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\FileManagerController;
+use App\Http\Controllers\MigrationImportPanelController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\Server\Fail2banController;
@@ -37,6 +38,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     });
 
     Route::get('/apps', fn () => view('app-catalog.index'))->name('apps.index');
+
+    // Migration import panel: upload an export and dry run it before import.
+    Route::get('/migrations/import', [MigrationImportPanelController::class, 'show'])->name('migration.import.show');
+    Route::post('/migrations/import/preview', [MigrationImportPanelController::class, 'preview'])->name('migration.import.preview');
+    Route::post('/migrations/import/store', [MigrationImportPanelController::class, 'import'])->name('migration.import.store');
 
     Route::get('/wordpress', [WordPressOverviewController::class, 'index'])->name('wordpress.overview');
 
