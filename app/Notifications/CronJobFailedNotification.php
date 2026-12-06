@@ -3,7 +3,9 @@
 namespace App\Notifications;
 
 use App\Models\CronJobExecution;
+use App\Models\User;
 use App\Services\UserNotificationPreferenceService;
+use App\Services\UserNotificationTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -45,11 +47,16 @@ class CronJobFailedNotification extends Notification
     {
         $cronJob = $this->execution->cronJob;
         $server = $cronJob->server;
+        $text = app(UserNotificationTemplateService::class)->render(
+            UserNotificationTemplateService::CRON_FAILED,
+            ['description' => $cronJob->description ?: $cronJob->command],
+            $notifiable instanceof User ? $notifiable : null
+        );
 
         return (new MailMessage)
             ->error()
-            ->subject('Cron Job Failed: '.($cronJob->description ?: $cronJob->command))
-            ->line('A scheduled cron job has failed on your server.')
+            ->subject($text['subject'])
+            ->line($text['intro'])
             ->line('**Server:** '.$server->name.' ('.$server->ip.')')
             ->line('**Description:** '.($cronJob->description ?: 'No description'))
             ->line('**Command:** `'.$cronJob->command.'`')
