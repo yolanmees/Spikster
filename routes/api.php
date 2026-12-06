@@ -440,6 +440,7 @@ Route::middleware(['api.unified-auth'])->prefix('migrations')->group(function ()
     Route::post('/preview', [MigrationImportController::class, 'preview']);
     Route::post('/preview-file', [MigrationImportController::class, 'previewFile']);
     Route::post('/preview-remote', [MigrationImportController::class, 'previewRemote']);
+    Route::post('/import-remote', [MigrationImportController::class, 'importRemote']);
     Route::post('/import', [MigrationImportController::class, 'import']);
 });
 

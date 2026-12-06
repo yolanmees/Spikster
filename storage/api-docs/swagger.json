@@ -5631,6 +5631,108 @@
                 ]
             }
         },
+        "/migrations/import-remote": {
+            "post": {
+                "tags": [
+                    "Migration"
+                ],
+                "summary": "Import a remote migration export",
+                "description": "Reads a JSON export from a managed server over SFTP and creates sites, databases, DNS records and mailboxes. Conflicts block the import. Use the preview call first.",
+                "operationId": "9e5008de1d9a33ec2f99674beb6d34f0",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "source",
+                                    "server_id",
+                                    "path"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "enum": [
+                                            "plesk",
+                                            "cpanel",
+                                            "directadmin"
+                                        ],
+                                        "example": "plesk"
+                                    },
+                                    "server_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "path": {
+                                        "type": "string",
+                                        "example": "/tmp/export.json"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Import finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "example": "plesk"
+                                        },
+                                        "path": {
+                                            "type": "string",
+                                            "example": "/tmp/export.json"
+                                        },
+                                        "completed": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "success_count": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "fail_count": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "log": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "No site create permission"
+                    },
+                    "422": {
+                        "description": "Invalid source, server, path, data or conflicts"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/migrations/import": {
             "post": {
                 "tags": [
