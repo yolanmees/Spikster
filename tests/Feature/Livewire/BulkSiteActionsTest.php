@@ -631,4 +631,108 @@ class BulkSiteActionsTest extends TestCase
             ->call('clearSelection')
             ->assertSet('selectedSites', []);
     }
+
+    public function test_bulk_queue_workers_starts_selected_sites(): void
+    {
+        $first = Site::factory()->create(['queue_status' => false]);
+        $second = Site::factory()->create(['queue_status' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('runQueueWorker')
+            ->with(
+                $this->isType('string'),
+                'start',
+                'default',
+                1
+            )
+            ->willReturn(['success' => true, 'output' => 'started']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->assertSee('Set queue workers')
+            ->set('bulkQueueWorker', 'start')
+            ->call('bulkApplyQueueWorkers')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Started queue workers for 2 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'queue_status' => true]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'queue_status' => true]);
+    }
+
+    public function test_bulk_queue_workers_stops_with_the_saved_queue_and_count(): void
+    {
+        $site = Site::factory()->create([
+            'queue_name' => 'mail',
+            'queue_processes' => 3,
+            'queue_status' => true,
+        ]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('runQueueWorker')
+            ->with($site->username, 'stop', 'mail', 3)
+            ->willReturn(['success' => true, 'output' => 'stopped']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkQueueWorker', 'stop')
+            ->call('bulkApplyQueueWorkers')
+            ->assertSee('Stopped queue workers for 1 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'queue_status' => false]);
+    }
+
+    public function test_bulk_queue_workers_skips_panel_sites_and_sites_already_in_state(): void
+    {
+        $panel = Site::factory()->panel()->create(['queue_status' => false]);
+        $running = Site::factory()->create(['queue_status' => true]);
+        $site = Site::factory()->create(['queue_status' => false]);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('runQueueWorker');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $running->site_id, $site->site_id])
+            ->set('bulkQueueWorker', 'start')
+            ->call('bulkApplyQueueWorkers')
+            ->assertSee('Started queue workers for 0 sites. Skipped 3.');
+    }
+
+    public function test_bulk_queue_workers_reports_failed_daemon_change(): void
+    {
+        $site = Site::factory()->create(['queue_status' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('runQueueWorker')
+            ->willReturn(['success' => false, 'output' => 'supervisor offline']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkQueueWorker', 'start')
+            ->call('bulkApplyQueueWorkers')
+            ->assertSee('Started queue workers for 0 sites. Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'queue_status' => false]);
+    }
+
+    public function test_bulk_queue_workers_requires_a_state_choice(): void
+    {
+        $site = Site::factory()->create(['queue_status' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('runQueueWorker');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkApplyQueueWorkers')
+            ->assertSee('Choose a queue worker state first.');
+    }
 }

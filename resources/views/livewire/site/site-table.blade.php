@@ -65,6 +65,16 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set OPcache
             </button>
+            <select wire:model="bulkQueueWorker" aria-label="Queue worker state for selected sites"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <option value="">Queue workers...</option>
+                <option value="start">Start workers</option>
+                <option value="stop">Stop workers</option>
+            </select>
+            <button type="button" wire:click="bulkApplyQueueWorkers" wire:loading.attr="disabled" wire:target="bulkApplyQueueWorkers"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set queue workers
+            </button>
             <button type="button" wire:click="clearSelection"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 Clear

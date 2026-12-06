@@ -8,6 +8,7 @@ use App\Services\DaemonService;
 use App\Services\OpcacheService;
 use App\Services\PhpFpmReloadService;
 use App\Services\PhpSettingsService;
+use App\Services\QueueWorkerService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
 use App\Services\SuspensionService;
@@ -53,6 +54,8 @@ class SiteTable extends Component
     public string $bulkPhpVersion = '';
 
     public string $bulkOpcache = '';
+
+    public string $bulkQueueWorker = '';
 
     public $polling = false;
 
@@ -496,6 +499,87 @@ class SiteTable extends Component
 
         $state = $enabled ? 'on' : 'off';
         $message = "Set OPcache {$state} for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Start or stop one queue worker per selected site with the site's own
+     * queue name and process count. Panel sites, sites already in the chosen
+     * state and sites without update rights are skipped. One failure does not
+     * stop the rest.
+     */
+    public function bulkApplyQueueWorkers(QueueWorkerService $service): void
+    {
+        if (! in_array($this->bulkQueueWorker, ['start', 'stop'], true)) {
+            session()->flash('error', 'Choose a queue worker state first.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        $this->bulkRunQueueWorkers($service, $this->bulkQueueWorker);
+    }
+
+    /**
+     * Shared queue worker action for the selected sites. The service checks
+     * the queue name and process count again before it calls the daemon and
+     * only saves the site after the daemon accepted the change.
+     */
+    private function bulkRunQueueWorkers(QueueWorkerService $service, string $action): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        $running = $action === 'start';
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || (bool) $site->queue_status === $running || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                $result = $service->run(
+                    $site,
+                    $action,
+                    $site->queue_name ?: 'default',
+                    $site->queue_processes ?: 1
+                );
+
+                if ($result['success']) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $state = $running ? 'Started' : 'Stopped';
+        $message = "{$state} queue workers for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
