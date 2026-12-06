@@ -77,6 +77,21 @@ class SiteService
      */
     public function createSite(array $data): Site
     {
+        $previousTimeLimit = ini_get('max_execution_time');
+        set_time_limit(120);
+
+        try {
+            return $this->performSiteCreation($data);
+        } finally {
+            set_time_limit((int) $previousTimeLimit);
+        }
+    }
+
+    /**
+     * Provision a site while the raised PHP time limit is active.
+     */
+    private function performSiteCreation(array $data): Site
+    {
         $creationStart = microtime(true);
 
         Log::info('SiteService: starting site creation', [
@@ -84,12 +99,6 @@ class SiteService
             'server_id' => $data['server_id'] ?? 'unknown',
             'php' => $data['php'] ?? 'default',
         ]);
-
-        // Bump PHP time limit — daemon provisioning (useradd, chpasswd, mkdir,
-        // nginx config, php-fpm pool, systemctl reload, mysql) can exceed 30s
-        // on slow VPS instances.
-        $previousTimeLimit = ini_get('max_execution_time');
-        set_time_limit(120);
 
         // Get server instance - lookup by UUID string server_id
         $server = Server::find($data['server_id']);
@@ -244,9 +253,6 @@ class SiteService
             'domain' => $site->domain,
             'server_id' => $site->server_id,
         ]);
-
-        // Restore original time limit
-        set_time_limit((int) $previousTimeLimit);
 
         Log::info('SiteService: site creation completed successfully', [
             'site_id' => $site->site_id,
