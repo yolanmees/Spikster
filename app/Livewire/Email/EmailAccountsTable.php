@@ -4,7 +4,10 @@ namespace App\Livewire\Email;
 
 use App\Models\EmailAccount;
 use App\Models\Site;
+use App\Models\User;
+use App\Services\EmailAccountShareService;
 use App\Services\EmailService;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -44,10 +47,19 @@ class EmailAccountsTable extends Component
     /**
      * Render the component.
      */
-    public function render(EmailService $emailService)
+    public function render(EmailService $emailService, EmailAccountShareService $shares)
     {
+        $user = auth()->user();
+        $canManage = $user instanceof User && Gate::forUser($user)->allows('manageEmail', $this->site);
+        $manageableIds = $user instanceof User
+            ? $shares->manageableAccountIds($this->site, $user)
+            : [];
+
         $accounts = $this->site->emailAccounts()
             ->with(['quotaUsage', 'aliases'])
+            ->when($user instanceof User && ! $canManage, function ($query) use ($shares, $user) {
+                $query->whereIn('id', $shares->visibleAccountIds($this->site, $user));
+            })
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('email', 'like', '%'.$this->search.'%')
@@ -69,6 +81,8 @@ class EmailAccountsTable extends Component
         return view('livewire.email.email-accounts-table', [
             'accounts' => $accounts,
             'quotaInfo' => $quotaInfo,
+            'canManage' => $canManage,
+            'manageableIds' => $manageableIds,
         ]);
     }
 
@@ -106,6 +120,12 @@ class EmailAccountsTable extends Component
      */
     public function create(): void
     {
+        if (! $this->mayChange()) {
+            session()->flash('error', 'You may not manage mailboxes on this site.');
+
+            return;
+        }
+
         $this->showCreateModal = true;
     }
 
@@ -114,6 +134,10 @@ class EmailAccountsTable extends Component
      */
     public function edit(string $accountId): void
     {
+        if (! $this->mayChange($accountId)) {
+            return;
+        }
+
         $this->editingAccount = $accountId;
         $this->showEditModal = true;
     }
@@ -133,6 +157,10 @@ class EmailAccountsTable extends Component
      */
     public function confirmDelete(string $accountId): void
     {
+        if (! $this->mayChange($accountId)) {
+            return;
+        }
+
         $this->confirmingDeletion = true;
         $this->accountToDelete = $accountId;
     }
@@ -151,7 +179,7 @@ class EmailAccountsTable extends Component
      */
     public function delete(EmailService $emailService): void
     {
-        if (! $this->accountToDelete) {
+        if (! $this->accountToDelete || ! $this->mayChange($this->accountToDelete)) {
             return;
         }
 
@@ -173,6 +201,10 @@ class EmailAccountsTable extends Component
      */
     public function toggleActive(string $accountId, EmailService $emailService): void
     {
+        if (! $this->mayChange($accountId)) {
+            return;
+        }
+
         try {
             $account = EmailAccount::find($accountId);
 
@@ -192,6 +224,27 @@ class EmailAccountsTable extends Component
         } catch (\Exception $e) {
             session()->flash('error', 'Error updating email account: '.$e->getMessage());
         }
+    }
+
+    private function mayChange(?string $accountId = null): bool
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return true;
+        }
+
+        $shares = app(EmailAccountShareService::class);
+
+        if ($accountId === null) {
+            return Gate::forUser($user)->allows('manageEmail', $this->site);
+        }
+
+        $account = EmailAccount::find($accountId);
+
+        return $account !== null
+            && $account->site_id === $this->site->id
+            && $shares->canManage($account, $user);
     }
 
     /**

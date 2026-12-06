@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\User;
+use App\Services\EmailAccountShareService;
 use App\Services\EmailService;
 use Livewire\Component;
 
@@ -54,6 +56,12 @@ class EditEmailAccount extends Component
             abort(404, 'Email account not found');
         }
 
+        $user = auth()->user();
+
+        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($this->account, $user)) {
+            abort(403);
+        }
+
         $this->syncFromAccount();
     }
 
@@ -81,6 +89,12 @@ class EditEmailAccount extends Component
      */
     public function save(EmailService $emailService): void
     {
+        $user = auth()->user();
+
+        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($this->account, $user)) {
+            abort(403);
+        }
+
         $this->validate();
 
         try {

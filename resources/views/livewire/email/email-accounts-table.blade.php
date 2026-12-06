@@ -3,10 +3,12 @@
 
     <x-section-header title="Email Accounts" subtitle="Manage email accounts for {{ $site->domain }}">
         <x-slot name="actions">
-            <x-primary-button wire:click="create">
-                <x-icon icon="plus" class="h-4 w-4 -ml-1 mr-1.5" />
-                Create Account
-            </x-primary-button>
+            @if ($canManage)
+                <x-primary-button wire:click="create">
+                    <x-icon icon="plus" class="h-4 w-4 -ml-1 mr-1.5" />
+                    Create Account
+                </x-primary-button>
+            @endif
         </x-slot>
     </x-section-header>
 
@@ -95,23 +97,33 @@
                                 @endif
                             </td>
                             <td class="hidden px-3 py-3.5 text-sm lg:table-cell">
-                                <button wire:click="toggleActive('{{ $account->id }}')" type="button"
-                                    class="inline-flex items-center">
+                                @if (in_array($account->id, $manageableIds))
+                                    <button wire:click="toggleActive('{{ $account->id }}')" type="button"
+                                        class="inline-flex items-center">
+                                        @if ($account->is_active)
+                                            <x-badge color="green" text="Active" />
+                                        @else
+                                            <x-badge color="red" text="Disabled" />
+                                        @endif
+                                    </button>
+                                @else
                                     @if ($account->is_active)
                                         <x-badge color="green" text="Active" />
                                     @else
                                         <x-badge color="red" text="Disabled" />
                                     @endif
-                                </button>
+                                @endif
                             </td>
                             <td class="relative py-3.5 pl-3 pr-4 text-right text-sm font-medium sm:pr-6 space-x-2">
-                                <x-action-button wire:click="edit('{{ $account->id }}')" type="button">
-                                    Edit
-                                </x-action-button>
-                                <x-danger-button wire:click="confirmDelete('{{ $account->id }}')" type="button"
-                                    wire:loading.attr="disabled" wire:target="confirmDelete">
-                                    Delete
-                                </x-danger-button>
+                                @if (in_array($account->id, $manageableIds))
+                                    <x-action-button wire:click="edit('{{ $account->id }}')" type="button">
+                                        Edit
+                                    </x-action-button>
+                                    <x-danger-button wire:click="confirmDelete('{{ $account->id }}')" type="button"
+                                        wire:loading.attr="disabled" wire:target="confirmDelete">
+                                        Delete
+                                    </x-danger-button>
+                                @endif
                             </td>
                         </tr>
                     @empty
