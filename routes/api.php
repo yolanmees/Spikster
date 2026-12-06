@@ -126,6 +126,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/servers/{server_id}/processes', [ProcessController::class, 'index']);
     Route::get('/servers/{server_id}/disks', [DiskController::class, 'index']);
     Route::patch('/servers/{server_id}/disks/mounts', [DiskMountController::class, 'editMount'])->middleware('idempotency');
+    Route::post('/servers/{server_id}/disks/mounts/apply', [DiskMountController::class, 'applyMount'])->middleware('idempotency');
+    Route::post('/servers/{server_id}/disks/mounts/remove', [DiskMountController::class, 'removeMount'])->middleware('idempotency');
+    Route::post('/servers/{server_id}/disks/mounts/backup-restore', [DiskMountController::class, 'restoreBackup'])->middleware('idempotency');
     Route::post('/servers/{server_id}/disks/partitions', [DiskMountController::class, 'createPartition'])->middleware('idempotency');
     Route::post('/servers/{server_id}/processes/kill', [ProcessController::class, 'kill'])->middleware('throttle:ssh');
 
