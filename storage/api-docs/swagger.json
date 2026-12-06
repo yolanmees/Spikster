@@ -6267,6 +6267,98 @@
                     }
                 ]
             }
+        },
+        "/servers/{server_id}/disks": {
+            "get": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "List server disks and mounts",
+                "description": "Returns the mounted file systems with size, used, free and use percent. The daemon runs a read only df command on the server.",
+                "operationId": "3fcc6e266259bb2de7d1959dca92ca2d",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mounted file systems",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 2
+                                        },
+                                        "disks": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "filesystem": {
+                                                        "type": "string",
+                                                        "example": "/dev/sda1"
+                                                    },
+                                                    "size_bytes": {
+                                                        "type": "integer",
+                                                        "example": 107374182400
+                                                    },
+                                                    "used_bytes": {
+                                                        "type": "integer",
+                                                        "example": 53687091200
+                                                    },
+                                                    "free_bytes": {
+                                                        "type": "integer",
+                                                        "example": 53687091200
+                                                    },
+                                                    "use_percent": {
+                                                        "type": "integer",
+                                                        "example": 50
+                                                    },
+                                                    "mount_point": {
+                                                        "type": "string",
+                                                        "example": "/"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable or invalid output"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "tags": [
