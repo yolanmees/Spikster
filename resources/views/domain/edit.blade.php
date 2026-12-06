@@ -353,6 +353,27 @@
             </div>
 
             <div class="space-y-4 p-5">
+                @if (! empty($cloudflareDetection['usesCloudflare']))
+                    <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm dark:border-blue-800 dark:bg-blue-950/40">
+                        <p class="font-medium text-blue-900 dark:text-blue-200">Cloudflare nameservers detected</p>
+                        <p class="mt-1 text-blue-800 dark:text-blue-300">
+                            {{ implode(', ', $cloudflareDetection['nameservers']) }}
+                        </p>
+                        <p class="mt-1 text-blue-700 dark:text-blue-300">
+                            This domain can use the Cloudflare token to create its DNS records in one click.
+                        </p>
+                        @if (! empty($cloudflareConfigured))
+                            <form method="POST" action="{{ route('domain.dns.cloudflare.sync', $domain->domain_id) }}" class="mt-3">
+                                @csrf
+                                <input type="hidden" name="confirm" value="1">
+                                <x-primary-button type="submit">Create records in Cloudflare</x-primary-button>
+                            </form>
+                        @else
+                            <p class="mt-2 text-blue-700 dark:text-blue-300">Add a Cloudflare token in Settings first.</p>
+                        @endif
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-end gap-3">
                     <form method="POST" action="{{ route('domain.dns.cloudflare.preview', $domain->domain_id) }}">
                         @csrf

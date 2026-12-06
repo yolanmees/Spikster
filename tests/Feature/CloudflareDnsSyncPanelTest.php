@@ -78,4 +78,59 @@ class CloudflareDnsSyncPanelTest extends TestCase
         $this->post(route('domain.dns.cloudflare.sync', $domain->domain_id))
             ->assertSessionHasErrors('confirm');
     }
+
+    public function test_domain_page_shows_detected_cloudflare_and_one_click_button(): void
+    {
+        Http::fake(function (Request $request) {
+            $path = parse_url($request->url(), PHP_URL_PATH);
+
+            if ($path === '/dns-query') {
+                return Http::response([
+                    'Answer' => [['data' => 'aria.ns.cloudflare.com.']],
+                ]);
+            }
+
+            $zoneId = str_repeat('a', 32);
+            if ($path === '/client/v4/zones') {
+                return Http::response(['success' => true, 'result' => [['id' => $zoneId, 'name' => 'example.test']]]);
+            }
+
+            if ($path === "/client/v4/zones/{$zoneId}/dns_records") {
+                return Http::response(['success' => true, 'result' => []]);
+            }
+
+            return Http::response(['success' => false], 404);
+        });
+
+        $domain = Domain::factory()->create(['domain' => 'example.test']);
+
+        $this->get(route('domain.show', $domain->domain_id))
+            ->assertOk()
+            ->assertSee('Cloudflare nameservers detected')
+            ->assertSee('Create records in Cloudflare');
+    }
+
+    public function test_domain_page_hides_button_without_api_token(): void
+    {
+        config()->set('services.cloudflare.api_token', null);
+
+        Http::fake(function (Request $request) {
+            $path = parse_url($request->url(), PHP_URL_PATH);
+
+            if ($path === '/dns-query') {
+                return Http::response([
+                    'Answer' => [['data' => 'tom.ns.cloudflare.com.']],
+                ]);
+            }
+
+            return Http::response(['success' => false], 404);
+        });
+
+        $domain = Domain::factory()->create(['domain' => 'example.test']);
+
+        $this->get(route('domain.show', $domain->domain_id))
+            ->assertOk()
+            ->assertSee('Add a Cloudflare token in Settings first.')
+            ->assertDontSee('Create records in Cloudflare');
+    }
 }
