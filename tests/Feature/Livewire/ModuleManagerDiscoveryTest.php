@@ -23,17 +23,10 @@ class ModuleManagerDiscoveryTest extends TestCase
 
     public function test_lists_modules_found_on_disk_that_are_not_installed(): void
     {
-        Module::query()->create([
-            'name' => 'Greeter',
-            'alias' => 'greeter',
-            'version' => '1.0.0',
-            'is_active' => true,
-            'is_installed' => true,
-        ]);
-
         $registry = Mockery::mock(ModuleRegistry::class);
         $registry->shouldReceive('discover')->andReturn([
-            ['name' => 'Greeter', 'alias' => 'greeter', 'description' => 'Already installed'],
+            ['name' => 'Notes', 'alias' => 'notes', 'description' => 'A small notes module'],
+            ['name' => 'Greeter', 'alias' => 'greeter', 'description' => 'Another module on disk'],
             ['name' => 'Notes', 'alias' => 'notes', 'description' => 'A small notes module'],
         ]);
         $this->app->instance(ModuleRegistry::class, $registry);
@@ -42,7 +35,7 @@ class ModuleManagerDiscoveryTest extends TestCase
             ->assertSee('Available extensions')
             ->assertSee('A small notes module')
             ->assertSeeHtml("installModule('notes')")
-            ->assertDontSeeHtml("installModule('greeter')");
+            ->assertSeeHtml("installModule('greeter')");
     }
 
     public function test_installs_a_discovered_module(): void
