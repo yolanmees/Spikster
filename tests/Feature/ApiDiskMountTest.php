@@ -55,6 +55,33 @@ class ApiDiskMountTest extends TestCase
         );
     }
 
+    private function applyMount(array $overrides = []): TestResponse
+    {
+        return $this->postJson(
+            '/api/servers/'.$this->server->server_id.'/disks/mounts/apply',
+            array_merge(['mount_point' => '/mnt/backups'], $overrides),
+            $this->headers
+        );
+    }
+
+    private function removeMount(array $overrides = []): TestResponse
+    {
+        return $this->postJson(
+            '/api/servers/'.$this->server->server_id.'/disks/mounts/remove',
+            array_merge(['mount_point' => '/mnt/backups'], $overrides),
+            $this->headers
+        );
+    }
+
+    private function restoreBackup(): TestResponse
+    {
+        return $this->postJson(
+            '/api/servers/'.$this->server->server_id.'/disks/mounts/backup-restore',
+            [],
+            $this->headers
+        );
+    }
+
     public function test_edit_mount_sends_checked_values_to_the_daemon(): void
     {
         $daemon = $this->createMock(DaemonService::class);
@@ -206,6 +233,153 @@ class ApiDiskMountTest extends TestCase
             ->assertJsonPath('message', 'disk has a mounted partition: /dev/sdb');
     }
 
+    public function test_apply_mount_sends_the_checked_mount_point_to_the_daemon(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-apply', ['mount_point' => '/mnt/backups'])
+            ->willReturn(['success' => true, 'output' => 'mount applied']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->applyMount()
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('mount_point', '/mnt/backups');
+    }
+
+    public function test_apply_mount_rejects_an_unsafe_mount_point(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->applyMount(['mount_point' => '/etc/shadow'])->assertStatus(422);
+    }
+
+    public function test_apply_mount_rejects_dot_folders(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->applyMount(['mount_point' => '/mnt/../etc'])->assertStatus(422);
+    }
+
+    public function test_apply_mount_reports_a_daemon_error(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn(['success' => false, 'error' => 'mount entry not found: /mnt/backups']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->applyMount()
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'mount entry not found: /mnt/backups');
+    }
+
+    public function test_apply_mount_reports_a_daemon_exception(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willThrowException(new \Exception('daemon down'));
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->applyMount()
+            ->assertStatus(500)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_remove_mount_sends_the_checked_mount_point_to_the_daemon(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-remove', ['mount_point' => '/srv/data'])
+            ->willReturn(['success' => true, 'output' => 'mount entry removed']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->removeMount(['mount_point' => '/srv/data'])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('mount_point', '/srv/data');
+    }
+
+    public function test_remove_mount_rejects_an_unsafe_mount_point(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->removeMount(['mount_point' => '/etc/shadow'])->assertStatus(422);
+    }
+
+    public function test_remove_mount_rejects_dot_folders(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->removeMount(['mount_point' => '/media/../etc'])->assertStatus(422);
+    }
+
+    public function test_remove_mount_reports_a_daemon_error(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn(['success' => false, 'error' => 'mount point is busy: /mnt/backups']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->removeMount()
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'mount point is busy: /mnt/backups');
+    }
+
+    public function test_remove_mount_reports_a_daemon_exception(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willThrowException(new \Exception('daemon down'));
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->removeMount()
+            ->assertStatus(500)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_backup_restore_calls_the_daemon_without_parameters(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('server.mount-backup-restore')
+            ->willReturn(['success' => true, 'output' => 'fstab backup restored']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->restoreBackup()
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'The previous fstab was restored.');
+    }
+
+    public function test_backup_restore_reports_a_daemon_error(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn(['success' => false, 'error' => 'no fstab backup found']);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->restoreBackup()
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'no fstab backup found');
+    }
+
+    public function test_backup_restore_reports_a_daemon_exception(): void
+    {
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willThrowException(new \Exception('daemon down'));
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->restoreBackup()
+            ->assertStatus(500)
+            ->assertJsonPath('success', false);
+    }
+
     public function test_unknown_server_is_not_found(): void
     {
         $this->patchJson('/api/servers/server_missing/disks/mounts', [
@@ -221,6 +395,10 @@ class ApiDiskMountTest extends TestCase
             'size' => '10G',
             'confirm' => true,
         ], $this->headers)->assertNotFound();
+
+        $this->postJson('/api/servers/server_missing/disks/mounts/apply', ['mount_point' => '/mnt/backups'], $this->headers)->assertNotFound();
+        $this->postJson('/api/servers/server_missing/disks/mounts/remove', ['mount_point' => '/mnt/backups'], $this->headers)->assertNotFound();
+        $this->postJson('/api/servers/server_missing/disks/mounts/backup-restore', [], $this->headers)->assertNotFound();
     }
 
     public function test_user_without_server_configure_right_is_denied(): void
@@ -232,6 +410,12 @@ class ApiDiskMountTest extends TestCase
             ->assertForbidden();
         $this->postJson('/api/servers/'.$this->server->server_id.'/disks/partitions', [], $headers)
             ->assertForbidden();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/apply', [], $headers)
+            ->assertForbidden();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/remove', [], $headers)
+            ->assertForbidden();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/backup-restore', [], $headers)
+            ->assertForbidden();
     }
 
     public function test_unauthenticated_user_is_denied(): void
@@ -239,6 +423,12 @@ class ApiDiskMountTest extends TestCase
         $this->patchJson('/api/servers/'.$this->server->server_id.'/disks/mounts', [])
             ->assertUnauthorized();
         $this->postJson('/api/servers/'.$this->server->server_id.'/disks/partitions', [])
+            ->assertUnauthorized();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/apply', [])
+            ->assertUnauthorized();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/remove', [])
+            ->assertUnauthorized();
+        $this->postJson('/api/servers/'.$this->server->server_id.'/disks/mounts/backup-restore', [])
             ->assertUnauthorized();
     }
 }

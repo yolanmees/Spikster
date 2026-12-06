@@ -6545,6 +6545,241 @@
                 ]
             }
         },
+        "/servers/{server_id}/disks/mounts/apply": {
+            "post": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Apply a saved mount entry now",
+                "description": "Mounts one saved fstab entry through the Go daemon. The mount point must be under /mnt, /srv or /media and may not use dot folders. Only users with the server configure right can use this call.",
+                "operationId": "f97e040a72191f13c838151d91bfb4d9",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mount_point"
+                                ],
+                                "properties": {
+                                    "mount_point": {
+                                        "type": "string",
+                                        "example": "/mnt/backups"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mount applied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mount applied now."
+                                        },
+                                        "mount_point": {
+                                            "type": "string",
+                                            "example": "/mnt/backups"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "422": {
+                        "description": "Invalid mount point or daemon error"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/servers/{server_id}/disks/mounts/remove": {
+            "post": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Remove a saved mount entry",
+                "description": "Removes one saved fstab entry through the Go daemon and keeps the old fstab as a backup. The mount point must be under /mnt, /srv or /media and may not use dot folders. Only users with the server configure right can use this call.",
+                "operationId": "cc50ddd69289917453017ae35163a5bb",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mount_point"
+                                ],
+                                "properties": {
+                                    "mount_point": {
+                                        "type": "string",
+                                        "example": "/mnt/backups"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mount entry removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mount entry removed. The old fstab is kept as a backup."
+                                        },
+                                        "mount_point": {
+                                            "type": "string",
+                                            "example": "/mnt/backups"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "422": {
+                        "description": "Invalid mount point or daemon error"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/servers/{server_id}/disks/mounts/backup-restore": {
+            "post": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Restore the saved fstab backup",
+                "description": "Puts back the last saved fstab copy through the Go daemon. This undoes saved mount changes. Only users with the server configure right can use this call.",
+                "operationId": "896637aa3938efebb00d9675cbf3335d",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "fstab backup restored",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The previous fstab was restored."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Server not found"
+                    },
+                    "422": {
+                        "description": "No fstab backup or daemon error"
+                    },
+                    "500": {
+                        "description": "Daemon unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/servers/{server_id}/disks/partitions": {
             "post": {
                 "tags": [
