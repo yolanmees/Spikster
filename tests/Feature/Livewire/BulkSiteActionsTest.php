@@ -390,6 +390,131 @@ class BulkSiteActionsTest extends TestCase
             ->assertSee('Restarted PHP FPM for 1 sites. Failed 1.');
     }
 
+    public function test_bulk_opcache_turns_opcache_on_for_selected_sites(): void
+    {
+        $first = Site::factory()->create(['opcache_enabled' => false]);
+        $second = Site::factory()->create(['opcache_enabled' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('setOpcache')
+            ->with(
+                $this->isType('string'),
+                $this->isType('string'),
+                true
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->assertSee('Set OPcache')
+            ->set('bulkOpcache', '1')
+            ->call('bulkApplyOpcache')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Set OPcache on for 2 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'opcache_enabled' => true]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'opcache_enabled' => true]);
+    }
+
+    public function test_bulk_opcache_turns_opcache_off_for_selected_sites(): void
+    {
+        $site = Site::factory()->create(['opcache_enabled' => true]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('setOpcache')
+            ->with(
+                $this->isType('string'),
+                $this->isType('string'),
+                false
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkOpcache', '0')
+            ->call('bulkApplyOpcache')
+            ->assertSee('Set OPcache off for 1 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'opcache_enabled' => false]);
+    }
+
+    public function test_bulk_opcache_skips_panel_sites_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create(['opcache_enabled' => false]);
+        $same = Site::factory()->create(['opcache_enabled' => true]);
+        $site = Site::factory()->create(['opcache_enabled' => false]);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setOpcache');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $same->site_id, $site->site_id])
+            ->set('bulkOpcache', '1')
+            ->call('bulkApplyOpcache')
+            ->assertSee('Set OPcache on for 0 sites. Skipped 3.');
+    }
+
+    public function test_bulk_opcache_reports_failed_daemon_change(): void
+    {
+        $site = Site::factory()->create(['opcache_enabled' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())->method('setOpcache')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkOpcache', '1')
+            ->call('bulkApplyOpcache')
+            ->assertSee('Set OPcache on for 0 sites. Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'opcache_enabled' => false]);
+    }
+
+    public function test_bulk_opcache_keeps_going_after_a_service_error(): void
+    {
+        $first = Site::factory()->create(['opcache_enabled' => false]);
+        $second = Site::factory()->create(['opcache_enabled' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('setOpcache')
+            ->willReturnCallback(static function (string $username) use ($first): bool {
+                if ($username === $first->username) {
+                    throw new \RuntimeException('daemon offline');
+                }
+
+                return true;
+            });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->set('bulkOpcache', '1')
+            ->call('bulkApplyOpcache')
+            ->assertSee('Set OPcache on for 1 sites. Failed 1.');
+    }
+
+    public function test_bulk_opcache_requires_a_state_choice(): void
+    {
+        $site = Site::factory()->create(['opcache_enabled' => false]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setOpcache');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkApplyOpcache')
+            ->assertSee('Choose an OPcache state first.');
+    }
+
     public function test_select_all_toggles_sites_on_the_current_page(): void
     {
         $site = Site::factory()->create();

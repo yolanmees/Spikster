@@ -48,6 +48,16 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Restart PHP FPM
             </button>
+            <select wire:model="bulkOpcache" aria-label="OPcache state for selected sites"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <option value="">OPcache state...</option>
+                <option value="1">Turn OPcache on</option>
+                <option value="0">Turn OPcache off</option>
+            </select>
+            <button type="button" wire:click="bulkApplyOpcache" wire:loading.attr="disabled" wire:target="bulkApplyOpcache"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set OPcache
+            </button>
             <button type="button" wire:click="clearSelection"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 Clear
