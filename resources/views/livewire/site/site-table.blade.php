@@ -26,6 +26,13 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Backup
             </button>
+            <input type="text" wire:model="bulkMemoryLimit" placeholder="Memory limit, for example 512M"
+                aria-label="PHP memory limit for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+            <button type="button" wire:click="bulkApplyPhpSettings" wire:loading.attr="disabled" wire:target="bulkApplyPhpSettings"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set memory limit
+            </button>
             <button type="button" wire:click="clearSelection"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 Clear

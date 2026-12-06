@@ -152,6 +152,86 @@ class BulkSiteActionsTest extends TestCase
             ->assertSee('Queued backups for 1 sites. Skipped 1. Failed 1.');
     }
 
+    public function test_bulk_php_settings_updates_selected_sites(): void
+    {
+        $first = Site::factory()->create(['php_memory_limit' => '256M']);
+        $second = Site::factory()->create(['php_memory_limit' => '256M']);
+        $same = Site::factory()->create(['php_memory_limit' => '512M']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('updateSitePHPSettings')
+            ->with(
+                $this->isInstanceOf(Site::class),
+                $this->callback(fn (array $values): bool => ($values['php_memory_limit'] ?? null) === '512M')
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id, $same->site_id])
+            ->set('bulkMemoryLimit', '512m')
+            ->call('bulkApplyPhpSettings')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Updated PHP memory limit for 2 sites. Skipped 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'php_memory_limit' => '512M']);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'php_memory_limit' => '512M']);
+    }
+
+    public function test_bulk_php_settings_rejects_invalid_value(): void
+    {
+        $site = Site::factory()->create(['php_memory_limit' => '256M']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkMemoryLimit', '512M; deny all')
+            ->call('bulkApplyPhpSettings')
+            ->assertSee('Use a whole number, optionally followed by K, M or G.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_memory_limit' => '256M']);
+    }
+
+    public function test_bulk_php_settings_keeps_old_value_when_daemon_fails(): void
+    {
+        $site = Site::factory()->create(['php_memory_limit' => '256M']);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('updateSitePHPSettings')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkMemoryLimit', '512M')
+            ->call('bulkApplyPhpSettings')
+            ->assertSee('Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_memory_limit' => '256M']);
+    }
+
+    public function test_bulk_php_settings_skips_panel_and_sites_without_rights(): void
+    {
+        $panel = Site::factory()->panel()->create(['php_memory_limit' => '256M']);
+        $site = Site::factory()->create(['php_memory_limit' => '256M']);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $site->site_id])
+            ->set('bulkMemoryLimit', '512M')
+            ->call('bulkApplyPhpSettings')
+            ->assertSee('Updated PHP memory limit for 0 sites. Skipped 2.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_memory_limit' => '256M']);
+    }
+
     public function test_select_all_toggles_sites_on_the_current_page(): void
     {
         $site = Site::factory()->create();

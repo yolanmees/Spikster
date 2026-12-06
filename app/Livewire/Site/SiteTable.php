@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\BulkBackupService;
+use App\Services\PhpSettingsService;
 use App\Services\SiteCloneService;
 use App\Services\SiteService;
 use App\Services\SuspensionService;
@@ -41,6 +42,8 @@ class SiteTable extends Component
 
     /** @var array<int, string> */
     public array $selectedSites = [];
+
+    public string $bulkMemoryLimit = '';
 
     public $polling = false;
 
@@ -140,6 +143,82 @@ class SiteTable extends Component
 
         session()->flash($outcome['failed'] > 0 ? 'error' : 'success', $message);
         $this->dispatch('sites-bulk-backups');
+    }
+
+    /**
+     * Apply one PHP memory limit to the selected sites. The same validation and
+     * daemon write as the single site form are used. Panel sites, sites already
+     * at the value and sites without update rights are skipped.
+     */
+    public function bulkApplyPhpSettings(PhpSettingsService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        try {
+            $value = PhpSettingsService::normalize('php_memory_limit', $this->bulkMemoryLimit);
+        } catch (\InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        if ($value === '') {
+            session()->flash('error', 'Enter a memory limit first.');
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || $site->php_memory_limit === $value) {
+                $skipped++;
+
+                continue;
+            }
+
+            if (! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->save($site, ['php_memory_limit' => $value])) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = "Updated PHP memory limit for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
     }
 
     /**
