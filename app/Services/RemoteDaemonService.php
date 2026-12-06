@@ -355,6 +355,28 @@ class RemoteDaemonService
         ])['success'] ?? false;
     }
 
+    public function setupMailboxAcl(Server $server): bool
+    {
+        return $this->send($server, 'email.acl-setup')['success'] ?? false;
+    }
+
+    public function setMailboxAcl(Server $server, string $owner, string $delegate, string $access): bool
+    {
+        return $this->send($server, 'email.acl-set', compact('owner', 'delegate', 'access'))['success'] ?? false;
+    }
+
+    public function deleteMailboxAcl(Server $server, string $owner, string $delegate): bool
+    {
+        return $this->send($server, 'email.acl-delete', compact('owner', 'delegate'))['success'] ?? false;
+    }
+
+    public function setMasterPassword(Server $server, string $email, string $passwordHash): bool
+    {
+        return $this->send($server, 'email.master-password-set', [
+            'email' => $email, 'password_hash' => $passwordHash,
+        ])['success'] ?? false;
+    }
+
     public function installRoundcube(
         Server $server, string $domain, string $siteRoot,
         string $dbName, string $dbUser, string $dbPass, string $php

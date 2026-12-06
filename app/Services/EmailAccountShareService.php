@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Jobs\Email\DeleteMailboxAclSSH;
+use App\Jobs\Email\SetMailboxAclSSH;
+use App\Jobs\Email\SetMasterPasswordSSH;
 use App\Models\EmailAccount;
 use App\Models\EmailAccountShare;
 use App\Models\Site;
@@ -94,10 +97,15 @@ class EmailAccountShareService
             ]);
         }
 
-        return EmailAccountShare::updateOrCreate(
+        $share = EmailAccountShare::updateOrCreate(
             ['email_account_id' => $account->id, 'user_id' => $user->id],
             ['access' => $access]
         );
+
+        $this->applyAcl($share);
+        $this->syncMasterPassword($account->site, $user);
+
+        return $share;
     }
 
     /**
@@ -107,10 +115,17 @@ class EmailAccountShareService
     {
         Gate::forUser($actor)->authorize('manageEmail', $account->site);
 
-        EmailAccountShare::where('email_account_id', $account->id)
+        $share = EmailAccountShare::where('email_account_id', $account->id)
             ->where('id', $shareId)
-            ->firstOrFail()
-            ->delete();
+            ->firstOrFail();
+        $delegate = $share->user;
+        $share->delete();
+
+        DeleteMailboxAclSSH::dispatch(
+            $account->site->server,
+            strtolower($account->email),
+            strtolower($delegate->email)
+        );
     }
 
     /**
@@ -199,6 +214,70 @@ class EmailAccountShareService
             ->whereHas('account', fn ($q) => $q->where('site_id', $site->id))
             ->pluck('email_account_id')
             ->all();
+    }
+
+    /**
+     * Login name a delegate uses in webmail and IMAP clients.
+     *
+     * Dovecot master users log in as owner*delegate with their own password.
+     */
+    public function webmailLogin(EmailAccount $account, User $user): string
+    {
+        return strtolower($account->email).'*'.strtolower($user->email);
+    }
+
+    /**
+     * Details for setting up a shared mailbox in a mail client.
+     *
+     * @return array{username: string, imap_host: string, imap_port: int, smtp_host: string, smtp_port: int}
+     */
+    public function clientSettings(EmailAccount $account, User $user): array
+    {
+        return [
+            'username' => $this->webmailLogin($account, $user),
+            'imap_host' => 'localhost',
+            'imap_port' => 993,
+            'smtp_host' => 'localhost',
+            'smtp_port' => 587,
+        ];
+    }
+
+    /**
+     * Reapply every share of a mailbox after a Dovecot reload or restore.
+     */
+    public function syncAccount(EmailAccount $account): void
+    {
+        foreach ($this->sharesFor($account) as $share) {
+            $this->applyAcl($share);
+            $this->syncMasterPassword($account->site, $share->user);
+        }
+    }
+
+    private function applyAcl(EmailAccountShare $share): void
+    {
+        $account = $share->account;
+
+        SetMailboxAclSSH::dispatch(
+            $account->site->server,
+            strtolower($account->email),
+            strtolower($share->user->email),
+            $share->access
+        );
+    }
+
+    private function syncMasterPassword(Site $site, User $user): void
+    {
+        $hash = $user->getAuthPassword();
+
+        if (! str_starts_with($hash, '$2')) {
+            return;
+        }
+
+        SetMasterPasswordSSH::dispatch(
+            $site->server,
+            strtolower($user->email),
+            '{BCRYPT}'.$hash
+        );
     }
 
     private function isManager(Site $site, User $user): bool

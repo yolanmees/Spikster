@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Livewire;
 
+use App\Jobs\Email\SetMailboxAclSSH;
 use App\Livewire\Email\EditEmailAccount;
 use App\Livewire\Email\EmailAccountsTable;
+use App\Livewire\Email\SharedMailboxAccess;
 use App\Livewire\Email\SharedMailboxManager;
 use App\Models\EmailAccount;
 use App\Models\EmailAccountShare;
@@ -12,6 +14,7 @@ use App\Models\User;
 use App\Services\EmailService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -140,5 +143,47 @@ class SharedMailboxManagerTest extends TestCase
             'id' => $this->account->id,
             'quota_mb' => 2048,
         ]);
+    }
+
+    public function test_sharing_queues_a_dovecot_acl_for_the_delegate(): void
+    {
+        Bus::fake();
+        Queue::fake();
+
+        Livewire::test(SharedMailboxManager::class, ['site' => $this->site])
+            ->set('accountId', $this->account->id)
+            ->set('userEmail', $this->delegate->email)
+            ->set('access', 'manage')
+            ->call('grant');
+
+        Bus::assertDispatched(SetMailboxAclSSH::class, fn (SetMailboxAclSSH $job) => $job->access === 'manage');
+    }
+
+    public function test_delegate_can_see_webmail_and_mail_client_login_details(): void
+    {
+        EmailAccountShare::create([
+            'email_account_id' => $this->account->id,
+            'user_id' => $this->delegate->id,
+            'access' => 'read',
+        ]);
+        $this->actingAs($this->delegate);
+
+        Livewire::test(SharedMailboxAccess::class, ['site' => $this->site])
+            ->set('accountId', $this->account->id)
+            ->call('open')
+            ->assertSet('message', 'Use your panel password with the login name below.')
+            ->assertSee(strtolower($this->account->email).'*'.strtolower($this->delegate->email))
+            ->assertSee('993');
+    }
+
+    public function test_user_without_a_share_cannot_open_a_mailbox(): void
+    {
+        $this->actingAs($this->delegate);
+
+        Livewire::test(SharedMailboxAccess::class, ['site' => $this->site])
+            ->set('accountId', $this->account->id)
+            ->call('open')
+            ->assertSet('error', 'Choose a mailbox shared with you.')
+            ->assertSet('settings', []);
     }
 }
