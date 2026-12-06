@@ -106,6 +106,17 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set maintenance
             </button>
+            <textarea wire:model="bulkWafIps" placeholder="Blocked IPs, one per line" rows="2"
+                aria-label="Blocked IPs for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
+            <button type="button" wire:click="bulkApplyWafFilter" wire:loading.attr="disabled" wire:target="bulkApplyWafFilter"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set request filter
+            </button>
+            <button type="button" wire:click="bulkClearWafFilter" wire:loading.attr="disabled" wire:target="bulkClearWafFilter"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Clear request filter
+            </button>
             <button type="button" wire:click="clearSelection"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 Clear
