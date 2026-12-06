@@ -41,6 +41,9 @@
                                     {{ strtoupper(substr($site->domain, 0, 1)) }}
                                 </span>
                                 <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ $site->domain }}</span>
+                                @if(isset($accessLevels[$site->id]))
+                                    <span class="ml-1 text-xs text-zinc-500 dark:text-zinc-400">{{ $accessLevels[$site->id] === 'readonly' ? 'Read only' : ucfirst($accessLevels[$site->id]) }}</span>
+                                @endif
                             </div>
                         </td>
                         <td class="whitespace-nowrap px-5 py-4 text-zinc-500 dark:text-zinc-400">
