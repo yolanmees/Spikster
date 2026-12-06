@@ -9,6 +9,8 @@ use App\Models\Domain;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\AuditService;
+use App\Services\CloudflareDetectionService;
+use App\Services\CloudflareService;
 use App\Services\DaemonService;
 use App\Services\DnsChangeService;
 use App\Services\DnsConflictService;
@@ -169,6 +171,8 @@ class DomainController extends Controller
         $dnsRecords = $this->domainService->getDnsRecords($domain_id);
         $stats = $this->domainService->getDomainStats($domain);
         $dsRecords = $this->dnsService->getDsRecords($domain->domain);
+        $cloudflareDetection = app(CloudflareDetectionService::class)->detect($domain->domain);
+        $cloudflareConfigured = app(CloudflareService::class)->isConfigured();
 
         return view('domain.edit', [
             'domain' => $domain,
@@ -179,6 +183,8 @@ class DomainController extends Controller
             'purposeOptions' => DomainService::purposeOptions(),
             'propagation' => session('propagation'),
             'dsRecords' => $dsRecords,
+            'cloudflareDetection' => $cloudflareDetection,
+            'cloudflareConfigured' => $cloudflareConfigured,
             'secondaryDns' => $this->dnsSecondary->status($domain->domain),
             'recentDnsChanges' => $this->dnsChanges->recentChanges($domain),
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),
