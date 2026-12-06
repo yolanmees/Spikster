@@ -49,9 +49,13 @@ class SecurityTest extends TestCase
      */
     public function test_rate_limiting_is_active(): void
     {
-        // Skip this test - requires actual API route to test
-        // Rate limiting is configured in app/Http/Kernel.php
-        $this->markTestSkipped('Rate limiting test requires configured API routes');
+        // The public health route uses the api limiter from the kernel.
+        // It allows 60 requests per minute, so the next one is blocked.
+        for ($i = 0; $i < 60; $i++) {
+            $this->getJson('/api/health');
+        }
+
+        $this->getJson('/api/health')->assertStatus(429);
     }
 
     /**
