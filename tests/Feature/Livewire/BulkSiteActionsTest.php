@@ -529,7 +529,6 @@ class BulkSiteActionsTest extends TestCase
             ->assertSet('selectedSites', []);
     }
 
-
     public function test_bulk_queue_workers_starts_selected_sites(): void
     {
         $first = Site::factory()->create(['queue_status' => false]);
