@@ -144,6 +144,12 @@ func dispatch(req Request) (string, error) {
 		if err := server.KillProcess(req.Params["pid"], req.Params["signal"]); err != nil { return "", err }
 		return "process signaled", nil
 
+	// ── Disk and mount information ───────────────────────────────────────────
+	case "server.disk-list":
+		out, err := server.DiskListJSON()
+		if err != nil { return "", err }
+		return out, nil
+
 	// ── Web server config check ──────────────────────────────────────────
 	case "server.nginx.test":
 		out, err := server.TestNginxConfig()
