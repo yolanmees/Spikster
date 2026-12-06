@@ -48,6 +48,8 @@ class SiteTable extends Component
 
     public string $bulkMemoryLimit = '';
 
+    public string $bulkExecutionTime = '';
+
     public string $bulkPhpVersion = '';
 
     public string $bulkOpcache = '';
@@ -215,6 +217,82 @@ class SiteTable extends Component
         }
 
         $message = "Updated PHP memory limit for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Apply one PHP execution time to the selected sites. The same validation
+     * and daemon write as the single site form are used. Panel sites, sites
+     * already at the value and sites without update rights are skipped.
+     */
+    public function bulkApplyExecutionTime(PhpSettingsService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        try {
+            $value = PhpSettingsService::normalize('php_max_execution_time', $this->bulkExecutionTime);
+        } catch (\InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        if ($value === '') {
+            session()->flash('error', 'Enter an execution time first.');
+            $this->dispatch('sites-bulk-php-settings');
+
+            return;
+        }
+
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || $site->php_max_execution_time === $value) {
+                $skipped++;
+
+                continue;
+            }
+
+            if (! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->save($site, ['php_max_execution_time' => $value])) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = "Updated PHP execution time for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";

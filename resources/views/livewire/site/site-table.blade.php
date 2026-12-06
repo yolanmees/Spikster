@@ -33,6 +33,13 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set memory limit
             </button>
+            <input type="text" wire:model="bulkExecutionTime" placeholder="Execution time in seconds"
+                aria-label="PHP execution time for selected sites"
+                class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+            <button type="button" wire:click="bulkApplyExecutionTime" wire:loading.attr="disabled" wire:target="bulkApplyExecutionTime"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set execution time
+            </button>
             <select wire:model="bulkPhpVersion" aria-label="PHP version for selected sites"
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 <option value="">PHP version...</option>
