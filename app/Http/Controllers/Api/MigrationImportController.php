@@ -210,6 +210,66 @@ class MigrationImportController extends Controller
     }
 
     /**
+     * Import an export that lives on a managed server over SFTP.
+     *
+     * @OA\Post(
+     *     path="/migrations/import-remote",
+     *     summary="Import a remote migration export",
+     *     description="Reads a JSON export from a managed server over SFTP and creates sites, databases, DNS records and mailboxes. Conflicts block the import. Use the preview call first.",
+     *     tags={"Migration"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"source","server_id","path"},
+     *
+     *             @OA\Property(property="source", type="string", enum={"plesk","cpanel","directadmin"}, example="plesk"),
+     *             @OA\Property(property="server_id", type="integer", example=1),
+     *             @OA\Property(property="path", type="string", example="/tmp/export.json")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Import finished",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="source", type="string", example="plesk"),
+     *             @OA\Property(property="path", type="string", example="/tmp/export.json"),
+     *             @OA\Property(property="completed", type="boolean", example=true),
+     *             @OA\Property(property="success_count", type="integer", example=2),
+     *             @OA\Property(property="fail_count", type="integer", example=0),
+     *             @OA\Property(property="log", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="No site create permission"),
+     *     @OA\Response(response=422, description="Invalid source, server, path, data or conflicts")
+     * )
+     */
+    public function importRemote(Request $request): JsonResponse
+    {
+        $this->authorize('create', Site::class);
+
+        $validated = $request->validate([
+            'source' => ['required', 'string', 'in:'.implode(',', self::SOURCES)],
+            'server_id' => ['required', 'integer', 'exists:servers,id'],
+            'path' => ['required', 'string', 'max:255'],
+        ]);
+
+        $server = Server::findOrFail($validated['server_id']);
+
+        return response()->json(
+            $this->remotePreview->import($server, $validated['path'], $validated['source'])
+        );
+    }
+
+    /**
      * Import sites, databases, DNS records and mailboxes from an export.
      *
      * @OA\Post(
