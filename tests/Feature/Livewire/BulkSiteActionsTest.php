@@ -618,6 +618,170 @@ class BulkSiteActionsTest extends TestCase
         $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'php_max_execution_time' => '30']);
     }
 
+    /**
+     * @return array<string, array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}>
+     */
+    public static function sizedPhpSettingCases(): array
+    {
+        return [
+            'upload size' => [[
+                'field' => 'php_upload_max_filesize',
+                'property' => 'bulkUploadMaxFileSize',
+                'method' => 'bulkApplyUploadMaxFileSize',
+                'start' => '2M',
+                'value' => '16m',
+                'input' => '16M',
+                'label' => 'upload size',
+                'message' => 'PHP upload size',
+                'error' => 'Use a whole number, optionally followed by K, M or G.',
+            ]],
+            'post size' => [[
+                'field' => 'php_post_max_size',
+                'property' => 'bulkPostMaxSize',
+                'method' => 'bulkApplyPostMaxSize',
+                'start' => '8M',
+                'value' => '32m',
+                'input' => '32M',
+                'label' => 'post size',
+                'message' => 'PHP post size',
+                'error' => 'Use a whole number, optionally followed by K, M or G.',
+            ]],
+            'input vars' => [[
+                'field' => 'php_max_input_vars',
+                'property' => 'bulkMaxInputVars',
+                'method' => 'bulkApplyMaxInputVars',
+                'start' => '1000',
+                'value' => '2000',
+                'input' => '2000',
+                'label' => 'input var limit',
+                'message' => 'PHP input var limit',
+                'error' => 'Max input vars must be at least 100.',
+            ]],
+        ];
+    }
+
+    /**
+     * @dataProvider sizedPhpSettingCases
+     *
+     * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
+     */
+    public function test_bulk_sized_php_setting_updates_selected_sites(array $case): void
+    {
+        $first = Site::factory()->create([$case['field'] => $case['start']]);
+        $second = Site::factory()->create([$case['field'] => $case['start']]);
+        $same = Site::factory()->create([$case['field'] => $case['input']]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('updateSitePHPSettings')
+            ->with(
+                $this->isInstanceOf(Site::class),
+                $this->callback(fn (array $values): bool => ($values[$case['field']] ?? null) === $case['input'])
+            )
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id, $same->site_id])
+            ->set($case['property'], $case['value'])
+            ->call($case['method'])
+            ->assertSet('selectedSites', [])
+            ->assertSee("Updated {$case['message']} for 2 sites. Skipped 1.");
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, $case['field'] => $case['input']]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, $case['field'] => $case['input']]);
+    }
+
+    /**
+     * @dataProvider sizedPhpSettingCases
+     *
+     * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
+     */
+    public function test_bulk_sized_php_setting_rejects_invalid_value(array $case): void
+    {
+        $site = Site::factory()->create([$case['field'] => $case['start']]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set($case['property'], $case['field'] === 'php_max_input_vars' ? '50' : '512M; deny all')
+            ->call($case['method'])
+            ->assertSee($case['error']);
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, $case['field'] => $case['start']]);
+    }
+
+    /**
+     * @dataProvider sizedPhpSettingCases
+     *
+     * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
+     */
+    public function test_bulk_sized_php_setting_requires_a_value(array $case): void
+    {
+        $site = Site::factory()->create([$case['field'] => $case['start']]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set($case['property'], '')
+            ->call($case['method'])
+            ->assertSee("Enter a {$case['label']} first.");
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, $case['field'] => $case['start']]);
+    }
+
+    /**
+     * @dataProvider sizedPhpSettingCases
+     *
+     * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
+     */
+    public function test_bulk_sized_php_setting_keeps_old_value_when_daemon_fails(array $case): void
+    {
+        $site = Site::factory()->create([$case['field'] => $case['start']]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('updateSitePHPSettings')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set($case['property'], $case['input'])
+            ->call($case['method'])
+            ->assertSee('Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, $case['field'] => $case['start']]);
+    }
+
+    /**
+     * @dataProvider sizedPhpSettingCases
+     *
+     * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
+     */
+    public function test_bulk_sized_php_setting_skips_panel_and_sites_without_rights(array $case): void
+    {
+        $panel = Site::factory()->panel()->create([$case['field'] => $case['start']]);
+        $site = Site::factory()->create([$case['field'] => $case['start']]);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('updateSitePHPSettings');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $site->site_id])
+            ->set($case['property'], $case['input'])
+            ->call($case['method'])
+            ->assertSee("Updated {$case['message']} for 0 sites. Skipped 2.");
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, $case['field'] => $case['start']]);
+    }
+
     public function test_select_all_toggles_sites_on_the_current_page(): void
     {
         $site = Site::factory()->create();
