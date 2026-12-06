@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
+use App\Http\Controllers\Api\ImageConversionController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\MigrationImportController;
 use App\Http\Controllers\Api\ModuleController;
@@ -210,6 +211,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // App config files in the site document root
     Route::get('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'show']);
     Route::put('/sites/{site_id}/config-files/{file}', [ConfigFileController::class, 'update']);
+
+    // Image conversion in the site folder
+    Route::post('/sites/{site_id}/files/image-convert', [ImageConversionController::class, 'convert']);
 
     // SSH Key Management
     Route::get('/sites/{site_id}/ssh-keys', [SshKeyController::class, 'index']);
