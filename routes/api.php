@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
 use App\Http\Controllers\Api\HostingPlanController;
+use App\Http\Controllers\Api\HttpProtocolController;
 use App\Http\Controllers\Api\ImageConversionController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\MigrationImportController;
@@ -246,6 +247,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // Site Health
     Route::get('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'show']);
     Route::put('/sites/{site_id}/preferred-domain', [CanonicalHostController::class, 'update']);
+
+    // HTTP protocol flags
+    Route::get('/sites/{site_id}/http-protocols', [HttpProtocolController::class, 'show']);
+    Route::put('/sites/{site_id}/http-protocols', [HttpProtocolController::class, 'update']);
 
     // Site request filter
     Route::get('/sites/{site_id}/waf-filter', [SiteWafController::class, 'show']);
