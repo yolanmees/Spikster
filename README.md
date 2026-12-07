@@ -140,7 +140,8 @@ PRs and issues are welcome. If you find Spikster useful, **drop a star on GitHub
 
 ## Documentation
 
-Full docs at [spikster.com](https://spikster.com/)
+- [Spikster docs](./documentation/README.md) in this repository
+- [Project site](https://spikster.com/)
 
 ---
 
