@@ -34,7 +34,16 @@ class BulkCertificateRenewalService
         $skipped = 0;
         $failed = 0;
 
-        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+        $sites = Site::whereIn('site_id', $ids)->get()->keyBy(
+            static fn (Site $site): string => (string) $site->site_id
+        );
+
+        foreach ($ids as $id) {
+            $site = $sites->get($id);
+
+            if (! $site instanceof Site) {
+                continue;
+            }
             if ($site->isPanel() || ! $this->allowed($user, $site)) {
                 $skipped++;
                 $results[] = $this->result($site, 'skipped', 'Certificate cannot be renewed');

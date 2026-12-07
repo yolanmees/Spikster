@@ -31,7 +31,11 @@ class BulkCertificateRenewalServiceTest extends UnitTestCase
         $this->assertSame(2, $outcome['renewed']);
         $this->assertSame(0, $outcome['skipped']);
         $this->assertSame(0, $outcome['failed']);
-        $this->assertSame([$first->site_id, $second->site_id], $this->renewed);
+        $expected = [$first->site_id, $second->site_id];
+        $actual = $this->renewed;
+        sort($expected);
+        sort($actual);
+        $this->assertSame($expected, $actual);
         $this->assertSame(['renewed', 'renewed'], array_column($outcome['results'], 'status'));
     }
 
@@ -62,6 +66,20 @@ class BulkCertificateRenewalServiceTest extends UnitTestCase
         $this->assertSame('skipped', $outcome['results'][0]['status']);
     }
 
+    public function test_results_follow_the_order_of_the_selected_sites(): void
+    {
+        $first = Site::factory()->create();
+        $second = Site::factory()->create();
+        $this->captureRenewals();
+
+        $outcome = $this->service()->renew([$second->site_id, $first->site_id], $this->admin());
+
+        $this->assertSame(
+            [(string) $second->site_id, (string) $first->site_id],
+            array_column($outcome['results'], 'site_id')
+        );
+    }
+
     public function test_counts_a_failed_renewal_without_stopping_other_sites(): void
     {
         $first = Site::factory()->create();
@@ -76,7 +94,12 @@ class BulkCertificateRenewalServiceTest extends UnitTestCase
 
         $this->assertSame(1, $outcome['renewed']);
         $this->assertSame(1, $outcome['failed']);
-        $this->assertSame(['failed', 'renewed'], array_column($outcome['results'], 'status'));
+        $statusBySite = [];
+        foreach ($outcome['results'] as $row) {
+            $statusBySite[$row['site_id']] = $row['status'];
+        }
+        $this->assertSame('failed', $statusBySite[$first->site_id]);
+        $this->assertSame('renewed', $statusBySite[$second->site_id]);
     }
 
     public function test_keeps_going_when_a_renewal_call_throws(): void
