@@ -6,6 +6,7 @@ use App\Models\Site;
 use App\Services\BulkBackupService;
 use App\Services\BulkCertificateRenewalService;
 use App\Services\DaemonService;
+use App\Services\HttpsRedirectService;
 use App\Services\MaintenanceModeService;
 use App\Services\OpcacheService;
 use App\Services\PageCacheService;
@@ -70,6 +71,8 @@ class SiteTable extends Component
     public string $bulkQueueWorker = '';
 
     public string $bulkMaintenance = '';
+
+    public string $bulkHttpsRedirect = '';
 
     public string $bulkWafIps = '';
 
@@ -714,6 +717,69 @@ class SiteTable extends Component
 
         $action = $enabled ? 'Enabled' : 'Disabled';
         $message = "{$action} maintenance for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Turn the HTTP to HTTPS redirect on or off for the selected sites.
+     * Panel sites, sites already in the requested state and sites without
+     * update rights are skipped. One failure does not stop the rest.
+     */
+    public function bulkApplyHttpsRedirect(HttpsRedirectService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        if (! in_array($this->bulkHttpsRedirect, ['on', 'off'], true)) {
+            session()->flash('error', 'Choose an HTTPS redirect state first.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        $enabled = $this->bulkHttpsRedirect === 'on';
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || (bool) $site->https_redirect === $enabled || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->set($site, $enabled)) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $action = $enabled ? 'Enabled' : 'Disabled';
+        $message = "{$action} HTTPS redirect for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";

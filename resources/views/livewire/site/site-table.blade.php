@@ -123,6 +123,16 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set maintenance
             </button>
+            <select wire:model="bulkHttpsRedirect" aria-label="HTTPS redirect state for selected sites"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <option value="">HTTPS redirect state...</option>
+                <option value="on">Turn HTTPS redirect on</option>
+                <option value="off">Turn HTTPS redirect off</option>
+            </select>
+            <button type="button" wire:click="bulkApplyHttpsRedirect" wire:loading.attr="disabled" wire:target="bulkApplyHttpsRedirect"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set HTTPS redirect
+            </button>
             <textarea wire:model="bulkWafIps" placeholder="Blocked IPs, one per line" rows="2"
                 aria-label="Blocked IPs for selected sites"
                 class="w-56 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
