@@ -4,6 +4,7 @@
 
 @section('content')
 @php($ssoService = app(\App\Services\SsoService::class))
+@php($samlService = app(\App\Services\SamlService::class))
 <div class="min-h-screen flex items-center justify-center px-4">
     <div class="w-full max-w-md">
         {{-- Logo & Title --}}
@@ -85,19 +86,27 @@
                 <p x-show="error" x-text="error" class="mt-2 text-sm text-red-600 dark:text-red-400"></p>
             </div>
 
-            @if ($ssoService->isEnabled())
+            @if ($ssoService->isEnabled() || $samlService->isEnabled())
                 <div class="mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></div>
                         <span class="text-xs text-zinc-500 dark:text-zinc-400">Or continue with</span>
                         <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></div>
                     </div>
-                    @foreach ($ssoService->getRegisteredProviders() as $ssoProvider)
-                        <a href="{{ route('sso.redirect', $ssoProvider) }}"
+                    @if ($ssoService->isEnabled())
+                        @foreach ($ssoService->getRegisteredProviders() as $ssoProvider)
+                            <a href="{{ route('sso.redirect', $ssoProvider) }}"
+                                class="w-full flex justify-center items-center py-2.5 px-4 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                {{ config('sso.providers.'.$ssoProvider.'.label', $ssoProvider) }}
+                            </a>
+                        @endforeach
+                    @endif
+                    @if ($samlService->isEnabled())
+                        <a href="{{ route('saml.login') }}"
                             class="w-full flex justify-center items-center py-2.5 px-4 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
-                            {{ config('sso.providers.'.$ssoProvider.'.label', $ssoProvider) }}
+                            {{ config('sso.saml.label', 'SAML single sign on') }}
                         </a>
-                    @endforeach
+                    @endif
                 </div>
             @endif
         </div>

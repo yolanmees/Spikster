@@ -22,6 +22,7 @@
         "laravel/tinker": "^2.10",
         "livewire/livewire": "^3.6",
         "nwidart/laravel-modules": "^12.0",
+        "onelogin/php-saml": "^4.6",
         "phpseclib/phpseclib": "^3.0",
         "pragmarx/google2fa": "^8.0",
         "spatie/laravel-permission": "^6.21"

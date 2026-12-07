@@ -31,4 +31,29 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SAML service provider
+    |--------------------------------------------------------------------------
+    |
+    | One SAML identity provider is configured through the environment. The
+    | login button only appears when all required values are set. Certificates
+    | may use \n for line breaks so they fit on one environment line.
+    |
+    */
+
+    'saml' => [
+        'enabled' => env('SSO_SAML_ENABLED', false),
+        'label' => env('SSO_SAML_LABEL', 'SAML single sign on'),
+        'idp_entity_id' => env('SSO_SAML_IDP_ENTITY_ID'),
+        'idp_sso_url' => env('SSO_SAML_IDP_SSO_URL'),
+        'idp_certificate' => env('SSO_SAML_IDP_CERTIFICATE'),
+        'sp_entity_id' => env('SSO_SAML_SP_ENTITY_ID'),
+        'acs_url' => env('SSO_SAML_ACS_URL'),
+        'email_attribute' => env('SSO_SAML_EMAIL_ATTRIBUTE'),
+        'name_attribute' => env('SSO_SAML_NAME_ATTRIBUTE'),
+        'want_assertions_signed' => env('SSO_SAML_WANT_ASSERTIONS_SIGNED', true),
+        'want_messages_signed' => env('SSO_SAML_WANT_MESSAGES_SIGNED', false),
+    ],
+
 ];
