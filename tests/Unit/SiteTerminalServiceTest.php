@@ -113,6 +113,25 @@ class SiteTerminalServiceTest extends TestCase
         $this->assertSame('', $terminal->resolveDirectory('storage/logs', ''));
     }
 
+    public function test_cd_parent_moves_up_inside_the_site_folder(): void
+    {
+        $terminal = new SiteTerminalService($this->createMock(DaemonService::class));
+
+        $this->assertSame('storage', $terminal->resolveDirectory('storage/logs', '..'));
+        $this->assertSame('storage/public', $terminal->resolveDirectory('storage/logs', '../public'));
+        $this->assertSame('', $terminal->resolveDirectory('a/b/c', '../../..'));
+    }
+
+    public function test_cd_parent_cannot_escape_the_site_folder(): void
+    {
+        $terminal = new SiteTerminalService($this->createMock(DaemonService::class));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The site folder is the jail root.');
+
+        $terminal->resolveDirectory('storage', '../../etc');
+    }
+
     public function test_cd_rejects_parent_and_absolute_paths(): void
     {
         $terminal = new SiteTerminalService($this->createMock(DaemonService::class));

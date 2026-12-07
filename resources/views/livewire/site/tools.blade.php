@@ -139,7 +139,7 @@
             <div>
                 <h3 class="font-semibold">Site Terminal</h3>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Run a small set of safe commands in {{ $site->domain }}. Shell features are blocked.
+                    Run a small set of safe commands in {{ $site->domain }}. Use cd .. to move up inside the site folder. Shell features are blocked.
                 </p>
             </div>
             @if($terminalDirectory)
