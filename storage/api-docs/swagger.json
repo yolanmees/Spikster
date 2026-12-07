@@ -6,6 +6,81 @@
         "version": "1.0"
     },
     "paths": {
+        "/domains/availability": {
+            "post": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "Check if a domain name is free",
+                "description": "Looks up the name in the public RDAP directory. A missing record means the name looks free. Registration is not done here.",
+                "operationId": "cb0867c06330f85028f323a89960fec3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Lookup result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "available",
+                                                "registered",
+                                                "unknown"
+                                            ],
+                                            "example": "available"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "This name looks free. Check with a registrar before you buy it."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "422": {
+                        "description": "Invalid domain name"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/me/sites": {
             "get": {
                 "tags": [
