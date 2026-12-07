@@ -67,6 +67,26 @@ class PointInTimeRestoreTest extends TestCase
         $this->assertNotNull($backup);
     }
 
+    public function test_panel_replays_logs_to_the_exact_second(): void
+    {
+        $site = Site::factory()->create();
+        $backup = $this->makeBackup($site, '2026-12-05 12:00:00');
+        $this->captureRestoreParams();
+        $this->actingAs($this->admin());
+
+        Livewire::test(PointInTimeRestore::class, ['site' => $site])
+            ->set('targetTime', '2026-12-05T13:00:45')
+            ->set('replayLogs', true)
+            ->assertSet('preview.replay_to', '2026-12-05 13:00:45')
+            ->set('confirmed', true)
+            ->call('restore')
+            ->assertSee('Database restore queued from backup #'.$backup->id.' with log replay to 2026-12-05 13:00:45.');
+
+        $this->assertCount(1, $this->restoreParams);
+        $this->assertSame('2026-12-05 12:00:00', $this->restoreParams[0]['replay_from']);
+        $this->assertSame('2026-12-05 13:00:45', $this->restoreParams[0]['replay_to']);
+    }
+
     public function test_panel_denies_users_without_backup_access(): void
     {
         $site = Site::factory()->create();

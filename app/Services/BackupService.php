@@ -322,7 +322,7 @@ class BackupService
             return false;
         }
 
-        app(DaemonService::class)->send('backup.restore', [
+        $params = [
             'archive' => $archive,
             'username' => $target->username,
             'db_name' => $target->username,
@@ -330,7 +330,24 @@ class BackupService
             'site_root' => '/home/'.$target->username.'/web',
             'restore_database' => $restoreDatabase ? 'true' : 'false',
             'restore_files' => $restoreFiles ? 'true' : 'false',
-        ]);
+        ];
+
+        $replayTo = (string) ($options['replay_to'] ?? '');
+        if ($replayTo !== '') {
+            $replayFrom = (string) ($options['replay_from'] ?? '');
+            if (! $this->validReplayWindow($replayFrom, $replayTo)) {
+                Log::error('Invalid database log replay window', [
+                    'backup_id' => $backup->id,
+                ]);
+
+                return false;
+            }
+
+            $params['replay_from'] = $replayFrom;
+            $params['replay_to'] = $replayTo;
+        }
+
+        app(DaemonService::class)->send('backup.restore', $params);
 
         Log::info('Restore queued for backup', [
             'backup_id' => $backup->id,
@@ -352,6 +369,24 @@ class BackupService
         $value = filter_var($options[$key], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         return $value === null ? $default : $value;
+    }
+
+    private function validReplayWindow(string $from, string $to): bool
+    {
+        $format = 'Y-m-d H:i:s';
+
+        try {
+            $fromTime = Carbon::createFromFormat('!'.$format, $from);
+            $toTime = Carbon::createFromFormat('!'.$format, $to);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $fromTime
+            && $toTime
+            && $fromTime->format($format) === $from
+            && $toTime->format($format) === $to
+            && $fromTime->lessThan($toTime);
     }
 
     /**

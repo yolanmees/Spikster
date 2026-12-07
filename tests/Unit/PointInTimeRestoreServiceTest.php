@@ -62,6 +62,31 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
         $this->assertSame('blocked', $this->service()->preview(User::factory()->create(), $site, $target)['status']);
     }
 
+    public function test_preview_shows_the_exact_log_replay_target(): void
+    {
+        $site = Site::factory()->create();
+        $target = $this->target();
+        $this->makeBackup($site, $target->copy()->subHour()->toDateTimeString());
+
+        $preview = $this->service()->preview($this->admin(), $site, $target, true);
+
+        $this->assertSame('ready', $preview['status']);
+        $this->assertSame($target->format('Y-m-d H:i:s'), $preview['replay_to']);
+        $this->assertStringContainsString('exact second', $preview['reason']);
+    }
+
+    public function test_preview_rejects_log_replay_at_the_backup_moment(): void
+    {
+        $site = Site::factory()->create();
+        $moment = $this->target();
+        $this->makeBackup($site, $moment->toDateTimeString());
+
+        $preview = $this->service()->preview($this->admin(), $site, $moment, true);
+
+        $this->assertSame('blocked', $preview['status']);
+        $this->assertSame('', $preview['replay_to']);
+    }
+
     public function test_restore_queues_a_database_only_restore(): void
     {
         $site = Site::factory()->create();
@@ -75,6 +100,24 @@ class PointInTimeRestoreServiceTest extends UnitTestCase
         $this->assertCount(1, $this->restoreParams);
         $this->assertSame($site->username, $this->restoreParams[0]['username']);
         $this->assertSame($site->username, $this->restoreParams[0]['db_name']);
+        $this->assertSame('true', $this->restoreParams[0]['restore_database']);
+        $this->assertSame('false', $this->restoreParams[0]['restore_files']);
+    }
+
+    public function test_restore_sends_the_exact_replay_window_to_the_daemon(): void
+    {
+        $site = Site::factory()->create();
+        $target = $this->target();
+        $moment = $target->copy()->subHour();
+        $this->makeBackup($site, $moment->toDateTimeString());
+        $this->captureRestoreParams();
+
+        $queued = $this->service()->restore($this->admin(), $site, $target, '', true);
+
+        $this->assertTrue($queued);
+        $this->assertCount(1, $this->restoreParams);
+        $this->assertSame($moment->format('Y-m-d H:i:s'), $this->restoreParams[0]['replay_from']);
+        $this->assertSame($target->format('Y-m-d H:i:s'), $this->restoreParams[0]['replay_to']);
         $this->assertSame('true', $this->restoreParams[0]['restore_database']);
         $this->assertSame('false', $this->restoreParams[0]['restore_files']);
     }

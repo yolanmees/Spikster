@@ -65,6 +65,28 @@ class ApiPointInTimeRestoreTest extends TestCase
         $this->assertCount(0, $this->restoreParams);
     }
 
+    public function test_api_replays_logs_to_the_exact_second(): void
+    {
+        $admin = $this->admin();
+        $site = Site::factory()->create();
+        $this->makeBackup($site, '2026-12-05 12:00:00');
+        $this->captureRestoreParams();
+
+        $this->withHeader('Authorization', 'Bearer '.$admin->createToken('test')->plainTextToken)
+            ->postJson('/api/backups/point-in-time', [
+                'confirm' => true,
+                'site_id' => $site->site_id,
+                'target_time' => '2026-12-05T13:00:45',
+                'replay_logs' => true,
+            ])
+            ->assertStatus(202)
+            ->assertSee('log replay to 2026-12-05 13:00:45');
+
+        $this->assertCount(1, $this->restoreParams);
+        $this->assertSame('2026-12-05 12:00:00', $this->restoreParams[0]['replay_from']);
+        $this->assertSame('2026-12-05 13:00:45', $this->restoreParams[0]['replay_to']);
+    }
+
     public function test_api_reports_when_no_backup_fits_the_time(): void
     {
         $admin = $this->admin();

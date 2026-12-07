@@ -2113,7 +2113,7 @@
                     "Backups"
                 ],
                 "summary": "Restore a database to a chosen time",
-                "description": "The newest finished database backup made at or before the chosen time is queued. Site files are not restored.",
+                "description": "The newest finished database backup made at or before the chosen time is queued. With replay_logs set, database logs replay from the backup to that exact second. Site files are not restored.",
                 "operationId": "91274807b297508832c737c136f9288a",
                 "requestBody": {
                     "required": true,
@@ -2138,7 +2138,12 @@
                                     "target_time": {
                                         "type": "string",
                                         "format": "date-time",
-                                        "example": "2026-12-05T12:00"
+                                        "example": "2026-12-05T12:00:30"
+                                    },
+                                    "replay_logs": {
+                                        "type": "boolean",
+                                        "description": "Replay database logs to the exact second. Binary logging must be on.",
+                                        "example": true
                                     },
                                     "password": {
                                         "type": "string",
