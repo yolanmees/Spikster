@@ -277,6 +277,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     Route::get('/sites/{site_id}/health', [SiteHealthController::class, 'check']);
     Route::post('/sites/{site_id}/file-scan', [SiteHealthController::class, 'fileScan']);
+    Route::get('/sites/{site_id}/file-scans', [SiteHealthController::class, 'fileScans']);
 
     // File Integrity
     Route::post('/sites/{site_id}/integrity/baseline', fn (string $site_id, FileIntegrityService $integrity) => response()->json(
