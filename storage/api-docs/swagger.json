@@ -8121,6 +8121,399 @@
                     }
                 }
             }
+        },
+        "/hosting-plans": {
+            "get": {
+                "tags": [
+                    "Hosting plan"
+                ],
+                "summary": "List hosting plans",
+                "description": "Returns plans, customer assignments and customers. Plans only hold resource limits, no price and no term.",
+                "operationId": "hosting-plan-index",
+                "responses": {
+                    "200": {
+                        "description": "Plan overview",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "plans": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "assignments": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "customers": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Hosting plan"
+                ],
+                "summary": "Create a hosting plan",
+                "description": "Creates a named set of resource limits for customer accounts.",
+                "operationId": "hosting-plan-store",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Starter"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "For small sites"
+                                    },
+                                    "max_sites": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "max_databases": {
+                                        "type": "integer",
+                                        "example": 4
+                                    },
+                                    "max_mailboxes": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "max_disk_gb": {
+                                        "type": "integer",
+                                        "example": 20
+                                    },
+                                    "active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Plan created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Starter"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "example": "For small sites"
+                                                },
+                                                "max_sites": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 2
+                                                },
+                                                "max_databases": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 4
+                                                },
+                                                "max_mailboxes": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 10
+                                                },
+                                                "max_disk_gb": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 20
+                                                },
+                                                "active": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/hosting-plans/{hosting_plan}": {
+            "put": {
+                "tags": [
+                    "Hosting plan"
+                ],
+                "summary": "Update a hosting plan",
+                "description": "Updates the name, description, limits or active state of a plan.",
+                "operationId": "hosting-plan-update",
+                "parameters": [
+                    {
+                        "name": "hosting_plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "Plan id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Starter"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "For small sites"
+                                    },
+                                    "max_sites": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "max_databases": {
+                                        "type": "integer",
+                                        "example": 4
+                                    },
+                                    "max_mailboxes": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "max_disk_gb": {
+                                        "type": "integer",
+                                        "example": 20
+                                    },
+                                    "active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Plan updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Starter"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "example": "For small sites"
+                                                },
+                                                "max_sites": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 2
+                                                },
+                                                "max_databases": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 4
+                                                },
+                                                "max_mailboxes": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 10
+                                                },
+                                                "max_disk_gb": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 20
+                                                },
+                                                "active": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/hosting-plans/assign": {
+            "post": {
+                "tags": [
+                    "Hosting plan"
+                ],
+                "summary": "Assign a plan to a customer",
+                "description": "Sets the resource limits of a customer. Send a null plan id to remove the limit. A reseller may only assign plans to linked customers.",
+                "operationId": "hosting-plan-assign",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "customer_id"
+                                ],
+                                "properties": {
+                                    "customer_id": {
+                                        "type": "integer",
+                                        "example": 34
+                                    },
+                                    "plan_id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Plan assigned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Plan assigned"
+                                        },
+                                        "quota": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed or customer not linked"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "tags": [

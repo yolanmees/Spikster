@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\PlanLimitException;
 use App\Http\Traits\ApiQueryHelper;
 use App\Models\Server;
 use App\Models\Site;
@@ -315,6 +316,11 @@ class SiteController extends Controller
             $site = $this->siteService->createSite(
                 $this->templates->applySettings($templateSettings, $creationData)
             );
+        } catch (PlanLimitException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => 'plan_limit',
+            ], 422);
         } catch (\RuntimeException $e) {
             return response()->json([
                 'message' => __('spikster.server_connection_issue'),

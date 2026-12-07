@@ -101,6 +101,14 @@ class ResellerDelegationService
         return in_array($server->user_id, $customerIds);
     }
 
+    public function canResellerManageCustomer(User $reseller, User $customer): bool
+    {
+        return DB::table('reseller_customer')
+            ->where('reseller_id', $reseller->id)
+            ->where('customer_id', $customer->id)
+            ->exists();
+    }
+
     public function canResellerManageSite(User $reseller, Site $site): bool
     {
         return $this->canResellerManageServer($reseller, $site->server);

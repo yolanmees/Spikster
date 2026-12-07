@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\DnsImportController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
+use App\Http\Controllers\Api\HostingPlanController;
 use App\Http\Controllers\Api\ImageConversionController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\MigrationImportController;
@@ -515,4 +516,11 @@ Route::middleware(['api.unified-auth'])->prefix('resellers')->group(function () 
     Route::post('/assign', [ResellerController::class, 'assign']);
     Route::post('/remove', [ResellerController::class, 'remove']);
     Route::get('/{reseller_id}/stats', [ResellerController::class, 'stats']);
+});
+
+Route::middleware(['api.unified-auth'])->prefix('hosting-plans')->group(function () {
+    Route::get('/', [HostingPlanController::class, 'index']);
+    Route::post('/', [HostingPlanController::class, 'store']);
+    Route::put('/{hosting_plan}', [HostingPlanController::class, 'update']);
+    Route::post('/assign', [HostingPlanController::class, 'assign']);
 });

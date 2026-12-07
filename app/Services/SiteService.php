@@ -109,6 +109,11 @@ class SiteService
             throw new \RuntimeException('Server not found with id: '.$data['server_id']);
         }
 
+        $owner = $server->owner;
+        if ($owner !== null) {
+            app(PlanQuotaService::class)->check($owner, 'sites');
+        }
+
         Log::info('SiteService: server found', [
             'server_name' => $server->name,
             'server_ip' => $server->ip,
