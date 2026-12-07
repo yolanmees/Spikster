@@ -12,6 +12,7 @@ class DrRunbookService
                 'severity' => 'P1',
                 'steps' => [
                     'Verify server is down via ping and SSH',
+                    'Check replica health on the Failover Status card before any manual switch',
                     'Check provider dashboard for outages',
                     'If provider issue, wait for resolution',
                     'If isolated failure, attempt recovery via provider console',
@@ -20,6 +21,21 @@ class DrRunbookService
                     'Verify all services are operational',
                 ],
                 'estimated_rt' => '30min - 4hrs',
+            ],
+            'replica_failure' => [
+                'title' => 'Replica Failure',
+                'severity' => 'P2',
+                'steps' => [
+                    'Open the replica.alert webhook and the Failover Status card on the server page',
+                    'Read replica health from the failover health API for the affected server',
+                    'Write down the state, lag seconds, last error and source host',
+                    'If the state is lagging, check replication threads and network path to the source',
+                    'If the state is down, read the last error and verify that the source is reachable',
+                    'If the replica was seen before and is now missing, keep reads on the source and investigate',
+                    'Do not promote a replica from the panel, any switch stays a manual decision',
+                    'Verify recovery with the failover health API before closing the incident',
+                ],
+                'estimated_rt' => '15min - 2hrs',
             ],
             'database_corruption' => [
                 'title' => 'Database Corruption',
@@ -131,6 +147,7 @@ class DrRunbookService
         return [
             'detect' => [
                 'Monitor alerting system',
+                'Replica alert webhook',
                 'User reports issue',
                 'Automated health check fails',
             ],
