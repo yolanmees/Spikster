@@ -9,6 +9,7 @@ use App\Http\Controllers\MigrationResyncPanelController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\PasskeyController;
+use App\Http\Controllers\SamlController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SsoController;
@@ -159,6 +160,10 @@ Route::get('/status', StatusPageController::class)->name('status');
 Route::middleware('guest')->group(function () {
     Route::get('/auth/sso/{provider}', [SsoController::class, 'redirect'])->name('sso.redirect');
     Route::get('/auth/sso/{provider}/callback', [SsoController::class, 'callback'])->name('sso.callback');
+
+    // SAML uses a POST binding for the response, so the ACS route skips CSRF.
+    Route::get('/auth/saml/login', [SamlController::class, 'login'])->name('saml.login');
+    Route::post('/auth/saml/acs', [SamlController::class, 'acs'])->middleware('throttle:sensitive')->name('saml.acs');
 });
 
 // Passkeys — session backed like the normal login

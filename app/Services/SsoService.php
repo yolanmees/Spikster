@@ -181,6 +181,14 @@ class SsoService
             throw new RuntimeException('SSO identity token has no valid email address');
         }
 
+        return $this->provisionUser($email, is_string($claims['name'] ?? null) ? $claims['name'] : null);
+    }
+
+    /**
+     * Reuse an account by email or create one for a federated login.
+     */
+    public function provisionUser(string $email, ?string $name = null): User
+    {
         $user = User::where('email', $email)->first();
 
         if ($user !== null) {
@@ -188,7 +196,7 @@ class SsoService
         }
 
         $user = User::create([
-            'name' => is_string($claims['name'] ?? null) ? $claims['name'] : Str::before($email, '@'),
+            'name' => $name !== null && $name !== '' ? $name : Str::before($email, '@'),
             'email' => $email,
             'password' => Hash::make(Str::random(40)),
             'email_verified_at' => now(),
