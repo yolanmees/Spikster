@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -30,6 +31,7 @@ class User extends Authenticatable
         'password',
         'timezone',
         'locale',
+        'hosting_plan_id',
         'email_notification_preferences',
         'email_notification_templates',
     ];
@@ -63,6 +65,14 @@ class User extends Authenticatable
     public function twoFactorSettings(): HasOne
     {
         return $this->hasOne(User2FASetting::class);
+    }
+
+    /**
+     * @return BelongsTo<HostingPlan, $this>
+     */
+    public function hostingPlan(): BelongsTo
+    {
+        return $this->belongsTo(HostingPlan::class, 'hosting_plan_id');
     }
 
     /**
