@@ -44,6 +44,34 @@ class SiteTerminalServiceTest extends TestCase
         $this->assertSame('Application cache cleared.', $result['output']);
     }
 
+    public function test_allowed_command_can_run_in_a_pseudo_terminal(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.exec-pty', $this->callback(fn (array $params): bool => $params['username'] === $site->username
+                && $params['path'] === $site->rootpath.'/storage/logs'
+                && $params['command'] === 'php artisan --version'))
+            ->willReturn(['output' => 'Laravel Framework 12.0.0', 'success' => true]);
+
+        $result = (new SiteTerminalService($daemon))->run($site, 'php artisan --version', 'storage/logs', true);
+
+        $this->assertSame('Laravel Framework 12.0.0', $result['output']);
+        $this->assertTrue($result['success']);
+    }
+
+    public function test_pseudo_terminal_still_rejects_unlisted_commands(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new SiteTerminalService($daemon))->run($site, 'bash', '', true);
+    }
+
     public function test_shell_metacharacters_are_rejected(): void
     {
         $site = Site::factory()->create();

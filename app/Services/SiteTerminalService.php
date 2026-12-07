@@ -40,10 +40,11 @@ class SiteTerminalService
 
     /**
      * Run an allowed command in the site folder and return its output.
+     * With pty enabled the daemon runs the command in a real pseudo terminal.
      *
      * @return array{output: string, success: bool}
      */
-    public function run(Site $site, string $command, string $directory = ''): array
+    public function run(Site $site, string $command, string $directory = '', bool $pty = false): array
     {
         $command = trim($command);
 
@@ -57,12 +58,21 @@ class SiteTerminalService
 
         $directory = $this->normalizeDirectory($directory);
         $target = $directory === '' ? $site->rootpath : $site->rootpath.'/'.$directory;
-        $fullCommand = 'cd '.escapeshellarg($target).' && '.$command.' 2>&1';
 
-        $result = $this->daemon->send('site.exec', [
-            'username' => $site->username,
-            'command' => $fullCommand,
-        ]);
+        if ($pty) {
+            $result = $this->daemon->send('site.exec-pty', [
+                'username' => $site->username,
+                'path' => $target,
+                'command' => $command,
+            ]);
+        } else {
+            $fullCommand = 'cd '.escapeshellarg($target).' && '.$command.' 2>&1';
+
+            $result = $this->daemon->send('site.exec', [
+                'username' => $site->username,
+                'command' => $fullCommand,
+            ]);
+        }
 
         $output = (string) ($result['output'] ?? '');
 

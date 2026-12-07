@@ -139,7 +139,7 @@
             <div>
                 <h3 class="font-semibold">Site Terminal</h3>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Run a small set of safe commands in {{ $site->domain }}. Use cd .. to move up inside the site folder. Shell features are blocked.
+                    Run a small set of safe commands in {{ $site->domain }}. Use cd .. to move up inside the site folder. Shell features are blocked. Turn on the real terminal option to run allowed commands with a pseudo terminal.
                 </p>
             </div>
             @if($terminalDirectory)
@@ -152,6 +152,10 @@
             @endforeach
             <button wire:click="quickTerminal('cd')" class="px-3 py-1.5 text-xs bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition font-mono">cd (root)</button>
         </div>
+        <label class="flex items-center gap-2 mb-3 text-xs text-zinc-500 dark:text-zinc-400">
+            <input type="checkbox" wire:model="terminalPty" class="rounded border-zinc-300 dark:border-zinc-600">
+            Use a real terminal for allowed commands
+        </label>
         <div class="flex gap-2">
             <input wire:model="terminalCommand" wire:keydown.enter="runTerminal" placeholder="pwd, ls -la, php artisan list or cd logs"
                 class="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm font-mono">

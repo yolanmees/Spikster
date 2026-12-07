@@ -502,6 +502,13 @@ func dispatch(req Request) (string, error) {
 		}
 		return out, nil
 
+	case "site.exec-pty":
+		out, err := site.RunPTYCommand(req.Params["username"], req.Params["path"], req.Params["command"])
+		if err != nil {
+			return out, err
+		}
+		return out, nil
+
 	case "site.deploy-script":
 		err := site.WriteDeployScript(req.Params["username"], req.Params["content"])
 		if err != nil { return "", err }
