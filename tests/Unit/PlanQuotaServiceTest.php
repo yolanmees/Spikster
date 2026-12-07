@@ -90,6 +90,40 @@ class PlanQuotaServiceTest extends TestCase
         $this->assertSame(['sites', 'mailboxes'], $report['blocked']);
     }
 
+    public function test_assert_can_change_plan_allows_a_plan_with_room_for_current_usage(): void
+    {
+        $plan = HostingPlan::query()->create(['name' => 'Starter', 'max_sites' => 2, 'max_mailboxes' => 0]);
+        $customer = User::factory()->create();
+        $server = Server::factory()->create(['user_id' => $customer->id]);
+        Site::factory()->create(['server_id' => $server->id]);
+
+        app(PlanQuotaService::class)->assertCanChangePlan($customer, $plan);
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_assert_can_change_plan_refuses_a_downgrade_below_current_usage(): void
+    {
+        $plan = HostingPlan::query()->create(['name' => 'Small', 'max_sites' => 1]);
+        $customer = User::factory()->create();
+        $server = Server::factory()->create(['user_id' => $customer->id]);
+        Site::factory()->count(2)->create(['server_id' => $server->id]);
+
+        $this->expectException(PlanLimitException::class);
+        $this->expectExceptionMessage('Current usage exceeds the new plan: sites (2 > 1).');
+
+        app(PlanQuotaService::class)->assertCanChangePlan($customer, $plan);
+    }
+
+    public function test_assert_can_change_plan_allows_removing_a_plan(): void
+    {
+        $customer = User::factory()->create();
+
+        app(PlanQuotaService::class)->assertCanChangePlan($customer, null);
+
+        $this->expectNotToPerformAssertions();
+    }
+
     public function test_check_rejects_an_unknown_resource(): void
     {
         $this->expectException(\InvalidArgumentException::class);

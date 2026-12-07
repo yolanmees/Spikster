@@ -9382,6 +9382,79 @@
                 ]
             }
         },
+        "/hosting-plans/change": {
+            "post": {
+                "tags": [
+                    "Hosting plan"
+                ],
+                "summary": "Change a customer plan",
+                "description": "Moves a customer to another plan. A downgrade is refused when current usage is above the new limits. Send a null plan id to remove the limit. A reseller may only change plans for linked customers.",
+                "operationId": "hosting-plan-change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "customer_id"
+                                ],
+                                "properties": {
+                                    "customer_id": {
+                                        "type": "integer",
+                                        "example": 34
+                                    },
+                                    "plan_id": {
+                                        "type": "integer",
+                                        "example": 2,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Plan changed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Plan changed to Pro"
+                                        },
+                                        "quota": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed, plan not active or usage too high"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/file-scans": {
             "get": {
                 "tags": [

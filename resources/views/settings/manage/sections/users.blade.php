@@ -130,6 +130,10 @@
                         class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700">
                         Save plan
                     </button>
+                    <button type="button" @click="change()" :disabled="busy || !customerId || !planId"
+                        class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700">
+                        Upgrade or downgrade
+                    </button>
                     <button type="button" @click="clear()" :disabled="busy || !customerId"
                         class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700">
                         Remove limit
@@ -275,19 +279,23 @@ document.addEventListener('alpine:init', () => {
         },
 
         async assign() {
-            await this.savePlan(this.planId || null, 'Plan saved');
+            await this.savePlan('/api/hosting-plans/assign', this.planId || null, 'Plan saved');
+        },
+
+        async change() {
+            await this.savePlan('/api/hosting-plans/change', Number(this.planId), 'Plan changed');
         },
 
         async clear() {
             this.planId = '';
-            await this.savePlan(null, 'Limit removed');
+            await this.savePlan('/api/hosting-plans/assign', null, 'Limit removed');
         },
 
-        async savePlan(planId, successMessage) {
+        async savePlan(path, planId, successMessage) {
             this.busy = true;
             this.message = '';
             try {
-                const data = await this.request('/api/hosting-plans/assign', {
+                const data = await this.request(path, {
                     customer_id: this.customerId,
                     plan_id: planId,
                 });
