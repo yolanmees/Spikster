@@ -51,6 +51,19 @@
         <livewire:server.replication-status />
     </x-card>
 
+    {{-- Failover watch --}}
+    <x-card size="md" dark="false">
+        <x-slot name="header">
+            <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-purple-700 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9a7 7 0 0111.9-2.4L20 9M4 15l2.6 2.4A7 7 0 0018.5 15" />
+                </svg>
+                Failover Watch
+            </div>
+        </x-slot>
+        <livewire:server.failover-status />
+    </x-card>
+
     {{-- Logs --}}
     <x-site-management-card
         title="Server Logs"
