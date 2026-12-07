@@ -135,6 +135,85 @@ class ApiDomainRegistrarTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_nameservers_are_changed_through_the_api(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/nameservers' => Http::response('', 200),
+        ]);
+
+        $this->postJson('/api/domains/nameservers', [
+            'domain' => 'example.nl',
+            'nameservers' => ['ns1.example.com', 'ns2.example.com'],
+            'confirm' => true,
+        ], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('action', 'nameservers');
+
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+            && $request->url() === self::BASE.'/domains/example.nl/nameservers'
+            && $request['nameservers'][0]['hostname'] === 'ns1.example.com');
+
+        $this->assertDatabaseHas('audit_logs', ['event_type' => 'domain_nameservers']);
+    }
+
+    public function test_a_unicode_nameserver_is_sent_as_punycode(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/nameservers' => Http::response('', 200),
+        ]);
+
+        $this->postJson('/api/domains/nameservers', [
+            'domain' => 'example.nl',
+            'nameservers' => ['ns1.münchen.de'],
+            'confirm' => true,
+        ], $this->headers)->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === self::BASE.'/domains/example.nl/nameservers'
+            && $request['nameservers'][0]['hostname'] === 'ns1.xn--mnchen-3ya.de');
+    }
+
+    public function test_glue_records_are_changed_through_the_api(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/glue-records' => Http::response('', 200),
+        ]);
+
+        $this->postJson('/api/domains/glue-records', [
+            'domain' => 'example.nl',
+            'records' => ['ns1.example.nl' => '192.0.2.10'],
+            'confirm' => true,
+        ], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('action', 'glue_records');
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === self::BASE.'/domains/example.nl/glue-records'
+            && $request['glueRecords'][0]['ipv4'] === '192.0.2.10');
+
+        $this->assertDatabaseHas('audit_logs', ['event_type' => 'domain_glue_records']);
+    }
+
+    public function test_a_registrar_change_needs_confirmation(): void
+    {
+        Http::fake();
+
+        $this->postJson('/api/domains/nameservers', [
+            'domain' => 'example.nl',
+            'nameservers' => ['ns1.example.com'],
+        ], $this->headers)->assertStatus(422)->assertJsonValidationErrors('confirm');
+
+        $this->postJson('/api/domains/glue-records', [
+            'domain' => 'example.nl',
+            'records' => ['ns1.example.nl' => '192.0.2.10'],
+        ], $this->headers)->assertStatus(422)->assertJsonValidationErrors('confirm');
+
+        Http::assertNothingSent();
+    }
+
     private function fakeRegistrar(): void
     {
         Http::fake([

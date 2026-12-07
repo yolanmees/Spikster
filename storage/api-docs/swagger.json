@@ -313,6 +313,174 @@
                 ]
             }
         },
+        "/domains/nameservers": {
+            "post": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "Set domain nameservers",
+                "description": "Replaces the nameserver set at the chosen registrar. Confirm must be true.",
+                "operationId": "acc513a0932941ab1d1054b3fed75dee",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain",
+                                    "nameservers",
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.nl"
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "transip"
+                                    },
+                                    "nameservers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "ns1.example.com",
+                                            "ns2.example.com"
+                                        ]
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Update result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "action": {
+                                            "type": "string",
+                                            "example": "nameservers"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nameservers updated at TransIP."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "422": {
+                        "description": "Invalid input or registrar error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/glue-records": {
+            "post": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "Set domain glue records",
+                "description": "Replaces the glue records at the chosen registrar. Confirm must be true.",
+                "operationId": "ae7189106f4a945572f36a115397fc6d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain",
+                                    "records",
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.nl"
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "transip"
+                                    },
+                                    "records": {
+                                        "type": "object",
+                                        "example": {
+                                            "ns1.example.nl": "192.0.2.10"
+                                        }
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Update result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "action": {
+                                            "type": "string",
+                                            "example": "glue_records"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Glue records updated at TransIP."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "422": {
+                        "description": "Invalid input or registrar error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/me/sites": {
             "get": {
                 "tags": [

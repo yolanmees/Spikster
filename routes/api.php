@@ -172,6 +172,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/domains/registrars', [DomainRegistrarController::class, 'providers']);
     Route::post('/domains/register', [DomainRegistrarController::class, 'register']);
     Route::post('/domains/transfer', [DomainRegistrarController::class, 'transfer']);
+    Route::post('/domains/nameservers', [DomainRegistrarController::class, 'nameservers']);
+    Route::post('/domains/glue-records', [DomainRegistrarController::class, 'glueRecords']);
     Route::get('/domains', fn (DomainService $domains) => response()->json(
         $domains->getAllDomains()
     ));

@@ -16,6 +16,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('/domains/register', [DomainController::class, 'registerDomain'])->name('domain.registrar.register');
     Route::post('/domains/transfer', [DomainController::class, 'transferDomain'])->name('domain.registrar.transfer');
 
+    // Nameservers and glue records through the registrar
+    Route::post('/domains/{domain_id}/registrar/nameservers', [DomainController::class, 'updateRegistrarNameservers'])->name('domain.registrar.nameservers');
+    Route::post('/domains/{domain_id}/registrar/glue-records', [DomainController::class, 'updateRegistrarGlueRecords'])->name('domain.registrar.glue');
+
     // Create domain
     Route::get('/domains/create', [DomainController::class, 'create'])->name('domain.create');
     Route::post('/domains', [DomainController::class, 'store'])->name('domain.store');
