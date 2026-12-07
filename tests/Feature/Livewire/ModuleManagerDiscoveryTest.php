@@ -27,6 +27,7 @@ class ModuleManagerDiscoveryTest extends TestCase
         $registry->shouldReceive('discover')->andReturn([
             ['name' => 'Notes', 'alias' => 'notes', 'description' => 'A small notes module'],
             ['name' => 'Greeter', 'alias' => 'greeter', 'description' => 'Another module on disk'],
+            ['name' => 'Billing', 'alias' => 'billing', 'description' => 'A billing module'],
             ['name' => 'Notes', 'alias' => 'notes', 'description' => 'A small notes module'],
         ]);
         $this->app->instance(ModuleRegistry::class, $registry);
@@ -35,7 +36,8 @@ class ModuleManagerDiscoveryTest extends TestCase
             ->assertSee('Available extensions')
             ->assertSee('A small notes module')
             ->assertSeeHtml("installModule('notes')")
-            ->assertSeeHtml("installModule('greeter')");
+            ->assertSeeHtml("installModule('greeter')")
+            ->assertSeeHtml("installModule('billing')");
     }
 
     public function test_installs_a_discovered_module(): void
