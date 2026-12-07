@@ -941,6 +941,15 @@ class DaemonService
         return $this->send('email.mail-tls-setup', ['domain' => $domain])['success'] ?? false;
     }
 
+    public function setMailProtocols(bool $imap, bool $pop3, bool $smtp): bool
+    {
+        return $this->send('email.protocol-set', [
+            'imap' => $imap ? 'true' : 'false',
+            'pop3' => $pop3 ? 'true' : 'false',
+            'smtp' => $smtp ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(string $ip, string $jail = 'sshd'): bool

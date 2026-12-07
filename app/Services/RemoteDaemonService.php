@@ -411,6 +411,15 @@ class RemoteDaemonService
         return $this->send($server, 'email.mail-tls-setup', ['domain' => $domain])['success'] ?? false;
     }
 
+    public function setMailProtocols(Server $server, bool $imap, bool $pop3, bool $smtp): bool
+    {
+        return $this->send($server, 'email.protocol-set', [
+            'imap' => $imap ? 'true' : 'false',
+            'pop3' => $pop3 ? 'true' : 'false',
+            'smtp' => $smtp ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(Server $server, string $ip, string $jail = 'sshd'): bool

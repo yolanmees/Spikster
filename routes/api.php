@@ -42,6 +42,7 @@ use App\Http\Controllers\EmailController;
 use App\Http\Controllers\FtpController;
 use App\Http\Controllers\Server\DiskController;
 use App\Http\Controllers\Server\Fail2banController;
+use App\Http\Controllers\Server\MailProtocolController;
 use App\Http\Controllers\Server\MonitoringController;
 use App\Http\Controllers\Server\PackagesController;
 use App\Http\Controllers\Server\ProcessController;
@@ -121,6 +122,8 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/servers/{server_id}/sites', [ServerController::class, 'sites']);
     Route::get('/servers/{server_id}/domains', [ServerController::class, 'domains']);
     Route::get('/servers/{server_id}/fail2ban', [ServerController::class, 'fail2ban']);
+    Route::get('/servers/{server_id}/mail-protocols', [MailProtocolController::class, 'show']);
+    Route::put('/servers/{server_id}/mail-protocols', [MailProtocolController::class, 'update']);
     Route::get('/servers/{server_id}/packages', [PackagesController::class, 'index']);
     Route::post('/servers/{server_id}/packages/install', [PackagesController::class, 'install'])->middleware('throttle:ssh');
     Route::post('/servers/{server_id}/packages/uninstall', [PackagesController::class, 'uninstall'])->middleware('throttle:ssh');
