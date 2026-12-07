@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\DaemonService;
 use App\Services\Http2Service;
 use App\Services\Http3Service;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ class HttpProtocolController extends Controller
     public function __construct(
         protected Http2Service $http2,
         protected Http3Service $http3,
+        protected DaemonService $daemon,
     ) {}
 
     /**
@@ -45,7 +47,8 @@ class HttpProtocolController extends Controller
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="site_id", type="string", example="site_123"),
      *             @OA\Property(property="http2", type="boolean", example=true),
-     *             @OA\Property(property="http3", type="boolean", example=false)
+     *             @OA\Property(property="http3", type="boolean", example=false),
+     *             @OA\Property(property="quic_supported", type="boolean", example=true)
      *         )
      *     ),
      *
@@ -64,6 +67,7 @@ class HttpProtocolController extends Controller
             'site_id' => $site->site_id,
             'http2' => (bool) $site->http2,
             'http3' => (bool) $site->http3,
+            'quic_supported' => $this->daemon->nginxSupportsQuic(),
         ]);
     }
 

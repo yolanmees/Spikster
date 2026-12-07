@@ -81,6 +81,10 @@ func SetHttp3(username string, enabled bool) error {
 	if err := os.WriteFile(path, []byte(updated), 0644); err != nil {
 		return err
 	}
+	if enabled && !NginxSupportsQUIC() {
+		os.WriteFile(path, data, 0644)
+		return fmt.Errorf("nginx has no QUIC support")
+	}
 	if err := run("nginx", "-t"); err != nil {
 		os.WriteFile(path, data, 0644)
 		return fmt.Errorf("nginx config test failed: %w", err)

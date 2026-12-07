@@ -220,6 +220,10 @@ func dispatch(req Request) (string, error) {
 	case "status":
 		return systemctlAction("status", req.Params["service"])
 
+	case "nginx.quic-support":
+		out, _ := json.Marshal(map[string]bool{"supported": site.NginxSupportsQUIC()})
+		return string(out), nil
+
 	// ── Site management ───────────────────────────────────────────────────
 	case "site.create":
 		s := siteFromParams(req.Params)

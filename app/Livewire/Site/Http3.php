@@ -3,6 +3,7 @@
 namespace App\Livewire\Site;
 
 use App\Models\Site;
+use App\Services\DaemonService;
 use App\Services\Http3Service;
 use Livewire\Component;
 
@@ -13,6 +14,13 @@ class Http3 extends Component
     public bool $busy = false;
 
     public ?string $message = null;
+
+    public bool $quicSupported = true;
+
+    public function mount(DaemonService $daemon): void
+    {
+        $this->quicSupported = $daemon->nginxSupportsQuic();
+    }
 
     public function toggle(Http3Service $service): void
     {
