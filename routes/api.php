@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\SiteFileTransferController;
 use App\Http\Controllers\Api\SiteHealthController;
 use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
+use App\Http\Controllers\Api\SiteTransferController;
 use App\Http\Controllers\Api\SiteWafController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
 use App\Http\Controllers\Api\UserSiteController;
@@ -208,6 +209,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/sites/templates', [SiteTemplateController::class, 'store']);
     Route::delete('/sites/templates/{id}', [SiteTemplateController::class, 'destroy'])->whereNumber('id');
     Route::post('/sites/{site_id}/clone', [SiteController::class, 'clone'])->middleware('idempotency')->middleware('throttle:sensitive');
+    Route::post('/sites/{site_id}/transfer', [SiteTransferController::class, 'transfer']);
     Route::patch('/sites/{site_id}', [SiteController::class, 'edit']);
     Route::delete('/sites/{site_id}', [SiteController::class, 'destroy']);
     Route::get('/sites/{site_id}', [SiteController::class, 'show']);

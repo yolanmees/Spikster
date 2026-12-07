@@ -6257,6 +6257,112 @@
                 ]
             }
         },
+        "/sites/{site_id}/transfer": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Move a site to another customer",
+                "description": "Moves the full access grant of one site to another customer. Limited and read only grants stay in place. A reseller may only move sites and customers linked to that reseller.",
+                "operationId": "0054194a3a6397bfc7f21394de6aa463",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "customer_id"
+                                ],
+                                "properties": {
+                                    "customer_id": {
+                                        "type": "integer",
+                                        "example": 12
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Site moved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "site_id": {
+                                            "type": "string",
+                                            "example": "site_123"
+                                        },
+                                        "previous_owner": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 4
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "old@example.com"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "nullable": true
+                                        },
+                                        "new_owner": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 12
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "new@example.com"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid customer or site"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/waf-filter": {
             "get": {
                 "tags": [
