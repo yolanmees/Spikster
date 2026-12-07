@@ -63,4 +63,16 @@ return [
         'disk' => 90,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Failover Watch Settings
+    |--------------------------------------------------------------------------
+    | A replica is lagging when its delay is at or above this many seconds.
+    | A missing replica for longer than the grace period is reported as down.
+    */
+    'failover' => [
+        'replica_lag_warning_seconds' => 60,
+        'replica_down_grace_minutes' => 5,
+    ],
+
 ];
