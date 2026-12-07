@@ -100,6 +100,85 @@ class TransIpRegistrarTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_nameservers_are_replaced_with_a_put_request(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/nameservers' => Http::response('', 200),
+        ]);
+
+        $result = $this->registrar()->setNameservers('example.nl', ['ns1.example.com', 'ns2.example.com']);
+
+        self::assertSame('nameservers', $result['action']);
+
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+            && $request->url() === self::BASE.'/domains/example.nl/nameservers'
+            && $request['nameservers'][1]['hostname'] === 'ns2.example.com');
+    }
+
+    public function test_glue_records_are_replaced_with_a_put_request(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/glue-records' => Http::response('', 200),
+        ]);
+
+        $result = $this->registrar()->setGlueRecords('example.nl', [
+            'ns1.example.nl' => '192.0.2.10',
+            'ns2.example.nl' => '2001:db8::10',
+        ]);
+
+        self::assertSame('glue_records', $result['action']);
+
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+            && $request->url() === self::BASE.'/domains/example.nl/glue-records'
+            && $request['glueRecords'][0]['ipv4'] === '192.0.2.10'
+            && $request['glueRecords'][1]['ipv6'] === '2001:db8::10');
+    }
+
+    public function test_an_empty_glue_set_is_cleared_with_a_delete_request(): void
+    {
+        Http::fake([
+            self::BASE.'/auth' => Http::response(['token' => 'signed-token'], 200),
+            self::BASE.'/domains/example.nl/glue-records' => Http::response('', 200),
+        ]);
+
+        $result = $this->registrar()->setGlueRecords('example.nl', []);
+
+        self::assertSame('glue_records', $result['action']);
+
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'DELETE'
+            && $request->url() === self::BASE.'/domains/example.nl/glue-records');
+    }
+
+    public function test_a_glue_host_outside_the_domain_is_rejected_before_a_request(): void
+    {
+        Http::fake();
+
+        try {
+            $this->registrar()->setGlueRecords('example.nl', ['ns1.other.com' => '192.0.2.10']);
+            self::fail('A glue host outside the domain should be rejected.');
+        } catch (InvalidArgumentException $e) {
+            self::assertStringContainsString('inside your domain', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_a_bad_glue_address_is_rejected_before_a_request(): void
+    {
+        Http::fake();
+
+        try {
+            $this->registrar()->setGlueRecords('example.nl', ['ns1.example.nl' => 'not-an-ip']);
+            self::fail('A bad glue address should be rejected.');
+        } catch (InvalidArgumentException $e) {
+            self::assertStringContainsString('valid IPv4 or IPv6', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
     public function test_an_api_error_is_reported(): void
     {
         Http::fake([

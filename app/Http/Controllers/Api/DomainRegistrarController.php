@@ -176,4 +176,130 @@ class DomainRegistrarController extends Controller
 
         return response()->json(array_merge(['success' => true], $result));
     }
+
+    /**
+     * Replace the nameservers at the registrar. This contacts a real registrar.
+     *
+     * @OA\Post(
+     *     path="/domains/nameservers",
+     *     summary="Set domain nameservers",
+     *     description="Replaces the nameserver set at the chosen registrar. Confirm must be true.",
+     *     tags={"Domains"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"domain", "nameservers", "confirm"},
+     *
+     *             @OA\Property(property="domain", type="string", example="example.nl"),
+     *             @OA\Property(property="provider", type="string", example="transip"),
+     *             @OA\Property(property="nameservers", type="array", @OA\Items(type="string"), example={"ns1.example.com", "ns2.example.com"}),
+     *             @OA\Property(property="confirm", type="boolean", example=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Update result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="action", type="string", example="nameservers"),
+     *             @OA\Property(property="message", type="string", example="Nameservers updated at TransIP.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=422, description="Invalid input or registrar error")
+     * )
+     */
+    public function nameservers(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'domain' => ['required', 'string', 'max:253'],
+            'provider' => ['nullable', 'string', 'max:50'],
+            'nameservers' => ['required', 'array', 'min:1', 'max:13'],
+            'nameservers.*' => ['string', 'max:253'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        try {
+            $result = $this->registrars->setNameservers(
+                $validated['domain'],
+                $validated['provider'] ?? null,
+                $validated['nameservers'],
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(array_merge(['success' => true], $result));
+    }
+
+    /**
+     * Replace glue records at the registrar. This contacts a real registrar.
+     *
+     * @OA\Post(
+     *     path="/domains/glue-records",
+     *     summary="Set domain glue records",
+     *     description="Replaces the glue records at the chosen registrar. Confirm must be true.",
+     *     tags={"Domains"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"domain", "records", "confirm"},
+     *
+     *             @OA\Property(property="domain", type="string", example="example.nl"),
+     *             @OA\Property(property="provider", type="string", example="transip"),
+     *             @OA\Property(property="records", type="object", example={"ns1.example.nl": "192.0.2.10"}),
+     *             @OA\Property(property="confirm", type="boolean", example=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Update result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="action", type="string", example="glue_records"),
+     *             @OA\Property(property="message", type="string", example="Glue records updated at TransIP.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=422, description="Invalid input or registrar error")
+     * )
+     */
+    public function glueRecords(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'domain' => ['required', 'string', 'max:253'],
+            'provider' => ['nullable', 'string', 'max:50'],
+            'records' => ['required', 'array', 'max:13'],
+            'records.*' => ['string', 'max:45'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        try {
+            $result = $this->registrars->setGlueRecords(
+                $validated['domain'],
+                $validated['provider'] ?? null,
+                $validated['records'],
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(array_merge(['success' => true], $result));
+    }
 }

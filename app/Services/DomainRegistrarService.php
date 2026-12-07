@@ -76,6 +76,75 @@ class DomainRegistrarService
         return $result;
     }
 
+    /**
+     * Replace the nameserver set at the registrar. Nameservers are host names,
+     * so Unicode names are converted to punycode first.
+     *
+     * @param  array<int, mixed>  $nameservers
+     * @return array<string, mixed>
+     */
+    public function setNameservers(string $domain, ?string $provider, array $nameservers, bool $confirmed): array
+    {
+        $name = $this->availability->normalize($domain);
+        $this->assertConfirmed($confirmed);
+
+        $hosts = [];
+        foreach ($nameservers as $host) {
+            if (! is_string($host)) {
+                throw new InvalidArgumentException('Enter nameservers as a list of host names.');
+            }
+
+            $host = trim($host);
+            if ($host === '') {
+                continue;
+            }
+
+            $hosts[] = app(DomainNameService::class)->normalize($host);
+        }
+
+        if ($hosts === []) {
+            throw new InvalidArgumentException('Enter at least one nameserver.');
+        }
+
+        $service = $this->registrars->provider($provider);
+        $this->assertConfigured($service->isConfigured());
+
+        $result = $service->setNameservers($name, $hosts);
+        AuditService::log('domain_nameservers', null, 'Updated nameservers of '.$name.' at '.$service->name(), [], $result);
+
+        return $result;
+    }
+
+    /**
+     * Replace glue records at the registrar. The host and address come from
+     * the panel or the API as host to address pairs.
+     *
+     * @param  array<mixed, mixed>  $records
+     * @return array<string, mixed>
+     */
+    public function setGlueRecords(string $domain, ?string $provider, array $records, bool $confirmed): array
+    {
+        $name = $this->availability->normalize($domain);
+        $this->assertConfirmed($confirmed);
+
+        $glue = [];
+        foreach ($records as $host => $address) {
+            if (! is_string($host) || $host === '') {
+                throw new InvalidArgumentException('Enter a glue host name.');
+            }
+
+            $glue[app(DomainNameService::class)->normalize($host)] = is_string($address) ? trim($address) : '';
+        }
+
+        $service = $this->registrars->provider($provider);
+        $this->assertConfigured($service->isConfigured());
+
+        $result = $service->setGlueRecords($name, $glue);
+        AuditService::log('domain_glue_records', null, 'Updated glue records of '.$name.' at '.$service->name(), [], $result);
+
+        return $result;
+    }
+
     protected function assertConfirmed(bool $confirmed): void
     {
         if (! $confirmed) {

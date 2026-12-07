@@ -63,6 +63,51 @@ class TransIpRegistrar implements RegistrarProvider
         return $this->result($domain, 'transfer', 'Transfer order placed with TransIP.');
     }
 
+    public function setNameservers(string $domain, array $nameservers): array
+    {
+        $hosts = $this->nameservers($nameservers);
+
+        $this->put('/domains/'.rawurlencode($domain).'/nameservers', ['nameservers' => $hosts]);
+
+        return $this->result($domain, 'nameservers', 'Nameservers updated at TransIP.');
+    }
+
+    public function setGlueRecords(string $domain, array $records): array
+    {
+        $glue = [];
+        foreach ($records as $host => $address) {
+            if (! is_string($host) || ! is_string($address)) {
+                throw new InvalidArgumentException('Enter glue records as a host and address pair.');
+            }
+
+            $host = strtolower(trim($host));
+            if (! str_ends_with($host, '.'.strtolower($domain))) {
+                throw new InvalidArgumentException('A glue host must be inside your domain.');
+            }
+
+            $hosts = $this->nameservers([$host]);
+            $ip = trim($address);
+
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                $glue[] = ['hostname' => $hosts[0]['hostname'], 'ipv4' => $ip];
+            } elseif (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+                $glue[] = ['hostname' => $hosts[0]['hostname'], 'ipv6' => $ip];
+            } else {
+                throw new InvalidArgumentException('Enter a valid IPv4 or IPv6 address for the glue record.');
+            }
+        }
+
+        $path = '/domains/'.rawurlencode($domain).'/glue-records';
+
+        if ($glue === []) {
+            $this->delete($path);
+        } else {
+            $this->put($path, ['glueRecords' => $glue]);
+        }
+
+        return $this->result($domain, 'glue_records', 'Glue records updated at TransIP.');
+    }
+
     /**
      * Turn panel nameserver strings into the objects the API expects.
      *
@@ -106,6 +151,47 @@ class TransIpRegistrar implements RegistrarProvider
             ->asJson()
             ->timeout(15)
             ->post($this->baseUrl.$path, $payload);
+
+        if (! $response->successful()) {
+            $error = $response->json('error');
+            $message = is_string($error) && $error !== ''
+                ? $error
+                : 'The registrar request failed ('.$response->status().').';
+
+            throw new RuntimeException($message);
+        }
+
+        return $response->json() ?? [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function put(string $path, array $payload): array
+    {
+        return $this->send('put', $path, $payload);
+    }
+
+    protected function delete(string $path): void
+    {
+        $this->send('delete', $path);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function send(string $method, string $path, array $payload = []): array
+    {
+        $request = Http::withToken($this->token())
+            ->acceptJson()
+            ->asJson()
+            ->timeout(15);
+
+        $response = $payload === []
+            ? $request->delete($this->baseUrl.$path)
+            : $request->{$method}($this->baseUrl.$path, $payload);
 
         if (! $response->successful()) {
             $error = $response->json('error');

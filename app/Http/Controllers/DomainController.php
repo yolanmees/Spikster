@@ -176,6 +176,96 @@ class DomainController extends Controller
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
     }
 
+    /**
+     * Replace nameservers at the registrar from the domain page.
+     */
+    public function updateRegistrarNameservers(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'provider' => ['nullable', 'string', 'max:50'],
+            'nameservers' => ['required', 'string', 'max:500'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        try {
+            $result = $this->registrars->setNameservers(
+                $domain->domain,
+                $validated['provider'] ?? null,
+                $this->parseNameservers($validated['nameservers']),
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withInput()
+                ->withErrors(['registrar' => $e->getMessage()]);
+        }
+
+        return redirect()->route('domain.show', $domain_id)->with('registrar_result', $result);
+    }
+
+    /**
+     * Replace glue records at the registrar from the domain page. Each line is
+     * one host and address, separated by a space or an equals sign.
+     */
+    public function updateRegistrarGlueRecords(Request $request, $domain_id)
+    {
+        $domain = $this->domainService->getDomainById($domain_id);
+
+        if (! $domain) {
+            abort(404, 'Domain not found');
+        }
+
+        $validated = $request->validate([
+            'provider' => ['nullable', 'string', 'max:50'],
+            'records' => ['required', 'string', 'max:1000'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        $records = [];
+        foreach (preg_split('/\R/', $validated['records']) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+
+            $parts = preg_split('/\s*=\s*|\s+/', $line, 2);
+            if (! is_array($parts) || count($parts) !== 2) {
+                return redirect()->route('domain.show', $domain_id)
+                    ->withInput()
+                    ->withErrors(['registrar' => 'Write one glue host and address per line.']);
+            }
+
+            $records[$parts[0]] = $parts[1];
+        }
+
+        if ($records === []) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withInput()
+                ->withErrors(['registrar' => 'Enter at least one glue record, or use the API to clear them.']);
+        }
+
+        try {
+            $result = $this->registrars->setGlueRecords(
+                $domain->domain,
+                $validated['provider'] ?? null,
+                $records,
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return redirect()->route('domain.show', $domain_id)
+                ->withInput()
+                ->withErrors(['registrar' => $e->getMessage()]);
+        }
+
+        return redirect()->route('domain.show', $domain_id)->with('registrar_result', $result);
+    }
+
     public function index()
     {
         $stats = [
@@ -260,6 +350,7 @@ class DomainController extends Controller
             'dsRecords' => $dsRecords,
             'cloudflareDetection' => $cloudflareDetection,
             'cloudflareConfigured' => $cloudflareConfigured,
+            'registrars' => $this->registrars->providers(),
             'secondaryDns' => $this->dnsSecondary->status($domain->domain),
             'recentDnsChanges' => $this->dnsChanges->recentChanges($domain),
             'templates' => DnsZoneTemplate::query()->orderBy('name')->get(),

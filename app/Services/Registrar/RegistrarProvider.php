@@ -29,4 +29,20 @@ interface RegistrarProvider
      * @return array<string, mixed>
      */
     public function transfer(string $domain, string $authCode, array $options = []): array;
+
+    /**
+     * Replace the nameserver set at the registrar.
+     *
+     * @param  array<int, string>  $nameservers
+     * @return array<string, mixed>
+     */
+    public function setNameservers(string $domain, array $nameservers): array;
+
+    /**
+     * Replace the glue records for the domain itself.
+     *
+     * @param  array<mixed, mixed>  $records  Host name to IPv4 or IPv6 address
+     * @return array<string, mixed>
+     */
+    public function setGlueRecords(string $domain, array $records): array;
 }
