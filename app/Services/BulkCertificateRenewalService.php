@@ -20,30 +20,50 @@ class BulkCertificateRenewalService
 
     /**
      * @param  array<int, mixed>  $siteIds
-     * @return array{results: array<int, array<string, string>>, renewed: int, skipped: int, failed: int}
+     * @return array{results: array<int, array<string, string>>, renewed: int, skipped: int, failed: int, cancelled: int, task_id: int}
      */
-    public function renew(array $siteIds, ?Authenticatable $user = null): array
+    public function renew(array $siteIds, ?Authenticatable $user = null, ?LongTaskService $tasks = null): array
     {
         $ids = array_values(array_unique(array_filter(
             array_map('strval', $siteIds),
             static fn (string $id): bool => $id !== ''
         )));
 
+        if ($ids === []) {
+            return ['results' => [], 'renewed' => 0, 'skipped' => 0, 'failed' => 0, 'cancelled' => 0, 'task_id' => 0];
+        }
+
+        $tasks ??= app(LongTaskService::class);
+        $task = $tasks->start('bulk_ssl_renewal', 'Bulk SSL renewal', total: count($ids), user: $user);
+        $tasks->markRunning($task);
+
         $results = [];
         $renewed = 0;
         $skipped = 0;
         $failed = 0;
+        $cancelled = 0;
+        $processed = 0;
 
         $sites = Site::whereIn('site_id', $ids)->get()->keyBy(
             static fn (Site $site): string => (string) $site->site_id
         );
 
         foreach ($ids as $id) {
+            if ($tasks->isCancelled($task)) {
+                $cancelled = count($ids) - $processed;
+
+                break;
+            }
+
             $site = $sites->get($id);
 
             if (! $site instanceof Site) {
                 continue;
             }
+
+            $processed++;
+            $tasks->advance($task, $processed);
+
             if ($site->isPanel() || ! $this->allowed($user, $site)) {
                 $skipped++;
                 $results[] = $this->result($site, 'skipped', 'Certificate cannot be renewed');
@@ -69,11 +89,15 @@ class BulkCertificateRenewalService
             $results[] = $this->result($site, $success ? 'renewed' : 'failed', '');
         }
 
+        $tasks->markDone($task);
+
         return [
             'results' => $results,
             'renewed' => $renewed,
             'skipped' => $skipped,
             'failed' => $failed,
+            'cancelled' => $cancelled,
+            'task_id' => (int) $task->getKey(),
         ];
     }
 

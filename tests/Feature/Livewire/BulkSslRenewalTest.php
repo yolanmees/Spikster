@@ -32,7 +32,7 @@ class BulkSslRenewalTest extends TestCase
         $service->expects($this->once())
             ->method('renew')
             ->with($this->callback(fn (array $ids): bool => count($ids) === 2), $this->isInstanceOf(User::class))
-            ->willReturn(['results' => [], 'renewed' => 2, 'skipped' => 0, 'failed' => 0]);
+            ->willReturn(['results' => [], 'renewed' => 2, 'skipped' => 0, 'failed' => 0, 'cancelled' => 0, 'task_id' => 1]);
         $this->app->instance(BulkCertificateRenewalService::class, $service);
 
         Livewire::test(SiteTable::class)
@@ -48,7 +48,7 @@ class BulkSslRenewalTest extends TestCase
 
         $service = $this->createMock(BulkCertificateRenewalService::class);
         $service->method('renew')
-            ->willReturn(['results' => [], 'renewed' => 1, 'skipped' => 1, 'failed' => 1]);
+            ->willReturn(['results' => [], 'renewed' => 1, 'skipped' => 1, 'failed' => 1, 'cancelled' => 0, 'task_id' => 1]);
         $this->app->instance(BulkCertificateRenewalService::class, $service);
 
         Livewire::test(SiteTable::class)
