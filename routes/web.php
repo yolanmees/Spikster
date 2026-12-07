@@ -8,6 +8,7 @@ use App\Http\Controllers\MigrationRestorePanelController;
 use App\Http\Controllers\MigrationResyncPanelController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
+use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SsoController;
@@ -158,4 +159,17 @@ Route::get('/status', StatusPageController::class)->name('status');
 Route::middleware('guest')->group(function () {
     Route::get('/auth/sso/{provider}', [SsoController::class, 'redirect'])->name('sso.redirect');
     Route::get('/auth/sso/{provider}/callback', [SsoController::class, 'callback'])->name('sso.callback');
+});
+
+// Passkeys — session backed like the normal login
+Route::middleware('guest')->group(function () {
+    Route::get('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->name('passkeys.login.options');
+    Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:sensitive')->name('passkeys.login');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/passkeys', [PasskeyController::class, 'index'])->name('passkeys.index');
+    Route::get('/passkeys/register/options', [PasskeyController::class, 'registerOptions'])->name('passkeys.register.options');
+    Route::post('/passkeys/register', [PasskeyController::class, 'register'])->middleware('throttle:sensitive')->name('passkeys.register');
+    Route::delete('/passkeys/{passkey_id}', [PasskeyController::class, 'destroy'])->middleware('throttle:sensitive')->name('passkeys.destroy');
 });

@@ -15,4 +15,8 @@
     <div>
         @livewire('settings.notification-preferences')
     </div>
+
+    <div>
+        @livewire('settings.passkey-manager')
+    </div>
 </div>
