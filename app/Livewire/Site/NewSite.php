@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Jobs\CreateSiteJob;
 use App\Services\CustomSiteTemplateService;
+use App\Services\LongTaskService;
 use App\Services\ServerService;
 use App\Services\SiteService;
 use App\Services\SiteTemplateService;
@@ -159,13 +160,14 @@ class NewSite extends Component
     /**
      * Submit the form.
      */
-    public function submit(SiteService $siteService, ServerService $serverService, SiteTemplateService $templateService): void
+    public function submit(SiteService $siteService, ServerService $serverService, SiteTemplateService $templateService, LongTaskService $tasks): void
     {
         if ($this->isSubmitting) {
             return;
         }
 
         $this->isSubmitting = true;
+        $task = null;
 
         try {
             $validated = $this->validate();
@@ -189,7 +191,15 @@ class NewSite extends Component
                 'branch' => ! empty($validated['branch']) ? $validated['branch'] : null,
             ]);
 
-            CreateSiteJob::dispatch($creationData, auth()->id());
+            $task = $tasks->start(
+                'site.create',
+                'Create site '.$creationData['domain'],
+                ['domain' => $creationData['domain']],
+                1,
+                auth()->user()
+            );
+
+            CreateSiteJob::dispatch($creationData, auth()->id(), $task->id);
 
             session()->flash('success', 'Site creation has been queued successfully.');
 
@@ -201,9 +211,17 @@ class NewSite extends Component
             ]);
             throw $e;
         } catch (InvalidArgumentException $e) {
+            if ($task !== null) {
+                $tasks->markFailed($task, $e->getMessage());
+            }
+
             session()->flash('error', 'Error creating site: '.$e->getMessage());
             $this->dispatch('flash-error', message: 'Error creating site: '.$e->getMessage());
         } catch (\Exception $e) {
+            if ($task !== null) {
+                $tasks->markFailed($task, $e->getMessage());
+            }
+
             Log::error('Site creation failed', [
                 'message' => $e->getMessage(),
                 'exception' => get_class($e),

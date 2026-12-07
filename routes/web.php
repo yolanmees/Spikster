@@ -45,6 +45,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     Route::get('/apps', fn () => view('app-catalog.index'))->name('apps.index');
 
+    Route::get('/tasks', fn () => view('tasks.index'))->name('tasks.index');
+
     // Migration import panel: upload an export and dry run it before import.
     Route::get('/migrations/import', [MigrationImportPanelController::class, 'show'])->name('migration.import.show');
     Route::post('/migrations/import/preview', [MigrationImportPanelController::class, 'preview'])->name('migration.import.preview');
