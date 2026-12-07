@@ -544,4 +544,5 @@ Route::middleware(['api.unified-auth'])->prefix('hosting-plans')->group(function
     Route::post('/', [HostingPlanController::class, 'store']);
     Route::put('/{hosting_plan}', [HostingPlanController::class, 'update']);
     Route::post('/assign', [HostingPlanController::class, 'assign']);
+    Route::post('/change', [HostingPlanController::class, 'change']);
 });

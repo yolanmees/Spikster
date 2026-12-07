@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\PlanLimitException;
 use App\Models\Database;
 use App\Models\EmailAccount;
+use App\Models\HostingPlan;
 use App\Models\Site;
 use App\Models\User;
 
@@ -62,6 +63,37 @@ class PlanQuotaService
 
         if ($limit !== null && $used >= $limit) {
             throw new PlanLimitException('Plan limit reached for '.$resource.'. Limit is '.$limit.'.');
+        }
+    }
+
+    /**
+     * Check that a customer can move to another plan.
+     * A downgrade is refused when current usage exceeds the new limits.
+     */
+    public function assertCanChangePlan(User $customer, ?HostingPlan $plan): void
+    {
+        if ($plan === null) {
+            return;
+        }
+
+        $usage = $this->usage($customer);
+        $blocked = [];
+
+        foreach (['sites', 'databases', 'mailboxes'] as $resource) {
+            $limit = $this->limitFor([
+                'max_sites' => $plan->max_sites,
+                'max_databases' => $plan->max_databases,
+                'max_mailboxes' => $plan->max_mailboxes,
+                'max_disk_gb' => $plan->max_disk_gb,
+            ], $resource);
+
+            if ($limit !== null && $usage[$resource] > $limit) {
+                $blocked[] = $resource.' ('.$usage[$resource].' > '.$limit.')';
+            }
+        }
+
+        if ($blocked !== []) {
+            throw new PlanLimitException('Current usage exceeds the new plan: '.implode(', ', $blocked).'.');
         }
     }
 

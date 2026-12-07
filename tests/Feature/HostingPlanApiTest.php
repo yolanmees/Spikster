@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\HostingPlan;
+use App\Models\Server;
+use App\Models\Site;
 use App\Models\User;
 use App\Services\ResellerDelegationService;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -146,11 +148,95 @@ class HostingPlanApiTest extends TestCase
         ], $headers)->assertStatus(422)->assertJsonPath('message', 'Customer is not linked to this reseller');
     }
 
+    public function test_change_switches_a_customer_to_another_plan(): void
+    {
+        $old = HostingPlan::query()->create(['name' => 'Starter', 'max_sites' => 1]);
+        $new = HostingPlan::query()->create(['name' => 'Pro', 'max_sites' => 5]);
+        $customer = User::factory()->create(['hosting_plan_id' => $old->id])->assignRole('Customer');
+
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $customer->id,
+            'plan_id' => $new->id,
+        ], $this->adminHeaders)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('quota.plan', 'Pro')
+            ->assertJsonPath('quota.limits.max_sites', 5);
+
+        $this->assertDatabaseHas('users', ['id' => $customer->id, 'hosting_plan_id' => $new->id]);
+        $this->assertDatabaseHas('audit_logs', ['event_type' => 'hosting_plan_changed']);
+    }
+
+    public function test_change_refuses_a_downgrade_below_current_usage(): void
+    {
+        $small = HostingPlan::query()->create(['name' => 'Small', 'max_sites' => 1]);
+        $customer = User::factory()->create()->assignRole('Customer');
+        $server = Server::factory()->create(['user_id' => $customer->id]);
+        Site::factory()->count(2)->create(['server_id' => $server->id]);
+
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $customer->id,
+            'plan_id' => $small->id,
+        ], $this->adminHeaders)
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Current usage exceeds the new plan: sites (2 > 1).');
+
+        $this->assertDatabaseHas('users', ['id' => $customer->id, 'hosting_plan_id' => null]);
+    }
+
+    public function test_change_refuses_an_inactive_plan(): void
+    {
+        $plan = HostingPlan::query()->create(['name' => 'Hidden', 'active' => false]);
+        $customer = User::factory()->create()->assignRole('Customer');
+
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $customer->id,
+            'plan_id' => $plan->id,
+        ], $this->adminHeaders)->assertStatus(422)->assertJsonPath('message', 'Plan is not active');
+    }
+
+    public function test_change_can_remove_a_plan(): void
+    {
+        $plan = HostingPlan::query()->create(['name' => 'Starter']);
+        $customer = User::factory()->create(['hosting_plan_id' => $plan->id])->assignRole('Customer');
+
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $customer->id,
+            'plan_id' => null,
+        ], $this->adminHeaders)->assertOk()->assertJsonPath('quota.plan', null);
+
+        $this->assertDatabaseHas('users', ['id' => $customer->id, 'hosting_plan_id' => null]);
+    }
+
+    public function test_reseller_can_change_only_linked_customers(): void
+    {
+        $plan = HostingPlan::query()->create(['name' => 'Starter']);
+        $reseller = User::factory()->create()->assignRole('Reseller');
+        $headers = ['Authorization' => 'Bearer '.$reseller->createToken('plan-change-reseller')->plainTextToken];
+        $linked = User::factory()->create()->assignRole('Customer');
+        $other = User::factory()->create()->assignRole('Customer');
+        app(ResellerDelegationService::class)->assignCustomerToReseller($reseller, $linked);
+
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $linked->id,
+            'plan_id' => $plan->id,
+        ], $headers)->assertOk();
+        $this->postJson('/api/hosting-plans/change', [
+            'customer_id' => $other->id,
+            'plan_id' => $plan->id,
+        ], $headers)->assertStatus(422)->assertJsonPath('message', 'Customer is not linked to this reseller');
+    }
+
     public function test_customer_role_cannot_use_the_plans_api(): void
     {
         $this->getJson('/api/hosting-plans', $this->customerHeaders)->assertForbidden();
         $this->postJson('/api/hosting-plans', ['name' => 'Free'], $this->customerHeaders)->assertForbidden();
         $this->postJson('/api/hosting-plans/assign', [
+            'customer_id' => 1,
+            'plan_id' => 1,
+        ], $this->customerHeaders)->assertForbidden();
+        $this->postJson('/api/hosting-plans/change', [
             'customer_id' => 1,
             'plan_id' => 1,
         ], $this->customerHeaders)->assertForbidden();
