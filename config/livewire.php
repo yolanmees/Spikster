@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'asset_url' => '/livewire/livewire.js',
+    'asset_url' => null,
 
     'class_namespace' => 'App\\Livewire',
 
@@ -102,7 +102,7 @@ return [
     |
     */
 
-    'legacy_model_binding' => false,
+    'legacy_model_binding' => true,
 
     /*
     |---------------------------------------------------------------------------

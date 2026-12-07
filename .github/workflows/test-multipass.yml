@@ -1,0 +1,85 @@
+name: Test Spikster Installation
+
+on:
+  workflow_dispatch:
+    inputs:
+      ubuntu_version:
+        description: "Ubuntu version to test"
+        required: false
+        default: "24.04"
+        type: choice
+        options:
+          - "22.04"
+          - "24.04"
+      branch:
+        description: "Branch to install"
+        required: false
+        default: "v2-update"
+      script:
+        description: "Installer to test"
+        required: false
+        default: "install.sh"
+        type: choice
+        options:
+          - "install.sh"
+
+jobs:
+  test-install-v2:
+    name: Test install.sh on Ubuntu ${{ github.event.inputs.ubuntu_version }}
+    runs-on: ubuntu-${{ github.event.inputs.ubuntu_version }}
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare MySQL for the installer
+        run: |
+          sudo systemctl start mysql || true
+          for i in {1..30}; do
+            sudo mysqladmin -uroot -proot ping >/dev/null 2>&1 && break
+            sleep 1
+          done
+          sudo mysql -uroot -proot -e "INSTALL PLUGIN auth_socket SONAME 'auth_socket.so'" || true
+          sudo mysql -uroot -proot -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket"
+          sudo mysql -e "SELECT 1"
+
+      - name: Run install.sh
+        run: sudo bash install.sh
+
+      - name: Check systemd units
+        run: |
+          PHP_UNIT=$(grep -o 'php[0-9.]*-fpm.sock' /etc/nginx/sites-enabled/spikster-panel | head -1 | sed 's/.sock//')
+          echo "PHP unit: $PHP_UNIT"
+          for unit in nginx mysql redis-server "$PHP_UNIT" spikster-daemon spikster-queue spikster-reverb; do
+            echo "== $unit"
+            systemctl is-active "$unit" || exit 1
+          done
+          sudo test -S /var/run/spikster.sock
+          php -v
+
+      - name: Test HTTP response
+        run: |
+          for i in {1..5}; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1/" || echo 000)
+            echo "Attempt $i: HTTP $CODE"
+            if [ "$CODE" = "200" ] || [ "$CODE" = "301" ] || [ "$CODE" = "302" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
+      - name: Save install log
+        if: always()
+        run: |
+          sudo journalctl -u spikster-daemon --no-pager > daemon.log || true
+          sudo systemctl --no-pager status nginx mysql spikster-daemon spikster-queue spikster-reverb >> daemon.log || true
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-v2-logs-${{ github.event.inputs.ubuntu_version }}
+          path: daemon.log
+          retention-days: 30

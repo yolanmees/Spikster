@@ -1,49 +1,66 @@
 @props([
-    'type' => 'button',
-    'variant' => 'primary',
-    'outline' => false,
-    'size' => 'md'
+    'type'     => 'button',
+    'variant'  => 'primary',
+    'outline'  => false,
+    'size'     => 'md',
+    'loading'  => false,
+    'disabled' => false,
+    'icon'     => null,
 ])
 
 @php
-    $buttonClasses = [
-        'base' => 'font-semibold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-opacity-75 transition',
-        'sizes' => [
-            'sm' => 'text-sm py-1 px-3',
-            'md' => 'text-base py-2 px-4',
-            'lg' => 'text-lg py-3 px-5',
-        ],
-        'variants' => [
-            'primary' => 'bg-sky-800 hover:bg-sky-700 text-white dark:bg-sky-600 dark:hover:bg-sky-500 dark:focus:ring-sky-600 focus:ring-sky-800',
-            'secondary' => 'bg-slate-800 hover:bg-slate-700 text-white dark:bg-slate-600 dark:hover:bg-slate-500 dark:focus:ring-slate-600 focus:ring-gray-400',
-            'danger' => 'bg-red-800 hover:bg-red-700 text-white dark:bg-red-600 dark:hover:bg-red-500 dark:focus:ring-red-600 focus:ring-red-400',
-            'success' => 'bg-green-800 hover:bg-green-700 text-white dark:bg-green-600 dark:hover:bg-green-500 dark:focus:ring-green-600 focus:ring-green-400',
-            'warning' => 'bg-yellow-500 text-white hover:bg-yellow-700 dark:bg-yellow-400 dark:hover:bg-yellow-500 dark:focus:ring-yellow-600 focus:ring-yellow-400',
-            'info' => 'bg-teal-500 text-white hover:bg-teal-700 dark:bg-teal-400 dark:hover:bg-teal-500 dark:focus:ring-teal-600 focus:ring-teal-400',
-            'light' => 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-300 dark:text-gray-800 dark:hover:bg-gray-400 dark:hover:text-gray-900 dark:focus:ring-gray-500 focus:ring-gray-400',
-            'dark' => 'bg-gray-700 text-white hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:focus:ring-gray-600 focus:ring-gray-400',
-            'link' => 'text-blue-500 underline hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-500 dark:focus:ring-blue-300 focus:ring-blue-400',
-        ],
-        'outline_variants' => [
-            'primary' => 'border border-sky-800 text-sky-800 hover:text-white hover:bg-sky-800 dark:border-sky-600 dark:text-sky-600 dark:hover:bg-sky-600 dark:focus:ring-sky-600 focus:ring-sky-800',
-            'secondary' => 'border border-slate-800 text-slate-800 hover:text-white hover:bg-slate-800 dark:border-slate-600 dark:text-slate-600 dark:hover:bg-slate-600 dark:focus:ring-slate-600 focus:ring-gray-400',
-            'danger' => 'border border-red-800 text-red-800 hover:text-white hover:bg-red-800 dark:border-red-600 dark:text-red-600 dark:hover:bg-red-600 dark:focus:ring-red-600 focus:ring-red-400',
-            'success' => 'border border-green-800 text-green-800 hover:text-white hover:bg-green-800 dark:border-green-600 dark:text-green-600 dark:hover:bg-green-600 dark:focus:ring-green-600 focus:ring-green-400',
-            'warning' => 'border border-yellow-500 text-yellow-500 hover:text-white hover:bg-yellow-500 dark:border-yellow-400 dark:text-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-yellow-600 focus:ring-yellow-400',
-            'info' => 'border border-teal-500 text-teal-500 hover:text-white hover:bg-teal-500 dark:border-teal-400 dark:text-teal-400 dark:hover:bg-teal-400 dark:focus:ring-teal-600 focus:ring-teal-400',
-            'light' => 'border border-gray-200 text-gray-700 hover:bg-gray-200 dark:border-gray-200 dark:text-gray-300 dark:hover:bg-gray-300 dark:hover:text-gray-800 dark:focus:ring-gray-400 focus:ring-gray-400',
-            'dark' => 'border border-gray-700 text-gray-700 hover:text-white hover:bg-gray-700 dark:border-gray-600 dark:text-gray-600 dark:hover:bg-gray-600 dark:focus:ring-gray-600 focus:ring-gray-400',
-            'link' => 'text-blue-500 underline hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-500 dark:focus:ring-blue-300 focus:ring-blue-400', // Link does not have outline variant
-        ],
+    $sizes = [
+        'xs' => 'px-2.5 py-1 text-xs gap-1',
+        'sm' => 'px-3 py-1.5 text-sm gap-1.5',
+        'md' => 'px-4 py-2 text-sm gap-2',
+        'lg' => 'px-5 py-2.5 text-base gap-2',
     ];
 
-    $variantClasses = $outline
-        ? $buttonClasses['outline_variants'][$variant]
-        : $buttonClasses['variants'][$variant];
+    $filled = [
+        'primary'   => 'bg-zinc-950 hover:bg-zinc-800 active:bg-zinc-700 text-white shadow-sm focus:ring-zinc-500 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200',
+        'secondary' => 'bg-white border border-zinc-200 text-zinc-900 hover:bg-zinc-50 active:bg-zinc-100 shadow-sm focus:ring-zinc-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800',
+        'danger'    => 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm shadow-red-600/20 focus:ring-red-500',
+        'success'   => 'bg-green-600 hover:bg-green-700 active:bg-green-800 text-white focus:ring-green-500',
+        'warning'   => 'bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-700 text-white focus:ring-yellow-500',
+        'info'      => 'bg-purple-700 hover:bg-purple-800 active:bg-purple-900 text-white shadow-sm shadow-purple-700/20 focus:ring-purple-500',
+        'light'     => 'bg-zinc-100 hover:bg-zinc-200 active:bg-zinc-300 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:active:bg-zinc-600 dark:text-zinc-200 focus:ring-zinc-400',
+        'dark'      => 'bg-zinc-900 hover:bg-zinc-950 text-white dark:bg-zinc-700 dark:hover:bg-zinc-600 focus:ring-zinc-600',
+        'link'      => 'text-purple-700 hover:text-purple-800 underline dark:text-purple-400 dark:hover:text-purple-300 focus:ring-purple-400',
+        'ghost'     => 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800 focus:ring-zinc-400',
+    ];
 
-    $classes = "{$buttonClasses['base']} {$buttonClasses['sizes'][$size]} {$variantClasses}";
+    $outlined = [
+        'primary'   => 'border-2 border-zinc-950 text-zinc-950 hover:bg-zinc-50 dark:border-zinc-400 dark:text-zinc-300 dark:hover:bg-zinc-800 focus:ring-zinc-500',
+        'secondary' => 'border-2 border-zinc-300 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800 focus:ring-zinc-400',
+        'danger'    => 'border-2 border-red-600 text-red-600 hover:bg-red-50 dark:border-red-500 dark:text-red-400 dark:hover:bg-red-900/20 focus:ring-red-500',
+        'success'   => 'border-2 border-green-600 text-green-600 hover:bg-green-50 dark:border-green-500 dark:text-green-400 dark:hover:bg-green-900/20 focus:ring-green-500',
+    ];
+
+    $variantClass = $outline
+        ? ($outlined[$variant] ?? $outlined['primary'])
+        : ($filled[$variant] ?? $filled['primary']);
+
+    $base = 'inline-flex items-center justify-center font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-1 transition-all duration-150';
+    $sizeClass = $sizes[$size] ?? $sizes['md'];
+    $disabledClass = ($disabled || $loading) ? 'opacity-60 cursor-not-allowed pointer-events-none' : '';
+
+    $classes = "$base $sizeClass $variantClass $disabledClass";
 @endphp
 
-<button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
+<button
+    type="{{ $type }}"
+    @if($disabled || $loading) disabled @endif
+    {{ $attributes->merge(['class' => $classes]) }}
+>
+    @if($loading)
+        <svg class="animate-spin {{ $size === 'xs' || $size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4' }} shrink-0"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+    @elseif($icon)
+        <span class="{{ $size === 'xs' || $size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4' }} shrink-0">{!! $icon !!}</span>
+    @endif
+
     {{ $slot }}
 </button>

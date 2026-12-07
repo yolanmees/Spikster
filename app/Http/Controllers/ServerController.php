@@ -2,33 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use App\Models\Site;
-use App\Jobs\CronSSH;
+use App\Http\Requests\StoreServerRequest;
 use App\Models\Server;
-use App\Jobs\PhpCliSSH;
-use phpseclib3\Net\SSH2;
-use App\Models\Stats\Cpu;
-use App\Models\Stats\Mem;
-use App\Models\Stats\Disk;
-use App\Models\Stats\Load;
-use App\Jobs\RootResetSSH;
-use Illuminate\Support\Str;
+use App\Models\ServerMetric;
+use App\Models\Site;
 use App\Models\Userdatabase;
+use App\Services\DaemonService;
+use App\Services\ServerService;
 use Illuminate\Http\Request;
-use App\Jobs\PanelDomainAddSSH;
-use App\Jobs\PanelDomainSslSSH;
-use App\Jobs\PanelDomainRemoveSSH;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Symfony\Component\Process\Process;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
-use Symfony\Component\Process\Exception\ProcessFailedException;
+use Illuminate\Support\Str;
 
 class ServerController extends Controller
 {
+    public function __construct(
+        protected ServerService $serverService
+    ) {}
 
     /**
      * List all servers
@@ -38,19 +30,25 @@ class ServerController extends Controller
      *      summary="List all servers",
      *      tags={"Servers"},
      *      description="List all servers managed by panel.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful request",
+     *
      *          @OA\JsonContent(
      *              type="array",
+     *
      *              @OA\Items(
+     *
      *                @OA\Property(
      *                    property="server_id",
      *                    description="Server unique ID",
@@ -108,34 +106,33 @@ class ServerController extends Controller
      *              )
      *          )
      *      ),
+     *
      *      @OA\Response(
      *          response=401,
      *          description="Unauthorized access error"
      *      )
      * )
-    */
+     */
     public function index()
     {
-        $servers = Server::all();
-        $response = [];
+        $this->authorize('viewAny', Server::class);
 
-        foreach ($servers as $server) {
-            $data = [
+        $servers = Server::withCount('sites')->get();
+
+        return response()->json(
+            $servers->map(fn ($server) => [
                 'server_id' => $server->server_id,
-                'name'      => $server->name,
-                'ip'        => $server->ip,
-                'provider'  => $server->provider,
-                'location'  => $server->location,
-                'default'   => $server->default,
-                'status'    => $server->status,
-                'sites'     => count($server->sites)
-            ];
-            array_push($response, $data);
-        }
-
-        return response()->json($response, 200);
+                'name' => $server->name,
+                'ip' => $server->ip,
+                'provider' => $server->provider,
+                'location' => $server->location,
+                'default' => $server->default,
+                'status' => $server->status,
+                'sites' => $server->sites_count,
+            ])->toArray(),
+            200
+        );
     }
-
 
     /**
      * Add a new server
@@ -145,18 +142,23 @@ class ServerController extends Controller
      *      summary="Add a new Server",
      *      tags={"Servers"},
      *      description="Add a new server to manage with panel.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\RequestBody(
      *        required = true,
      *        description = "Server creation payload",
+     *
      *        @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(
      *                  property="ip",
      *                  description="Server IP",
@@ -185,10 +187,13 @@ class ServerController extends Controller
      *             required={"ip","name"}
      *          )
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful server creation",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(
      *                  property="server_id",
      *                  description="Server unique ID",
@@ -223,10 +228,11 @@ class ServerController extends Controller
      *                  property="setup",
      *                  description="Server setup script",
      *                  type="string",
-     *                  example="https://panel.domain.ltd/sh/setup/123456"
+     *                  example="https://panel.domain.ltd/sh/setup/srv_abc?expires=...&signature=..."
      *              ),
      *          )
      *      ),
+     *
      *      @OA\Response(
      *          response=409,
      *          description="Server conflict"
@@ -240,56 +246,47 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      )
      * )
-    */
-    public function create(Request $request)
+     */
+    public function create(StoreServerRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'ip'    => 'required|ip',
-            'name'  => 'required|min:3',
-        ]);
+        $this->authorize('create', Server::class);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => __('spikster.bad_request'),
-                'errors' => $validator->errors()->getMessages()
-            ], 400);
-        }
-
+        // Check if IP conflicts with current server
         if ($request->ip == $request->server('SERVER_ADDR')) {
             return response()->json([
                 'message' => __('spikster.server_conflict_ip_current_message'),
-                'errors' => __('spikster.server_conflict')
+                'errors' => __('spikster.server_conflict'),
             ], 409);
         }
 
+        // Check if IP already exists
         if (Server::where('ip', $request->ip)->first()) {
             return response()->json([
                 'message' => __('spikster.server_conflict_ip_duplicate_message'),
-                'errors' => __('spikster.server_conflict')
+                'errors' => __('spikster.server_conflict'),
             ], 409);
         }
 
-        $server = new Server();
-        $server->ip         = $request->ip;
-        $server->name       = $request->name;
-        $server->provider   = $request->provider;
-        $server->location   = $request->location;
-        $server->password   = Str::random(24);
-        $server->database   = Str::random(24);
-        $server->server_id  = Str::uuid();
-        $server->cron       = ' ';
-        $server->save();
+        // Create server using service
+        $server = $this->serverService->createServer([
+            'ip' => $request->ip,
+            'name' => $request->name,
+            'provider' => $request->provider,
+            'location' => $request->location,
+            'password' => Str::random(24),
+            'database' => Str::random(24),
+            'cron' => ' ',
+        ]);
 
         return response()->json([
-            'server_id'     => $server->server_id,
-            'name'          => $request->name,
-            'provider'      => $request->provider,
-            'location'      => $request->location,
-            'ip'            => $request->ip,
-            'setup'         => URL::to('/sh/setup/'.$server->server_id)
+            'server_id' => $server->server_id,
+            'name' => $server->name,
+            'provider' => $server->provider,
+            'location' => $server->location,
+            'ip' => $server->ip,
+            'setup' => URL::temporarySignedRoute('sh.setup', now()->addHours(24), ['server_id' => $server->server_id]),
         ]);
     }
-
 
     /**
      * Delete a server
@@ -299,20 +296,25 @@ class ServerController extends Controller
      *      summary="Delete a Server",
      *      tags={"Servers"},
      *      description="Delete a server from panel.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *      ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server to delete.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *      ),
+     *
      *      @OA\Response(
      *          response=200,
      *          description="Successful server deleted",
@@ -330,30 +332,38 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      )
      * )
-    */
+     */
     public function destroy(string $server_id)
     {
-        $server = Server::where('server_id', $server_id)->first();
+        $server = $this->serverService->getServerById($server_id);
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message_default'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
+
+        $this->authorize('delete', $server);
 
         if ($server->default) {
             return response()->json([
                 'message' => __('spikster.delete_default_server_message'),
-                'errors' => __('spikster.bad_request')
+                'errors' => __('spikster.bad_request'),
             ], 400);
         }
 
-        $server->delete();
+        try {
+            $this->serverService->deleteServer($server);
 
-        return response()->json([]);
+            return response()->json([]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => __('spikster.bad_request'),
+            ], 400);
+        }
     }
-
 
     /**
      * Server information
@@ -363,24 +373,31 @@ class ServerController extends Controller
      *      summary="Server information",
      *      tags={"Servers"},
      *      description="Get server information.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful server information",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(
      *                  property="server_id",
      *                  description="Server unique ID",
@@ -441,6 +458,7 @@ class ServerController extends Controller
      *                ),
      *          )
      *     ),
+     *
      *      @OA\Response(
      *          response=404,
      *          description="Server not found or not installed"
@@ -454,33 +472,36 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      )
      * )
-    */
+     */
     public function show(string $server_id)
     {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
+        $server = $this->serverService->getServerById($server_id);
 
-        if (!$server) {
+        if (! $server || ! $server->isActive()) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
 
+        $this->authorize('view', $server);
+
+        $stats = $this->serverService->getServerStats($server);
+
         return response()->json([
-            'sever_id'  => $server->server_id,
-            'name'      => $server->name,
-            'ip'        => $server->ip,
-            'location'  => $server->location,
-            'provider'  => $server->provider,
-            'default'   => $server->default,
-            'php'       => $server->php,
-            'github_key'=> $server->github_key,
-            'build'     => $server->build,
-            'cron'      => $server->cron,
-            'sites'     => count($server->sites)
+            'server_id' => $server->server_id,
+            'name' => $server->name,
+            'ip' => $server->ip,
+            'location' => $server->location,
+            'provider' => $server->provider,
+            'default' => $server->default,
+            'php' => $server->php,
+            'github_key' => $server->github_key,
+            'build' => $server->build,
+            'cron' => $server->cron,
+            'sites' => $stats['sites_count'],
         ]);
     }
-
 
     /**
      * Panel server information
@@ -490,17 +511,22 @@ class ServerController extends Controller
      *      summary="Panel server information",
      *      tags={"Servers"},
      *      description="Get panel server information.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful server information",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(
      *                  property="server_id",
      *                  description="Server unique ID",
@@ -561,6 +587,7 @@ class ServerController extends Controller
      *                ),
      *          )
      *     ),
+     *
      *      @OA\Response(
      *          response=401,
      *          description="Unauthorized access error"
@@ -570,42 +597,42 @@ class ServerController extends Controller
      *          description="Server not found"
      *      ),
      * )
-    */
+     */
     public function panel()
     {
         $server = Server::where('default', 1)->first();
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_native_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
 
+        $this->authorize('managePanel', $server);
+
         $site = Site::where('server_id', $server->id)->where('panel', 1)->first();
 
-        if (!$site) {
+        if (! $site) {
             $domain = '';
         } else {
             $domain = $site->domain;
         }
 
         return response()->json([
-            'sever_id'  => $server->server_id,
-            'name'      => $server->name,
-            'ip'        => $server->ip,
-            'location'  => $server->location,
-            'provider'  => $server->provider,
-            'domain'    => $domain,
-            'php'       => $server->php,
-            'github_key'=> $server->github_key,
-            'build'     => $server->build,
-            'cron'      => $server->cron,
-            'sites'     => count($server->sites)
+            'server_id' => $server->server_id,
+            'name' => $server->name,
+            'ip' => $server->ip,
+            'location' => $server->location,
+            'provider' => $server->provider,
+            'domain' => $domain,
+            'php' => $server->php,
+            'github_key' => $server->github_key,
+            'build' => $server->build,
+            'cron' => $server->cron,
+            'sites' => $server->sites()->count(),
         ]);
     }
-
-
 
     /**
      * Add a domain / subdomain to panel
@@ -615,18 +642,23 @@ class ServerController extends Controller
      *      summary="Add a domain / subdomain to panel",
      *      tags={"Servers"},
      *      description="Add a domain / subdomain to panel.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\RequestBody(
      *        required = true,
      *        description = "Panel domain payload",
+     *
      *        @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(
      *                  property="domain",
      *                  description="Panel domain",
@@ -635,6 +667,7 @@ class ServerController extends Controller
      *             ),
      *          )
      *      ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful panel domain update",
@@ -652,49 +685,50 @@ class ServerController extends Controller
      *          description="Server not found"
      *      ),
      * )
-    */
+     */
     public function paneldomain(Request $request)
     {
         $server = Server::where('default', 1)->first();
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_native_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
+
+        $this->authorize('managePanel', $server);
 
         $site = Site::where('server_id', $server->id)->where('panel', true)->first();
         if ($site) {
             $site->delete();
-            PanelDomainRemoveSSH::dispatch($server)->delay(Carbon::now()->addSeconds(3));
+            app(DaemonService::class)->send('panel.domain-remove', []);
         }
 
         if ($request->domain && $request->domain != '') {
             $validator = Validator::make($request->all(), [
-                'domain'    => 'required'
+                'domain' => 'required',
             ]);
             if ($validator->fails()) {
                 return response()->json([
                     'message' => __('spikster.bad_request'),
-                    'errors' => $validator->errors()->getMessages()
+                    'errors' => $validator->errors()->getMessages(),
                 ], 400);
             }
             $newsite = new Site;
             $newsite->server_id = $server->id;
             $newsite->domain = $request->domain;
-            $newsite->site_id = sha1(microtime());
-            $newsite->username = md5(microtime());
-            $newsite->password = 'Secret_123';
-            $newsite->database = 'Secret_123';
+            $newsite->site_id = 'ste_'.Str::random(16);
+            $newsite->username = 'panel_'.Str::random(8);
+            $newsite->password = Str::random(24);
+            $newsite->database = Str::random(24);
             $newsite->panel = true;
             $newsite->save();
-            PanelDomainAddSSH::dispatch($server)->delay(Carbon::now()->addSeconds(3));
+            app(DaemonService::class)->send('panel.domain-add', ['domain' => $request->domain]);
         }
 
         return response()->json([]);
     }
-
 
     /**
      * Require SSL for panel
@@ -704,13 +738,16 @@ class ServerController extends Controller
      *      summary="Require SSL for panel",
      *      tags={"Servers"},
      *      description="Require SSL for panel domain / subdomain.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful SSL generation"
@@ -728,32 +765,33 @@ class ServerController extends Controller
      *          description="Server not found"
      *      ),
      * )
-    */
+     */
     public function panelssl()
     {
         $server = Server::where('default', 1)->first();
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_native_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
+
+        $this->authorize('managePanel', $server);
 
         $site = Site::where('server_id', $server->id)->where('panel', true)->first();
 
         if ($site) {
-            PanelDomainSslSSH::dispatch($server, $site)->delay(Carbon::now()->addSeconds(3));
+            app(DaemonService::class)->send('panel.domain-ssl', ['domain' => $site->domain]);
         } else {
             return response()->json([
                 'message' => __('spikster.ssl_request_error_message'),
-                'errors' => __('spikster.bad_request')
+                'errors' => __('spikster.bad_request'),
             ], 400);
         }
 
         return response()->json([]);
     }
-
 
     /**
      * Server edit
@@ -763,25 +801,32 @@ class ServerController extends Controller
      *      summary="Server edit",
      *      tags={"Servers"},
      *      description="Edit server information.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server to edit.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\RequestBody(
      *        required = true,
      *        description = "Server creation payload",
+     *
      *        @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(
      *                  property="ip",
      *                  description="Server IP",
@@ -820,10 +865,13 @@ class ServerController extends Controller
      *             ),
      *          )
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful server editing",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(
      *                  property="server_id",
      *                  description="Server unique ID",
@@ -884,6 +932,7 @@ class ServerController extends Controller
      *              ),
      *          )
      *     ),
+     *
      *      @OA\Response(
      *          response=404,
      *          description="Server not found or not installed"
@@ -901,38 +950,40 @@ class ServerController extends Controller
      *          description="Server conflict"
      *      ),
      * )
-    */
+     */
     public function edit(Request $request, string $server_id)
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
 
+        $this->authorize('update', $server);
+
         if ($request->ip) {
             $validator = Validator::make($request->all(), [
-                'ip'    => 'required|ip'
+                'ip' => 'required|ip',
             ]);
             if ($validator->fails()) {
                 return response()->json([
                     'message' => __('spikster.bad_request'),
-                    'errors' => $validator->errors()->getMessages()
+                    'errors' => $validator->errors()->getMessages(),
                 ], 400);
             }
-            if (!$server->default && $request->ip == str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'))) {
+            if (! $server->default && $request->ip == str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'))) {
                 return response()->json([
                     'message' => __('spikster.edit_server_current_ip_error_message'),
-                    'errors' => __('spikster.server_conflict')
+                    'errors' => __('spikster.server_conflict'),
                 ], 409);
             }
             if (Server::where('ip', $request->ip)->where('server_id', '<>', $server_id)->first()) {
                 return response()->json([
                     'message' => __('spikster.server_conflict_ip_duplicate_message'),
-                    'errors' => __('spikster.server_conflict')
+                    'errors' => __('spikster.server_conflict'),
                 ], 409);
             }
             if ($server->default) {
@@ -944,12 +995,12 @@ class ServerController extends Controller
 
         if ($request->name) {
             $validator = Validator::make($request->all(), [
-                'name'   => 'required|min:3'
+                'name' => 'required|min:3',
             ]);
             if ($validator->fails()) {
                 return response()->json([
                     'message' => __('spikster.bad_request'),
-                    'errors' => $validator->errors()->getMessages()
+                    'errors' => $validator->errors()->getMessages(),
                 ], 400);
             }
             $server->name = $request->name;
@@ -966,38 +1017,36 @@ class ServerController extends Controller
         if ($request->cron) {
             $server->cron = $request->cron;
             $server->save();
-            CronSSH::dispatch($server)->delay(Carbon::now()->addSeconds(3));
+            app(DaemonService::class)->writeCron($server->cron);
         }
 
         if ($request->php) {
-            if (!in_array($request->php, config('cipi.phpvers'))) {
+            if (! in_array($request->php, config('spikster.phpvers'))) {
                 return response()->json([
                     'message' => __('spikster.bad_request'),
-                    'errors' => 'Invalid PHP version.'
+                    'errors' => 'Invalid PHP version.',
                 ], 400);
             }
-            PhpCliSSH::dispatch($server, $request->php)->delay(Carbon::now()->addSeconds(3));
+            app(DaemonService::class)->send('server.php-cli', ['version' => $request->php]);
             $server->php = $request->php;
         }
 
         $server->save();
 
         return response()->json([
-            'sever_id'  => $server->server_id,
-            'name'      => $server->name,
-            'ip'        => $server->ip,
-            'location'  => $server->location,
-            'provider'  => $server->provider,
-            'default'   => $server->default,
-            'status'    => $server->status,
-            'php'       => $server->php,
-            'github_key'=> $server->github_key,
-            'build'     => $server->build,
-            'cron'      => $server->cron
+            'server_id' => $server->server_id,
+            'name' => $server->name,
+            'ip' => $server->ip,
+            'location' => $server->location,
+            'provider' => $server->provider,
+            'default' => $server->default,
+            'status' => $server->status,
+            'php' => $server->php,
+            'github_key' => $server->github_key,
+            'build' => $server->build,
+            'cron' => $server->cron,
         ]);
     }
-
-
 
     /**
      * Server ping
@@ -1007,20 +1056,25 @@ class ServerController extends Controller
      *      summary="Server ping",
      *      tags={"Servers"},
      *      description="Check real time server ping.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server to check.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful server ping check",
@@ -1038,157 +1092,45 @@ class ServerController extends Controller
      *          description="Server unavailable"
      *      ),
      * )
-    */
+     */
     public function ping(string $server_id)
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
+                'status' => 'offline',
             ], 404);
         }
 
         try {
-            $remote = Http::get('http://'.$server->ip.'/ping_'.$server->server_id.'.php');
-            if ($remote->status() == 200) {
-                //
+            // Try to ping the server's API logs endpoint (lightweight check)
+            $startTime = microtime(true);
+            $remote = Http::timeout(5)->get('http://'.$server->ip.'/api/health');
+            $responseTime = round((microtime(true) - $startTime) * 1000); // Convert to milliseconds
+
+            if ($remote->successful()) {
+                return response()->json([
+                    'message' => 'Server is online',
+                    'status' => 'online',
+                    'response_time' => $responseTime.'ms',
+                ], 200);
             } else {
                 return response()->json([
                     'message' => __('spikster.server_unavailable_message'),
-                    'errors' => __('spikster.server_unavailable')
+                    'errors' => __('spikster.server_unavailable'),
+                    'status' => 'offline',
                 ], 503);
             }
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => __('spikster.server_unavailable_message'),
-                'errors' => __('spikster.server_unavailable')
+                'errors' => $th->getMessage(),
+                'status' => 'offline',
             ], 503);
         }
-    }
-
-
-    /**
-     * Server healthy
-     *
-     * @OA\Get(
-     *      path="/api/servers/{server_id}/healthy",
-     *      summary="Server healthy",
-     *      tags={"Servers"},
-     *      description="Check real time server healthy.",
-     *      @OA\Parameter(
-     *          name="Authorization",
-     *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
-     *          required=true,
-     *          in="header",
-     *          @OA\Schema(type="string")
-     *     ),
-     *      @OA\Parameter(
-     *          name="server_id",
-     *          description="The id of the server to check.",
-     *          required=true,
-     *          in="path",
-     *          @OA\Schema(type="string")
-     *     ),
-     *     @OA\Response(
-     *          response=200,
-     *          description="Successful server healthy check",
-     *          @OA\JsonContent(
-     *              @OA\Property(
-     *                  property="cpu",
-     *                  description="Current usage of CPU in %",
-     *                  type="float",
-     *                  example="72.50"
-     *              ),
-     *              @OA\Property(
-     *                  property="ram",
-     *                  description="Current usage of RAM in %",
-     *                  type="float",
-     *                  example="56.34",
-     *              ),
-     *              @OA\Property(
-     *                  property="hdd",
-     *                  description="Current usage of HDD in %",
-     *                  type="float",
-     *                  example="32",
-     *              ),
-     *          )
-     *     ),
-     *      @OA\Response(
-     *          response=404,
-     *          description="Server not found or not installed"
-     *      ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized access error"
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="SSH server connection issue"
-     *      ),
-     * )
-    */
-    public function healthy(string $server_id)
-    {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-
-        if (!$server) {
-            return response()->json([
-                'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
-            ], 404);
-        }
-
-        try {
-            $remote = Http::get('http://'.$server->ip.'/ping_'.$server->server_id.'.php');
-            if ($remote->status() != 200) {
-                return response()->json([
-                    'cpu' => '0',
-                    'ram' => '0',
-                    'hdd' => '0'
-                ]);
-            }
-        } catch (\Throwable $th) {
-            return response()->json([
-                'cpu' => '0',
-                'ram' => '0',
-                'hdd' => '0'
-            ]);
-        }
-
-        try {
-            $ssh = new SSH2($server->ip, 22);
-            if (!$ssh->login('spikster', $server->password)) {
-                return response()->json([
-                    'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-                    'errors' => __('spikster.server_error')
-                ], 500);
-            }
-            $ssh->setTimeout(360);
-            $status = $ssh->exec('echo "`LC_ALL=C top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk \'{print 100 - $1}\'`%;`free -m | awk \'/Mem:/ { printf("%3.1f%%", $3/$2*100) }\'`;`df -h / | awk \'/\// {print $(NF-1)}\'`"');
-            $ssh->exec('exit');
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-
-        $status = str_replace('%', '', $status);
-        $status = str_replace("\n", '', $status);
-
-        $api = explode(';', $status);
-
-        return response()->json([
-            'cpu' => $api[0],
-            'ram' => $api[1],
-            'hdd' => $api[2]
-        ]);
     }
 
     /**
@@ -1199,24 +1141,31 @@ class ServerController extends Controller
      *      summary="Server root password reset",
      *      tags={"Servers"},
      *      description="Reset server root password (for cipi user).",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful password reset",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(
      *                  property="password",
      *                  description="New assigned password for cipi root user",
@@ -1225,6 +1174,7 @@ class ServerController extends Controller
      *              ),
      *          )
      *     ),
+     *
      *      @OA\Response(
      *          response=404,
      *          description="Server not found or not installed"
@@ -1234,29 +1184,30 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      ),
      * )
-    */
+     */
     public function rootreset(string $server_id)
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
+
+        $this->authorize('resetPassword', $server);
 
         $last_password = $server->password;
         $new_password = Str::random(24);
         $server->password = $new_password;
         $server->save();
 
-        RootResetSSH::dispatch($server, $new_password, $last_password)->delay(Carbon::now()->addSeconds(1));
+        app(DaemonService::class)->send('server.root-reset', ['new_pass' => $new_password]);
 
         return response()->json([
-            'password' => $server->password
+            'message' => 'Root password reset successfully.',
         ]);
     }
-
 
     /**
      * Server service restart
@@ -1266,27 +1217,34 @@ class ServerController extends Controller
      *      summary="Server service restart",
      *      tags={"Servers"},
      *      description="Restart a server server (nginx, php, mysql, redis or supervisor).",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Parameter(
      *          name="service",
      *          description="The service to restart.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful service restart"
@@ -1308,70 +1266,51 @@ class ServerController extends Controller
      *          description="SSH server connection issue"
      *      ),
      * )
-    */
-    // public function servicerestart(string $server_id, string $service)
-    // {
-    //     if (!in_array($service, config('cipi.services'))) {
-    //         return response()->json([
-    //             'message' => __('spikster.invalid_service_error_message'),
-    //             'errors' => __('spikster.bad_request')
-    //         ], 400);
-    //     }
+     */
+    public function servicerestart(string $server_id, string $service)
+    {
+        if (! in_array($service, config('spikster.services'))) {
+            return response()->json([
+                'message' => __('spikster.invalid_service_error_message'),
+                'errors' => __('spikster.bad_request'),
+            ], 400);
+        }
 
-    //     $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-    //     if (!$server) {
-    //         return response()->json([
-    //             'message' => __('spikster.server_not_found_message'),
-    //             'errors' => __('spikster.server_not_found')
-    //         ], 404);
-    //     }
+        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
+        if (! $server) {
+            return response()->json([
+                'message' => __('spikster.server_not_found_message'),
+                'errors' => __('spikster.server_not_found'),
+            ], 404);
+        }
 
-    //     try {
-    //         $ssh = new SSH2($server->ip, 22);
-    //         if (!$ssh->login('spikster', $server->password)) {
-    //             return response()->json([
-    //                 'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-    //                 'errors' => __('spikster.server_error')
-    //             ], 500);
-    //         }
+        $this->authorize('manageServices', $server);
 
-    //         $ssh->setTimeout(360);
-    //         switch ($service) {
-    //             case 'nginx':
-    //                 $ssh->exec('sudo systemctl restart nginx.service');
-    //                 break;
-    //             case 'php':
-    //                 $ssh->exec('sudo service php8.3-fpm restart');
-    //                 $ssh->exec('sudo service php8.2-fpm restart');
-    //                 $ssh->exec('sudo service php8.1-fpm restart');
-    //                 $ssh->exec('sudo service php8.0-fpm restart');
-    //                 $ssh->exec('sudo service php7.4-fpm restart');
-    //                 $ssh->exec('sudo service php7.3-fpm restart');
-    //                 break;
-    //             case 'mysql':
-    //                 $ssh->exec('sudo service mysql restart');
-    //                 break;
-    //             case 'redis':
-    //                 $ssh->exec('sudo systemctl restart redis.service');
-    //                 break;
-    //             case 'supervisor':
-    //                 $ssh->exec('service supervisor restart');
-    //                 break;
-    //             default:
-    //                 //
-    //                 break;
-    //         }
-    //         $ssh->exec('exit');
+        // Service name mapping
+        $serviceMap = [
+            'nginx' => 'nginx',
+            'php' => ['php8.4-fpm', 'php8.3-fpm', 'php8.2-fpm'],
+            'mysql' => 'mysql',
+            'redis' => 'redis-server',
+            'supervisor' => 'supervisor',
+        ];
 
-    //         return response()->json([]);
-    //     } catch (\Throwable $th) {
-    //         return response()->json([
-    //             'message' => __('spikster.something_error_message'),
-    //             'errors' => __('spikster.error')
-    //         ], 500);
-    //     }
-    // }
+        try {
+            $daemon = app(DaemonService::class);
+            $services = (array) ($serviceMap[$service] ?? $service);
 
+            foreach ($services as $svc) {
+                $daemon->restart($svc);
+            }
+
+            return response()->json([]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => __('spikster.something_error_message'),
+                'errors' => __('spikster.error'),
+            ], 500);
+        }
+    }
 
     /**
      * List all server sites
@@ -1381,26 +1320,34 @@ class ServerController extends Controller
      *      summary="List all server sites",
      *      tags={"Servers"},
      *      description="List all sites in required server.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful request",
+     *
      *          @OA\JsonContent(
      *              type="array",
+     *
      *              @OA\Items(
+     *
      *                @OA\Property(
      *                    property="site_id",
      *                    description="Site unique ID",
@@ -1440,6 +1387,7 @@ class ServerController extends Controller
      *              )
      *          )
      *      ),
+     *
      *      @OA\Response(
      *          response=404,
      *          description="Server not found or not installed"
@@ -1449,35 +1397,36 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      )
      * )
-    */
+     */
     public function sites(string $server_id)
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
 
-        $sites = Site::where('panel', false)->where('server_id', $server->id)->get();
-        $response = [];
+        $this->authorize('viewSites', $server);
 
-        foreach ($sites as $site) {
-            $data = [
-                'site_id'       => $site->site_id,
-                'domain'        => $site->domain,
-                'username'      => $site->username,
-                'php'           => $site->php,
-                'basepath'      => $site->basepath,
-                'aliases'       => count($site->aliases)
+        $sites = Site::where('panel', false)
+            ->where('server_id', $server->id)
+            ->paginate(25);
+
+        $sites->getCollection()->transform(function ($site) {
+            return [
+                'site_id' => $site->site_id,
+                'domain' => $site->domain,
+                'username' => $site->username,
+                'php' => $site->php,
+                'basepath' => $site->basepath,
+                'aliases' => count($site->aliases),
             ];
-            array_push($response, $data);
-        }
+        });
 
-        return response()->json($response);
+        return response()->json($sites);
     }
-
 
     /**
      * List all server domains
@@ -1487,20 +1436,25 @@ class ServerController extends Controller
      *      summary="List all server domains",
      *      tags={"Servers"},
      *      description="List all domains hosted in required server.",
+     *
      *      @OA\Parameter(
      *          name="Authorization",
      *          description="Use Apikey prefix (e.g. Authorization: Apikey XYZ)",
      *          required=true,
      *          in="header",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *      @OA\Parameter(
      *          name="server_id",
      *          description="The id of the server.",
      *          required=true,
      *          in="path",
+     *
      *          @OA\Schema(type="string")
      *     ),
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successfull response (Domain list array)"
@@ -1514,33 +1468,31 @@ class ServerController extends Controller
      *          description="Unauthorized access error"
      *      )
      * )
-    */
+     */
     public function domains(string $server_id)
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-        if (!$server) {
+        if (! $server) {
             return response()->json([
                 'message' => __('spikster.server_not_found_message'),
-                'errors' => __('spikster.server_not_found')
+                'errors' => __('spikster.server_not_found'),
             ], 404);
         }
 
-        $response = [];
+        $this->authorize('viewDomains', $server);
 
-        foreach ($server->allsites as $site) {
-            array_push($response, $site->domain);
-            foreach ($site->aliases as $alias) {
-                array_push($response, $alias->domain);
-            }
-        }
+        $domains = $server->domains()->pluck('domain')->toArray();
 
-        return response()->json($response);
+        return response()->json($domains);
     }
-
 
     public function createdatabase(Request $request)
     {
-        $database = new Userdatabase();
+        $request->validate([
+            'database_name' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_]+$/'],
+        ]);
+
+        $database = new Userdatabase;
         $database->user_id = Auth::user()->id;
         $database->database_name = $request->database_name;
 
@@ -1551,248 +1503,31 @@ class ServerController extends Controller
         }
     }
 
-
-    public function fail2ban(string $server_id)
+    /**
+     * Get server health metrics (cpu, ram, hdd percentages).
+     */
+    public function healthy(string $server_id)
     {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-
+        $server = Server::where('server_id', $server_id)->first();
+        if (! $server) {
+            return response()->json(['cpu' => 0, 'ram' => 0, 'hdd' => 0, 'status' => 'unknown']);
+        }
         try {
-            $ssh = new SSH2($server->ip, 22);
-            if (!$ssh->login('spikster', $server->password)) {
+            $latest = ServerMetric::where('server_id', $server->id)
+                ->orderByDesc('measured_at')
+                ->first();
+            if ($latest) {
                 return response()->json([
-                    'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-                    'errors' => __('spikster.server_error')
-                ], 500);
+                    'cpu' => (int) $latest->cpu_percent,
+                    'ram' => (int) $latest->memory_percent,
+                    'hdd' => (int) $latest->disk_percent,
+                    'status' => 'online',
+                ]);
             }
-            $ssh->setTimeout(360);
-            $iptables = $ssh->exec("sqlite3 /var/lib/fail2ban/fail2ban.sqlite3 'select ip,jail from bips'");
-            $ssh->exec('exit');
+
+            return response()->json(['cpu' => 0, 'ram' => 0, 'hdd' => 0, 'status' => 'online']);
         } catch (\Throwable $th) {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
+            return response()->json(['cpu' => 0, 'ram' => 0, 'hdd' => 0, 'status' => 'unknown']);
         }
-
-        $iptables = explode("\n", $iptables);
-        foreach ($iptables as $i => $iprow) {
-            if ($iprow == "") {
-                unset($iptables[$i]);
-            } else {
-                $iptables[$i] = explode("|", $iprow);
-            }
-        }
-
-        return response()->json([
-            $iptables
-        ]);
-    }
-
-    public function packages(string $server_id)
-    {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-
-        try {
-            $ssh = new SSH2($server->ip, 22);
-            if (!$ssh->login('spikster', $server->password)) {
-                return response()->json([
-                    'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-                    'errors' => __('spikster.server_error')
-                ], 500);
-            }
-            $ssh->setTimeout(360);
-            $packages = $ssh->exec("dpkg --get-selections");
-            $ssh->exec('exit');
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-
-        $packages = explode("\n", $packages);
-        foreach ($packages as $i => $package) {
-            if ($package == "") {
-                unset($packages[$i]);
-            } else {
-                $k = 0;
-                $packages[$i] = explode("\t", $package);
-                foreach ($packages[$i] as $j => $item) {
-                    if ($item == "") {
-                        unset($packages[$i][$j]);
-                    } else {
-                        if ($k == 0) {
-                            $packages[$i]['package'] = $item;
-                        } elseif ($k == 1) {
-                            $packages[$i]['status'] = $item;
-                        }
-                        unset($packages[$i][$j]);
-                        $k++;
-                    }
-                }
-            }
-        }
-
-        return response()->json([
-            $packages
-        ]);
-    }
-
-    public function installPackage(string $server_id, Request $request)
-    {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-        $package = $request->package;
-        try {
-            $ssh = new SSH2($server->ip, 22);
-            if (!$ssh->login('spikster', $server->password)) {
-                return response()->json([
-                    'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-                    'errors' => __('spikster.server_error')
-                ], 500);
-            }
-            $ssh->setTimeout(360);
-            $packages = $ssh->exec("echo '". $server->password ."' | sudo -S apt-get install -y $package");
-            $ssh->exec('exit');
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-
-        return response()->json([
-            $packages
-        ]);
-    }
-
-    public function uninstallPackage(string $server_id, Request $request)
-    {
-        $server = Server::where('server_id', $server_id)->where('status', 1)->first();
-        $package = $request->package;
-        try {
-            $ssh = new SSH2($server->ip, 22);
-            if (!$ssh->login('spikster', $server->password)) {
-                return response()->json([
-                    'message' => __('spikster.server_error_ssh_error_message').$server->server_id,
-                    'errors' => __('spikster.server_error')
-                ], 500);
-            }
-            $ssh->setTimeout(360);
-            $packages = $ssh->exec("echo '". $server->password ."' | sudo -S apt-get remove -y $package");
-            $ssh->exec('exit');
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-
-        return response()->json([
-            $packages
-        ]);
-    }
-
-    public function statsCpu(Server $server)
-    {
-        $cpu = Cpu::orderBy('created_at', 'desc')->paginate(50);
-        $cpu = $cpu->sortBy('created_at');
-        if ($cpu->count() > 0) {
-            return response()->json([
-                'cpu' => $cpu
-            ]);
-        } else {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-    }
-
-    public function statsMem(Server $server)
-    {
-        $mem = Mem::orderBy('created_at', 'desc')->paginate(50);
-        $mem = $mem->sortBy('created_at');
-        if ($mem->count() > 0) {
-            return response()->json([
-                'mem' => $mem
-            ]);
-        } else {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-    }
-
-    public function statsLoad(Server $server)
-    {
-        $load = Load::orderBy('created_at', 'desc')->paginate(50);
-        $load = $load->sortBy('created_at');
-        if ($load->count() > 0) {
-            return response()->json([
-                'load' => $load
-            ]);
-        } else {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-    }
-
-    public function statsDisk(Server $server)
-    {
-        $disk = Disk::orderBy('created_at', 'desc')->paginate(50);
-        $disk = $disk->sortBy('created_at');
-        if ($disk->count() > 0) {
-            return response()->json([
-                'disk' => $disk
-            ]);
-        } else {
-            return response()->json([
-                'message' => __('spikster.something_error_message'),
-                'errors' => __('spikster.error')
-            ], 500);
-        }
-    }
-
-
-    public function listServices(Request $request)
-    {
-        $format = $request->get('format', 'json');
-        $process = new Process(['bin/spikster', 'list-services', '--format', $format]);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            $errorOutput = $process->getErrorOutput();
-            Log::error("Error executing spikster: ".$errorOutput);
-            return response()->json(['result' => 'error', 'message' => 'Failed to list services'], 500);
-        }
-
-        $output = $process->getOutput();
-        return response()->json(json_decode($output, true));
-    }
-
-    public function manageService(Request $request)
-    {
-        $action = $request->get('action');
-        $service = $request->get('service');
-        $format = $request->get('format', 'json');
-
-        if (!$action || !$service) {
-            return response()->json(['result' => 'error', 'message' => 'Invalid request parameters'], 400);
-        }
-
-        $process = new Process(['bin/spikster', 'manage-services', '--format', $format, $action, $service]);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            $errorOutput = $process->getErrorOutput();
-            Log::error("Error executing spikster: ".$errorOutput);
-            return response()->json(['result' => 'error', 'message' => 'Failed to manage service'], 500);
-        }
-
-        $output = $process->getOutput();
-        return response()->json(json_decode($output, true));
     }
 }

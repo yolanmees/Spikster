@@ -1,0 +1,13 @@
+includes:
+    - phpstan-baseline.neon
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+
+    # Level 0 is the loosest and level 9 is the strictest
+    level: 5
+
+    excludePaths:
+        - app/Console/Kernel.php

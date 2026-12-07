@@ -1,108 +1,150 @@
-<img src="https://github.com/yolanmees/Spikster/blob/master/utility/design/banner.png?raw=true">
+<p align="center">
+  <img src="assets/readme/spikster-brand.jpg" alt="Spikster" width="480">
+</p>
 
-![GitHub stars](https://img.shields.io/github/stars/yolanmees/Spikster?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/yolanmees/Spikster?style=social)
-![GitHub issues](https://img.shields.io/github/issues/yolanmees/Spikster)
-![GitHub](https://img.shields.io/github/license/yolanmees/Spikster)
-![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/yolanmees/Spikster?label=version)
+<p align="center">
+  <a href="https://github.com/yolanmees/Spikster/stargazers"><img src="https://img.shields.io/github/stars/yolanmees/Spikster?style=social" alt="GitHub Stars"></a>
+  <a href="https://github.com/yolanmees/Spikster/issues"><img src="https://img.shields.io/github/issues/yolanmees/Spikster" alt="GitHub Issues"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/yolanmees/Spikster" alt="License"></a>
+  <a href="https://github.com/yolanmees/Spikster/releases"><img src="https://img.shields.io/github/v/tag/yolanmees/Spikster?label=version" alt="Version"></a>
+</p>
 
-## About
-Spikster is a Laravel based cloud server control panel that supports Digital Ocean, AWS, Vultr, Google Cloud, Linode, Azure and other VPS. It comes with nginx, Mysql, multi PHP-FPM versions, multi users, Supervisor, Composer, npm, free Let's Encrypt certificates, Git deployment, backups, ffmpeg, fail2ban, Redis, API and with a simple graphical interface useful to manage Laravel, Codeigniter, Symfony, WordPress or other PHP applications. With Spikster you don’t need to be a Sys Admin to deploy and manage websites and PHP applications powered by cloud VPS.
+<h3 align="center">Open source VPS control panel for PHP developers.<br>Deploy and manage servers without being a sysadmin.</h3>
+
+---
+
+## What is Spikster?
+
+Spikster is a **self hosted server control panel** built with Laravel. It gives you a clean web UI to manage VPS servers on DigitalOcean, AWS, Vultr, Linode, Hetzner, Google Cloud, Azure and more, without touching the command line after setup.
+
+It handles everything a PHP developer needs: sites, databases, SSL, queues, DNS, deployments, and real time server monitoring, all in one place.
+
+> **Free. Open source. No monthly fees.**  
+> A powerful alternative to Forge, RunCloud, Ploi, CyberPanel, Plesk, and cPanel.
+
+---
 
 ## Features
-- Easy install: setup one or more servers with a click in few minutes without be a Linux expert.
 
-- Server Management: manage one or more servers in as easy as a few clicks without be a LEMP Guru.
+- **One command install** — full LEMP stack up and running in minutes
+- **Multi PHP support** — run sites on PHP 8.1, 8.2, 8.3 or 8.4 side by side (panel baseline: PHP 8.4)
+- **Site management** — create, configure and deploy PHP, Laravel and WordPress sites
+- **Free SSL** — automatic Let's Encrypt certificates for all your domains
+- **Database management** — MySQL databases and users via UI
+- **DNS management** — manage domains and DNS records
+- **Real time monitoring** — live CPU, RAM, disk and load stats
+- **Queue worker management** — Supervisor backed queue workers
+- **Git deployment** — deploy from GitHub or GitLab with a single click
+- **Security built in** — fail2ban, isolated system users, no open ports
+- **REST API plus Swagger** — integrate Spikster with your own tools
+- **Roles and permissions** — multi user access control
+- **Backups** — scheduled backups to remote storage
+- **WebSocket support** — Laravel Reverb ready out of the box
+- **Module system** — add WordPress and custom modules
 
-- Perfect stack for PHP devs: Spikster comes with nginx, PHP, MySql, Bind9(DNS), Composer, npm and Supervisor.
+---
 
-- Multi-PHP: Run simultaneous PHP versions at your ease & convenience.
-
-- Secure: no unsed open ports, unprivileged PHP, isolated system users and filesystem, only SFTP (no insecure FTP), Free SSL certificates everywhere.
-
-- Always update: Spikster takes care about your business and automatically keeps your server's software up to date so you always have the latest security patches.
-
-- Integrate Spikster with your own software via Rest API and Swagger.
-
-- Real-time servers stats: Keep an eye on everything through an awesome dashboard.
-
-- Easylly manage your Domains, DNS, Hosting, SSL, Databases, Logs, and more.
-
-
-## Documentation
-Documentation at: https://spikster.com/
-
-## Installation
-
-Install Spikster
-
-```
-ssh ubuntu@<your server IP address>
-sudo -s
-wget -O - https://raw.githubusercontent.com/yolanmees/Spikster/master/go.sh | bash
-```
-Remember to open ports: 22, 80 and 443!
-
-#### Installation Note
-Before you can use Spikster, please make sure your server fulfils these requirements:
-
-- Ubuntu version:
-  - 22.04 x86_64 LTS (Recommended)
-  - 23.04 x86_64
-  - 24.04 x86_64 LTS
-- 10GB free disk space
-
-Hardware Requirement: At least 1 core processor / 512MB minimum RAM / At least 1 public IP  Address (IPv6 and NAT VPS are not supported) / For VPS providers such as AWS, those providers already include an external firewall for your VPS. 
-
-Installation may take up to about 30 minutes which may also depend on your server's internet speed. After the installation is completed, you are ready to use Spikster to manage your servers.
+## One command install
 
 > [!IMPORTANT]
-> At the end of the installation you are given all the credentials you need for spikster / mysql.
-> 
-> The default login for the spikster dashboard is administrator@localhost / password
+> Requires a fresh **Ubuntu 22.04, 24.04 or 25.10** VPS with at least 1 vCPU, 1GB RAM and 10GB disk.
+> Make sure ports **22, 80 and 443** are open.
+> The panel itself runs on **PHP 8.4** (baseline). Sites can use PHP 8.1 to 8.4 side by side.
 
-To correctly manage remote servers Spikster has to be on a public IP address (IPv4). Do not use it in localhost!
+SSH into your server as root and run:
 
-## Spikster LEMP environment
-- nginx: 1.18
-- PHP-FPM: 8.3, 8.2, 8.1, 8.0, 7.4
-- MySql: 8
-- node: 16
-- npm: 8
-- Composer: 2
+```bash
+curl -fsSL https://raw.githubusercontent.com/yolanmees/Spikster/v2-update/install.sh | bash
+```
 
-## Screenshots
+That is it. The installer handles nginx, PHP, MySQL, Redis, SSL and services. When done, you get:
 
-![](https://spikster.com/images/Spikster-server-overview.png)
+```text
+Panel URL:   http://<your-server-ip>
+Setup URL:   http://<your-server-ip>/setup/<token>
+```
 
-![](https://spikster.com/images/Spikster-site-overview.png)
+Open the **Setup URL** to create your admin account. Your server is already connected.
 
-![](https://spikster.com/images/Spikster-wordpress.png)
+---
 
-## Why use Spikster?
-Spikster is easy, stable, powerful and free for any personal and commercial use and it's a perfect alternative to Cpanel, Plesk, Runcloud, CyberPanel, DirectAdmin, Forge and similar software...
+## Stack
 
-## Spikster Roadmap... what's next? 
-- User roles and permissions
-- New install process
-- Apps installer
-- Backups
-- ...
+| Component | Version |
+|-----------|---------|
+| nginx | 1.18 or newer |
+| Panel PHP | 8.4 (baseline) |
+| PHP FPM for sites | 8.1, 8.2, 8.3, 8.4 |
+| MySQL | 8.x or 9.x |
+| Redis | 7 or newer |
+| Composer | 2 |
+| Node and npm | 18 and 9 |
 
-## Join the community
-Join our discord server: https://discord.gg/ne99uNEetG
+---
 
+## Demo
+
+![Spikster demo](assets/readme/demo.gif)
+
+---
+
+## Why Spikster?
+
+Most control panels are either expensive (Forge, RunCloud and Ploi charge monthly), bloated (cPanel, Plesk), or outdated. Spikster is **free, modern, and built by developers for developers**, with a clean UI and a codebase you can actually read and extend.
+
+- No subscription fees
+- Self hosted, your servers, your data
+- Built on Laravel, easy to customize
+- Actively developed
+
+---
+
+## Roadmap
+
+- [x] Roles and permissions
+- [x] Automated one command installer
+- [x] Real time server monitoring
+- [x] WebSocket support (Reverb)
+- [x] Module system (WordPress, Greeter)
+- [ ] App marketplace (WordPress, n8n and more)
+- [ ] Backup to S3 or Cloudflare R2
+- [ ] Mobile friendly UI
+
+---
+
+## Development
+
+The panel needs **PHP 8.4 or newer**. Spikster is an app, so `composer.lock` is committed and installs use the exact versions in that file. The lock contains packages that require PHP 8.4.1, so older runtimes cannot install the dependencies. CI runs the suite on PHP 8.4. Sites themselves may use older PHP versions.
+
+```bash
+composer install
+php artisan test
+```
+
+The daemon error page flow has an end to end test with a real nginx binary. It runs in a container, so no local nginx is needed:
+
+```bash
+tests/e2e/nginx-error-pages/run.sh
+```
+
+---
 
 ## Contributing
-Thank you for considering contributing to the Spikster project
 
-#### ...anyway star this project on Github, Thank you ;)
+PRs and issues are welcome. If you find Spikster useful, **drop a star on GitHub**, it helps more people find the project.
 
-## Licence
-Spikster is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License. See the [LICENSE](./LICENSE) file for details.
+- [Open an issue](https://github.com/yolanmees/Spikster/issues)
+- [Join the Discord](https://discord.gg/ne99uNEetG)
 
+---
 
-## Need support with Spikster?
-Please open an issue here: https://github.com/yolanmees/Spikster/issues.
+## Documentation
 
-### ...enjoy Spikster :)
+- [Spikster docs](./documentation/README.md) in this repository
+- [Project site](https://spikster.com/)
+
+---
+
+## License
+
+Spikster is open source software licensed under the [MIT License](./LICENSE).

@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CreateSitesTable extends Migration
 {
@@ -24,13 +24,13 @@ class CreateSitesTable extends Migration
             $table->string('basepath')->nullable()->default('/public');
             $table->string('repository')->nullable();
             $table->string('branch')->nullable();
-            $table->string('php')->default(config('cipi.default_php'));
+            $table->string('php')->default('8.3');
             $table->text('supervisor')->nullable();
             $table->text('nginx')->nullable();
             $table->text('deploy')->nullable();
             $table->boolean('panel')->default(false);
             $table->timestamps();
-            $table->index(['server_id','domain']);
+            $table->index(['server_id', 'domain']);
         });
 
         Schema::table('sites', function (Blueprint $table) {

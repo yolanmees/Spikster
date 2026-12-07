@@ -1,57 +1,46 @@
-@extends('layouts.guest')
+<x-guest-layout x-data="{ recovery: false }">
+    <h2 class="text-2xl font-bold text-white text-center mb-1">Two-Factor Authentication</h2>
 
-    <x-authentication-card>
-        <x-slot name="logo">
-            <x-authentication-card-logo />
-        </x-slot>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center mb-8"
+       x-show="!recovery">Enter the code from your authenticator app.</p>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center mb-8"
+       x-show="recovery" x-cloak>Enter one of your emergency recovery codes.</p>
 
-        <div x-data="{ recovery: false }">
-            <div class="mb-4 text-sm text-gray-600" x-show="! recovery">
-                {{ __('Please confirm access to your account by entering the authentication code provided by your authenticator application.') }}
-            </div>
+    <x-validation-errors class="mb-5" />
 
-            <div class="mb-4 text-sm text-gray-600" x-show="recovery">
-                {{ __('Please confirm access to your account by entering one of your emergency recovery codes.') }}
-            </div>
+    <form method="POST" action="{{ route('two-factor.login') }}" class="space-y-5">
+        @csrf
 
-            <x-validation-errors class="mb-4" />
-
-            <form method="POST" action="{{ route('two-factor.login') }}">
-                @csrf
-
-                <div class="mt-4" x-show="! recovery">
-                    <x-label for="code" value="{{ __('Code') }}" />
-                    <x-input id="code" class="block mt-1 w-full" type="text" inputmode="numeric" name="code" autofocus x-ref="code" autocomplete="one-time-code" />
-                </div>
-
-                <div class="mt-4" x-show="recovery">
-                    <x-label for="recovery_code" value="{{ __('Recovery Code') }}" />
-                    <x-input id="recovery_code" class="block mt-1 w-full" type="text" name="recovery_code" x-ref="recovery_code" autocomplete="one-time-code" />
-                </div>
-
-                <div class="flex items-center justify-end mt-4">
-                    <button class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="! recovery"
-                                    x-on:click="
-                                        recovery = true;
-                                        $nextTick(() => { $refs.recovery_code.focus() })
-                                    ">
-                        {{ __('Use a recovery code') }}
-                    </button>
-
-                    <button class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="recovery"
-                                    x-on:click="
-                                        recovery = false;
-                                        $nextTick(() => { $refs.code.focus() })
-                                    ">
-                        {{ __('Use an authentication code') }}
-                    </button>
-
-                    <x-button class="ml-4">
-                        {{ __('Log in') }}
-                    </x-button>
-                </div>
-            </form>
+        <div x-show="!recovery">
+            <label for="code" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Authentication Code</label>
+            <input id="code" type="text" inputmode="numeric" name="code" autofocus x-ref="code" autocomplete="one-time-code"
+                class="w-full px-4 py-2.5 bg-white border border-zinc-300 dark:bg-zinc-800 dark:border-zinc-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-transparent placeholder-zinc-400 text-sm transition-colors tracking-widest text-center" />
         </div>
-    </x-authentication-card>
+
+        <div x-show="recovery" x-cloak>
+            <label for="recovery_code" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Recovery Code</label>
+            <input id="recovery_code" type="text" name="recovery_code" x-ref="recovery_code" autocomplete="one-time-code"
+                class="w-full px-4 py-2.5 bg-white border border-zinc-300 dark:bg-zinc-800 dark:border-zinc-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-transparent placeholder-zinc-400 text-sm transition-colors font-mono" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+            <button type="button"
+                class="text-sm text-purple-700 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 transition-colors"
+                x-show="!recovery"
+                @click="recovery = true; $nextTick(() => $refs.recovery_code.focus())">
+                Use a recovery code
+            </button>
+            <button type="button"
+                class="text-sm text-purple-700 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 transition-colors"
+                x-show="recovery" x-cloak
+                @click="recovery = false; $nextTick(() => $refs.code.focus())">
+                Use an authentication code
+            </button>
+
+            <button type="submit"
+                class="py-2.5 px-6 bg-gradient-to-r bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 text-white font-semibold rounded-lg shadow-lg  transition-all duration-200 text-sm">
+                Log in
+            </button>
+        </div>
+    </form>
+</x-guest-layout>

@@ -1,21 +1,27 @@
 name: Laravel
 
 on:
+  workflow_dispatch:
   push:
-    branches: [ master ]
+    branches: [ master, develop, laravel-12, v2-update ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, develop, v2-update ]
 
 jobs:
   laravel-tests:
 
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Baseline: composer.lock needs PHP 8.4.1.
+        php-version: ['8.4']
 
     steps:
+    - uses: actions/checkout@v4
     - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
       with:
-        php-version: '8.0'
-    - uses: actions/checkout@v2
+        php-version: ${{ matrix.php-version }}
+        tools: composer:v2
     - name: Copy .env
       run: php -r "file_exists('.env') || copy('.env.example', '.env');"
     - name: Install Dependencies
@@ -28,6 +34,13 @@ jobs:
       run: |
         mkdir -p database
         touch database/database.sqlite
+    - name: Security audit (Composer)
+      run: composer audit --abandoned=ignore
+    - name: Code style (Pint)
+      run: vendor/bin/pint --test
+    - name: Static analysis (PHPStan)
+      run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
     - name: Execute tests (Unit and Feature tests) via PHPUnit
       env:
         DB_CONNECTION: sqlite

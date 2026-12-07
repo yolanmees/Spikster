@@ -1,5 +1,9 @@
 <?php
 
+use App\Jobs\CreateSiteJob;
+use App\Jobs\DeploySite;
+use App\Jobs\FetchServerMetricsJob;
+
 return [
 
     /*
@@ -84,6 +88,35 @@ return [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
         'database' => env('DB_CONNECTION', 'mysql'),
         'table' => 'failed_jobs',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Queue Tuning & Backpressure
+    |--------------------------------------------------------------------------
+    |
+    | Job-specific tuning for critical operations. These override the default
+    | retry_after, max attempts, and backoff for specific job classes.
+    |
+    */
+
+    'job_tuning' => [
+        FetchServerMetricsJob::class => [
+            'retry_after' => 30,
+            'max_attempts' => 3,
+            'backoff' => [5, 15, 30],
+            'unique_for' => 60,
+        ],
+        DeploySite::class => [
+            'retry_after' => 600,
+            'max_attempts' => 1,
+            'backoff' => [],
+        ],
+        CreateSiteJob::class => [
+            'retry_after' => 300,
+            'max_attempts' => 2,
+            'backoff' => [30, 120],
+        ],
     ],
 
 ];

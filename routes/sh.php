@@ -1,16 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShellController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/setup/{server_id}', [ShellController::class, 'setup']);
-Route::get('/deploy/{site_id}', [ShellController::class, 'deploy']);
-Route::get('/servers/rootreset', [ShellController::class, 'serversrootreset']);
-Route::get('/newsite', [ShellController::class, 'newsite']);
-Route::get('/delsite', [ShellController::class, 'delsite']);
-Route::get('/sitepass', [ShellController::class, 'sitepass']);
-
-// Client Patch
-Route::get('/client-patch/202112091', [ShellController::class, 'patch202112091']);
-Route::get('/client-patch/202112101', [ShellController::class, 'patch202112101']);
-Route::get('/client-patch/202112181', [ShellController::class, 'patch202112181']);
+// Server bootstrap script. Consumed by the server admin on a fresh VPS, so it
+// cannot require a panel login. Protected with a signed, expiring URL instead:
+// the panel API returns a temporary signed link (24h TTL) when a server is
+// created. Requests without a valid signature get 403.
+Route::get('/setup/{server_id}', [ShellController::class, 'setup'])
+    ->name('sh.setup')
+    ->middleware('signed');

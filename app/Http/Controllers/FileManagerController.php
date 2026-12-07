@@ -3,16 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Services\FileManager;
-use Carbon\Carbon;
+use App\Services\ImageConversionService;
 use Exception;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class FileManagerController extends Controller
 {
-
     /**
      * List all Server files and Directory contents.
      *
@@ -21,13 +21,18 @@ class FileManagerController extends Controller
      *      summary="List all files and Directory contents",
      *      tags={"FileManager"},
      *      description="List all all server contents.",
+     *
      * @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=200,
      *          description="Successful request",
+     *
      *           @OA\JsonContent(
      *              type="array",
+     *
      *              @OA\Items(
+     *
      *                @OA\Property(
      *                    property="pathContents",
      *                    description="server content(files and directory)",
@@ -56,29 +61,85 @@ class FileManagerController extends Controller
      *               ),
      * ),
      * ),
+     *
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
-    public function index(FileManager $fileManager, $params = null)
+     */
+    public function index(FileManager $fileManager, Request $request, $params = null)
     {
-        $path = request('site-uuid');
-        $queryPath = $_SERVER['QUERY_STRING'];
+        $path = $request->query('site-uuid', '');
+        $queryPath = $request->getQueryString() ?? '';
+        $showHidden = $request->has('hidden')
+            ? $request->boolean('hidden')
+            : (bool) $request->session()->get('file_manager.show_hidden', false);
 
-        extract($fileManager->fetchServerContents($params, $path, $queryPath));
-       
-        return view('file_manager.index', compact('pathContents', 'params', 'path', 'queryPath', 'headers'));
+        $request->session()->put('file_manager.show_hidden', $showHidden);
+
+        $showSizes = $request->has('sizes')
+            ? $request->boolean('sizes')
+            : (bool) $request->session()->get('file_manager.show_sizes', false);
+
+        $request->session()->put('file_manager.show_sizes', $showSizes);
+
+        $showLargest = $request->has('largest')
+            ? $request->boolean('largest')
+            : (bool) $request->session()->get('file_manager.show_largest', false);
+
+        $request->session()->put('file_manager.show_largest', $showLargest);
+
+        $sort = $request->string('sort')->toString();
+        if (! in_array($sort, ['name', 'size', 'modified', 'type'], true)) {
+            $sort = 'name';
+        }
+
+        $search = FileManager::normalizeSearch($request->string('search')->toString());
+        $searchContents = $request->boolean('content');
+
+        // The query string doubles as the folder path. Keep display choices
+        // out of it so folder links stay unchanged.
+        $queryPath = implode('&', array_values(array_filter(
+            explode('&', $queryPath),
+            fn (string $part): bool => ! str_starts_with($part, 'hidden=')
+                && ! str_starts_with($part, 'sizes=')
+                && ! str_starts_with($part, 'largest=')
+                && ! str_starts_with($part, 'sort=')
+                && ! str_starts_with($part, 'search=')
+                && ! str_starts_with($part, 'content=')
+        )));
+
+        $result = $fileManager->fetchServerContents($params, $path, $queryPath, $showHidden, $sort, $search, $searchContents, $showSizes);
+
+        $largestFiles = [];
+        $largestTruncated = false;
+        if ($showLargest) {
+            [$largestFiles, $largestTruncated] = $fileManager->largestFiles($path.'/'.$params);
+        }
+
+        return view('file_manager.index', [
+            'pathContents' => $result['pathContents'],
+            'params' => $result['params'],
+            'path' => $result['path'],
+            'queryPath' => $result['queryPath'],
+            'headers' => $result['headers'],
+            'showHidden' => $showHidden,
+            'showSizes' => $showSizes,
+            'showLargest' => $showLargest,
+            'largestFiles' => $largestFiles,
+            'largestTruncated' => $largestTruncated,
+            'sort' => $sort,
+            'search' => $search,
+            'searchContents' => $searchContents,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(): Response
     {
-        //
+        return response()->noContent();
     }
 
     /**
@@ -89,31 +150,33 @@ class FileManagerController extends Controller
      *      summary="files and Directory contents",
      *      tags={"FileManager"},
      *      description="update or store to a server file.",
+     *
      * @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=201, description="Created request"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function store(Request $request, FileManager $fileManager)
     {
-        $isStored =   $fileManager->storeFile(
+        $isStored = $fileManager->storeFile(
             $request->validate([
                 'content' => 'required|json',
-                'data' => 'required'
+                'data' => 'required',
             ])
         );
-       
-        if (!$isStored) {
+
+        if (! $isStored) {
             return redirect()->back()->with('success', 'Failed to fail file Content.');
         }
 
         return redirect()->back()->with('success', 'File saved Successfully');
     }
 
-      /**
+    /**
      * View specific file content.
      *
      * @OA\Post(
@@ -121,21 +184,29 @@ class FileManagerController extends Controller
      *      summary="view files contents",
      *      tags={"FileManager"},
      *      description="view file manager file in readonly mode.",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=200, description="Successful request"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function show()
     {
         $validated = request()->validate([
-            'pathName' => 'required|string'
+            'pathName' => 'required|string',
         ]);
 
-        $pathName = $validated['pathName'];
+        $pathName = realpath($validated['pathName']);
+
+        // Restrict reads to site home directories only
+        if (! $pathName || ! str_starts_with($pathName, '/home/')) {
+            abort(403, 'Access denied: path outside allowed directory.');
+        }
+
         $ext = Str::afterLast($pathName, '.');
 
         if (! in_array($ext, [
@@ -156,11 +227,11 @@ class FileManagerController extends Controller
             'f4p',
             'svi',
             'f4a',
-            'f4b'
+            'f4b',
         ])) {
-            return response()->json(['nonmedia'=> File::get($pathName)]);
+            return response()->json(['nonmedia' => File::get($pathName)]);
         } else {
-            return 'download_file_object/'. encrypt($pathName);
+            return 'download_file_object/'.encrypt($pathName);
         }
     }
 
@@ -181,21 +252,29 @@ class FileManagerController extends Controller
      *      summary="Edit file contents",
      *      tags={"FileManager"},
      *      description="edit file manager file and update.",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=200, description="Successful request"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function edit()
     {
         $validated = request()->validate([
-            'pathName' => 'required|string'
+            'pathName' => 'required|string',
         ]);
-        
-        $pathName = $validated['pathName'];
+
+        $pathName = realpath($validated['pathName']);
+
+        // Restrict edits to site home directories only
+        if (! $pathName || ! str_starts_with($pathName, '/home/')) {
+            abort(403, 'Access denied: path outside allowed directory.');
+        }
+
         $ext = Str::afterLast($pathName, '.');
 
         if (! in_array($ext, [
@@ -216,7 +295,7 @@ class FileManagerController extends Controller
             'f4p',
             'svi',
             'f4a',
-            'f4b'
+            'f4b',
         ])) {
             return File::get($pathName);
         }
@@ -225,13 +304,11 @@ class FileManagerController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): Response
     {
-        //
+        return response()->noContent();
     }
 
     /**
@@ -242,25 +319,119 @@ class FileManagerController extends Controller
      *      summary="Edit file contents",
      *      tags={"FileManager"},
      *      description="delete file",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=204, description="No content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
-    public function destroy()
+     */
+    public function destroy(Request $request)
     {
-        $validated = request()->validate([
-            'pathName' => 'required|string'
+        $validated = $request->validate([
+            'pathName' => 'required|string',
         ]);
-        
-        $pathName = $validated['pathName'];
+
+        $pathName = realpath($validated['pathName']);
+
+        // Restrict deletions to site home directories only
+        if (! $pathName || ! str_starts_with($pathName, '/home/')) {
+            abort(403, 'Access denied: path outside allowed directory.');
+        }
+
+        // Never allow deletion of the web root itself
+        if (preg_match('#^/home/[^/]+/?$#', $pathName)) {
+            abort(403, 'Access denied: cannot delete site root.');
+        }
+
         return unlink($pathName);
     }
 
-     /**
+    /**
+     * Change file or folder permissions from the browser file manager.
+     */
+    public function permissions(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+            'mode' => ['required', 'string', 'regex:/^[0-7]{3}$/'],
+        ]);
+
+        if (! $fileManager->setPermissions($validated['pathName'], $validated['mode'])) {
+            return redirect()->back()->with('error', 'Permissions could not be changed.');
+        }
+
+        return redirect()->back()->with('success', "Permissions set to {$validated['mode']}.");
+    }
+
+    /**
+     * Upload a file into the current directory of the file manager.
+     */
+    public function upload(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'path' => 'required|string',
+            'upload' => 'required|file',
+        ]);
+
+        if (! $fileManager->upload($validated['path'], $request->file('upload'))) {
+            return redirect()->back()->with('error', 'File could not be uploaded.');
+        }
+
+        return redirect()->back()->with('success', 'File uploaded successfully.');
+    }
+
+    public function compress(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+        ]);
+
+        $archive = $fileManager->compress($validated['pathName']);
+
+        if ($archive === false) {
+            return redirect()->back()->with('error', 'Archive could not be created.');
+        }
+
+        return redirect()->back()->with('success', 'Archive created: '.basename($archive));
+    }
+
+    public function extract(Request $request, FileManager $fileManager)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+        ]);
+
+        $folder = $fileManager->extract($validated['pathName']);
+
+        if ($folder === false) {
+            return redirect()->back()->with('error', 'Archive could not be extracted.');
+        }
+
+        return redirect()->back()->with('success', 'Archive extracted to '.basename($folder));
+    }
+
+    /** Write a WebP or AVIF copy of a selected image. */
+    public function convertImage(Request $request, ImageConversionService $images)
+    {
+        $validated = $request->validate([
+            'pathName' => 'required|string',
+            'format' => 'required|string|in:webp,avif',
+        ]);
+
+        $converted = $images->convert($validated['pathName'], $validated['format']);
+
+        if ($converted === false) {
+            return redirect()->back()->with('error', 'Image could not be converted. Check the file and format.');
+        }
+
+        return redirect()->back()->with('success', 'Image converted: '.basename($converted));
+    }
+
+    /**
      * Download specific file content.
      *
      * @OA\Post(
@@ -268,24 +439,26 @@ class FileManagerController extends Controller
      *      summary="Download file contents",
      *      tags={"FileManager"},
      *      description="download file",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=200, description="Successful content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function download()
     {
         $validated = request()->validate([
-            'pathName' => 'required|string'
+            'pathName' => 'required|string',
         ]);
-        
-        $path = $validated['pathName'];
-        return 'download_file_object/'. encrypt($path);
-    }
 
+        $path = $validated['pathName'];
+
+        return 'download_file_object/'.encrypt($path);
+    }
 
     public function downloadObject($id)
     {
@@ -296,7 +469,7 @@ class FileManagerController extends Controller
         }
     }
 
-         /**
+    /**
      * Create a directory on the Server
      *
      * @OA\Post(
@@ -304,25 +477,26 @@ class FileManagerController extends Controller
      *      summary="create a new folder",
      *      tags={"FileManager"},
      *      description="create a new folder",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=200, description="Successful content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
-
+     */
     public function createDirectory(FileManager $fileManager)
     {
         $validated = request()->validate([
             'path' => 'required',
-            'new-directory-name' => 'required'
+            'new-directory-name' => 'required',
         ]);
-       
-        if (!$fileManager->createDirectory($validated)) {
+
+        if (! $fileManager->createDirectory($validated)) {
             return redirect()->back()->with('success', 'Failed to create Directory!');
-        };
+        }
 
         return redirect()->back()->with('success', 'Directory created successfully');
     }
@@ -335,29 +509,30 @@ class FileManagerController extends Controller
      *      summary="create a new file",
      *      tags={"FileManager"},
      *      description="create a new file",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=201, description="Created content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      * )
-    */
+     */
     public function createFile(FileManager $fileManager)
     {
         $validated = request()->validate([
             'path' => 'required',
-            'new-file-name' => 'required'
+            'new-file-name' => 'required',
         ]);
 
-        if (!$fileManager->createFile($validated)) {
+        if (! $fileManager->createFile($validated)) {
             return redirect()->back()->with('success', 'Failed to create File');
         }
+
         return redirect()->back()->with('success', 'File created successfully');
     }
 
-
-
-       /**
+    /**
      * Rename a file on the Server
      *
      * @OA\Post(
@@ -365,28 +540,31 @@ class FileManagerController extends Controller
      *      summary="Rename a new file",
      *      tags={"FileManager"},
      *      description="Rename a file",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=201, description="Created content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function renameFile(FileManager $fileManager)
     {
         $validated = request()->validate([
             'content' => 'required|json',
-            'rename-file-name' => 'required'
+            'rename-file-name' => 'required',
         ]);
-        
-        if (!$fileManager->renameFile($validated)) {
+
+        if (! $fileManager->renameFile($validated)) {
             return redirect()->back()->with('success', 'Failed to rename file ');
         }
-            return redirect()->back()->with('success', 'File renamed Successfully');
+
+        return redirect()->back()->with('success', 'File renamed Successfully');
     }
 
-       /**
+    /**
      * Copy a file in the Server
      *
      * @OA\Post(
@@ -394,23 +572,24 @@ class FileManagerController extends Controller
      *      summary="copy a file to the same or different directory on the server",
      *      tags={"FileManager"},
      *      description="copy a file to the same or different directory on the server",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=201, description="Created content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
-
+     */
     public function copy(FileManager $fileManager)
     {
         $validated = request()->validate([
             'content' => 'required|json',
-            'copy-file-path' => 'required'
+            'copy-file-path' => 'required',
         ]);
 
-        if (!$fileManager->copyFile($validated)) {
+        if (! $fileManager->copyFile($validated)) {
             return redirect()->back()->with('success', 'Failed to copy File copied');
         }
 
@@ -425,36 +604,36 @@ class FileManagerController extends Controller
      *      summary="Move a file to a specific location on the server",
      *      tags={"FileManager"},
      *      description="create a new file",
+     *
      *      @OA\Parameter(in="header", required=false, name="application_id", @OA\Schema(type="integer")),
      *      @OA\Parameter(in="query", required=false, name="site-uuid", @OA\Schema(type="string")),
+     *
      *      @OA\Response(response=201, description="Created content"),
      *      @OA\Response(response=422, description="Invalid payload"),
      *      @OA\Response(response=401, description="Unauthorized")
      *
      * )
-    */
+     */
     public function move(FileManager $fileManager)
     {
         $validated = request()->validate([
             'content' => 'required|json',
-            'move-file-path' => 'required'
+            'move-file-path' => 'required',
         ]);
 
-        if (!$fileManager->moveFile($validated)) {
+        if (! $fileManager->moveFile($validated)) {
             return redirect()->back()->with('success', 'failed to move file successfully');
         }
 
         return redirect()->back()->with('success', 'File moved successfully');
     }
 
-
-    
     public function getSlashByOS()
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-            return "\\";
+            return '\\';
         }
 
-        return "/";
+        return '/';
     }
 }

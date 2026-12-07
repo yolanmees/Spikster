@@ -1,41 +1,27 @@
 @props([
-    'header' => '',
-    'size' => 'md',
+    'size'    => 'md',
+    'variant' => 'default',  {{-- 'default' | 'glass' | 'flat' --}}
+    'noPad'   => false,
 ])
 
 @php
-    $cardClasses = [
-        'base' => 'rounded-lg border overflow-hidden transition-colors',
-        'sizes' => [
-            'sm' => 'text-sm',
-            'md' => 'text-base',
-            'lg' => 'text-lg',
-        ],
-        'light' => [
-            'card' => 'bg-white border-gray-400',
-            'header' => 'bg-gray-100 text-gray-700 py-3 px-4 border-b border-gray-400',
-            'body' => 'p-4',
-        ],
-        'dark' => [
-            'card' => 'dark:bg-gray-800 dark:border-gray-700 dark:text-white',
-            'header' => 'dark:bg-gray-900 dark:text-gray-300 py-3 px-4 dark:border-b dark:border-gray-700',
-            'body' => 'p-4',
-        ],
-    ];
+    $wrapperClass = match($variant) {
+        'glass' => 'rounded-2xl border border-zinc-200/50 bg-white/5 backdrop-blur-md shadow-xl dark:bg-zinc-800/40 dark:border-zinc-700/30',
+        'flat'  => 'rounded-xl border border-zinc-200 dark:border-zinc-700/50 bg-transparent',
+        default => 'rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm hover:shadow-md transition-shadow duration-200',
+    };
 
-    $cardClassesMerged = "{$cardClasses['base']} {$cardClasses['light']['card']} {$cardClasses['dark']['card']} {$cardClasses['sizes'][$size]}";
-    $headerClassesMerged = "{$cardClasses['light']['header']} {$cardClasses['dark']['header']}";
-    $bodyClassesMerged = "{$cardClasses['light']['body']} {$cardClasses['dark']['body']}";
+    $headerClass = 'flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-zinc-800 font-semibold text-sm text-zinc-700 dark:text-zinc-300';
+    $bodyClass   = $noPad ? '' : 'p-6';
+    $sizeClass   = ['sm' => 'text-sm', 'md' => '', 'lg' => 'text-base'][$size] ?? '';
+
+    $hasHeader = isset($header) && trim((string)$header) !== '';
 @endphp
 
-<div {{ $attributes->merge(['class' => $cardClassesMerged]) }}>
-    @if ($header)
-        <div class="{{ $headerClassesMerged }}">
-            {{ $header }}
-        </div>
+<div {{ $attributes->merge(['class' => "$wrapperClass $sizeClass"]) }}>
+    @if($hasHeader)
+        <div class="{{ $headerClass }}">{{ $header }}</div>
     @endif
 
-    <div class="{{ $bodyClassesMerged }}">
-        {{ $slot }}
-    </div>
+    <div class="{{ $bodyClass }}">{{ $slot }}</div>
 </div>
