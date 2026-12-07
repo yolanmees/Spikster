@@ -12,6 +12,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class BulkSiteActionsTest extends TestCase
@@ -661,10 +662,9 @@ class BulkSiteActionsTest extends TestCase
     }
 
     /**
-     * @dataProvider sizedPhpSettingCases
-     *
      * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
      */
+    #[DataProvider('sizedPhpSettingCases')]
     public function test_bulk_sized_php_setting_updates_selected_sites(array $case): void
     {
         $first = Site::factory()->create([$case['field'] => $case['start']]);
@@ -693,10 +693,9 @@ class BulkSiteActionsTest extends TestCase
     }
 
     /**
-     * @dataProvider sizedPhpSettingCases
-     *
      * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
      */
+    #[DataProvider('sizedPhpSettingCases')]
     public function test_bulk_sized_php_setting_rejects_invalid_value(array $case): void
     {
         $site = Site::factory()->create([$case['field'] => $case['start']]);
@@ -715,10 +714,9 @@ class BulkSiteActionsTest extends TestCase
     }
 
     /**
-     * @dataProvider sizedPhpSettingCases
-     *
      * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
      */
+    #[DataProvider('sizedPhpSettingCases')]
     public function test_bulk_sized_php_setting_requires_a_value(array $case): void
     {
         $site = Site::factory()->create([$case['field'] => $case['start']]);
@@ -737,10 +735,9 @@ class BulkSiteActionsTest extends TestCase
     }
 
     /**
-     * @dataProvider sizedPhpSettingCases
-     *
      * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
      */
+    #[DataProvider('sizedPhpSettingCases')]
     public function test_bulk_sized_php_setting_keeps_old_value_when_daemon_fails(array $case): void
     {
         $site = Site::factory()->create([$case['field'] => $case['start']]);
@@ -759,10 +756,9 @@ class BulkSiteActionsTest extends TestCase
     }
 
     /**
-     * @dataProvider sizedPhpSettingCases
-     *
      * @param  array{field: string, property: string, method: string, start: string, value: string, input: string, label: string, message: string, error: string}  $case
      */
+    #[DataProvider('sizedPhpSettingCases')]
     public function test_bulk_sized_php_setting_skips_panel_and_sites_without_rights(array $case): void
     {
         $panel = Site::factory()->panel()->create([$case['field'] => $case['start']]);
