@@ -6,6 +6,9 @@
 @section('content')
 <div class="space-y-6">
 
+    {{-- Role summary --}}
+    @livewire('dashboard.role-summary')
+
     {{-- Stat cards --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <article class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
