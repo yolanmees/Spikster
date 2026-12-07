@@ -130,7 +130,7 @@ class BulkSiteActionsTest extends TestCase
         $service->expects($this->once())
             ->method('backup')
             ->with($this->callback(fn (array $ids): bool => count($ids) === 2), $this->isInstanceOf(User::class))
-            ->willReturn(['results' => [], 'queued' => 2, 'skipped' => 0, 'failed' => 0]);
+            ->willReturn(['results' => [], 'queued' => 2, 'skipped' => 0, 'failed' => 0, 'cancelled' => 0, 'task_id' => 1]);
         $this->app->instance(BulkBackupService::class, $service);
 
         Livewire::test(SiteTable::class)
@@ -146,13 +146,34 @@ class BulkSiteActionsTest extends TestCase
 
         $service = $this->createMock(BulkBackupService::class);
         $service->method('backup')
-            ->willReturn(['results' => [], 'queued' => 1, 'skipped' => 1, 'failed' => 1]);
+            ->willReturn(['results' => [], 'queued' => 1, 'skipped' => 1, 'failed' => 1, 'cancelled' => 0, 'task_id' => 1]);
         $this->app->instance(BulkBackupService::class, $service);
 
         Livewire::test(SiteTable::class)
             ->set('selectedSites', [$site->site_id])
             ->call('bulkBackup')
             ->assertSee('Queued backups for 1 sites. Skipped 1. Failed 1.');
+    }
+
+    public function test_bulk_backup_shows_how_many_sites_were_cancelled(): void
+    {
+        $site = Site::factory()->create();
+
+        $service = $this->createMock(BulkBackupService::class);
+        $service->method('backup')->willReturn([
+            'results' => [],
+            'queued' => 1,
+            'skipped' => 0,
+            'failed' => 0,
+            'cancelled' => 2,
+            'task_id' => 42,
+        ]);
+        $this->app->instance(BulkBackupService::class, $service);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkBackup')
+            ->assertSee('Queued backups for 1 sites. Cancelled 2.');
     }
 
     public function test_bulk_php_settings_updates_selected_sites(): void

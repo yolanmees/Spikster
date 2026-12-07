@@ -63,6 +63,20 @@ class LongTaskService
         ])->save();
     }
 
+    /**
+     * Store the number of sites handled so far. A cancel from the panel wins.
+     */
+    public function advance(LongTask $task, int $done): void
+    {
+        if ($this->isCancelled($task)) {
+            return;
+        }
+
+        $task->forceFill([
+            'done' => min($task->total, max((int) $task->done, $done)),
+        ])->save();
+    }
+
     public function markDone(LongTask $task): void
     {
         if ($this->isCancelled($task)) {
