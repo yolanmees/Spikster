@@ -36,6 +36,8 @@ class UserSiteAccess extends Model
 
     /**
      * Get the site.
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {

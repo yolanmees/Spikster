@@ -6,6 +6,70 @@
         "version": "1.0"
     },
     "paths": {
+        "/me/sites": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "List my sites",
+                "description": "Returns every active site grant of the signed in user with its access level. Expired grants are left out.",
+                "operationId": "cf4c0c4498094876618092f629a9c893",
+                "responses": {
+                    "200": {
+                        "description": "Sites of the signed in user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "sites": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "site_id": {
+                                                        "type": "string",
+                                                        "example": "site_123"
+                                                    },
+                                                    "domain": {
+                                                        "type": "string",
+                                                        "example": "example.com"
+                                                    },
+                                                    "username": {
+                                                        "type": "string",
+                                                        "example": "u1234567"
+                                                    },
+                                                    "access_level": {
+                                                        "type": "string",
+                                                        "example": "full"
+                                                    },
+                                                    "granted_at": {
+                                                        "type": "string",
+                                                        "example": "2026-12-07T10:00:00+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/resellers": {
             "get": {
                 "tags": [
