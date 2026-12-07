@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DeployController;
 use App\Http\Controllers\Api\DiskMountController;
 use App\Http\Controllers\Api\DnsExportController;
 use App\Http\Controllers\Api\DnsImportController;
+use App\Http\Controllers\Api\DomainAvailabilityController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
@@ -166,6 +167,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     // fail2banDeploy removed - relied on deleted SSHService
 
     // Domain API endpoints
+    Route::post('/domains/availability', [DomainAvailabilityController::class, 'check']);
     Route::get('/domains', fn (DomainService $domains) => response()->json(
         $domains->getAllDomains()
     ));
