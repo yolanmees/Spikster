@@ -39,7 +39,8 @@ class SiteTerminalTest extends TestCase
 
         Livewire::test(Tools::class, ['site' => $site])
             ->assertSee('Site Terminal')
-            ->assertSee('Shell features are blocked.');
+            ->assertSee('Shell features are blocked.')
+            ->assertSee('Use a real terminal for allowed commands');
     }
 
     public function test_running_a_command_shows_daemon_output(): void
@@ -56,6 +57,24 @@ class SiteTerminalTest extends TestCase
             ->set('terminalCommand', 'pwd')
             ->call('runTerminal')
             ->assertSet('terminalOutput', '/home/'.$site->username);
+    }
+
+    public function test_real_terminal_option_runs_the_command_with_a_pty(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.exec-pty', $this->callback(fn (array $params): bool => $params['path'] === $site->rootpath
+                && $params['command'] === 'pwd'))
+            ->willReturn(['output' => $site->rootpath, 'success' => true]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalPty', true)
+            ->set('terminalCommand', 'pwd')
+            ->call('runTerminal')
+            ->assertSet('terminalOutput', $site->rootpath);
     }
 
     public function test_quick_command_runs_through_the_service(): void

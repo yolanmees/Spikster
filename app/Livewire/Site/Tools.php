@@ -63,6 +63,8 @@ class Tools extends Component
 
     public string $terminalOutput = '';
 
+    public bool $terminalPty = false;
+
     public array $terminalQuickCommands = SiteTerminalService::QUICK_COMMANDS;
 
     public function mount(SiteToolsService $tools)
@@ -153,7 +155,7 @@ class Tools extends Component
                 return;
             }
 
-            $result = $terminal->run($this->site, $command, $this->terminalDirectory);
+            $result = $terminal->run($this->site, $command, $this->terminalDirectory, $this->terminalPty);
             $this->terminalOutput = $result['output'];
         } catch (InvalidArgumentException $exception) {
             $this->terminalOutput = $exception->getMessage();
