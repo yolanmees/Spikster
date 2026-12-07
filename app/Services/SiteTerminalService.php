@@ -36,6 +36,8 @@ class SiteTerminalService
 
     private const SEGMENT_PATTERN = '/^[A-Za-z0-9._-]+$/';
 
+    private const SESSION_ID_PATTERN = '/^[a-f0-9]{32}$/';
+
     public function __construct(protected DaemonService $daemon) {}
 
     /**
@@ -56,8 +58,7 @@ class SiteTerminalService
             throw new InvalidArgumentException('This command is not allowed in the site terminal.');
         }
 
-        $directory = $this->normalizeDirectory($directory);
-        $target = $directory === '' ? $site->rootpath : $site->rootpath.'/'.$directory;
+        $target = $this->sitePath($site, $directory);
 
         if ($pty) {
             $result = $this->daemon->send('site.exec-pty', [
@@ -84,6 +85,109 @@ class SiteTerminalService
             'output' => $output,
             'success' => (bool) ($result['success'] ?? false),
         ];
+    }
+
+    /**
+     * Open an interactive terminal for the site and return its session id.
+     *
+     * @return array{session_id: string, success: bool}
+     */
+    public function startSession(Site $site, string $directory = ''): array
+    {
+        $result = $this->daemon->send('site.pty-start', [
+            'username' => $site->username,
+            'path' => $this->sitePath($site, $directory),
+        ]);
+
+        $sessionId = (string) ($result['session_id'] ?? '');
+
+        if (preg_match(self::SESSION_ID_PATTERN, $sessionId) !== 1) {
+            throw new InvalidArgumentException('The terminal session could not be started.');
+        }
+
+        return ['session_id' => $sessionId, 'success' => (bool) ($result['success'] ?? false)];
+    }
+
+    /**
+     * Send one allowed command to an open terminal session.
+     *
+     * @return array{success: bool}
+     */
+    public function writeSession(Site $site, string $sessionId, string $command): array
+    {
+        $this->validateSessionId($sessionId);
+        $command = trim($command);
+
+        if ($command === '' || strlen($command) > self::MAX_COMMAND_LENGTH
+            || preg_match(self::COMMAND_PATTERN, $command) !== 1) {
+            throw new InvalidArgumentException('This command is not allowed in the site terminal.');
+        }
+
+        $result = $this->daemon->send('site.pty-write', [
+            'username' => $site->username,
+            'session_id' => $sessionId,
+            'command' => $command,
+        ]);
+
+        return ['success' => (bool) ($result['success'] ?? false)];
+    }
+
+    /**
+     * Read new output from a session. Active is false when the shell ended.
+     *
+     * @return array{output: string, active: bool, success: bool}
+     */
+    public function readSession(Site $site, string $sessionId): array
+    {
+        $this->validateSessionId($sessionId);
+
+        $result = $this->daemon->send('site.pty-read', [
+            'username' => $site->username,
+            'session_id' => $sessionId,
+        ]);
+
+        $output = (string) ($result['output'] ?? '');
+
+        if (strlen($output) > self::MAX_OUTPUT_LENGTH) {
+            $output = substr($output, -self::MAX_OUTPUT_LENGTH);
+        }
+
+        return [
+            'output' => $output,
+            'active' => (bool) ($result['active'] ?? false),
+            'success' => (bool) ($result['success'] ?? false),
+        ];
+    }
+
+    /**
+     * Stop an open terminal session.
+     *
+     * @return array{success: bool}
+     */
+    public function stopSession(Site $site, string $sessionId): array
+    {
+        $this->validateSessionId($sessionId);
+
+        $result = $this->daemon->send('site.pty-stop', [
+            'username' => $site->username,
+            'session_id' => $sessionId,
+        ]);
+
+        return ['success' => (bool) ($result['success'] ?? false)];
+    }
+
+    private function sitePath(Site $site, string $directory): string
+    {
+        $directory = $this->normalizeDirectory($directory);
+
+        return $directory === '' ? $site->rootpath : $site->rootpath.'/'.$directory;
+    }
+
+    private function validateSessionId(string $sessionId): void
+    {
+        if (preg_match(self::SESSION_ID_PATTERN, $sessionId) !== 1) {
+            throw new InvalidArgumentException('Unknown terminal session.');
+        }
     }
 
     /**

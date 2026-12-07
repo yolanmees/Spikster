@@ -509,6 +509,27 @@ func dispatch(req Request) (string, error) {
 		}
 		return out, nil
 
+	// ── Interactive site terminal ──────────────────────────────────────────
+	case "site.pty-start":
+		id, err := site.StartPTYSession(req.Params["username"], req.Params["path"])
+		if err != nil { return "", err }
+		out, _ := json.Marshal(site.PTYSessionResult{SessionID: id, Active: true})
+		return string(out), nil
+
+	case "site.pty-write":
+		if err := site.WritePTYSession(req.Params["session_id"], req.Params["username"], req.Params["command"]); err != nil { return "", err }
+		return "command sent", nil
+
+	case "site.pty-read":
+		output, active, err := site.ReadPTYSession(req.Params["session_id"], req.Params["username"])
+		if err != nil { return "", err }
+		out, _ := json.Marshal(site.PTYSessionResult{SessionID: req.Params["session_id"], Output: output, Active: active})
+		return string(out), nil
+
+	case "site.pty-stop":
+		if err := site.StopPTYSession(req.Params["session_id"], req.Params["username"]); err != nil { return "", err }
+		return "session stopped", nil
+
 	case "site.deploy-script":
 		err := site.WriteDeployScript(req.Params["username"], req.Params["content"])
 		if err != nil { return "", err }

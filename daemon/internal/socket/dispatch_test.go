@@ -53,8 +53,10 @@ func TestDispatchRejectsBadUsername(t *testing.T) {
 		"port":        "8123",
 		"variables":   `[]`,
 		"action":      "install",
+		"path":        "/home/webuser/example.com",
+		"session_id":  "0123456789abcdef0123456789abcdef",
 	}
-	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-wildcard", "site.ssl-custom", "site.php-settings", "site.opcache", "site.php-reload", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.waf-filter", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "site.compression", "site.pagecache", "site.env-vars", "site.composer", "site.exec-pty", "module.exec"} {
+	for _, action := range []string{"site.create", "site.delete", "site.clone", "site.ssl", "site.ssl-replace", "site.ssl-revoke", "site.ssl-wildcard", "site.ssl-custom", "site.php-settings", "site.opcache", "site.php-reload", "site.nginx-config", "site.https-redirect", "site.hsts", "site.min-tls", "site.canonical-host", "site.waf-filter", "site.preview", "site.maintenance", "site.suspend", "site.error-pages", "site.redirects", "site.bandwidth", "site.proxy-headers", "site.http2", "site.http3", "site.compression", "site.pagecache", "site.env-vars", "site.composer", "site.exec-pty", "site.pty-start", "site.pty-write", "site.pty-read", "site.pty-stop", "module.exec"} {
 		_, err := dispatch(Request{Action: action, Params: params})
 		if err == nil || !strings.Contains(err.Error(), "invalid username") {
 			t.Errorf("dispatch(%s) error = %v, want invalid username", action, err)
@@ -83,6 +85,32 @@ func TestDispatchRejectsPTYPathOutsideTheSite(t *testing.T) {
 	_, err := dispatch(Request{Action: "site.exec-pty", Params: params})
 	if err == nil || !strings.Contains(err.Error(), "invalid terminal path") {
 		t.Fatalf("dispatch(site.exec-pty) error = %v, want invalid terminal path", err)
+	}
+}
+
+func TestDispatchRejectsUnlistedInteractivePTYCommand(t *testing.T) {
+	params := map[string]string{
+		"username":   "webuser",
+		"session_id": "0123456789abcdef0123456789abcdef",
+		"command":    "pwd; id",
+	}
+	_, err := dispatch(Request{Action: "site.pty-write", Params: params})
+	if err == nil || !strings.Contains(err.Error(), "not allowed") {
+		t.Fatalf("dispatch(site.pty-write) error = %v, want command not allowed", err)
+	}
+}
+
+func TestDispatchRejectsUnknownInteractivePTYSession(t *testing.T) {
+	for _, action := range []string{"site.pty-write", "site.pty-read", "site.pty-stop"} {
+		params := map[string]string{
+			"username":   "webuser",
+			"session_id": "not-a-session-id",
+			"command":    "pwd",
+		}
+		_, err := dispatch(Request{Action: action, Params: params})
+		if err == nil || !strings.Contains(err.Error(), "terminal session not found") {
+			t.Errorf("dispatch(%s) error = %v, want terminal session not found", action, err)
+		}
 	}
 }
 
