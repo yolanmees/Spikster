@@ -138,6 +138,7 @@ class SiteHealthController extends Controller
     public function fileScan(string $siteId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('view', $site);
 
         try {
             $scanner = app(MalwareScannerService::class);
@@ -166,5 +167,82 @@ class SiteHealthController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * List saved file scan results for one site.
+     *
+     * @OA\Get(
+     *     path="/sites/{site_id}/file-scans",
+     *     summary="List saved file scans",
+     *     description="Returns the newest saved file scans for one site, newest first.",
+     *     tags={"Sites"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="site_id",
+     *         in="path",
+     *         required=true,
+     *         description="Site identifier",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="limit",
+     *         in="query",
+     *         required=false,
+     *         description="Number of scans to return, from 1 to 50",
+     *
+     *         @OA\Schema(type="integer", default=10)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Saved file scans",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="scans", type="array",
+     *
+     *                 @OA\Items(type="object")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Not authenticated"),
+     *     @OA\Response(response=403, description="Forbidden"),
+     *     @OA\Response(response=404, description="Site not found")
+     * )
+     */
+    public function fileScans(Request $request, string $siteId): JsonResponse
+    {
+        $site = Site::where('site_id', $siteId)->firstOrFail();
+        $this->authorize('view', $site);
+
+        $validated = $request->validate([
+            'limit' => 'sometimes|integer|min:1|max:50',
+        ]);
+
+        $scans = ScanResult::where('site_id', $siteId)
+            ->where('type', 'site-scan')
+            ->orderByDesc('scanned_at')
+            ->limit($validated['limit'] ?? 10)
+            ->get()
+            ->map(fn (ScanResult $scan): array => [
+                'id' => $scan->id,
+                'status' => $scan->status,
+                'findings_count' => $scan->findings_count,
+                'files_scanned' => $scan->files_scanned,
+                'scanned_by' => $scan->scanned_by,
+                'scanned_at' => $scan->scanned_at->toIso8601String(),
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'site_id' => $siteId,
+            'scans' => $scans,
+        ]);
     }
 }

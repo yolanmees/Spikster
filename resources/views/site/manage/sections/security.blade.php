@@ -37,6 +37,9 @@
                     <p class="text-xs text-red-600 mt-2" x-text="result.error"></p>
                 </template>
             </div>
+            <div class="pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                @livewire('site.malware-scan-history', ['siteId' => $site_id])
+            </div>
         </div>
     </x-card>
 
