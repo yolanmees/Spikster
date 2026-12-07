@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\BulkBackupService;
+use App\Services\BulkCertificateRenewalService;
 use App\Services\DaemonService;
 use App\Services\MaintenanceModeService;
 use App\Services\OpcacheService;
@@ -167,6 +168,29 @@ class SiteTable extends Component
 
         session()->flash($outcome['failed'] > 0 ? 'error' : 'success', $message);
         $this->dispatch('sites-bulk-backups');
+    }
+
+    /**
+     * Renew the certificate for every selected site the user may manage.
+     */
+    public function bulkRenewSsl(BulkCertificateRenewalService $service): void
+    {
+        $outcome = $service->renew($this->selectedSites, auth()->user());
+
+        $this->selectedSites = [];
+
+        $message = "Renewed certificates for {$outcome['renewed']} sites.";
+
+        if ($outcome['skipped'] > 0) {
+            $message .= " Skipped {$outcome['skipped']}.";
+        }
+
+        if ($outcome['failed'] > 0) {
+            $message .= " Failed {$outcome['failed']}.";
+        }
+
+        session()->flash($outcome['failed'] > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-ssl-renewed');
     }
 
     /**
