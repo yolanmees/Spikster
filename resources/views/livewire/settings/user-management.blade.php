@@ -13,6 +13,7 @@
             <x-slot name="icon"><x-icon icon="search" class="h-5 w-5 text-gray-400" /></x-slot>
             <x-slot name="suffix"><x-wire-spinner target="search" /></x-slot>
         </x-text-input>
+        <x-secondary-button wire:click="openCreateModal">Invite user</x-secondary-button>
         <x-primary-button wire:click="openCreateModal">
             <x-icon icon="plus" class="-ml-1 mr-1.5 h-5 w-5" />
             Create User
@@ -110,6 +111,14 @@
             </div>
         @endif
     </div>
+
+    @if ($inviteLink)
+        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
+            <p class="text-sm font-medium text-emerald-800 dark:text-emerald-200">Invite link</p>
+            <input type="text" readonly value="{{ $inviteLink }}" class="mt-2 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-zinc-900 dark:border-emerald-800 dark:bg-zinc-900 dark:text-white" onclick="this.select()">
+            <button type="button" wire:click="$set('inviteLink', null)" class="mt-2 text-xs text-emerald-700 hover:underline dark:text-emerald-300">Dismiss</button>
+        </div>
+    @endif
 
     {{-- Create User Modal --}}
     @if ($showCreateModal)
