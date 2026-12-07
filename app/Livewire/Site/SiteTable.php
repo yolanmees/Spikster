@@ -172,6 +172,12 @@ class SiteTable extends Component
             $message .= " Failed {$outcome['failed']}.";
         }
 
+        $cancelled = (int) $outcome['cancelled'];
+
+        if ($cancelled > 0) {
+            $message .= " Cancelled {$cancelled}.";
+        }
+
         session()->flash($outcome['failed'] > 0 ? 'error' : 'success', $message);
         $this->dispatch('sites-bulk-backups');
     }
@@ -193,6 +199,12 @@ class SiteTable extends Component
 
         if ($outcome['failed'] > 0) {
             $message .= " Failed {$outcome['failed']}.";
+        }
+
+        $cancelled = (int) $outcome['cancelled'];
+
+        if ($cancelled > 0) {
+            $message .= " Cancelled {$cancelled}.";
         }
 
         session()->flash($outcome['failed'] > 0 ? 'error' : 'success', $message);
