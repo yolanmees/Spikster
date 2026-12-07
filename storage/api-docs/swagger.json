@@ -7054,6 +7054,144 @@
                 ]
             }
         },
+        "/servers/{server_id}/mail-protocols": {
+            "get": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Show mail protocol control",
+                "description": "Shows the wanted IMAP, POP3 and SMTP switches for a server. A server without saved switches has every protocol on.",
+                "operationId": "mail-protocols-show",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Current mail protocols",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "server_id": {
+                                            "type": "string",
+                                            "example": "srv-123"
+                                        },
+                                        "imap": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "pop3": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "smtp": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Set mail protocol control",
+                "description": "Saves the wanted mail protocol switches and queues the Dovecot and Postfix change on the server. At least one protocol must stay on.",
+                "operationId": "mail-protocols-update",
+                "parameters": [
+                    {
+                        "name": "server_id",
+                        "in": "path",
+                        "description": "Server identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "imap",
+                                    "pop3",
+                                    "smtp"
+                                ],
+                                "properties": {
+                                    "imap": {
+                                        "type": "boolean"
+                                    },
+                                    "pop3": {
+                                        "type": "boolean"
+                                    },
+                                    "smtp": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Mail protocol change queued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mail protocol change queued"
+                                        },
+                                        "protocols": {
+                                            "type": "object",
+                                            "properties": {
+                                                "server_id": {
+                                                    "type": "string",
+                                                    "example": "srv-123"
+                                                },
+                                                "imap": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                },
+                                                "pop3": {
+                                                    "type": "boolean",
+                                                    "example": false
+                                                },
+                                                "smtp": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "All protocols switched off"
+                    }
+                }
+            }
+        },
         "/servers/{server_id}/disks/mounts": {
             "patch": {
                 "tags": [

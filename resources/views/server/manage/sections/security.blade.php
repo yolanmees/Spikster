@@ -62,6 +62,12 @@
         </div>
     </x-card>
 
+    {{-- Mail protocols --}}
+    <x-card size="md" dark="false">
+        <x-slot name="header">Mail Protocols</x-slot>
+        <livewire:server.mail-protocol-manager :server_id="$server_id" />
+    </x-card>
+
     {{-- Server health --}}
     <x-card size="md" dark="false">
         <x-slot name="header">
