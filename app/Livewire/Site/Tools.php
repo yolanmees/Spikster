@@ -67,6 +67,14 @@ class Tools extends Component
 
     public array $terminalQuickCommands = SiteTerminalService::QUICK_COMMANDS;
 
+    public string $sessionId = '';
+
+    public string $sessionCommand = '';
+
+    public string $sessionOutput = '';
+
+    public bool $sessionActive = false;
+
     public function mount(SiteToolsService $tools)
     {
         $this->detection = $tools->detect($this->site);
@@ -166,6 +174,75 @@ class Tools extends Component
     {
         $this->terminalCommand = $command;
         $this->runTerminal($terminal);
+    }
+
+    public function startTerminalSession(SiteTerminalService $terminal): void
+    {
+        try {
+            $result = $terminal->startSession($this->site, $this->terminalDirectory);
+            $this->sessionId = $result['session_id'];
+            $this->sessionActive = $result['success'];
+            $this->sessionOutput = 'Session started. It closes after two minutes without input.';
+        } catch (InvalidArgumentException $exception) {
+            $this->sessionOutput = $exception->getMessage();
+        }
+    }
+
+    public function writeTerminalSession(SiteTerminalService $terminal): void
+    {
+        if ($this->sessionId === '') {
+            $this->sessionOutput = 'Start a session first.';
+
+            return;
+        }
+
+        try {
+            $terminal->writeSession($this->site, $this->sessionId, $this->sessionCommand);
+            $this->sessionCommand = '';
+            $this->readTerminalSession($terminal);
+        } catch (InvalidArgumentException $exception) {
+            $this->sessionOutput = $exception->getMessage();
+        }
+    }
+
+    public function readTerminalSession(SiteTerminalService $terminal): void
+    {
+        if ($this->sessionId === '') {
+            $this->sessionOutput = 'Start a session first.';
+
+            return;
+        }
+
+        try {
+            $result = $terminal->readSession($this->site, $this->sessionId);
+            $this->sessionOutput = $result['output'];
+            $this->sessionActive = $result['active'];
+
+            if (! $result['active']) {
+                $this->sessionId = '';
+            }
+        } catch (InvalidArgumentException $exception) {
+            $this->sessionOutput = $exception->getMessage();
+        }
+    }
+
+    public function stopTerminalSession(SiteTerminalService $terminal): void
+    {
+        if ($this->sessionId === '') {
+            $this->sessionOutput = 'Start a session first.';
+
+            return;
+        }
+
+        try {
+            $terminal->stopSession($this->site, $this->sessionId);
+            $this->sessionOutput = 'Session stopped.';
+        } catch (InvalidArgumentException $exception) {
+            $this->sessionOutput = $exception->getMessage();
+        }
+
+        $this->sessionId = '';
+        $this->sessionActive = false;
     }
 
     public function render()

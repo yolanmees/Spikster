@@ -165,4 +165,32 @@
             <pre class="mt-3 bg-zinc-950 text-green-400 rounded-lg p-4 font-mono text-xs overflow-auto max-h-96">{{ $terminalOutput }}</pre>
         @endif
     </div>
+
+    {{-- Interactive Site Terminal --}}
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h3 class="font-semibold">Interactive Session</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                    Keep one real terminal open for allowed commands. The session closes after two minutes without input or after ten minutes in total.
+                </p>
+            </div>
+            @if($sessionId)
+                <span class="text-xs text-green-600 dark:text-green-400">Session active</span>
+            @endif
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3">
+            <button wire:click="startTerminalSession" class="px-3 py-1.5 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition">Start session</button>
+            <button wire:click="readTerminalSession" class="px-3 py-1.5 text-xs bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition">Read</button>
+            <button wire:click="stopTerminalSession" class="px-3 py-1.5 text-xs bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition">Stop</button>
+        </div>
+        <div class="flex gap-2">
+            <input wire:model="sessionCommand" wire:keydown.enter="writeTerminalSession" placeholder="pwd, ls -la, php artisan list"
+                class="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm font-mono">
+            <button wire:click="writeTerminalSession" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition">Send</button>
+        </div>
+        @if($sessionOutput)
+            <pre class="mt-3 bg-zinc-950 text-green-400 rounded-lg p-4 font-mono text-xs overflow-auto max-h-96">{{ $sessionOutput }}</pre>
+        @endif
+    </div>
 </div>

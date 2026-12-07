@@ -147,4 +147,92 @@ class SiteTerminalTest extends TestCase
             ->call('runTerminal')
             ->assertSet('terminalOutput', 'This command is not allowed in the site terminal.');
     }
+
+    public function test_interactive_session_controls_are_shown(): void
+    {
+        $site = Site::factory()->create();
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->assertSee('Interactive Session')
+            ->assertSee('Start session')
+            ->assertSee('two minutes without input');
+    }
+
+    public function test_starting_an_interactive_session_stores_the_id(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.pty-start', $this->callback(fn (array $params): bool => $params['path'] === $site->rootpath))
+            ->willReturn(['session_id' => $id, 'success' => true]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->call('startTerminalSession')
+            ->assertSet('sessionId', $id)
+            ->assertSet('sessionActive', true)
+            ->assertSet('sessionOutput', 'Session started. It closes after two minutes without input.');
+    }
+
+    public function test_sending_a_command_reads_the_session_output(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturnCallback(fn (string $action): array => match ($action) {
+            'site.pty-write' => ['success' => true],
+            'site.pty-read' => ['output' => $site->rootpath, 'active' => true, 'success' => true],
+            default => ['success' => false],
+        });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('sessionId', $id)
+            ->set('sessionCommand', 'pwd')
+            ->call('writeTerminalSession')
+            ->assertSet('sessionOutput', $site->rootpath)
+            ->assertSet('sessionCommand', '')
+            ->assertSet('sessionActive', true);
+    }
+
+    public function test_ended_session_is_cleared_on_read(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn([
+            'output' => 'Session timed out.',
+            'active' => false,
+            'success' => true,
+        ]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('sessionId', '0123456789abcdef0123456789abcdef')
+            ->call('readTerminalSession')
+            ->assertSet('sessionOutput', 'Session timed out.')
+            ->assertSet('sessionId', '')
+            ->assertSet('sessionActive', false);
+    }
+
+    public function test_stopping_an_interactive_session_clears_the_id(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.pty-stop', $this->callback(fn (array $params): bool => $params['session_id'] === $id))
+            ->willReturn(['success' => true]);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('sessionId', $id)
+            ->set('sessionActive', true)
+            ->call('stopTerminalSession')
+            ->assertSet('sessionId', '')
+            ->assertSet('sessionActive', false)
+            ->assertSet('sessionOutput', 'Session stopped.');
+    }
 }

@@ -168,4 +168,104 @@ class SiteTerminalServiceTest extends TestCase
 
         $terminal->resolveDirectory('storage', '/etc');
     }
+
+    public function test_interactive_session_starts_in_the_chosen_folder(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.pty-start', $this->callback(fn (array $params): bool => $params['username'] === $site->username
+                && $params['path'] === $site->rootpath.'/storage/logs'))
+            ->willReturn(['session_id' => $id, 'success' => true]);
+
+        $result = (new SiteTerminalService($daemon))->startSession($site, 'storage/logs');
+
+        $this->assertSame($id, $result['session_id']);
+        $this->assertTrue($result['success']);
+    }
+
+    public function test_interactive_session_rejects_a_bad_session_id(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown terminal session.');
+
+        (new SiteTerminalService($daemon))->readSession($site, '../other-session');
+    }
+
+    public function test_interactive_session_rejects_a_bad_start_reply(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn(['success' => true]);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new SiteTerminalService($daemon))->startSession($site);
+    }
+
+    public function test_interactive_session_write_sends_only_allowed_commands(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.pty-write', $this->callback(fn (array $params): bool => $params['session_id'] === $id
+                && $params['username'] === $site->username
+                && $params['command'] === 'php artisan --version'))
+            ->willReturn(['success' => true]);
+
+        $result = (new SiteTerminalService($daemon))->writeSession($site, $id, 'php artisan --version');
+
+        $this->assertTrue($result['success']);
+    }
+
+    public function test_interactive_session_write_blocks_shell_input(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new SiteTerminalService($daemon))->writeSession($site, '0123456789abcdef0123456789abcdef', 'pwd; id');
+    }
+
+    public function test_interactive_session_read_caps_output(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('send')->willReturn([
+            'output' => str_repeat('x', SiteTerminalService::MAX_OUTPUT_LENGTH + 50),
+            'active' => true,
+            'success' => true,
+        ]);
+
+        $result = (new SiteTerminalService($daemon))->readSession($site, '0123456789abcdef0123456789abcdef');
+
+        $this->assertSame(SiteTerminalService::MAX_OUTPUT_LENGTH, strlen($result['output']));
+        $this->assertTrue($result['active']);
+    }
+
+    public function test_interactive_session_stop_sends_the_daemon_action(): void
+    {
+        $site = Site::factory()->create();
+        $id = '0123456789abcdef0123456789abcdef';
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('send')
+            ->with('site.pty-stop', $this->callback(fn (array $params): bool => $params['session_id'] === $id
+                && $params['username'] === $site->username))
+            ->willReturn(['success' => true]);
+
+        $result = (new SiteTerminalService($daemon))->stopSession($site, $id);
+
+        $this->assertTrue($result['success']);
+    }
 }
