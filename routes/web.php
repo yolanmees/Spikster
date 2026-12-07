@@ -10,6 +10,7 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NodejsController;
 use App\Http\Controllers\Server\Fail2banController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\SsoController;
 use App\Http\Controllers\StatusPageController;
 use App\Http\Controllers\WordPressOverviewController;
 use App\Models\Site;
@@ -152,3 +153,9 @@ Route::post('/setup/{token}', [SetupController::class, 'complete'])->name('setup
 
 // Public status page — read only health data, no server details
 Route::get('/status', StatusPageController::class)->name('status');
+
+// Single sign on — guest only, the callback checks state, nonce and PKCE
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/sso/{provider}', [SsoController::class, 'redirect'])->name('sso.redirect');
+    Route::get('/auth/sso/{provider}/callback', [SsoController::class, 'callback'])->name('sso.callback');
+});
