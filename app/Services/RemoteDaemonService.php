@@ -411,6 +411,16 @@ class RemoteDaemonService
         return $this->send($server, 'email.mail-tls-setup', ['domain' => $domain])['success'] ?? false;
     }
 
+    /** Turn the Dovecot mail protocols on or off. IMAP stays on for mail clients. */
+    public function setMailProtocols(Server $server, bool $pop3, bool $smtp, bool $smtps): bool
+    {
+        return $this->send($server, 'email.set-protocols', [
+            'pop3' => $pop3 ? 'true' : 'false',
+            'smtp' => $smtp ? 'true' : 'false',
+            'smtps' => $smtps ? 'true' : 'false',
+        ])['success'] ?? false;
+    }
+
     // ─── Fail2ban management ──────────────────────────────────────────────────
 
     public function fail2banBan(Server $server, string $ip, string $jail = 'sshd'): bool

@@ -1044,6 +1044,17 @@ func dispatch(req Request) (string, error) {
 		if err := email.SetupMailTls(req.Params["domain"]); err != nil { return "", err }
 		return "mail tls configured", nil
 
+	case "email.set-protocols":
+		p := req.Params
+		err := email.SetMailProtocols(email.MailProtocolParams{
+			IMAP:  true,
+			POP3:  p["pop3"] == "true",
+			SMTP:  p["smtp"] == "true",
+			SMTPS: p["smtps"] == "true",
+		})
+		if err != nil { return "", err }
+		return "mail protocols updated", nil
+
 	case "email.set-filters":
 		p := req.Params
 		par := email.SpamFilterParams{

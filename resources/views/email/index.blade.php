@@ -67,6 +67,12 @@
                     @livewire('email.mail-tls-manager', ['site' => $site])
                 </x-card>
 
+                {{-- Mail protocols --}}
+                <x-card>
+                    <x-slot name="header">Mail Protocols</x-slot>
+                    @livewire('email.mail-protocols', ['site' => $site])
+                </x-card>
+
                 {{-- Shared mailboxes --}}
                 <x-card>
                     <x-slot name="header">Shared Mailboxes</x-slot>
