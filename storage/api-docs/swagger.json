@@ -6043,6 +6043,156 @@
                 ]
             }
         },
+        "/sites/{site_id}/http-protocols": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Show the HTTP protocol flags",
+                "description": "Returns the HTTP/2 and HTTP/3 flags of one site.",
+                "operationId": "2707af78d8eb9c50e76c31d5f8613559",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "HTTP protocol flags",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "site_id": {
+                                            "type": "string",
+                                            "example": "site_123"
+                                        },
+                                        "http2": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "http3": {
+                                            "type": "boolean",
+                                            "example": false
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Save the HTTP protocol flags",
+                "description": "Turns HTTP/2 and HTTP/3 on or off through the daemon. Give one flag or both. HTTP/3 needs nginx with QUIC support.",
+                "operationId": "2af25984747c2e89a91b722c200038de",
+                "parameters": [
+                    {
+                        "name": "site_id",
+                        "in": "path",
+                        "description": "Site identifier",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "http2": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "http3": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "HTTP protocol flags saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "http2": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "http3": {
+                                            "type": "boolean",
+                                            "example": false
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Site not found"
+                    },
+                    "422": {
+                        "description": "Invalid flag or panel site"
+                    },
+                    "500": {
+                        "description": "Daemon or nginx update failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/sites/{site_id}/waf-filter": {
             "get": {
                 "tags": [
