@@ -22,6 +22,12 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
+     * Roles are seeded for the web guard. Pin it here so role lookups keep
+     * working when an API request makes sanctum the active default guard.
+     */
+    protected string $guard_name = 'web';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
