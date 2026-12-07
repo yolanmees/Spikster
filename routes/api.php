@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\SitePushWebhookController;
 use App\Http\Controllers\Api\SiteTemplateController;
 use App\Http\Controllers\Api\SiteWafController;
 use App\Http\Controllers\Api\TwoFactorAuthController;
+use App\Http\Controllers\Api\UserSiteController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\WpStagingController;
 use App\Http\Controllers\Api\ZoneTemplateController;
@@ -95,6 +96,9 @@ Route::post('/webhooks/github/push/{site_id}', [GitHubPushWebhookController::cla
 
 // All protected routes
 Route::middleware(['api.unified-auth'])->group(function () {
+
+    // Sites shared with the signed in user
+    Route::get('/me/sites', [UserSiteController::class, 'index']);
 
     // Servers
     Route::get('/servers', [ServerController::class, 'index']);
