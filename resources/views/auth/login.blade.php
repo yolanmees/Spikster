@@ -77,6 +77,14 @@
                 </x-button>
             </form>
 
+            <div class="mt-6" id="passkey-login" x-data="passkeyLogin()">
+                <button type="button" x-on:click="signIn" x-bind:disabled="loading"
+                    class="w-full flex justify-center items-center py-2.5 px-4 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50">
+                    <span x-text="loading ? 'Waiting for your device...' : 'Sign in with a passkey'"></span>
+                </button>
+                <p x-show="error" x-text="error" class="mt-2 text-sm text-red-600 dark:text-red-400"></p>
+            </div>
+
             @if ($ssoService->isEnabled())
                 <div class="mt-6">
                     <div class="flex items-center gap-3 mb-4">
@@ -99,4 +107,46 @@
         </p>
     </div>
 </div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('passkeyLogin', () => ({
+        loading: false,
+        error: '',
+        toBuffer(value) {
+            return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        },
+        async signIn() {
+            this.loading = true;
+            this.error = '';
+            try {
+                const optionsRequest = await fetch('/passkeys/login/options', { headers: { 'Accept': 'application/json' } });
+                const options = (await optionsRequest.json()).data.publicKey;
+                options.challenge = this.toBuffer(options.challenge);
+                const credential = await navigator.credentials.get({ publicKey: options });
+                const response = {
+                    id: credential.id,
+                    clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(credential.response.clientDataJSON))),
+                    authenticatorData: btoa(String.fromCharCode(...new Uint8Array(credential.response.authenticatorData))),
+                    signature: btoa(String.fromCharCode(...new Uint8Array(credential.response.signature)))
+                };
+                const result = await fetch('/passkeys/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '' },
+                    body: JSON.stringify({ response }),
+                });
+                const body = await result.json();
+                if (!result.ok || !body.success) {
+                    throw new Error(body.message || 'Passkey login failed.');
+                }
+                window.location.href = body.redirect;
+            } catch (error) {
+                this.error = error.message || 'Passkey login failed.';
+            } finally {
+                this.loading = false;
+            }
+        }
+    }));
+});
+</script>
 @endsection
