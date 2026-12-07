@@ -81,6 +81,238 @@
                 ]
             }
         },
+        "/domains/register": {
+            "post": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "Register a domain",
+                "description": "Places a paid order at the chosen registrar. Confirm must be true.",
+                "operationId": "51b01f5a3ea5b368e0f4aad3b78eeaf1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain",
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.nl"
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "transip"
+                                    },
+                                    "nameservers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "ns1.example.com",
+                                            "ns2.example.com"
+                                        ]
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Order result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "provider": {
+                                            "type": "string",
+                                            "example": "transip"
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.nl"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "ordered"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Domain order placed with TransIP."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "422": {
+                        "description": "Invalid input or registrar error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/registrars": {
+            "get": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "List domain registrars",
+                "description": "List the registrars that can place orders.",
+                "operationId": "e917be173d9472145b00589026b11a69",
+                "responses": {
+                    "200": {
+                        "description": "Available registrars",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "providers": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/domains/transfer": {
+            "post": {
+                "tags": [
+                    "Domains"
+                ],
+                "summary": "Transfer a domain",
+                "description": "Starts a paid transfer at the chosen registrar with the code from the current registrar.",
+                "operationId": "614a77ae0ee2d227b92cccdf88176972",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "domain",
+                                    "auth_code",
+                                    "confirm"
+                                ],
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.nl"
+                                    },
+                                    "auth_code": {
+                                        "type": "string",
+                                        "example": "secret-transfer-code"
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "transip"
+                                    },
+                                    "nameservers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "ns1.example.com"
+                                        ]
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Order result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "provider": {
+                                            "type": "string",
+                                            "example": "transip"
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.nl"
+                                        },
+                                        "action": {
+                                            "type": "string",
+                                            "example": "transfer"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transfer order placed with TransIP."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "422": {
+                        "description": "Invalid input or registrar error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/me/sites": {
             "get": {
                 "tags": [

@@ -104,6 +104,90 @@
             @endif
         </div>
 
+        {{-- Registrar orders --}}
+        <div class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex flex-col gap-2 border-b border-zinc-200 p-5 dark:border-zinc-800">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Register or transfer a domain</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Orders are placed at a registrar and can create an invoice. Check the confirm box only when you are sure.</p>
+            </div>
+
+            @error('registrar')
+                <p class="px-5 pt-4 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+            @enderror
+
+            @if ($result = session('registrar_result'))
+                <div class="px-5 pt-4 text-sm text-emerald-700 dark:text-emerald-300">
+                    {{ $result['message'] }}
+                </div>
+            @endif
+
+            @if ($registrars === [])
+                <p class="p-5 text-sm text-zinc-500 dark:text-zinc-400">No registrar is configured. Add API credentials in the environment file to place orders.</p>
+            @else
+                <div class="grid gap-6 p-5 lg:grid-cols-2">
+                    <form method="POST" action="{{ route('domain.registrar.register') }}" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label for="register-domain" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Domain name</label>
+                            <input type="text" id="register-domain" name="domain" value="{{ old('domain') }}" placeholder="example.nl"
+                                   class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="register-provider" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Registrar</label>
+                            <select id="register-provider" name="provider"
+                                    class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                                @foreach ($registrars as $registrar)
+                                    <option value="{{ $registrar['name'] }}" @selected(old('provider', $registrars[0]['name']) === $registrar['name'])>
+                                        {{ $registrar['name'] }}{{ $registrar['configured'] ? '' : ' (no credentials)' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="register-nameservers" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Nameservers, comma separated</label>
+                            <input type="text" id="register-nameservers" name="nameservers" value="{{ old('nameservers') }}" placeholder="ns1.example.com, ns2.example.com"
+                                   class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        </div>
+                        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                            <input type="checkbox" name="confirm" value="1" class="rounded border-zinc-300 dark:border-zinc-700">
+                            Confirm this paid order
+                        </label>
+                        <x-primary-button type="submit">Register domain</x-primary-button>
+                    </form>
+
+                    <form method="POST" action="{{ route('domain.registrar.transfer') }}" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label for="transfer-domain" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Domain name</label>
+                            <input type="text" id="transfer-domain" name="domain" value="{{ old('domain') }}" placeholder="example.nl"
+                                   class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="transfer-code" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Transfer code</label>
+                            <input type="text" id="transfer-code" name="auth_code" value="{{ old('auth_code') }}"
+                                   class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="transfer-provider" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Registrar</label>
+                            <select id="transfer-provider" name="provider"
+                                    class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                                @foreach ($registrars as $registrar)
+                                    <option value="{{ $registrar['name'] }}" @selected(old('provider', $registrars[0]['name']) === $registrar['name'])>
+                                        {{ $registrar['name'] }}{{ $registrar['configured'] ? '' : ' (no credentials)' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                            <input type="checkbox" name="confirm" value="1" class="rounded border-zinc-300 dark:border-zinc-700">
+                            Confirm this paid order
+                        </label>
+                        <x-primary-button type="submit">Start transfer</x-primary-button>
+                    </form>
+                </div>
+            @endif
+        </div>
+
         @livewire('domain.domain-table')
     </div>
 @endsection

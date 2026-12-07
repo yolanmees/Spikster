@@ -12,6 +12,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Check if a name is free before creating it
     Route::post('/domains/availability', [DomainController::class, 'checkAvailability'])->name('domain.availability.check');
 
+    // Register and transfer through a domain registrar
+    Route::post('/domains/register', [DomainController::class, 'registerDomain'])->name('domain.registrar.register');
+    Route::post('/domains/transfer', [DomainController::class, 'transferDomain'])->name('domain.registrar.transfer');
+
     // Create domain
     Route::get('/domains/create', [DomainController::class, 'create'])->name('domain.create');
     Route::post('/domains', [DomainController::class, 'store'])->name('domain.store');

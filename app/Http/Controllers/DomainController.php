@@ -17,6 +17,7 @@ use App\Services\DnsConflictService;
 use App\Services\DnsSecondaryService;
 use App\Services\DnsService;
 use App\Services\DomainAvailabilityService;
+use App\Services\DomainRegistrarService;
 use App\Services\DomainService;
 use App\Services\ZoneCloneService;
 use App\Services\ZoneExportService;
@@ -54,6 +55,8 @@ class DomainController extends Controller
 
     protected $availability;
 
+    protected $registrars;
+
     protected $dnsSecondary;
 
     public function __construct(
@@ -67,6 +70,7 @@ class DomainController extends Controller
         ZoneTemplateApplyService $templateApplies,
         ZoneCloneService $zoneClones,
         DomainAvailabilityService $availability,
+        DomainRegistrarService $registrars,
         DnsSecondaryService $dnsSecondary
     ) {
         $this->domainService = $domainService;
@@ -79,6 +83,7 @@ class DomainController extends Controller
         $this->templateApplies = $templateApplies;
         $this->zoneClones = $zoneClones;
         $this->availability = $availability;
+        $this->registrars = $registrars;
         $this->dnsSecondary = $dnsSecondary;
     }
 
@@ -104,6 +109,73 @@ class DomainController extends Controller
             ->with('availability', $result);
     }
 
+    /**
+     * Place a register order from the domain page. A real order is only sent
+     * after the confirm box is checked.
+     */
+    public function registerDomain(Request $request)
+    {
+        $validated = $request->validate([
+            'domain' => ['required', 'string', 'max:253'],
+            'provider' => ['nullable', 'string', 'max:50'],
+            'nameservers' => ['nullable', 'string', 'max:500'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        try {
+            $result = $this->registrars->register(
+                $validated['domain'],
+                $validated['provider'] ?? null,
+                $this->parseNameservers($validated['nameservers'] ?? ''),
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return redirect()->route('domain.list')
+                ->withInput()
+                ->withErrors(['registrar' => $e->getMessage()]);
+        }
+
+        return redirect()->route('domain.list')->with('registrar_result', $result);
+    }
+
+    /**
+     * Start a transfer order from the domain page.
+     */
+    public function transferDomain(Request $request)
+    {
+        $validated = $request->validate([
+            'domain' => ['required', 'string', 'max:253'],
+            'auth_code' => ['required', 'string', 'max:255'],
+            'provider' => ['nullable', 'string', 'max:50'],
+            'nameservers' => ['nullable', 'string', 'max:500'],
+            'confirm' => ['required', 'accepted'],
+        ]);
+
+        try {
+            $result = $this->registrars->transfer(
+                $validated['domain'],
+                $validated['auth_code'],
+                $validated['provider'] ?? null,
+                $this->parseNameservers($validated['nameservers'] ?? ''),
+                true
+            );
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return redirect()->route('domain.list')
+                ->withInput()
+                ->withErrors(['registrar' => $e->getMessage()]);
+        }
+
+        return redirect()->route('domain.list')->with('registrar_result', $result);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function parseNameservers(string $raw): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', $raw))));
+    }
+
     public function index()
     {
         $stats = [
@@ -113,7 +185,10 @@ class DomainController extends Controller
             'total_dns_records' => DnsRecord::count(),
         ];
 
-        return view('domain.list', compact('stats'));
+        return view('domain.list', [
+            'stats' => $stats,
+            'registrars' => $this->registrars->providers(),
+        ]);
     }
 
     public function create()
