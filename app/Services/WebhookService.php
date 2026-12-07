@@ -20,6 +20,7 @@ class WebhookService
         'backup.failed',
         'user.registered',
         'monitoring.alert',
+        'replica.alert',
         'email.rate-limit',
     ];
 

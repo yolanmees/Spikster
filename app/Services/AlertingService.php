@@ -4,13 +4,25 @@ namespace App\Services;
 
 use App\Models\Server;
 use App\Models\ServerMetric;
+use Carbon\CarbonInterface;
+use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class AlertingService
 {
+    public const REPLICA_ALERT_CACHE_KEY = 'spikster.alerting.replica';
+
+    public const REPLICA_STATE_DOWN = 'down';
+
+    public const REPLICA_STATE_LAGGING = 'lagging';
+
     public function __construct(
         protected WebhookService $webhookService,
-        protected AlertThresholdService $alertThresholdService
+        protected AlertThresholdService $alertThresholdService,
+        protected FailoverWatchService $watch,
+        protected Cache $cache
     ) {}
 
     public function checkAndAlert(Server $server): array
@@ -64,6 +76,107 @@ class AlertingService
         }
 
         return $results;
+    }
+
+    /**
+     * Report replica problems through the normal webhook channel.
+     *
+     * This only reads replica health. It never switches a database over.
+     *
+     * @return array{status: string, alerts_sent: bool, issues: list<array<string, mixed>>, state: string, checked_at: string}
+     */
+    public function checkReplicaAndAlert(?CarbonInterface $now = null): array
+    {
+        $now = $now ?? Carbon::now();
+        $health = $this->watch->replicaHealth($now);
+        $replica = $health['replica'];
+        $state = (string) $replica['state'];
+        $checkedAt = $health['checked_at'];
+
+        if (! in_array($state, [self::REPLICA_STATE_DOWN, self::REPLICA_STATE_LAGGING], true)) {
+            $this->cache->forget(self::REPLICA_ALERT_CACHE_KEY);
+
+            return [
+                'status' => 'healthy',
+                'alerts_sent' => false,
+                'issues' => [],
+                'state' => $state,
+                'checked_at' => $checkedAt,
+            ];
+        }
+
+        $severity = $state === self::REPLICA_STATE_DOWN ? 'critical' : 'warning';
+        $reason = $replica['reason'];
+        $lag = $replica['lag_seconds'] ?? null;
+        $alert = [
+            'type' => 'replica',
+            'severity' => $severity,
+            'state' => $state,
+            'value' => $lag,
+            'message' => $state === self::REPLICA_STATE_DOWN
+                ? 'Replica is down: '.($reason !== '' ? $reason : 'Replica threads are not running.')
+                : 'Replica is lagging by '.($lag ?? 0).' seconds.',
+            'checked_at' => $checkedAt,
+        ];
+
+        if (! $this->shouldSendReplicaAlert($state, $now)) {
+            return [
+                'status' => $severity,
+                'alerts_sent' => false,
+                'issues' => [$alert],
+                'state' => $state,
+                'checked_at' => $checkedAt,
+            ];
+        }
+
+        $this->webhookService->dispatch('replica.alert', [
+            'severity' => $severity,
+            'state' => $state,
+            'replica' => $replica,
+            'checked_at' => $checkedAt,
+        ]);
+
+        Log::warning("Database replica is {$state}", [
+            'state' => $state,
+            'reason' => $reason,
+            'lag_seconds' => $lag,
+        ]);
+
+        $this->cache->put(self::REPLICA_ALERT_CACHE_KEY, [
+            'state' => $state,
+            'sent_at' => $now->toIso8601String(),
+        ], now()->addDay());
+
+        return [
+            'status' => $severity,
+            'alerts_sent' => true,
+            'issues' => [$alert],
+            'state' => $state,
+            'checked_at' => $checkedAt,
+        ];
+    }
+
+    private function shouldSendReplicaAlert(string $state, CarbonInterface $now): bool
+    {
+        $last = $this->cache->get(self::REPLICA_ALERT_CACHE_KEY);
+
+        if (! is_array($last) || ! isset($last['state'], $last['sent_at'])) {
+            return true;
+        }
+
+        if ($last['state'] !== $state) {
+            return true;
+        }
+
+        try {
+            $sentAt = Carbon::parse((string) $last['sent_at']);
+        } catch (Throwable) {
+            return true;
+        }
+
+        $cooldown = max(1, (int) config('spikster.failover.replica_alert_cooldown_minutes', 30));
+
+        return $now->greaterThanOrEqualTo($sentAt->addMinutes($cooldown));
     }
 
     protected function thresholdExceeded(float $value, int $threshold): bool
