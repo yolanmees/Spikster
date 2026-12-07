@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\DomainAvailabilityController;
 use App\Http\Controllers\Api\DomainRegistrarController;
 use App\Http\Controllers\Api\DotNetRuntimeController;
 use App\Http\Controllers\Api\ErrorPagesController;
+use App\Http\Controllers\Api\FailoverWatchController;
 use App\Http\Controllers\Api\GitHubPushWebhookController;
 use App\Http\Controllers\Api\HostingPlanController;
 use App\Http\Controllers\Api\HttpProtocolController;
@@ -131,6 +132,9 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::get('/servers/{server_id}/sites', [ServerController::class, 'sites']);
     Route::get('/servers/{server_id}/domains', [ServerController::class, 'domains']);
     Route::get('/servers/{server_id}/fail2ban', [ServerController::class, 'fail2ban']);
+    Route::get('/servers/{server_id}/failover-health', [FailoverWatchController::class, 'health']);
+    Route::post('/servers/{server_id}/drift-baseline', [FailoverWatchController::class, 'capture'])->middleware('idempotency');
+    Route::post('/servers/{server_id}/drift-check', [FailoverWatchController::class, 'check']);
     Route::get('/servers/{server_id}/mail-protocols', [MailProtocolController::class, 'show']);
     Route::put('/servers/{server_id}/mail-protocols', [MailProtocolController::class, 'update']);
     Route::get('/servers/{server_id}/packages', [PackagesController::class, 'index']);
