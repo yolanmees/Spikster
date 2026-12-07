@@ -8,6 +8,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Models\UserSiteAccess;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -34,6 +35,24 @@ class DashboardRoleSummaryTest extends TestCase
             ->assertSee('Sites')
             ->assertSee('Customers')
             ->assertSee('Servers');
+    }
+
+    public function test_role_lookup_works_when_sanctum_is_the_default_guard(): void
+    {
+        $admin = User::factory()->create()->assignRole('Admin');
+        $customer = User::factory()->create()->assignRole('Customer');
+
+        Auth::shouldUse('sanctum');
+
+        $this->assertSame(1, User::role('Customer')->count());
+        $this->assertTrue($admin->hasRole('Admin'));
+        $this->assertTrue($customer->hasRole('Customer'));
+
+        $this->actingAs($admin);
+
+        Livewire::test(RoleSummary::class)
+            ->assertSee('Admin dashboard')
+            ->assertSee('Customers');
     }
 
     public function test_customer_only_sees_granted_sites(): void
