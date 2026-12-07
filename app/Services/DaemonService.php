@@ -595,6 +595,21 @@ class DaemonService
     }
 
     /**
+     * Report whether the installed nginx build accepts QUIC listen lines.
+     * A missing daemon never claims support, so the panel stays honest.
+     */
+    public function nginxSupportsQuic(): bool
+    {
+        try {
+            $result = $this->send('nginx.quic-support');
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return (bool) ($result['supported'] ?? false);
+    }
+
+    /**
      * Set compression mode and static asset browser cache for a site.
      */
     public function setCompression(string $username, string $mode, bool $browserCache): bool

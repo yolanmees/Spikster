@@ -24,6 +24,7 @@ class ApiHttpProtocolsTest extends TestCase
         $daemon = $this->createMock(DaemonService::class);
         $daemon->method('setHttp2')->willReturn(true);
         $daemon->method('setHttp3')->willReturn(true);
+        $daemon->method('nginxSupportsQuic')->willReturn(true);
         $this->app->instance(DaemonService::class, $daemon);
     }
 
@@ -36,7 +37,20 @@ class ApiHttpProtocolsTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('site_id', $site->site_id)
             ->assertJsonPath('http2', true)
-            ->assertJsonPath('http3', false);
+            ->assertJsonPath('http3', false)
+            ->assertJsonPath('quic_supported', true);
+    }
+
+    public function test_show_reports_missing_quic_support(): void
+    {
+        $site = Site::factory()->create(['http3' => false]);
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->method('nginxSupportsQuic')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        $this->getJson("/api/sites/{$site->site_id}/http-protocols", $this->headers)
+            ->assertOk()
+            ->assertJsonPath('quic_supported', false);
     }
 
     public function test_update_saves_both_flags_through_daemon(): void

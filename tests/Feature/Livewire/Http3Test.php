@@ -13,6 +13,20 @@ class Http3Test extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_mount_shows_warning_when_nginx_has_no_quic(): void
+    {
+        $site = Site::factory()->create(['http3' => false]);
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('nginxSupportsQuic')
+            ->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Http3::class, ['site' => $site])
+            ->assertSet('quicSupported', false)
+            ->assertSee('nginx has no QUIC support.');
+    }
+
     public function test_toggle_disables_http3_for_site(): void
     {
         $site = Site::factory()->create(['http3' => true]);

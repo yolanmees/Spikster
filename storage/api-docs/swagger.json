@@ -6455,6 +6455,10 @@
                                         "http3": {
                                             "type": "boolean",
                                             "example": false
+                                        },
+                                        "quic_supported": {
+                                            "type": "boolean",
+                                            "example": true
                                         }
                                     },
                                     "type": "object"
