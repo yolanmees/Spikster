@@ -34,6 +34,8 @@ class SiteTerminalService
 
     private const DIRECTORY_PATTERN = '/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/';
 
+    private const SEGMENT_PATTERN = '/^[A-Za-z0-9._-]+$/';
+
     public function __construct(protected DaemonService $daemon) {}
 
     /**
@@ -104,7 +106,8 @@ class SiteTerminalService
 
     /**
      * Resolve a cd target against the current folder. An empty target goes
-     * back to the site root. Parent segments are not allowed.
+     * back to the site root. Parent segments move up inside the site folder
+     * but can never cross its root.
      */
     public function resolveDirectory(string $current, string $target): string
     {
@@ -120,8 +123,34 @@ class SiteTerminalService
             return '';
         }
 
-        $target = $this->normalizeDirectory($target);
+        if (strlen($target) > self::MAX_COMMAND_LENGTH || str_contains($target, '\\')) {
+            throw new InvalidArgumentException('Use a folder name inside the site folder.');
+        }
 
-        return $current === '' ? $target : $current.'/'.$target;
+        $segments = $current === '' ? [] : explode('/', $current);
+
+        foreach (explode('/', $target) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                if ($segments === []) {
+                    throw new InvalidArgumentException('The site folder is the jail root.');
+                }
+
+                array_pop($segments);
+
+                continue;
+            }
+
+            if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
+                throw new InvalidArgumentException('Use a folder name inside the site folder.');
+            }
+
+            $segments[] = $segment;
+        }
+
+        return implode('/', $segments);
     }
 }

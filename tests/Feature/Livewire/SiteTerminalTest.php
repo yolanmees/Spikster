@@ -88,6 +88,34 @@ class SiteTerminalTest extends TestCase
             ->assertSet('terminalOutput', 'Now in storage.');
     }
 
+    public function test_cd_parent_moves_up_without_calling_the_daemon(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalDirectory', 'storage/logs')
+            ->set('terminalCommand', 'cd ..')
+            ->call('runTerminal')
+            ->assertSet('terminalDirectory', 'storage')
+            ->assertSet('terminalOutput', 'Now in storage.');
+    }
+
+    public function test_cd_above_the_jail_root_shows_an_error(): void
+    {
+        $site = Site::factory()->create();
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('send');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(Tools::class, ['site' => $site])
+            ->set('terminalCommand', 'cd ..')
+            ->call('runTerminal')
+            ->assertSet('terminalOutput', 'The site folder is the jail root.');
+    }
+
     public function test_blocked_command_shows_an_error_and_never_reaches_the_daemon(): void
     {
         $site = Site::factory()->create();
