@@ -10,6 +10,7 @@ use App\Services\BackupService;
 use App\Services\PointInTimeRestoreService;
 use App\Services\RestoreAllSitesService;
 use App\Services\RestoreToOtherServerService;
+use App\Services\RestoreFromRemoteServerService;
 use App\Services\RestoreToSiteService;
 use App\Services\SiteService;
 use Carbon\Carbon;
@@ -38,7 +39,9 @@ class BackupController extends Controller
 
     protected RestoreToOtherServerService $restoreToOtherServerService;
 
-    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService, PointInTimeRestoreService $pointInTimeRestoreService, RestoreToOtherServerService $restoreToOtherServerService)
+    protected RestoreFromRemoteServerService $restoreFromRemoteServerService;
+
+    public function __construct(BackupService $backupService, SiteService $siteService, RestoreAllSitesService $restoreAllService, RestoreToSiteService $restoreToSiteService, PointInTimeRestoreService $pointInTimeRestoreService, RestoreToOtherServerService $restoreToOtherServerService, RestoreFromRemoteServerService $restoreFromRemoteServerService)
     {
         $this->backupService = $backupService;
         $this->siteService = $siteService;
@@ -46,6 +49,7 @@ class BackupController extends Controller
         $this->restoreToSiteService = $restoreToSiteService;
         $this->pointInTimeRestoreService = $pointInTimeRestoreService;
         $this->restoreToOtherServerService = $restoreToOtherServerService;
+        $this->restoreFromRemoteServerService = $restoreFromRemoteServerService;
     }
 
     /**
@@ -546,6 +550,80 @@ class BackupController extends Controller
         }
 
         $queued = $this->restoreToOtherServerService->restore(
+            $backup,
+            $target,
+            $restoreFiles,
+            $restoreDatabase,
+            (string) ($data['password'] ?? ''),
+            auth()->user()
+        );
+
+        if (! $queued) {
+            return response()->json(['message' => 'Backup cannot be restored to that server'], 400);
+        }
+
+        return response()->json([
+            'message' => "Backup restore queued for {$target->domain}",
+            'target_site_id' => (string) $target->site_id,
+        ], 202);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/backups/{backup_id}/restore-from-remote-server",
+     *     tags={"Backups"},
+     *     summary="Restore a remote backup onto a site on a third server",
+     *
+     *     @OA\Parameter(
+     *         name="backup_id",
+     *         in="path",
+     *         required=true,
+     *
+     *         @OA\Schema(type="string", format="uuid")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"confirm", "target_site_id"},
+     *
+     *             @OA\Property(property="confirm", type="boolean"),
+     *             @OA\Property(property="target_site_id", type="string", format="uuid"),
+     *             @OA\Property(property="restore_files", type="boolean"),
+     *             @OA\Property(property="restore_database", type="boolean"),
+     *             @OA\Property(property="password", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=202, description="Restore queued"),
+     *     @OA\Response(response=400, description="Restore not possible"),
+     *     @OA\Response(response=404, description="Backup or site not found")
+     * )
+     */
+    public function restoreFromRemoteServer(Request $request, string $backupId): JsonResponse
+    {
+        $data = $request->validate([
+            'confirm' => ['required', 'accepted'],
+            'target_site_id' => ['required', 'string'],
+            'restore_files' => ['boolean'],
+            'restore_database' => ['boolean'],
+            'password' => ['nullable', 'string', 'min:8', 'max:255'],
+        ]);
+
+        $backup = Backup::findOrFail($backupId);
+        $this->authorize('manageBackups', $backup->site);
+        $target = Site::where('site_id', $data['target_site_id'])->firstOrFail();
+        $this->authorize('manageBackups', $target);
+
+        $restoreFiles = array_key_exists('restore_files', $data) ? (bool) $data['restore_files'] : true;
+        $restoreDatabase = array_key_exists('restore_database', $data) ? (bool) $data['restore_database'] : true;
+
+        if (! $restoreFiles && ! $restoreDatabase) {
+            return response()->json(['message' => 'Pick files or the database to restore'], 422);
+        }
+
+        $queued = $this->restoreFromRemoteServerService->restore(
             $backup,
             $target,
             $restoreFiles,
