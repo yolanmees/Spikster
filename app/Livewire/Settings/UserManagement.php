@@ -4,7 +4,9 @@ namespace App\Livewire\Settings;
 
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\UserInviteService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
@@ -32,6 +34,8 @@ class UserManagement extends Component
     public $password;
 
     public $password_confirmation;
+
+    public ?string $inviteLink = null;
 
     public $selectedRoles = [];
 
@@ -64,6 +68,7 @@ class UserManagement extends Component
         return view('livewire.settings.user-management', [
             'users' => $users,
             'roles' => $roles,
+            'inviteLink' => $this->inviteLink,
         ]);
     }
 
@@ -136,6 +141,41 @@ class UserManagement extends Component
         session()->flash('success', 'User created successfully!');
         $this->showCreateModal = false;
         $this->resetForm();
+    }
+
+    public function inviteUser(UserInviteService $invites)
+    {
+        $this->ensureCan('user.create');
+
+        $this->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'selectedRoles' => 'array',
+        ]);
+
+        $roles = Role::whereIn('id', $this->selectedRoles)->pluck('name')->toArray();
+
+        if (in_array(self::SUPER_ADMIN_ROLE, $roles, true) && ! $this->isSuperAdmin(Auth::user())) {
+            abort(403);
+        }
+
+        $user = User::create([
+            'name' => $this->name,
+            'email' => $this->email,
+            'password' => bcrypt(Str::random(64)),
+        ]);
+
+        if ($roles !== []) {
+            $user->syncRoles($roles);
+        }
+
+        $invite = $invites->invite($user, Auth::user());
+
+        AuditService::logCreate($user, "User invited: {$user->email}");
+        $link = route('invite.show', $invite->token);
+        session()->flash('success', 'Invite link created. Copy it now, it will not be shown again.');
+        $this->resetForm();
+        $this->inviteLink = $link;
     }
 
     public function updateUser()

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\FileManagerController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\MigrationImportPanelController;
 use App\Http\Controllers\MigrationRestorePanelController;
 use App\Http\Controllers\MigrationResyncPanelController;
@@ -139,6 +140,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
     Route::post('/servers/{server_id}/fail2ban/deploy', [Fail2banController::class, 'deploy'])->name('server.fail2ban.deploy');
 });
+
+// User invite — token based, one time use, no auth required
+Route::get('/invite/{token}', [InviteController::class, 'show'])->name('invite.show');
+Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invite.accept');
 
 // Setup wizard — token-based, one time use, no auth required
 Route::get('/setup/{token}', [SetupController::class, 'show'])->name('setup.show');
