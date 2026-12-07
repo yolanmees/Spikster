@@ -72,6 +72,7 @@ return [
     */
     'failover' => [
         'replica_lag_warning_seconds' => 60,
+        'replica_alert_cooldown_minutes' => 30,
     ],
 
 ];

@@ -26,28 +26,33 @@ class MonitoringCheckCommand extends Command
 
         if ($servers->isEmpty()) {
             $this->warn('No servers found.');
+        } else {
+            $this->info("Checking {$servers->count()} server(s)...");
 
-            return 0;
+            foreach ($servers as $server) {
+                $health = $monitoringService->checkServerHealth($server);
+                $status = $health['status'];
+                $icon = match ($status) {
+                    'healthy' => '✓',
+                    'warning' => '!',
+                    'critical' => '✗',
+                    default => '?',
+                };
+                $this->line("  {$icon} {$server->name} ({$server->ip}): {$status}");
+
+                if ($sendAlerts && $status !== 'healthy') {
+                    $alertResult = $alertingService->checkAndAlert($server);
+                    if ($alertResult['alerts_sent']) {
+                        $this->line("     → Alerts sent ({$alertResult['status']})");
+                    }
+                }
+            }
         }
 
-        $this->info("Checking {$servers->count()} server(s)...");
-
-        foreach ($servers as $server) {
-            $health = $monitoringService->checkServerHealth($server);
-            $status = $health['status'];
-            $icon = match ($status) {
-                'healthy' => '✓',
-                'warning' => '!',
-                'critical' => '✗',
-                default => '?',
-            };
-            $this->line("  {$icon} {$server->name} ({$server->ip}): {$status}");
-
-            if ($sendAlerts && $status !== 'healthy') {
-                $alertResult = $alertingService->checkAndAlert($server);
-                if ($alertResult['alerts_sent']) {
-                    $this->line("     → Alerts sent ({$alertResult['status']})");
-                }
+        if ($sendAlerts && ! $serverId) {
+            $replicaResult = $alertingService->checkReplicaAndAlert();
+            if ($replicaResult['alerts_sent']) {
+                $this->line("     → Replica alert sent ({$replicaResult['status']})");
             }
         }
 
