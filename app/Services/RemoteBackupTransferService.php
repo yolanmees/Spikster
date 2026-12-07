@@ -47,13 +47,17 @@ class RemoteBackupTransferService
                 throw new RuntimeException('The remote backup is missing or too large.');
             }
 
-            $stream = $from->open($sourcePath, 'rb');
-            if (! is_resource($stream)) {
-                throw new RuntimeException('The remote backup could not be opened.');
+            // Keep the archive in a temporary PHP stream. No copy is kept on
+            // the panel disk after the request ends.
+            $stream = fopen('php://temp', 'w+');
+            if ($stream === false || $from->get($sourcePath, $stream) === false) {
+                throw new RuntimeException('The remote backup could not be read.');
             }
 
+            rewind($stream);
             $to = $this->connect($target);
             $written = $to->put($targetPath, $stream);
+            fclose($stream);
 
             if (! $written) {
                 throw new RuntimeException('The backup could not be copied to the target server.');

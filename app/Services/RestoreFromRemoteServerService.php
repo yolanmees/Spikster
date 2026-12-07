@@ -20,7 +20,8 @@ class RestoreFromRemoteServerService
 {
     public function __construct(
         private RemoteBackupTransferService $transfer,
-        private RestoreToOtherServerService $restore,
+        private BackupTransferService $localTransfer,
+        private RemoteDaemonService $remote,
         private Gate $gate,
     ) {}
 
@@ -130,41 +131,56 @@ class RestoreFromRemoteServerService
         $checksum = (string) ($backup->checksum ?? '');
 
         $remotePath = '/tmp/spikster-restore-'.Str::uuid()->toString().'.tar.gz';
+        $decryptedPath = '';
 
         try {
             $this->transfer->copy($sourceServer, $sourcePath, $targetServer, $remotePath);
 
             if ($checksum !== '') {
-                $checked = app(RemoteDaemonService::class)->send($targetServer, 'backup.checksum', [
+                $checked = $this->remote->send($targetServer, 'backup.checksum', [
                     'filepath' => $remotePath,
                 ]);
                 $output = (string) ($checked['output'] ?? '');
                 if (! ($checked['success'] ?? false) || ! hash_equals($checksum, $output)) {
-                    app(BackupTransferService::class)->delete($targetServer, $remotePath);
-
                     return false;
                 }
             }
 
-            $moved = new Backup([
-                'site_id' => $target->site_id,
-                'server_id' => $targetServer->server_id,
-                'filepath' => $remotePath,
-                'checksum' => $checksum,
-                'status' => 'completed',
-                'is_encrypted' => (bool) $backup->is_encrypted,
-                'includes_files' => (bool) $backup->includes_files,
-                'includes_database' => (bool) $backup->includes_database,
+            $archive = $remotePath;
+            if ($backup->is_encrypted) {
+                $decrypted = $this->remote->send($targetServer, 'backup.decrypt', [
+                    'filepath' => $remotePath,
+                    'password' => $password,
+                ]);
+                $archive = (string) ($decrypted['output'] ?? '');
+                if (! ($decrypted['success'] ?? false) || ! $this->transfer->isManagedTargetPath($archive)) {
+                    return false;
+                }
+
+                $decryptedPath = $archive;
+            }
+
+            $result = $this->remote->send($targetServer, 'backup.restore', [
+                'archive' => $archive,
+                'username' => $target->username,
+                'db_name' => $target->username,
+                'db_root' => (string) $targetServer->database,
+                'site_root' => '/home/'.$target->username.'/web',
+                'restore_database' => $restoreDatabase ? 'true' : 'false',
+                'restore_files' => $restoreFiles ? 'true' : 'false',
             ]);
 
-            return $this->restore->restore(
-                $moved,
-                $target,
-                $restoreFiles,
-                $restoreDatabase,
-                $password,
-                $user
-            );
+            if (! ($result['success'] ?? false)) {
+                return false;
+            }
+
+            Log::info('Remote backup restored on a third server', [
+                'backup_id' => $backup->id,
+                'source_server_id' => $source->server_id,
+                'target_site_id' => $target->site_id,
+            ]);
+
+            return true;
         } catch (\Throwable $e) {
             Log::warning('Restore from remote server failed', [
                 'backup_id' => $backup->id,
@@ -172,6 +188,12 @@ class RestoreFromRemoteServerService
             ]);
 
             return false;
+        } finally {
+            if ($decryptedPath !== '') {
+                $this->localTransfer->delete($targetServer, $decryptedPath);
+            }
+
+            $this->localTransfer->delete($targetServer, $remotePath);
         }
     }
 
