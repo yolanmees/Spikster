@@ -96,6 +96,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/sites/{site}/backups/restore-to-site', fn (Site $site) => view('backup.restore-to-site', ['site' => $site]))->name('backups.restore-to-site');
     Route::get('/sites/{site}/backups/point-in-time', fn (Site $site) => view('backup.point-in-time', ['site' => $site]))->name('backups.point-in-time');
     Route::get('/sites/{site}/backups/restore-to-other-server', fn (Site $site) => view('backup.restore-to-other-server', ['site' => $site]))->name('backups.restore-to-other-server');
+    Route::get('/sites/{site}/backups/restore-from-remote-server', fn (Site $site) => view('backup.restore-from-remote-server', ['site' => $site]))->name('backups.restore-from-remote-server');
 
     Route::get('/sites/{site}/backups', function (Site $site) {
         return view('backup.index', ['site' => $site]);

@@ -390,6 +390,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::post('/backups/point-in-time', [BackupController::class, 'pointInTimeRestore'])->middleware('idempotency');
     Route::post('/backups/{backup_id}/restore-to-site', [BackupController::class, 'restoreToSite'])->middleware('idempotency');
     Route::post('/backups/{backup_id}/restore-to-other-server', [BackupController::class, 'restoreToOtherServer'])->middleware('idempotency');
+    Route::post('/backups/{backup_id}/restore-from-remote-server', [BackupController::class, 'restoreFromRemoteServer'])->middleware('idempotency');
 
     Route::prefix('sites/{site_id}')->group(function () {
         Route::get('/backups', [BackupController::class, 'index']);
