@@ -808,6 +808,7 @@ func dispatch(req Request) (string, error) {
 			ArchivePath: p["archive"], Username: p["username"],
 			DBName: p["db_name"], DBRoot: p["db_root"], SiteRoot: p["site_root"],
 			RestoreFiles: files, RestoreDatabase: database,
+			ReplayFrom: p["replay_from"], ReplayTo: p["replay_to"],
 		}
 		if err := backup.Restore(r); err != nil { return "", err }
 		return "restored", nil

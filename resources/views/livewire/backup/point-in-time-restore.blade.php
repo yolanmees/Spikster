@@ -2,7 +2,7 @@
     <div>
         <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">Point in time database restore</h3>
         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Pick a moment and the newest database backup made before it is queued. Site files are left alone.
+            Pick a moment and the newest database backup made before it is queued. Turn on log replay to reach that exact second. Site files are left alone.
         </p>
     </div>
 
@@ -16,8 +16,13 @@
         <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300" for="point-in-time-target">
             Restore the database as it was at
         </label>
-        <input id="point-in-time-target" type="datetime-local" wire:model="targetTime"
+        <input id="point-in-time-target" type="datetime-local" step="1" wire:model="targetTime"
             class="mt-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+
+        <label class="mt-4 flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <input type="checkbox" wire:model="replayLogs" class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-red-600">
+            Replay database logs from the backup to the exact second above. Binary logging must be on for the site database.
+        </label>
 
         <label class="mt-4 block text-sm font-medium text-zinc-700 dark:text-zinc-300" for="point-in-time-password">
             Backup password, only for encrypted backups
@@ -47,6 +52,7 @@
                 <tr>
                     <th class="table-header-cell">Backup</th>
                     <th class="table-header-cell">Made at</th>
+                    <th class="table-header-cell">Replay to</th>
                     <th class="table-header-cell">Status</th>
                     <th class="table-header-cell">Detail</th>
                 </tr>
@@ -55,6 +61,7 @@
                 <tr class="table-row">
                     <td class="table-cell">{{ $preview['backup_id'] !== '' ? '#' . $preview['backup_id'] : 'None' }}</td>
                     <td class="table-cell">{{ $preview['backup_at'] !== '' ? $preview['backup_at'] : 'None' }}</td>
+                    <td class="table-cell">{{ $preview['replay_to'] !== '' ? $preview['replay_to'] : 'None' }}</td>
                     <td class="table-cell">{{ ucfirst($preview['status']) }}</td>
                     <td class="table-cell">{{ $preview['reason'] }}</td>
                 </tr>

@@ -18,12 +18,15 @@ class PointInTimeRestore extends Component
 
     public string $password = '';
 
+    public bool $replayLogs = false;
+
     public bool $confirmed = false;
 
-    /** @var array{backup_id: string, backup_at: string, status: string, reason: string} */
+    /** @var array{backup_id: string, backup_at: string, replay_to: string, status: string, reason: string} */
     public array $preview = [
         'backup_id' => '',
         'backup_at' => '',
+        'replay_to' => '',
         'status' => 'none',
         'reason' => '',
     ];
@@ -41,6 +44,13 @@ class PointInTimeRestore extends Component
     }
 
     public function updatedTargetTime(): void
+    {
+        $this->confirmed = false;
+        $this->message = '';
+        $this->refreshPreview();
+    }
+
+    public function updatedReplayLogs(): void
     {
         $this->confirmed = false;
         $this->message = '';
@@ -65,7 +75,7 @@ class PointInTimeRestore extends Component
         }
 
         $preview = app(PointInTimeRestoreService::class)->preview(
-            $this->currentUser(), $this->site, $target
+            $this->currentUser(), $this->site, $target, $this->replayLogs
         );
 
         if ($preview['status'] !== 'ready') {
@@ -76,7 +86,7 @@ class PointInTimeRestore extends Component
         }
 
         $queued = app(PointInTimeRestoreService::class)->restore(
-            $this->currentUser(), $this->site, $target, $this->password
+            $this->currentUser(), $this->site, $target, $this->password, $this->replayLogs
         );
 
         if (! $queued) {
@@ -86,7 +96,9 @@ class PointInTimeRestore extends Component
         }
 
         $this->messageOk = true;
-        $this->message = "Database restore queued from backup #{$preview['backup_id']}.";
+        $this->message = $this->replayLogs
+            ? "Database restore queued from backup #{$preview['backup_id']} with log replay to {$preview['replay_to']}."
+            : "Database restore queued from backup #{$preview['backup_id']}.";
         $this->confirmed = false;
         $this->dispatch('site-database-point-in-time-restore');
     }
@@ -100,10 +112,11 @@ class PointInTimeRestore extends Component
     {
         $target = $this->parsedTarget();
         $this->preview = $target
-            ? app(PointInTimeRestoreService::class)->preview($this->currentUser(), $this->site, $target)
+            ? app(PointInTimeRestoreService::class)->preview($this->currentUser(), $this->site, $target, $this->replayLogs)
             : [
                 'backup_id' => '',
                 'backup_at' => '',
+                'replay_to' => '',
                 'status' => 'none',
                 'reason' => 'Pick a valid date and time.',
             ];
@@ -111,11 +124,19 @@ class PointInTimeRestore extends Component
 
     private function parsedTarget(): ?Carbon
     {
-        if (! Carbon::hasFormat($this->targetTime, 'Y-m-d\TH:i')) {
-            return null;
+        foreach (['!Y-m-d\TH:i:s', '!Y-m-d\TH:i'] as $format) {
+            try {
+                $parsed = Carbon::createFromFormat($format, $this->targetTime);
+            } catch (\Throwable) {
+                continue;
+            }
+
+            if ($parsed && $parsed->format(ltrim($format, '!')) === $this->targetTime) {
+                return $parsed;
+            }
         }
 
-        return Carbon::createFromFormat('!Y-m-d\TH:i', $this->targetTime) ?: null;
+        return null;
     }
 
     private function fail(string $message): void

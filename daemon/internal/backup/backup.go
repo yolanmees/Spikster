@@ -29,6 +29,8 @@ type RestoreRequest struct {
 	SiteRoot        string
 	RestoreFiles    bool
 	RestoreDatabase bool
+	ReplayFrom      string
+	ReplayTo        string
 }
 
 // RestoreFlags reads the optional restore parts from daemon params.
@@ -97,6 +99,17 @@ func Restore(r RestoreRequest) error {
 		return fmt.Errorf("restore needs files or database")
 	}
 
+	window, replay, err := ParseReplayWindow(map[string]string{
+		"replay_from": r.ReplayFrom,
+		"replay_to":   r.ReplayTo,
+	})
+	if err != nil {
+		return err
+	}
+	if replay && !r.RestoreDatabase {
+		return fmt.Errorf("log replay needs a database restore")
+	}
+
 	// Validate SiteRoot is under /home/
 	if !isSafeSiteRoot(r.SiteRoot) {
 		return fmt.Errorf("unsafe site_root: %q", r.SiteRoot)
@@ -161,6 +174,12 @@ func Restore(r RestoreRequest) error {
 		if _, err := os.Stat(dbDump); err == nil {
 			if err := mysqlRestoreWithCreds(r.DBRoot, r.DBName, dbDump); err != nil {
 				return fmt.Errorf("restore db: %w", err)
+			}
+		}
+
+		if replay {
+			if err := ReplayDatabaseLogs(r.DBRoot, r.DBName, window); err != nil {
+				return fmt.Errorf("replay db logs: %w", err)
 			}
 		}
 	}

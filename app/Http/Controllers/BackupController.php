@@ -366,7 +366,7 @@ class BackupController extends Controller
      *     path="/api/backups/point-in-time",
      *     tags={"Backups"},
      *     summary="Restore a database to a chosen time",
-     *     description="The newest finished database backup made at or before the chosen time is queued. Site files are not restored.",
+     *     description="The newest finished database backup made at or before the chosen time is queued. With replay_logs set, database logs replay from the backup to that exact second. Site files are not restored.",
      *
      *     @OA\RequestBody(
      *         required=true,
@@ -376,7 +376,8 @@ class BackupController extends Controller
      *
      *             @OA\Property(property="confirm", type="boolean", example=true),
      *             @OA\Property(property="site_id", type="string", format="uuid", example="ste_abc123"),
-     *             @OA\Property(property="target_time", type="string", format="date-time", example="2026-12-05T12:00"),
+     *             @OA\Property(property="target_time", type="string", format="date-time", example="2026-12-05T12:00:30"),
+     *             @OA\Property(property="replay_logs", type="boolean", example=true, description="Replay database logs to the exact second. Binary logging must be on."),
      *             @OA\Property(property="password", type="string", format="password", example="a-strong-backup-password")
      *         )
      *     ),
@@ -392,28 +393,40 @@ class BackupController extends Controller
         $data = $request->validate([
             'confirm' => ['required', 'accepted'],
             'site_id' => ['required', 'string'],
-            'target_time' => ['required', 'date_format:Y-m-d\TH:i'],
+            'target_time' => ['required', 'date_format:Y-m-d\TH:i,Y-m-d\TH:i:s'],
+            'replay_logs' => ['sometimes', 'boolean'],
             'password' => ['nullable', 'string', 'min:8', 'max:255'],
         ]);
 
         $site = Site::where('site_id', $data['site_id'])->firstOrFail();
         $this->authorize('manageBackups', $site);
 
-        $target = Carbon::createFromFormat('!Y-m-d\TH:i', $data['target_time']);
-        if (! $target) {
+        $format = substr_count($data['target_time'], ':') === 2 ? '!Y-m-d\TH:i:s' : '!Y-m-d\TH:i';
+        try {
+            $target = Carbon::createFromFormat($format, $data['target_time']);
+        } catch (\Throwable) {
+            return response()->json(['message' => 'Pick a valid date and time'], 422);
+        }
+        if (! $target || $target->format(ltrim($format, '!')) !== $data['target_time']) {
             return response()->json(['message' => 'Pick a valid date and time'], 422);
         }
 
+        $replayLogs = (bool) ($data['replay_logs'] ?? false);
         $queued = $this->pointInTimeRestoreService->restore(
-            auth()->user(), $site, $target, (string) ($data['password'] ?? '')
+            auth()->user(), $site, $target, (string) ($data['password'] ?? ''), $replayLogs
         );
 
         if (! $queued) {
             return response()->json(['message' => 'No database backup can be restored at that time'], 400);
         }
 
+        $message = "Database restore queued for {$site->domain}";
+        if ($replayLogs) {
+            $message .= ' with log replay to '.$target->format('Y-m-d H:i:s');
+        }
+
         return response()->json([
-            'message' => "Database restore queued for {$site->domain}",
+            'message' => $message,
             'site_id' => (string) $site->site_id,
         ], 202);
     }

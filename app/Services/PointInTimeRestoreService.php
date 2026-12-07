@@ -10,7 +10,9 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
  * Queues a database only restore from the newest finished backup that was
- * made at or before a chosen moment. Files are never touched.
+ * made at or before a chosen moment. Files are never touched. With log
+ * replay enabled, the daemon replays database logs from the backup moment
+ * up to the exact second that was chosen.
  */
 class PointInTimeRestoreService
 {
@@ -20,26 +22,35 @@ class PointInTimeRestoreService
     ) {}
 
     /**
-     * @return array{backup_id: string, backup_at: string, status: string, reason: string}
+     * @return array{backup_id: string, backup_at: string, replay_to: string, status: string, reason: string}
      */
-    public function preview(?Authenticatable $user, Site $site, Carbon $target): array
+    public function preview(?Authenticatable $user, Site $site, Carbon $target, bool $replayLogs = false): array
     {
         if (! $this->allowed($user, $site)) {
-            return $this->result('', '', 'blocked', 'You cannot manage backups for this site.');
+            return $this->result('', '', '', 'blocked', 'You cannot manage backups for this site.');
         }
 
         if ($target->isFuture()) {
-            return $this->result('', '', 'blocked', 'The chosen time is in the future.');
+            return $this->result('', '', '', 'blocked', 'The chosen time is in the future.');
         }
 
         $backup = $this->backupAt($site, $target);
         if (! $backup) {
-            return $this->result('', '', 'none', 'No database backup finished at or before that time.');
+            return $this->result('', '', '', 'none', 'No database backup finished at or before that time.');
         }
 
-        $backupAt = ($backup->completed_at ?? $backup->created_at)->toIso8601String();
+        $moment = $backup->completed_at ?? $backup->created_at;
+        $backupAt = $moment->toIso8601String();
+        if ($replayLogs && ! $target->greaterThan($moment)) {
+            return $this->result('', $backupAt, '', 'blocked', 'The chosen time must be later than the backup for log replay.');
+        }
 
-        return $this->result((string) $backup->id, $backupAt, 'ready', 'Database backup found.');
+        $replayTo = $replayLogs ? $target->format('Y-m-d H:i:s') : '';
+        $reason = $replayLogs
+            ? 'Database backup found. Logs will replay to the exact second.'
+            : 'Database backup found.';
+
+        return $this->result((string) $backup->id, $backupAt, $replayTo, 'ready', $reason);
     }
 
     public function restore(
@@ -47,6 +58,7 @@ class PointInTimeRestoreService
         Site $site,
         Carbon $target,
         string $password = '',
+        bool $replayLogs = false,
     ): bool {
         if (! $this->allowed($user, $site) || $target->isFuture()) {
             return false;
@@ -57,11 +69,22 @@ class PointInTimeRestoreService
             return false;
         }
 
-        return $this->backupService->restoreBackup($backup, [
+        $moment = $backup->completed_at ?? $backup->created_at;
+        if ($replayLogs && ! $target->greaterThan($moment)) {
+            return false;
+        }
+
+        $options = [
             'restore_database' => true,
             'restore_files' => false,
             'password' => $password,
-        ]);
+        ];
+        if ($replayLogs) {
+            $options['replay_from'] = $moment->format('Y-m-d H:i:s');
+            $options['replay_to'] = $target->format('Y-m-d H:i:s');
+        }
+
+        return $this->backupService->restoreBackup($backup, $options);
     }
 
     private function backupAt(Site $site, Carbon $target): ?Backup
@@ -80,13 +103,14 @@ class PointInTimeRestoreService
     }
 
     /**
-     * @return array{backup_id: string, backup_at: string, status: string, reason: string}
+     * @return array{backup_id: string, backup_at: string, replay_to: string, status: string, reason: string}
      */
-    private function result(string $backupId, string $backupAt, string $status, string $reason): array
+    private function result(string $backupId, string $backupAt, string $replayTo, string $status, string $reason): array
     {
         return [
             'backup_id' => $backupId,
             'backup_at' => $backupAt,
+            'replay_to' => $replayTo,
             'status' => $status,
             'reason' => $reason,
         ];
