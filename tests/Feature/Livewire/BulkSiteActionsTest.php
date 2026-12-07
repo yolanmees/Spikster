@@ -992,4 +992,124 @@ class BulkSiteActionsTest extends TestCase
             ->call('bulkApplyMaintenance')
             ->assertSee('Choose a maintenance state first.');
     }
+
+    public function test_bulk_page_cache_sets_ttl_for_selected_sites(): void
+    {
+        $first = Site::factory()->create(['page_cache_ttl' => 0]);
+        $second = Site::factory()->create(['page_cache_ttl' => 0]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('setPageCache')
+            ->with($this->isType('string'), 300)
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->assertSee('Set page cache')
+            ->set('bulkPageCacheTtl', '300')
+            ->call('bulkApplyPageCache')
+            ->assertSet('selectedSites', [])
+            ->assertSee('Set page cache to 300 seconds for 2 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'page_cache_ttl' => 300]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'page_cache_ttl' => 300]);
+    }
+
+    public function test_bulk_page_cache_can_turn_the_cache_off(): void
+    {
+        $site = Site::factory()->create(['page_cache_ttl' => 300]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())
+            ->method('setPageCache')
+            ->with($this->isType('string'), 0)
+            ->willReturn(true);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkPageCacheTtl', '0')
+            ->call('bulkApplyPageCache')
+            ->assertSee('Turned page cache off for 1 sites.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'page_cache_ttl' => 0]);
+    }
+
+    public function test_bulk_page_cache_skips_panel_sites_and_sites_already_at_the_ttl(): void
+    {
+        $panel = Site::factory()->panel()->create(['page_cache_ttl' => 0]);
+        $already = Site::factory()->create(['page_cache_ttl' => 300]);
+        $site = Site::factory()->create(['page_cache_ttl' => 0]);
+        $this->actingAs(User::factory()->create());
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setPageCache');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$panel->site_id, $already->site_id, $site->site_id])
+            ->set('bulkPageCacheTtl', '300')
+            ->call('bulkApplyPageCache')
+            ->assertSee('Set page cache to 300 seconds for 0 sites. Skipped 3.');
+    }
+
+    public function test_bulk_page_cache_reports_failed_daemon_change(): void
+    {
+        $site = Site::factory()->create(['page_cache_ttl' => 0]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->once())->method('setPageCache')->willReturn(false);
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->set('bulkPageCacheTtl', '60')
+            ->call('bulkApplyPageCache')
+            ->assertSee('Set page cache to 60 seconds for 0 sites. Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $site->site_id, 'page_cache_ttl' => 0]);
+    }
+
+    public function test_bulk_page_cache_keeps_going_after_a_service_error(): void
+    {
+        $first = Site::factory()->create(['page_cache_ttl' => 0]);
+        $second = Site::factory()->create(['page_cache_ttl' => 0]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->exactly(2))
+            ->method('setPageCache')
+            ->willReturnCallback(static function (string $username) use ($first): bool {
+                if ($username === $first->username) {
+                    throw new \RuntimeException('daemon offline');
+                }
+
+                return true;
+            });
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$first->site_id, $second->site_id])
+            ->set('bulkPageCacheTtl', '300')
+            ->call('bulkApplyPageCache')
+            ->assertSee('Set page cache to 300 seconds for 1 sites. Failed 1.');
+
+        $this->assertDatabaseHas('sites', ['site_id' => $first->site_id, 'page_cache_ttl' => 0]);
+        $this->assertDatabaseHas('sites', ['site_id' => $second->site_id, 'page_cache_ttl' => 300]);
+    }
+
+    public function test_bulk_page_cache_requires_a_ttl_choice(): void
+    {
+        $site = Site::factory()->create(['page_cache_ttl' => 0]);
+
+        $daemon = $this->createMock(DaemonService::class);
+        $daemon->expects($this->never())->method('setPageCache');
+        $this->app->instance(DaemonService::class, $daemon);
+
+        Livewire::test(SiteTable::class)
+            ->set('selectedSites', [$site->site_id])
+            ->call('bulkApplyPageCache')
+            ->assertSee('Choose a page cache TTL first.');
+    }
 }

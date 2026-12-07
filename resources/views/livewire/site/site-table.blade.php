@@ -90,6 +90,19 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 Set OPcache
             </button>
+            <select wire:model="bulkPageCacheTtl" aria-label="Page cache TTL for selected sites"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <option value="">Page cache TTL...</option>
+                <option value="0">Turn page cache off</option>
+                <option value="60">1 minute</option>
+                <option value="300">5 minutes</option>
+                <option value="3600">1 hour</option>
+                <option value="86400">1 day</option>
+            </select>
+            <button type="button" wire:click="bulkApplyPageCache" wire:loading.attr="disabled" wire:target="bulkApplyPageCache"
+                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                Set page cache
+            </button>
             <select wire:model="bulkQueueWorker" aria-label="Queue worker state for selected sites"
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 <option value="">Queue workers...</option>

@@ -8,6 +8,7 @@ use App\Services\BulkCertificateRenewalService;
 use App\Services\DaemonService;
 use App\Services\MaintenanceModeService;
 use App\Services\OpcacheService;
+use App\Services\PageCacheService;
 use App\Services\PhpFpmReloadService;
 use App\Services\PhpSettingsService;
 use App\Services\QueueWorkerService;
@@ -63,6 +64,8 @@ class SiteTable extends Component
     public string $bulkPhpVersion = '';
 
     public string $bulkOpcache = '';
+
+    public string $bulkPageCacheTtl = '';
 
     public string $bulkQueueWorker = '';
 
@@ -580,6 +583,73 @@ class SiteTable extends Component
 
         $state = $enabled ? 'on' : 'off';
         $message = "Set OPcache {$state} for {$changed} sites.";
+
+        if ($skipped > 0) {
+            $message .= " Skipped {$skipped}.";
+        }
+
+        if ($failed > 0) {
+            $message .= " Failed {$failed}.";
+        }
+
+        session()->flash($failed > 0 ? 'error' : 'success', $message);
+        $this->dispatch('sites-bulk-updated');
+    }
+
+    /**
+     * Apply one page cache TTL to the selected sites. The service writes the
+     * daemon change first and the database only after the daemon accepted it.
+     * Panel sites, sites already at the chosen TTL and sites without update
+     * rights are skipped. One failure does not stop the rest.
+     */
+    public function bulkApplyPageCache(PageCacheService $service): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $this->selectedSites),
+            static fn (string $id): bool => $id !== ''
+        )));
+
+        $this->selectedSites = [];
+
+        if ($ids === []) {
+            return;
+        }
+
+        $options = array_map('strval', PageCacheService::TTL_OPTIONS);
+
+        if (! in_array($this->bulkPageCacheTtl, $options, true)) {
+            session()->flash('error', 'Choose a page cache TTL first.');
+            $this->dispatch('sites-bulk-updated');
+
+            return;
+        }
+
+        $ttl = (int) $this->bulkPageCacheTtl;
+        $changed = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        foreach (Site::whereIn('site_id', $ids)->get() as $site) {
+            if ($site->isPanel() || (int) $site->page_cache_ttl === $ttl || ! Gate::allows('update', $site)) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                if ($service->set($site, $ttl)) {
+                    $changed++;
+                } else {
+                    $failed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+
+        $message = $ttl === 0
+            ? "Turned page cache off for {$changed} sites."
+            : "Set page cache to {$ttl} seconds for {$changed} sites.";
 
         if ($skipped > 0) {
             $message .= " Skipped {$skipped}.";
