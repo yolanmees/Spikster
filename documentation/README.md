@@ -16,6 +16,7 @@ The v2 docs are written for the `v2-update` branch. The panel baseline is PHP 8.
 8. [REST API](api.md): tokens, endpoints and Swagger.
 9. [Upgrades](upgrades.md): updating the panel safely.
 10. [Troubleshooting](troubleshooting.md): common problems.
+11. [Release notes](release-notes.md): what shipped in v2.0.0.
 
 ## Before you start
 
