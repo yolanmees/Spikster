@@ -20,6 +20,13 @@ class PasskeyServiceTest extends TestCase
 
     private PasskeyService $service;
 
+    /**
+     * Fixed test keys. They are public test data, never used by a real credential.
+     */
+    private const KEY_A = "-----BEGIN EC PRIVATE KEY-----\nMHcCAQEEIFrEK0OaAdOG+CYG8SybXG7T/MotsD8r9cAMJkup3hIdoAoGCCqGSM49\nAwEHoUQDQgAEGM35TFkoo/11MX6d/oF4NTdBaWU0qtIxGX05CaT20vZKXmGWK/8V\nBs/eE8RmFf9tVzTNYxHGJ30o1mv60QTZtA==\n-----END EC PRIVATE KEY-----\n";
+
+    private const KEY_B = "-----BEGIN EC PRIVATE KEY-----\nMHcCAQEEIATFWydklqcJe6WQI7DgiGgFNpkJJAStetunWhaueTAvoAoGCCqGSM49\nAwEHoUQDQgAE/L7hcF68p3toyuWisXhv2dLXE1dphECL/biQWWpR3/fi0mqCD+hP\nc2k70jwyiG4EuSGEh+eiWo6CTYnoWudHQg==\n-----END EC PRIVATE KEY-----\n";
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -93,7 +100,7 @@ class PasskeyServiceTest extends TestCase
     {
         $user = User::factory()->create();
         [$credentialId] = $this->newCredential($user);
-        [$otherPrivateKey] = $this->newKeyPair();
+        [$otherPrivateKey] = $this->newKeyPair(true);
         $otherKey = openssl_pkey_get_private($otherPrivateKey);
 
         $session = Mockery::mock(Session::class);
@@ -138,19 +145,14 @@ class PasskeyServiceTest extends TestCase
     }
 
     /**
-     * Create an EC key pair with the CLI, which works on static PHP builds.
+     * Use a fixed ES256 key pair. No CLI call and no random key material.
      *
      * @return array{string, array<string, mixed>}
      */
-    private function newKeyPair(): array
+    private function newKeyPair(bool $other = false): array
     {
-        $dir = sys_get_temp_dir().'/passkey-test-'.getmypid().'-'.random_int(1, 1000000);
-        mkdir($dir, 0700, true);
-        exec('openssl ecparam -name prime256v1 -genkey -noout -out '.escapeshellarg($dir.'/key.pem').' 2>/dev/null');
-        $privateKey = (string) file_get_contents($dir.'/key.pem');
+        $privateKey = $other ? self::KEY_B : self::KEY_A;
         $details = openssl_pkey_get_details(openssl_pkey_get_private($privateKey));
-        array_map('unlink', glob($dir.'/*'));
-        rmdir($dir);
 
         return [$privateKey, $details];
     }
