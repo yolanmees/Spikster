@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Server;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -13,11 +15,18 @@ class LogManagerController extends Controller
 {
     public function index($server_id): View
     {
-        $server = Server::where(['server_id' => $server_id])->first();
-        $server_url = 'http://'.$server->ip.'/api/logs';
-        $logs = json_decode(file_get_contents($server_url), true);
+        $server = Server::where(['server_id' => $server_id])->firstOrFail();
+        $logs = ['logs' => [], 'server_logs' => []];
+        $error = null;
 
-        return view('server.logs.index', compact('server', 'logs'));
+        try {
+            $data = $this->serverRequest()->get($this->logsUrl($server))->throw()->json();
+            $logs = array_merge($logs, is_array($data) ? $data : []);
+        } catch (ConnectionException|RequestException $exception) {
+            $error = 'The server is not reachable right now.';
+        }
+
+        return view('server.logs.index', compact('server', 'logs', 'error'));
     }
 
     /**
@@ -35,8 +44,8 @@ class LogManagerController extends Controller
                 $error = 'Enter 2 to 100 characters.';
             } else {
                 try {
-                    $response = Http::timeout(10)
-                        ->get('http://'.$server->ip.'/api/logs/search', ['term' => $term]);
+                    $response = $this->serverRequest()
+                        ->get($this->logsUrl($server, '/search'), ['term' => $term]);
 
                     $data = $response->successful() ? $response->json() : null;
 
@@ -58,8 +67,18 @@ class LogManagerController extends Controller
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
-        $server_url = 'http://'.$server->ip.'/api/logs/'.urlencode($log);
-        $log = json_decode(file_get_contents($server_url), true);
+        $name = $log;
+
+        try {
+            $data = $this->serverRequest()
+                ->get($this->logsUrl($server, '/'.urlencode($log)))
+                ->throw()
+                ->json();
+
+            $log = is_array($data) ? $data : ['name' => $name, 'log' => ''];
+        } catch (ConnectionException|RequestException $exception) {
+            abort(502, 'The server could not load this log.');
+        }
 
         return view('server.logs.show', compact('server', 'log'));
     }
@@ -68,10 +87,16 @@ class LogManagerController extends Controller
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
-        $server_url = 'http://'.$server->ip.'/api/logs/'.urlencode($log).'/download';
 
-        // Stream the file from the remote server
-        $content = file_get_contents($server_url);
+        try {
+            $response = $this->serverRequest()
+                ->get($this->logsUrl($server, '/'.urlencode($log).'/download'))
+                ->throw();
+        } catch (ConnectionException|RequestException $exception) {
+            abort(502, 'The server could not download this log.');
+        }
+
+        $content = $response->body();
         $filename = basename($log);
 
         return response($content)
@@ -83,20 +108,30 @@ class LogManagerController extends Controller
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
-        $server_url = 'http://'.$server->ip.'/api/logs/'.urlencode($log);
+        $url = $this->logsUrl($server, '/'.urlencode($log));
 
-        // Create a DELETE request
-        $context = stream_context_create([
-            'http' => [
-                'method' => 'DELETE',
-                'header' => 'Content-Type: application/json',
-            ],
-        ]);
-
-        $result = file_get_contents($server_url, false, $context);
+        try {
+            $this->serverRequest()->delete($url)->throw();
+        } catch (ConnectionException|RequestException $exception) {
+            return redirect()->route('logs.index', ['server_id' => $server_id])
+                ->with('error', 'The server could not delete this log.');
+        }
 
         return redirect()->route('logs.index', ['server_id' => $server_id])
             ->with('success', 'Log file deleted successfully');
+    }
+
+    /**
+     * All calls to a server get a hard timeout so a dead IP cannot hang the panel.
+     */
+    private function serverRequest(): PendingRequest
+    {
+        return Http::timeout(10)->connectTimeout(5);
+    }
+
+    private function logsUrl(Server $server, string $path = ''): string
+    {
+        return 'http://'.$server->ip.'/api/logs'.$path;
     }
 
     /**
