@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <x-page-header :title="'Tools: ' . $site->domain" subtitle="Manage your Laravel site">
         <x-slot name="actions">
-            <x-back-button :href="route('sites.index')" />
+            <x-back-button :href="route('site.list')" />
         </x-slot>
     </x-page-header>
 
