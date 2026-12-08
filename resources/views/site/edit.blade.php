@@ -89,7 +89,7 @@
                 <h2 class="text-base font-semibold text-zinc-950 dark:text-white">{{ $sections[$section] ?? 'Overview' }}</h2>
             </div>
 
-            @includeIf('site.manage.sections.' . $section, ['site_id' => $site_id])
+            @includeIf('site.manage.sections.' . $section, ['site_id' => $site_id, 'site' => $site])
         </x-section-nav>
     </div>
 @endsection
