@@ -31,11 +31,11 @@ class RouteReferenceValidationTest extends TestCase
                 $path = $file->getPathname();
 
                 if (str_contains($path, '/vendor/')) {
-                continue;
-            }
+                    continue;
+                }
 
-            if (str_ends_with($path, '.blade.php') ||
-                    str_ends_with($path, 'ServiceProvider.php')) {
+                if (str_ends_with($path, '.blade.php') ||
+                        str_ends_with($path, 'ServiceProvider.php')) {
                     $files[] = $path;
                 }
             }
