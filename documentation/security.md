@@ -28,3 +28,7 @@ Reseller customers can be delegated sites. Sites can be shared with a user and m
 - Turn on two factor authentication.
 - Keep SSH keys off shared machines.
 - Review the role summary on the dashboard after adding users.
+
+## Panel domain restriction
+
+The panel can be locked to a set of allowed domains. When locked, the default vhost answers 444 on all requests except /.well-known/acme-challenge, so certbot renewal keeps working. Direct IP access stops working. Verify the chosen domain loads before you switch. If it does not load, roll back to open mode.
