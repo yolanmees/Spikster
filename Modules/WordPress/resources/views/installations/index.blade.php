@@ -42,12 +42,12 @@
             <select
                 class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 onchange="window.location.href = this.value">
-                <option value="{{ route('wordpress.index') }}">All Statuses</option>
-                <option value="{{ route('wordpress.index', ['status' => 'active']) }}"
+                <option value="{{ route('wordpress.overview') }}">All Statuses</option>
+                <option value="{{ route('wordpress.overview', ['status' => 'active']) }}"
                     {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
-                <option value="{{ route('wordpress.index', ['status' => 'staging']) }}"
+                <option value="{{ route('wordpress.overview', ['status' => 'staging']) }}"
                     {{ request('status') === 'staging' ? 'selected' : '' }}>Staging</option>
-                <option value="{{ route('wordpress.index', ['status' => 'inactive']) }}"
+                <option value="{{ route('wordpress.overview', ['status' => 'inactive']) }}"
                     {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
         </div>

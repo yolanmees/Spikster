@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-    x-data="{ sidebarOpen: false, dark: (localStorage.getItem('theme') ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' }"
-    x-init="
-        $watch('dark', v => {
-            localStorage.setItem('theme', v ? 'dark' : 'light');
-            document.documentElement.classList.toggle('dark', v);
-            document.documentElement.setAttribute('data-theme', v ? 'dark' : 'light');
-        });
-    ">
+    x-data="{ sidebarOpen: false }">
 
 <head>
     <meta charset="utf-8">
@@ -81,11 +74,11 @@
                 @livewire('global-search')
 
                 {{-- Dark mode toggle --}}
-                <button @click="dark = !dark" type="button"
+                <button type="button" onclick="(function(){var d=document.documentElement.classList.toggle('dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');localStorage.setItem('theme',d?'dark':'light');})();"
                     class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
-                    :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'">
-                    <i x-show="!dark" data-lucide="moon" class="w-4 h-4"></i>
-                    <i x-show="dark" x-cloak data-lucide="sun" class="w-4 h-4"></i>
+                    aria-label="Toggle theme">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
                 </button>
 
                 {{-- Notifications --}}

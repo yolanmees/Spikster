@@ -39,16 +39,26 @@ class ModuleHookManager
 
     public function registerHook(Module $module, array $data): ModuleHook
     {
-        return ModuleHook::create([
-            'module_id' => $module->id,
-            'hook_name' => $data['name'],
-            'hook_type' => $data['type'], // 'action' or 'filter'
-            'callback_class' => $data['class'],
-            'callback_method' => $data['method'],
-            'priority' => $data['priority'] ?? 10,
-            'accepted_args' => $data['accepted_args'] ?? 1,
-            'description' => $data['description'] ?? null,
-        ]);
+        // Idempotent upsert: match on stable key, update the rest.
+        return ModuleHook::updateOrCreate(
+            [
+                'module_id' => $module->id,
+                'hook_name' => $data['name'],
+                'hook_type' => $data['type'],
+                'callback_class' => $data['class'],
+                'callback_method' => $data['method'],
+            ],
+            [
+                'module_id' => $module->id,
+                'hook_name' => $data['name'],
+                'hook_type' => $data['type'], // 'action' or 'filter'
+                'callback_class' => $data['class'],
+                'callback_method' => $data['method'],
+                'priority' => $data['priority'] ?? 10,
+                'accepted_args' => $data['accepted_args'] ?? 1,
+                'description' => $data['description'] ?? null,
+            ]
+        );
     }
 
     public function unregisterHooks(Module $module): void
