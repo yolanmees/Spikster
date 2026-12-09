@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach assets to"
+        required: true
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -15,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -25,10 +33,12 @@ jobs:
 
       - name: Build binary
         working-directory: daemon
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-            go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_REF_NAME#v}" \
+            go build -trimpath -ldflags="-s -w -X main.version=${TAG#v}" \
             -o spikster-linux-amd64 ./cmd
           sha256sum spikster-linux-amd64 > spikster-linux-amd64.sha256
           cat spikster-linux-amd64.sha256
@@ -36,6 +46,7 @@ jobs:
       - name: Upload to release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             daemon/spikster-linux-amd64
             daemon/spikster-linux-amd64.sha256
