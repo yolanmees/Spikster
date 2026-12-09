@@ -31,4 +31,4 @@ Reseller customers can be delegated sites. Sites can be shared with a user and m
 
 ## Panel domain restriction
 
-The panel can be locked to a set of allowed domains. When locked, the default vhost answers 444 on all requests except /.well-known/acme-challenge, so certbot renewal keeps working. Direct IP access stops working. Verify the chosen domain loads before you switch. If it does not load, roll back to open mode.
+The panel can be locked to one allowed domain. When locked, the default vhost answers 444 on all requests except /.well-known/acme-challenge, so certbot renewal keeps working. Direct IP access stops working. Verify the chosen domain loads before you switch. If it does not load, roll back to open mode.

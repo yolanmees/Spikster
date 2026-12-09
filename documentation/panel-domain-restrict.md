@@ -1,6 +1,6 @@
 # Plan: Restrict panel to allowed domains
 
-Status: design updated 2026-12-09 with Yolan decisions. In build.
+Status: design updated 2026-12-10 with Yolan decisions. Ready for review.
 
 ## Goal
 
