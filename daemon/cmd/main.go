@@ -42,6 +42,7 @@ func main() {
 		}
 		go metrics.StartHTTPServer(metricsPort)
 		socket.Start()
+		select {}
 
 	case "install":
 		resume := false
