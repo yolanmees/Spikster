@@ -6,7 +6,7 @@
     <div x-data="{ tab: 'overview' }">
         <!-- Breadcrumb -->
         <ol class="breadcrumbs">
-            <li class="breadcrumb-item"><a href="{{ route('wordpress.index') }}">WordPress</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('wordpress.overview') }}">WordPress</a></li>
             <li class="breadcrumb-item active">{{ $installation->site->domain }}</li>
             <li class="breadcrumb-item active">Version: <b><span
                         class="ml-1">{{ $installation->version ?? 'Unknown' }}</span></b></li>

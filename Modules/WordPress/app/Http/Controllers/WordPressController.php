@@ -85,7 +85,7 @@ class WordPressController extends Controller
 
         if ($result['success']) {
             return redirect()
-                ->route('wordpress.index')
+                ->route('wordpress.overview')
                 ->with('success', $result['message']);
         }
 
