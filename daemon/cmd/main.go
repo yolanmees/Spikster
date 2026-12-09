@@ -28,7 +28,19 @@ func main() {
 			}
 		}
 		go socket.StartTCP(port)
-		go metrics.StartHTTPServer(":9273")
+		metricsPort := ":9274"
+		for i, arg := range os.Args {
+			if arg == "--metrics-port" && i+1 < len(os.Args) {
+				metricsPort = os.Args[i+1]
+			}
+		}
+		if v := os.Getenv("SPIKSTER_METRICS_PORT"); v != "" {
+			metricsPort = v
+		}
+		if !strings.HasPrefix(metricsPort, ":") {
+			metricsPort = ":" + metricsPort
+		}
+		go metrics.StartHTTPServer(metricsPort)
 		socket.Start()
 
 	case "install":
