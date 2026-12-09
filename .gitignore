@@ -30,3 +30,7 @@ docker-compose*
 dockerfile
 .dockerignore
 .env.docker*
+
+# release binaries
+spikster-linux-amd64
+spikster-linux-amd64.sha256
