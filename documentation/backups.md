@@ -19,7 +19,7 @@ A preview shows what a backup contains before you restore it. Restores never ove
 
 ## Backup files
 
-Backups live on the managed server. Keep a second copy off the server if you need protection against disk failure. S3 and Cloudflare R2 destinations are on the roadmap and are not part of v2 yet.
+Backups live on the managed server. Keep a second copy off the server if you need protection against disk failure. Backup storage locations support local, S3, FTP and SFTP in BackupStorageLocation and StorageLocationManager.
 
 ## Good habits
 

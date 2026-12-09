@@ -20,6 +20,7 @@ import (
 	"github.com/yolanmees/spikster/daemon/internal/cron"
 	"github.com/yolanmees/spikster/daemon/internal/ftp"
 	"github.com/yolanmees/spikster/daemon/internal/site"
+	"github.com/yolanmees/spikster/daemon/internal/installer"
 	"github.com/yolanmees/spikster/daemon/internal/modulehost"
 	"github.com/yolanmees/spikster/daemon/internal/socketpath"
 	"github.com/yolanmees/spikster/daemon/internal/wordpress"
@@ -377,6 +378,16 @@ func dispatch(req Request) (string, error) {
 		err := site.SetPHPCLI(req.Params["version"])
 		if err != nil { return "", err }
 		return "php cli updated", nil
+
+	case "server.php-install":
+		php := installer.PHP{Version: req.Params["version"]}
+		if err := php.Install(); err != nil { return "", err }
+		return "php version installed", nil
+
+	case "server.php-remove":
+		php := installer.PHP{Version: req.Params["version"]}
+		if err := php.Remove(); err != nil { return "", err }
+		return "php version removed", nil
 
 	// ── Deploy ──────────────────────────────────────────────────────────────────
 	case "site.deploy":

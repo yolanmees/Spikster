@@ -103,10 +103,9 @@ class ModuleMenuManager
             'title' => $data['title'] ?? null,
         ];
 
-        return ModuleMenuItem::updateOrCreate($match, [
-            'module_id' => $module->id,
-            ...$data,
-        ]);
+        $values = array_merge(['module_id' => $module->id], $data);
+
+        return ModuleMenuItem::updateOrCreate($match, $values);
     }
 
     public function unregisterMenuItems(Module $module): void
