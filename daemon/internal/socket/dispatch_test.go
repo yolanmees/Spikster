@@ -446,3 +446,32 @@ func TestDispatchRejectsBadWPCLICommand(t *testing.T) {
 		}
 	}
 }
+
+func TestDispatchPhpInstallAndRemove(t *testing.T) {
+	dir := t.TempDir()
+	fakeApt := "#!/bin/sh\nexit 0\n"
+	if err := os.WriteFile(filepath.Join(dir, "apt-get"), []byte(fakeApt), 0o755); err != nil {
+		t.Fatalf("write fake apt-get: %v", err)
+	}
+	fakeSystemctl := "#!/bin/sh\nexit 0\n"
+	if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte(fakeSystemctl), 0o755); err != nil {
+		t.Fatalf("write fake systemctl: %v", err)
+	}
+	t.Setenv("PATH", dir)
+
+	out, err := dispatch(Request{Action: "server.php-install", Params: map[string]string{"version": "8.4"}})
+	if err != nil {
+		t.Fatalf("dispatch(server.php-install) error = %v", err)
+	}
+	if !strings.Contains(out, "php version installed") {
+		t.Errorf("dispatch install output = %q, want php version installed", out)
+	}
+
+	out, err = dispatch(Request{Action: "server.php-remove", Params: map[string]string{"version": "8.4"}})
+	if err != nil {
+		t.Fatalf("dispatch(server.php-remove) error = %v", err)
+	}
+	if !strings.Contains(out, "php version removed") {
+		t.Errorf("dispatch remove output = %q, want php version removed", out)
+	}
+}
