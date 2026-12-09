@@ -30,7 +30,11 @@ class RouteReferenceValidationTest extends TestCase
 
                 $path = $file->getPathname();
 
-                if (str_ends_with($path, '.blade.php') ||
+                if (str_contains($path, '/vendor/')) {
+                continue;
+            }
+
+            if (str_ends_with($path, '.blade.php') ||
                     str_ends_with($path, 'ServiceProvider.php')) {
                     $files[] = $path;
                 }
@@ -45,7 +49,7 @@ class RouteReferenceValidationTest extends TestCase
                 continue;
             }
 
-            preg_match_all("/route\\(\\s*['\"]([^'\"]+)['\"]/", $contents, $matches);
+            preg_match_all("/(?<!->)\\broute\\(\\s*['\"]([^'\"]+)['\"]/", $contents, $matches);
 
             foreach ($matches[1] as $name) {
                 if (! Route::has($name)) {
