@@ -97,7 +97,13 @@ class ModuleMenuManager
             unset($data['parent_title']);
         }
 
-        return ModuleMenuItem::create([
+        // Idempotent upsert: match on stable key (module + title), update the rest.
+        $match = [
+            'module_id' => $module->id,
+            'title' => $data['title'] ?? null,
+        ];
+
+        return ModuleMenuItem::updateOrCreate($match, [
             'module_id' => $module->id,
             ...$data,
         ]);

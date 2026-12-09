@@ -47,20 +47,24 @@ class ModuleWidgetManager
 
     public function registerWidget(Module $module, array $data): ModuleWidget
     {
-        return ModuleWidget::create([
-            'module_id' => $module->id,
-            'widget_key' => $data['key'],
-            'widget_name' => $data['name'],
-            'component_class' => $data['component'],
-            'title' => $data['title'],
-            'description' => $data['description'] ?? null,
-            'icon' => $data['icon'] ?? null,
-            'width' => $data['width'] ?? 'half',
-            'height' => $data['height'] ?? 'medium',
-            'order_index' => $data['order'] ?? 0,
-            'permission' => $data['permission'] ?? null,
-            'config' => $data['config'] ?? null,
-        ]);
+        // Idempotent upsert: match on stable key (module + widget_key), update the rest.
+        return ModuleWidget::updateOrCreate(
+            ['module_id' => $module->id, 'widget_key' => $data['key']],
+            [
+                'module_id' => $module->id,
+                'widget_key' => $data['key'],
+                'widget_name' => $data['name'],
+                'component_class' => $data['component'],
+                'title' => $data['title'],
+                'description' => $data['description'] ?? null,
+                'icon' => $data['icon'] ?? null,
+                'width' => $data['width'] ?? 'half',
+                'height' => $data['height'] ?? 'medium',
+                'order_index' => $data['order'] ?? 0,
+                'permission' => $data['permission'] ?? null,
+                'config' => $data['config'] ?? null,
+            ]
+        );
     }
 
     public function unregisterWidgets(Module $module): void

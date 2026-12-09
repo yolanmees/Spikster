@@ -26,15 +26,15 @@ class GreeterServiceProvider extends ServiceProvider
             return;
         }
 
-        $module->menuItems()->delete();
-        $module->widgets()->delete();
-        $module->hooks()->delete();
-        $module->permissions()->delete();
+        try {
+            $this->registerMenuItems($module);
+            $this->registerPermissions($module);
+            $this->registerWidgets($module);
+            $this->registerHooks($module);
+        } catch (\Throwable $e) {
+            \Log::warning('Greeter module registration failed: '.$e->getMessage());
+        }
 
-        $this->registerMenuItems($module);
-        $this->registerPermissions($module);
-        $this->registerWidgets($module);
-        $this->registerHooks($module);
         $this->registerLivewireComponents();
     }
 
