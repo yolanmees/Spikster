@@ -97,15 +97,15 @@ class ModuleMenuManager
             unset($data['parent_title']);
         }
 
-        // Idempotent upsert on a stable key: module + title.
-        $key = [
+        // Idempotent upsert: match on stable key (module + title), update the rest.
+        $match = [
             'module_id' => $module->id,
-            'title' => $data['title'],
+            'title' => $data['title'] ?? null,
         ];
 
         $values = array_merge(['module_id' => $module->id], $data);
 
-        return ModuleMenuItem::updateOrCreate($key, $values);
+        return ModuleMenuItem::updateOrCreate($match, $values);
     }
 
     public function unregisterMenuItems(Module $module): void
