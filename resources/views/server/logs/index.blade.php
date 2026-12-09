@@ -5,17 +5,25 @@
 @endsection
 
 @php
-    function formatFileSize($bytes)
-    {
-        if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
-        } else {
-            return number_format($bytes / 1024, 2) . ' KB';
+    if (! function_exists('formatFileSize')) {
+        function formatFileSize($bytes)
+        {
+            if ($bytes >= 1048576) {
+                return number_format($bytes / 1048576, 2) . ' MB';
+            } else {
+                return number_format($bytes / 1024, 2) . ' KB';
+            }
         }
     }
 @endphp
 
 @section('content')
+    @if ($error ?? null)
+        <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+            {{ $error }}
+        </div>
+    @endif
+
     <x-page-header title="Log Files" :subtitle="'Server: ' . $server->name . ' (' . $server->ip . ')'">
         <x-slot name="actions">
             <x-back-button :href="route('server.edit', $server->server_id)" label="Back to Server" />

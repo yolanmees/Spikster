@@ -22,6 +22,7 @@ jobs:
       with:
         php-version: ${{ matrix.php-version }}
         tools: composer:v2
+        ini-values: memory_limit=512M
     - name: Copy .env
       run: php -r "file_exists('.env') || copy('.env.example', '.env');"
     - name: Install Dependencies
@@ -46,3 +47,24 @@ jobs:
         DB_CONNECTION: sqlite
         DB_DATABASE: database/database.sqlite
       run: vendor/bin/phpunit
+
+  daemon-smoke:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
+      with:
+        go-version: '1.22'
+    - name: Build daemon
+      working-directory: daemon
+      run: go build -o /tmp/spikster ./cmd
+    - name: Simulate agent holding 9273
+      run: |
+        python3 -c "import socket,time; s=socket.socket(); s.bind(('',9273)); s.listen(1); time.sleep(300)" &
+        sleep 1
+    - name: Start daemon and check metrics port
+      run: |
+        /tmp/spikster daemon --port 0 &
+        sleep 3
+        curl -fsS http://127.0.0.1:9274/health
+        ! curl -s http://127.0.0.1:9273/health | grep -q "Spikster Daemon"

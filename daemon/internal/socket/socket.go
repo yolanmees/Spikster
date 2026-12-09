@@ -42,7 +42,8 @@ func Start() {
 	os.Remove(path)
 	l, err := net.Listen("unix", path)
 	if err != nil {
-		log.Fatal("Failed to start socket:", err)
+		log.Printf("Failed to start socket: %v", err)
+		return
 	}
 	defer l.Close()
 	os.Chmod(path, 0660)

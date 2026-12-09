@@ -4,6 +4,7 @@ use App\Http\Controllers\DatabaseController;
 use App\Http\Controllers\DnsRecordsController;
 use App\Http\Controllers\Site\CredentialController;
 use App\Http\Controllers\Site\WordPressController;
+use App\Models\Site;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
@@ -25,7 +26,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
         abort_unless(in_array($section, $allowedSections, true), 404);
 
-        return view('site.edit', compact('site_id', 'section'));
+        $site = Site::where('site_id', $site_id)->firstOrFail();
+
+        return view('site.edit', compact('site_id', 'section', 'site'));
     })->name('site.edit.section');
 
     // database

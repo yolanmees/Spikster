@@ -36,6 +36,8 @@
     </source>
 
     <php>
+        <ini name="memory_limit" value="512M"/>
+
         <!-- Application -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:2fl3ePxVfAJqH1CnvN3zQT2bDrM8cR5yP0zLvK9wXmA="/>
