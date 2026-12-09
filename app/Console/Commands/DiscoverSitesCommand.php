@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class DiscoverSitesCommand extends Command
 {
     protected $signature = 'sites:discover {--dry-run : Show candidates only}';
+
     protected $description = 'Discover nginx vhosts as site import candidates';
 
     public function handle(SiteDiscoveryService $service): int
