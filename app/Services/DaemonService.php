@@ -404,6 +404,20 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function installPhpVersion(string $version): bool
+    {
+        return $this->send('server.php-install', [
+            'version' => $version,
+        ])['success'] ?? false;
+    }
+
+    public function removePhpVersion(string $version): bool
+    {
+        return $this->send('server.php-remove', [
+            'version' => $version,
+        ])['success'] ?? false;
+    }
+
     public function setMinTlsVersion(string $username, ?string $version): bool
     {
         return $this->send('site.min-tls', [
