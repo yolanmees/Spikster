@@ -6,7 +6,7 @@
     <div class="container mx-auto px-4 py-6">
         <!-- Breadcrumb -->
         <nav class="mb-6 text-sm text-gray-600 dark:text-gray-400">
-            <a href="{{ route('wordpress.index') }}" class="hover:text-blue-600">WordPress</a>
+            <a href="{{ route('wordpress.overview') }}" class="hover:text-blue-600">WordPress</a>
             <span class="mx-2">/</span>
             <span>Create Installation</span>
         </nav>
@@ -124,7 +124,7 @@
                         class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                         Install WordPress
                     </button>
-                    <a href="{{ route('wordpress.index') }}"
+                    <a href="{{ route('wordpress.overview') }}"
                         class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
                         Cancel
                     </a>
