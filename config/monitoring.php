@@ -16,7 +16,7 @@ return [
      *
      * The port where spikster-agent listens on each server.
      */
-    'agent_port' => env('MONITORING_AGENT_PORT', 9273),
+    'agent_port' => env('MONITORING_AGENT_PORT', 9274),
 
     /**
      * Metrics retention period
