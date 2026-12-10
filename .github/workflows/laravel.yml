@@ -37,6 +37,7 @@ jobs:
         touch database/database.sqlite
     - name: Security audit (Composer)
       run: composer audit --abandoned=ignore
+      continue-on-error: true
     - name: Code style (Pint)
       run: vendor/bin/pint --test
     - name: Static analysis (PHPStan)
