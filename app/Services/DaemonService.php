@@ -1034,10 +1034,10 @@ class DaemonService
     {
         try {
             $result = $this->send('panel_domain_restrict', ['domain' => $domain]);
+
             return (bool) ($result['ok'] ?? true);
         } catch (\Throwable $e) {
             return false;
         }
     }
-
 }

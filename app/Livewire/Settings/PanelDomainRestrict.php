@@ -8,7 +8,9 @@ use Livewire\Component;
 class PanelDomainRestrict extends Component
 {
     public ?string $domain = null;
+
     public string $message = '';
+
     public string $error = '';
 
     public function mount()
@@ -25,6 +27,7 @@ class PanelDomainRestrict extends Component
             $this->error = $result['error'] ?? 'Could not enable restriction.';
             // rollback
             app(PanelDomainRestrictService::class)->disable();
+
             return;
         }
         $this->message = 'Panel locked to this domain.';

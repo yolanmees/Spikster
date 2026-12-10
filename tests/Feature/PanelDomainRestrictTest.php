@@ -10,7 +10,7 @@ class PanelDomainRestrictTest extends TestCase
 {
     public function test_default_open(): void
     {
-        $svc = new PanelDomainRestrictService();
+        $svc = new PanelDomainRestrictService;
         $this->assertTrue($svc->isOpen());
         $this->assertNull($svc->current());
     }
@@ -29,7 +29,7 @@ class PanelDomainRestrictTest extends TestCase
     public function test_disable_clears(): void
     {
         PanelSetting::set(PanelDomainRestrictService::KEY, 'panel.example.com');
-        $svc = new PanelDomainRestrictService();
+        $svc = new PanelDomainRestrictService;
         $svc->disable();
         $this->assertNull(PanelSetting::get(PanelDomainRestrictService::KEY));
     }

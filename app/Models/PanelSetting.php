@@ -11,6 +11,7 @@ class PanelSetting extends Model
     public static function get(string $key, $default = null)
     {
         $row = static::where('key', $key)->first();
+
         return $row ? $row->value : $default;
     }
 

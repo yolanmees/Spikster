@@ -12,6 +12,7 @@ class PanelDomainRestrictService
     public function current(): ?string
     {
         $v = PanelSetting::get(self::KEY);
+
         return $v === null || $v === '' ? null : $v;
     }
 
@@ -23,7 +24,8 @@ class PanelDomainRestrictService
     public function verifyDomain(string $domain): bool
     {
         try {
-            $response = Http::timeout(5)->get('http://' . $domain . '/');
+            $response = Http::timeout(5)->get('http://'.$domain.'/');
+
             return $response->successful() || $response->status() < 500;
         } catch (\Throwable $e) {
             return false;
@@ -32,17 +34,18 @@ class PanelDomainRestrictService
 
     public function enable(string $domain): array
     {
-        if (!$this->verifyDomain($domain)) {
+        if (! $this->verifyDomain($domain)) {
             return ['ok' => false, 'error' => 'Domain does not resolve or return the panel.'];
         }
         PanelSetting::set(self::KEY, $domain);
-        app(\App\Services\DaemonService::class)->applyPanelDomainRestrict($domain);
+        app(DaemonService::class)->applyPanelDomainRestrict($domain);
+
         return ['ok' => true];
     }
 
     public function disable(): void
     {
         PanelSetting::set(self::KEY, null);
-        app(\App\Services\DaemonService::class)->applyPanelDomainRestrict(null);
+        app(DaemonService::class)->applyPanelDomainRestrict(null);
     }
 }
