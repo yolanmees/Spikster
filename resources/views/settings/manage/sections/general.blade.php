@@ -13,6 +13,16 @@
         @livewire('settings.panel-domain')
     </div>
 
+    <!-- Panel Domain Restrict -->
+    <div>
+        <div class="mb-4">
+            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
+                Restrict panel to one domain
+            </h2>
+        </div>
+        @livewire('settings.panel-domain-restrict')
+    </div>
+
     <!-- Panel API -->
     <div>
         <div class="mb-4">

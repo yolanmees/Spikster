@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 )
@@ -25,4 +26,21 @@ func TestNginxConfig() (string, error) {
 	}
 
 	return text, nil
+}
+
+// ApplyPanelDomainRestrict writes the default vhost for the panel domain lock.
+// Empty domain means open mode.
+func ApplyPanelDomainRestrict(domain string) error {
+	path := "/etc/nginx/sites-available/panel-default"
+	var content string
+	if domain == "" {
+		content = "server {\n    listen 80 default_server;\n    listen [::]:80 default_server;\n    server_name _;\n    root /var/www/spikster/public;\n    index index.php;\n    location / { try_files $uri $uri/ /index.php?$query_string; }\n    location ~ \\.php$ { include snippets/fastcgi-php.conf; fastcgi_pass unix:/var/run/php/php8.4-fpm.sock; }\n}\n"
+	} else {
+		content = "server {\n    listen 80 default_server;\n    listen [::]:80 default_server;\n    server_name _;\n    location /.well-known/acme-challenge/ { root /var/www/letsencrypt; }\n    return 444;\n}\nserver {\n    listen 80;\n    listen [::]:80;\n    server_name " + domain + ";\n    root /var/www/spikster/public;\n    index index.php;\n    location / { try_files $uri $uri/ /index.php?$query_string; }\n    location ~ \\.php$ { include snippets/fastcgi-php.conf; fastcgi_pass unix:/var/run/php/php8.4-fpm.sock; }\n}\n"
+	}
+	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+		return err
+	}
+	// reload nginx
+	return exec.Command("systemctl", "reload", "nginx").Run()
 }
