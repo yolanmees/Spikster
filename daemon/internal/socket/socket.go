@@ -210,6 +210,15 @@ func dispatch(req Request) (string, error) {
 		if err != nil { return "", err }
 		return out, nil
 
+	// ── Panel domain restriction ─────────────────────────────────────────
+	case "panel_domain_restrict":
+		domain := req.Params["domain"]
+		if err := server.ApplyPanelDomainRestrict(domain); err != nil {
+			return "", err
+		}
+		out, _ := json.Marshal(map[string]bool{"ok": true})
+		return string(out), nil
+
 	// ── Service management ────────────────────────────────────────────────
 	case "restart":
 		return systemctlAction("restart", req.Params["service"])
