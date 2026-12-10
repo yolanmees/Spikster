@@ -254,7 +254,7 @@ cp ${APP_DIR}/daemon/systemd/spikster-daemon.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable spikster-daemon 2>/dev/null
 systemctl start spikster-daemon 2>/dev/null
-log "Spikster daemon running (metrics on port 9273)"
+log "Spikster daemon running (metrics on port 9274)"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 9. Queue worker
