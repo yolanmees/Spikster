@@ -11,12 +11,17 @@ class CertificateWarnings extends Component
 
     public function mount(SslCertificateService $certificates): void
     {
-        $this->load($certificates);
+        try {
+            $this->load($certificates);
+        } catch (\Throwable $e) {
+            $this->warnings = [];
+        }
     }
 
     public function load(SslCertificateService $certificates): void
     {
-        $this->warnings = $certificates->getExpiringCertificates();
+        $result = $certificates->getExpiringCertificates();
+        $this->warnings = (array) $result;
     }
 
     public function render()

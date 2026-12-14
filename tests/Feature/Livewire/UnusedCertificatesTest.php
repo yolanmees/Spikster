@@ -47,4 +47,14 @@ class UnusedCertificatesTest extends TestCase
             ->call('load')
             ->assertSet('certificates.0.domain', 'old.test');
     }
+
+    public function test_load_handles_null_result_gracefully(): void
+    {
+        $service = $this->createMock(UnusedCertificateService::class);
+        $service->method('find')->willThrowException(new \RuntimeException('boom'));
+        $this->app->instance(UnusedCertificateService::class, $service);
+
+        Livewire::test(UnusedCertificates::class)
+            ->assertSet('certificates', []);
+    }
 }
