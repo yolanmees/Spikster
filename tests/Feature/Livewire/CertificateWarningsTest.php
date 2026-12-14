@@ -51,4 +51,14 @@ class CertificateWarningsTest extends TestCase
             ->call('load')
             ->assertSet('warnings.0.domain', 'still-expiring.test');
     }
+
+    public function test_load_handles_null_result_gracefully(): void
+    {
+        $service = $this->createMock(SslCertificateService::class);
+        $service->method('getExpiringCertificates')->willThrowException(new \RuntimeException('boom'));
+        $this->app->instance(SslCertificateService::class, $service);
+
+        Livewire::test(CertificateWarnings::class)
+            ->assertSet('warnings', []);
+    }
 }

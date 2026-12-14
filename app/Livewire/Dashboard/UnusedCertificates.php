@@ -12,12 +12,17 @@ class UnusedCertificates extends Component
 
     public function mount(UnusedCertificateService $certificates): void
     {
-        $this->load($certificates);
+        try {
+            $this->load($certificates);
+        } catch (\Throwable $e) {
+            $this->certificates = [];
+        }
     }
 
     public function load(UnusedCertificateService $certificates): void
     {
-        $this->certificates = $certificates->find();
+        $result = $certificates->find();
+        $this->certificates = (array) $result;
     }
 
     public function render()
