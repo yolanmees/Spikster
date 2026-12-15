@@ -91,6 +91,58 @@ class ModuleStoreAdminTest extends TestCase
         $this->assertSame('notes', $package->fresh()->category);
     }
 
+    public function test_create_package(): void
+    {
+        Livewire::test(ModuleStoreAdmin::class)
+            ->set('newPackage', [
+                'package_name' => 'fresh-app',
+                'display_name' => 'Fresh App',
+                'description' => 'A fresh app.',
+                'author' => 'Spikster',
+                'version' => '1.0.0',
+                'category' => 'productivity',
+                'license_type' => 'free',
+            ])
+            ->call('createPackage')
+            ->assertSee('Fresh App');
+
+        $this->assertDatabaseHas('module_marketplace', [
+            'package_name' => 'fresh-app',
+            'slug' => 'fresh-app',
+            'category' => 'productivity',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_create_package_rejects_duplicate_name(): void
+    {
+        $this->package();
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->set('newPackage.package_name', 'notes')
+            ->set('newPackage.display_name', 'Copy')
+            ->set('newPackage.description', 'Copy app.')
+            ->set('newPackage.author', 'Spikster')
+            ->set('newPackage.version', '1.0.0')
+            ->call('createPackage')
+            ->assertHasErrors(['newPackage.package_name']);
+    }
+
+    public function test_edit_package(): void
+    {
+        $package = $this->package();
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->call('startEdit', $package->id)
+            ->set('editPackage.display_name', 'Renamed Notes')
+            ->set('editPackage.version', '2.0.0')
+            ->call('saveEdit')
+            ->assertSee('Renamed Notes');
+
+        $this->assertSame('Renamed Notes', $package->fresh()->display_name);
+        $this->assertSame('2.0.0', $package->fresh()->version);
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();

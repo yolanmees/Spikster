@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\ModuleMarketplace;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class ModuleStoreAdmin extends Component
@@ -17,6 +18,31 @@ class ModuleStoreAdmin extends Component
      * @var array<string, string> Category input per package id.
      */
     public array $categoryDrafts = [];
+
+    /**
+     * @var array<string, string>
+     */
+    public array $newPackage = [
+        'package_name' => '',
+        'display_name' => '',
+        'description' => '',
+        'author' => '',
+        'version' => '',
+        'category' => '',
+        'license_type' => 'free',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public array $editPackage = [];
+
+    public ?string $editingId = null;
+
+    /**
+     * @var list<string>
+     */
+    public array $licenseTypes = ['free', 'paid', 'freemium', 'open-source'];
 
     public function toggleActive(string $id): void
     {
@@ -75,6 +101,108 @@ class ModuleStoreAdmin extends Component
         $package = ModuleMarketplace::query()->findOrFail($id);
         $package->tags = array_values(array_filter($package->tags ?? [], fn (string $item): bool => $item !== $tag));
         $package->save();
+    }
+
+    public function createPackage(): void
+    {
+        $this->authorize('server.configure');
+
+        $validated = $this->validate($this->packageRules(true));
+        $data = $validated['newPackage'] ?? $this->newPackage;
+
+        $slug = Str::slug($data['package_name']);
+        $baseSlug = $slug;
+        $suffix = 2;
+        while (ModuleMarketplace::query()->where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$suffix++;
+        }
+
+        ModuleMarketplace::query()->create([
+            'package_name' => $data['package_name'],
+            'display_name' => $data['display_name'],
+            'slug' => $slug,
+            'description' => $data['description'],
+            'author' => $data['author'],
+            'version' => $data['version'],
+            'category' => $data['category'] !== '' ? strtolower($data['category']) : null,
+            'license_type' => $data['license_type'],
+            'is_active' => true,
+        ]);
+
+        $this->newPackage = ['package_name' => '', 'display_name' => '', 'description' => '', 'author' => '', 'version' => '', 'category' => '', 'license_type' => 'free'];
+
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Package added successfully']);
+    }
+
+    public function startEdit(string $id): void
+    {
+        $package = ModuleMarketplace::query()->findOrFail($id);
+
+        $this->editingId = $id;
+        $this->editPackage = [
+            'display_name' => $package->display_name,
+            'description' => $package->description,
+            'author' => $package->author,
+            'version' => (string) $package->version,
+            'category' => $package->category ?? '',
+            'license_type' => $package->license_type,
+        ];
+    }
+
+    public function saveEdit(): void
+    {
+        $this->authorize('server.configure');
+
+        if ($this->editingId === null) {
+            return;
+        }
+
+        $validated = $this->validate($this->packageRules(false));
+        $data = $validated['editPackage'] ?? $this->editPackage;
+
+        $package = ModuleMarketplace::query()->findOrFail($this->editingId);
+        $package->update([
+            'display_name' => $data['display_name'],
+            'description' => $data['description'],
+            'author' => $data['author'],
+            'version' => $data['version'],
+            'category' => $data['category'] !== '' ? strtolower($data['category']) : null,
+            'license_type' => $data['license_type'],
+        ]);
+
+        $this->editingId = null;
+        $this->editPackage = [];
+
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Package updated successfully']);
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->editingId = null;
+        $this->editPackage = [];
+    }
+
+    /**
+     * @return array<string, mixed> Validation rules for the package forms.
+     */
+    private function packageRules(bool $creating): array
+    {
+        $prefix = $creating ? 'newPackage' : 'editPackage';
+
+        $rules = [
+            $prefix.'.display_name' => ['required', 'string', 'max:255'],
+            $prefix.'.description' => ['required', 'string'],
+            $prefix.'.author' => ['required', 'string', 'max:255'],
+            $prefix.'.version' => ['required', 'string', 'max:64'],
+            $prefix.'.category' => ['nullable', 'string', 'max:255'],
+            $prefix.'.license_type' => ['required', 'in:'.implode(',', $this->licenseTypes)],
+        ];
+
+        if ($creating) {
+            $rules[$prefix.'.package_name'] = ['required', 'string', 'regex:/^[a-z0-9][a-z0-9\-_]*$/', 'unique:module_marketplace,package_name'];
+        }
+
+        return $rules;
     }
 
     public function render(): View

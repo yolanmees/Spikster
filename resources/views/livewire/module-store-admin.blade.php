@@ -1,4 +1,46 @@
 <div>
+    <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Add a package</h3>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <input type="text" wire:model="newPackage.package_name" placeholder="Package name (for example my-app)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="text" wire:model="newPackage.display_name" placeholder="Display name" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="text" wire:model="newPackage.author" placeholder="Author" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="text" wire:model="newPackage.version" placeholder="Version (for example 1.0.0)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="text" wire:model="newPackage.category" placeholder="Category (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <select wire:model="newPackage.license_type" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                @foreach($licenseTypes as $type)
+                    <option value="{{ $type }}">{{ ucfirst($type) }}</option>
+                @endforeach
+            </select>
+            <textarea wire:model="newPackage.description" placeholder="Description" rows="2" class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2"></textarea>
+        </div>
+        @error('newPackage.package_name') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
+        @error('newPackage.display_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+        <button type="button" wire:click="createPackage" class="mt-3 rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Add package</button>
+    </section>
+
+    @if($editingId)
+        <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Edit package</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <input type="text" wire:model="editPackage.display_name" placeholder="Display name" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <input type="text" wire:model="editPackage.author" placeholder="Author" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <input type="text" wire:model="editPackage.version" placeholder="Version" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <input type="text" wire:model="editPackage.category" placeholder="Category (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <select wire:model="editPackage.license_type" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                    @foreach($licenseTypes as $type)
+                        <option value="{{ $type }}">{{ ucfirst($type) }}</option>
+                    @endforeach
+                </select>
+                <textarea wire:model="editPackage.description" placeholder="Description" rows="2" class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2"></textarea>
+            </div>
+            <div class="mt-3 flex gap-2">
+                <button type="button" wire:click="saveEdit" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Save changes</button>
+                <button type="button" wire:click="cancelEdit" class="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300">Cancel</button>
+            </div>
+        </section>
+    @endif
+
     @if($packages->isEmpty())
         <p class="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
             No packages in the catalog yet.
@@ -22,6 +64,7 @@
                             <td class="p-4">
                                 <p class="font-semibold text-zinc-900 dark:text-white">{{ $package->display_name }}</p>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $package->package_name }}</p>
+                                <button type="button" wire:click="startEdit('{{ $package->id }}')" class="mt-1 text-xs font-medium text-purple-700 hover:underline dark:text-purple-300">Edit</button>
                             </td>
                             <td class="p-4">
                                 <button type="button" wire:click="toggleActive('{{ $package->id }}')" class="rounded-full px-2.5 py-1 text-xs font-medium {{ $package->is_active ? 'bg-green-100 text-green-700' : 'bg-zinc-100 text-zinc-600' }}">
