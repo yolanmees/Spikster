@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
+use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -67,6 +68,75 @@ class ModuleStore extends Component
         }
     }
 
+    public string $filterName = '';
+
+    public function saveFilters(): void
+    {
+        $user = auth()->user();
+        $name = trim($this->filterName);
+
+        if (! $user || $name === '') {
+            return;
+        }
+
+        StoreSavedFilter::query()->create([
+            'user_id' => $user->id,
+            'name' => $name,
+            'filters' => [
+                'search' => $this->search,
+                'licenseType' => $this->licenseType,
+                'author' => $this->author,
+                'tag' => $this->tag,
+                'category' => $this->category,
+                'minRating' => $this->minRating,
+                'sort' => $this->sort,
+            ],
+        ]);
+
+        $this->filterName = '';
+    }
+
+    public function applySavedFilter(string $id): void
+    {
+        $saved = $this->ownedSavedFilter($id);
+
+        if (! $saved) {
+            return;
+        }
+
+        $filters = $saved->filters;
+        $this->search = (string) ($filters['search'] ?? '');
+        $this->licenseType = (string) ($filters['licenseType'] ?? 'all');
+        $this->author = (string) ($filters['author'] ?? '');
+        $this->tag = (string) ($filters['tag'] ?? '');
+        $this->category = (string) ($filters['category'] ?? '');
+        $this->minRating = (float) ($filters['minRating'] ?? 0);
+        $this->sort = (string) ($filters['sort'] ?? 'name');
+    }
+
+    public function deleteSavedFilter(string $id): void
+    {
+        $this->ownedSavedFilter($id)?->delete();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->search = '';
+        $this->licenseType = 'all';
+        $this->author = '';
+        $this->tag = '';
+        $this->category = '';
+        $this->minRating = 0.0;
+        $this->sort = 'name';
+    }
+
+    private function ownedSavedFilter(string $id): ?StoreSavedFilter
+    {
+        $user = auth()->user();
+
+        return $user ? StoreSavedFilter::query()->where('user_id', $user->id)->find($id) : null;
+    }
+
     public function clearSearchHistory(): void
     {
         $user = auth()->user();
@@ -101,6 +171,7 @@ class ModuleStore extends Component
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->sort !== 'name',
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
+            'savedFilters' => auth()->user() ? StoreSavedFilter::query()->where('user_id', auth()->id())->latest()->get() : collect(),
         ]);
     }
 
