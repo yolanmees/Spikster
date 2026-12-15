@@ -108,6 +108,15 @@
         @endforeach
     </div>
 
+    @if($search === '' && !empty($popularSearches))
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">Popular searches:</span>
+            @foreach($popularSearches as $popular)
+                <button type="button" wire:click="$set('search', '{{ $popular['query'] }}')" class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300">{{ $popular['query'] }} ({{ $popular['searches'] }})</button>
+            @endforeach
+        </div>
+    @endif
+
     @if($search === '' && !empty($recentSearches))
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <span class="text-xs text-zinc-500 dark:text-zinc-400">Recent searches:</span>

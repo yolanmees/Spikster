@@ -171,6 +171,7 @@ class ModuleStore extends Component
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->sort !== 'name',
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
+            'popularSearches' => StoreSearchHistory::popular(),
             'savedFilters' => auth()->user() ? StoreSavedFilter::query()->where('user_id', auth()->id())->latest()->get() : collect(),
         ]);
     }

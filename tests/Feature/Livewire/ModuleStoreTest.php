@@ -6,6 +6,7 @@ use App\Livewire\ModuleStore;
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Models\StoreSavedFilter;
+use App\Models\StoreSearchHistory;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
@@ -290,6 +291,19 @@ class ModuleStoreTest extends TestCase
         $component->call('deleteSavedFilter', $savedId);
 
         $this->assertDatabaseMissing('store_saved_filters', ['name' => 'My shop filter']);
+    }
+
+    public function test_shows_popular_searches_from_history(): void
+    {
+        $this->package([]);
+
+        StoreSearchHistory::query()->create(['user_id' => auth()->id(), 'query' => 'notes']);
+        StoreSearchHistory::query()->create(['user_id' => auth()->id(), 'query' => 'notes']);
+        StoreSearchHistory::query()->create(['user_id' => auth()->id(), 'query' => 'billing']);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Popular searches:')
+            ->assertSeeInOrder(['notes (2)', 'billing (1)']);
     }
 
     public function test_searches_by_name_and_description(): void
