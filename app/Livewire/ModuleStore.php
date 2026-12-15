@@ -44,6 +44,8 @@ class ModuleStore extends Component
 
     public string $integration = '';
 
+    public string $dataLocation = '';
+
     public string $phpVersion = '';
 
     public string $database = '';
@@ -91,6 +93,7 @@ class ModuleStore extends Component
         'installMethod' => ['except' => ''],
         'maintenanceStatus' => ['except' => ''],
         'integration' => ['except' => ''],
+        'dataLocation' => ['except' => ''],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
@@ -153,6 +156,7 @@ class ModuleStore extends Component
                 'installMethod' => $this->installMethod,
                 'maintenanceStatus' => $this->maintenanceStatus,
                 'integration' => $this->integration,
+                'dataLocation' => $this->dataLocation,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'disk' => $this->disk,
@@ -193,6 +197,7 @@ class ModuleStore extends Component
         $this->installMethod = (string) ($filters['installMethod'] ?? '');
         $this->maintenanceStatus = (string) ($filters['maintenanceStatus'] ?? '');
         $this->integration = (string) ($filters['integration'] ?? '');
+        $this->dataLocation = (string) ($filters['dataLocation'] ?? '');
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
@@ -227,6 +232,7 @@ class ModuleStore extends Component
         $this->installMethod = '';
         $this->maintenanceStatus = '';
         $this->integration = '';
+        $this->dataLocation = '';
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -291,6 +297,10 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->integration), $this->integrationsOf($item), true))->values();
         }
 
+        if ($this->dataLocation !== '') {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->dataLocation), $this->dataLocationsOf($item), true))->values();
+        }
+
         if ($this->language !== '') {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
         }
@@ -317,7 +327,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->installMethod !== '' || $this->maintenanceStatus !== '' || $this->integration !== '' || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->installMethod !== '' || $this->maintenanceStatus !== '' || $this->integration !== '' || $this->dataLocation !== '' || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
@@ -327,6 +337,7 @@ class ModuleStore extends Component
             'installMethods' => $this->installMethods(),
             'maintenanceStatuses' => $this->maintenanceStatuses(),
             'integrations' => $this->integrationOptions(),
+            'dataLocations' => $this->dataLocationOptions(),
             'operatingSystems' => $this->compatibilityValuesAny(['os', 'operating_system']),
             'architectures' => $this->compatibilityValuesAny(['arch', 'architecture']),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
@@ -488,6 +499,34 @@ class ModuleStore extends Component
     /**
      * @return list<string>
      */
+    /**
+     * @return list<string>
+     */
+    protected function dataLocationOptions(): array
+    {
+        $values = ModuleMarketplace::query()
+            ->active()
+            ->pluck('compatibility')
+            ->flatMap(fn ($compatibility): array => $this->dataLocationsOf(new ModuleMarketplace(['compatibility' => $compatibility])))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return array_values($values);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function dataLocationsOf(ModuleMarketplace $item): array
+    {
+        $raw = $item->compatibility['data_location'] ?? $item->compatibility['location'] ?? $item->compatibility['region'] ?? $item->compatibility['hosting_location'] ?? [];
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+
+        return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
+    }
+
     protected function integrationOptions(): array
     {
         $values = ModuleMarketplace::query()

@@ -176,6 +176,12 @@
                     <option value="{{ $item }}">{{ ucfirst(str_replace('-', ' ', $item)) }}</option>
                 @endforeach
             </select>
+            <select wire:model.live="dataLocation" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any data location</option>
+                @foreach($dataLocations as $item)
+                    <option value="{{ $item }}">{{ strtoupper($item) }}</option>
+                @endforeach
+            </select>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
                     <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>

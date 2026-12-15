@@ -622,6 +622,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Plain App');
     }
 
+    public function test_shows_data_location_badge_and_filter(): void
+    {
+        $this->package(['compatibility' => ['data_location' => 'eu-nl']]);
+        $this->package([
+            'package_name' => 'us-app',
+            'display_name' => 'Us App',
+            'slug' => 'us-app',
+            'compatibility' => ['region' => 'us-east'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('EU-NL')
+            ->set('dataLocation', 'eu-nl')
+            ->assertSee('Notes')
+            ->assertDontSee('Us App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
