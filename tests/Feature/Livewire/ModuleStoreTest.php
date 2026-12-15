@@ -570,6 +570,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Plain App');
     }
 
+    public function test_shows_install_method_badge_and_filter(): void
+    {
+        $this->package(['compatibility' => ['install_method' => 'one-click']]);
+        $this->package([
+            'package_name' => 'docker-app',
+            'display_name' => 'Docker App',
+            'slug' => 'docker-app',
+            'compatibility' => ['installation_method' => ['docker']],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('One click')
+            ->set('installMethod', 'docker')
+            ->assertSee('Docker App')
+            ->assertDontSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
