@@ -94,6 +94,20 @@
         </div>
     </div>
 
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+        <input type="text" wire:model="filterName" placeholder="Name for current filters" class="h-9 w-56 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+        <button type="button" wire:click="saveFilters" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Save filters</button>
+        @if($filtersActive)
+            <button type="button" wire:click="resetFilters" class="text-sm text-purple-700 hover:underline dark:text-purple-300">Reset filters</button>
+        @endif
+        @foreach($savedFilters as $saved)
+            <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-xs text-purple-800 dark:bg-purple-700/20 dark:text-purple-200">
+                <button type="button" wire:click="applySavedFilter('{{ $saved->id }}')" class="hover:underline">{{ $saved->name }}</button>
+                <button type="button" wire:click="deleteSavedFilter('{{ $saved->id }}')" class="hover:text-red-600" aria-label="Delete saved filter {{ $saved->name }}">×</button>
+            </span>
+        @endforeach
+    </div>
+
     @if($search === '' && !empty($recentSearches))
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <span class="text-xs text-zinc-500 dark:text-zinc-400">Recent searches:</span>

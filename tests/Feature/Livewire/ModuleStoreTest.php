@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire;
 use App\Livewire\ModuleStore;
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
+use App\Models\StoreSavedFilter;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
@@ -258,6 +259,37 @@ class ModuleStoreTest extends TestCase
             ->call('clearSearchHistory');
 
         $this->assertDatabaseMissing('store_search_history', ['query' => 'notes']);
+    }
+
+    public function test_save_apply_and_delete_saved_filters(): void
+    {
+        $this->package(['category' => 'productivity']);
+        $this->package([
+            'package_name' => 'shop-app',
+            'display_name' => 'Shop App',
+            'slug' => 'shop-app',
+            'category' => 'commerce',
+        ]);
+
+        $component = Livewire::test(ModuleStore::class)
+            ->set('category', 'commerce')
+            ->set('filterName', 'My shop filter')
+            ->call('saveFilters')
+            ->assertSee('My shop filter');
+
+        $savedId = StoreSavedFilter::query()->first()->id;
+
+        $component->call('resetFilters')
+            ->assertSet('category', '');
+
+        $component->call('applySavedFilter', $savedId)
+            ->assertSet('category', 'commerce')
+            ->assertSee('Shop App')
+            ->assertDontSee('Notes');
+
+        $component->call('deleteSavedFilter', $savedId);
+
+        $this->assertDatabaseMissing('store_saved_filters', ['name' => 'My shop filter']);
     }
 
     public function test_searches_by_name_and_description(): void
