@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
+use App\Models\StoreSearchHistory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -46,6 +47,35 @@ class ModuleStore extends Component
         'sort' => ['except' => 'name'],
     ];
 
+    public function updatedSearch(string $value): void
+    {
+        $user = auth()->user();
+        $query = trim($value);
+
+        if (! $user || mb_strlen($query) < 3) {
+            return;
+        }
+
+        $recent = StoreSearchHistory::query()
+            ->where('user_id', $user->id)
+            ->where('query', $query)
+            ->where('created_at', '>', now()->subMinute())
+            ->exists();
+
+        if (! $recent) {
+            StoreSearchHistory::query()->create(['user_id' => $user->id, 'query' => $query]);
+        }
+    }
+
+    public function clearSearchHistory(): void
+    {
+        $user = auth()->user();
+
+        if ($user) {
+            StoreSearchHistory::query()->where('user_id', $user->id)->delete();
+        }
+    }
+
     public function render(): View
     {
         $packages = $this->sorted($this->query())->get();
@@ -70,6 +100,7 @@ class ModuleStore extends Component
             'tags' => $this->allTags(),
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->sort !== 'name',
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
         ]);
     }
 

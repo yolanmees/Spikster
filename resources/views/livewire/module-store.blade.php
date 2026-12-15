@@ -94,6 +94,16 @@
         </div>
     </div>
 
+    @if($search === '' && !empty($recentSearches))
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">Recent searches:</span>
+            @foreach($recentSearches as $recent)
+                <button type="button" wire:click="$set('search', '{{ $recent }}')" class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300">{{ $recent }}</button>
+            @endforeach
+            <button type="button" wire:click="clearSearchHistory" class="text-xs text-purple-700 hover:underline dark:text-purple-300">Clear history</button>
+        </div>
+    @endif
+
     {{-- Packages --}}
     @if($packages->isEmpty())
         <p class="mt-8 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
