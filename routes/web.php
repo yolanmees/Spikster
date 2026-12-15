@@ -136,6 +136,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::prefix('modules')->name('modules.')->group(function () {
         Route::get('/', [ModuleController::class, 'index'])->name('index');
         Route::get('/store', [ModuleController::class, 'store'])->name('store');
+        Route::get('/store/{package}', [ModuleController::class, 'storeShow'])->name('store.show');
         Route::get('/{module}', [ModuleController::class, 'show'])->name('show');
         Route::post('/{module}/toggle', [ModuleController::class, 'toggle'])->name('toggle');
         Route::post('/{module}/enable', [ModuleController::class, 'enable'])->name('enable');

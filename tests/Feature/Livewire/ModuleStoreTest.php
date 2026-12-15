@@ -113,6 +113,29 @@ class ModuleStoreTest extends TestCase
             ->assertSee('Spikster');
     }
 
+    public function test_shows_package_detail_page(): void
+    {
+        $this->package([
+            'minimum_core_version' => '2.0.0',
+            'tags' => ['notes', 'team'],
+            'documentation_url' => 'https://example.com/docs',
+        ]);
+
+        $this->get(route('modules.store.show', 'notes'))
+            ->assertOk()
+            ->assertSee('Simple notes for your team.')
+            ->assertSee('2.0.0')
+            ->assertSee('Documentation')
+            ->assertSee('team');
+    }
+
+    public function test_package_detail_page_404_for_inactive_package(): void
+    {
+        $this->package(['is_active' => false]);
+
+        $this->get(route('modules.store.show', 'notes'))->assertNotFound();
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
