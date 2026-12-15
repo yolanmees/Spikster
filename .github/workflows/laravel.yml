@@ -41,7 +41,7 @@ jobs:
     - name: Code style (Pint)
       run: vendor/bin/pint --test
     - name: Static analysis (PHPStan)
-      run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
 
     - name: Execute tests (Unit and Feature tests) via PHPUnit
       env:
