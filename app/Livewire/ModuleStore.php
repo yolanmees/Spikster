@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
 class ModuleStore extends Component
@@ -54,7 +55,7 @@ class ModuleStore extends Component
         return view('livewire.module-store', [
             'packages' => $packages,
             'installedAliases' => $installedAliases,
-            'featured' => ModuleMarketplace::query()->active()->verified()->popular()->take(3)->get(),
+            'featured' => $this->featuredPackages(),
             'popular' => ModuleMarketplace::query()->active()->popular()->take(6)->get(),
             'topRated' => ModuleMarketplace::query()->active()->where('rating_count', '>', 0)->topRated()->take(6)->get(),
             'recentlyAdded' => ModuleMarketplace::query()->active()->latest()->take(6)->get(),
@@ -66,6 +67,21 @@ class ModuleStore extends Component
             'tags' => $this->allTags(),
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->minRating > 0 || $this->sort !== 'name',
         ]);
+    }
+
+    /**
+     * Packages marked featured by an admin, most downloaded first. Falls
+     * back to verified popular packages when nothing is featured yet.
+     *
+     * @return Collection<int, ModuleMarketplace>
+     */
+    protected function featuredPackages(): Collection
+    {
+        $featured = ModuleMarketplace::query()->active()->featured()->popular()->take(3)->get();
+
+        return $featured->isNotEmpty()
+            ? $featured
+            : ModuleMarketplace::query()->active()->verified()->popular()->take(3)->get();
     }
 
     /**
