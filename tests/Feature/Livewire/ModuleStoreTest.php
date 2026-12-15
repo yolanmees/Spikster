@@ -198,6 +198,35 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('unknown-app');
     }
 
+    public function test_shows_available_updates_for_installed_modules(): void
+    {
+        $this->package(['version' => '1.2.0']);
+        $this->package([
+            'package_name' => 'current-app',
+            'display_name' => 'Current App',
+            'slug' => 'current-app',
+            'version' => '1.0.0',
+        ]);
+
+        Module::query()->create([
+            'name' => 'Notes',
+            'alias' => 'notes',
+            'version' => '1.0.0',
+            'is_installed' => true,
+        ]);
+        Module::query()->create([
+            'name' => 'Current App',
+            'alias' => 'current-app',
+            'version' => '1.0.0',
+            'is_installed' => true,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Updates available')
+            ->assertSee('v1.2.0')
+            ->assertDontSee('Current App v1.0.0');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

@@ -61,10 +61,38 @@ class ModuleStore extends Component
             'recentlyUpdated' => ModuleMarketplace::query()->active()->orderByDesc('last_updated')->orderByDesc('updated_at')->take(6)->get(),
             'freeSpotlight' => ModuleMarketplace::query()->active()->free()->popular()->take(6)->get(),
             'verifiedAuthors' => ModuleMarketplace::query()->active()->verified()->distinct()->pluck('author'),
+            'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->minRating > 0 || $this->sort !== 'name',
         ]);
+    }
+
+    /**
+     * Installed modules with a newer version in the catalog. Local panel
+     * data only, nothing is sent to the shop.
+     *
+     * @return list<array{module: Module, package: ModuleMarketplace}>
+     */
+    protected function availableUpdates(): array
+    {
+        $installed = Module::query()->where('is_installed', true)->get()->keyBy('alias');
+
+        if ($installed->isEmpty()) {
+            return [];
+        }
+
+        $updates = [];
+
+        foreach (ModuleMarketplace::query()->active()->whereIn('package_name', $installed->keys())->get() as $package) {
+            $module = $installed->get($package->package_name);
+
+            if ($module && $package->version && version_compare($package->version, (string) ($module->version ?? '0.0.0'), '>')) {
+                $updates[] = ['module' => $module, 'package' => $package];
+            }
+        }
+
+        return $updates;
     }
 
     /**

@@ -1,5 +1,19 @@
 <div>
     @if(! $filtersActive)
+        @if(!empty($availableUpdates))
+            <section class="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
+                <h3 class="text-base font-semibold text-amber-900 dark:text-amber-200">Updates available</h3>
+                <ul class="mt-2 space-y-1 text-sm text-amber-800 dark:text-amber-300">
+                    @foreach($availableUpdates as $update)
+                        <li>
+                            <a href="{{ route('modules.store.show', $update['package']->slug ?? $update['package']->package_name) }}" class="font-medium hover:underline">{{ $update['package']->display_name }}</a>
+                            v{{ $update['module']->version ?? '0.0.0' }} → v{{ $update['package']->version }}
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @foreach([
             ['title' => 'Featured apps', 'items' => $featured],
             ['title' => 'Popular apps', 'items' => $popular],
