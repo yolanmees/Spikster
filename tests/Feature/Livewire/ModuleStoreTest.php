@@ -179,6 +179,25 @@ class ModuleStoreTest extends TestCase
             ->assertSeeInOrder(['ZZZ App', 'AAA App']);
     }
 
+    public function test_compares_packages_side_by_side(): void
+    {
+        $this->package(['downloads' => 10]);
+        $this->package([
+            'package_name' => 'invoicer',
+            'display_name' => 'Invoicer',
+            'slug' => 'invoicer',
+            'downloads' => 25,
+            'version' => '2.1.0',
+        ]);
+
+        $this->get(route('modules.store.compare', ['packages' => 'notes,invoicer,unknown-app']))
+            ->assertOk()
+            ->assertSee('Compare apps')
+            ->assertSee('2.1.0')
+            ->assertSeeInOrder(['Notes', 'Invoicer'])
+            ->assertDontSee('unknown-app');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

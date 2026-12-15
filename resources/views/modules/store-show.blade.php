@@ -79,6 +79,19 @@
             @if($related->isEmpty())
                 <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">No related apps yet.</p>
             @else
+                <form method="GET" action="{{ route('modules.store.compare') }}" class="mt-3 space-y-3">
+                    <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                        <input type="checkbox" name="packages[]" value="{{ $package->slug ?? $package->package_name }}" checked>
+                        {{ $package->display_name }} (this app)
+                    </label>
+                    @foreach($related as $item)
+                        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                            <input type="checkbox" name="packages[]" value="{{ $item->slug ?? $item->package_name }}">
+                            {{ $item->display_name }}
+                        </label>
+                    @endforeach
+                    <button type="submit" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Compare selected</button>
+                </form>
                 <ul class="mt-3 space-y-3">
                     @foreach($related as $item)
                         <li>
