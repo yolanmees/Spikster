@@ -396,6 +396,27 @@ class ModuleStoreTest extends TestCase
             ->assertSee('Notes');
     }
 
+    public function test_filters_by_php_version_and_database(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.3', 'database' => 'sqlite']]);
+        $this->package([
+            'package_name' => 'modern-app',
+            'display_name' => 'Modern App',
+            'slug' => 'modern-app',
+            'compatibility' => ['php' => '8.4', 'database' => 'mysql'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('phpVersion', '8.4')
+            ->assertSee('Modern App')
+            ->assertDontSee('Notes');
+
+        Livewire::test(ModuleStore::class)
+            ->set('database', 'sqlite')
+            ->assertSee('Notes')
+            ->assertDontSee('Modern App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

@@ -90,6 +90,18 @@
                 <input type="checkbox" wire:model.live="installedOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
                 Installed only
             </label>
+            <select wire:model.live="phpVersion" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any PHP version</option>
+                @foreach($phpVersions as $item)
+                    <option value="{{ $item }}">PHP {{ $item }}</option>
+                @endforeach
+            </select>
+            <select wire:model.live="database" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any database</option>
+                @foreach($databases as $item)
+                    <option value="{{ $item }}">{{ ucfirst($item) }}</option>
+                @endforeach
+            </select>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
                     <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>
