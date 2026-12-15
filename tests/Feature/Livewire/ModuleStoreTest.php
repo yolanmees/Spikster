@@ -461,6 +461,22 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Big App');
     }
 
+    public function test_filters_by_supported_language(): void
+    {
+        $this->package(['compatibility' => ['languages' => ['en', 'nl']]]);
+        $this->package([
+            'package_name' => 'english-app',
+            'display_name' => 'English App',
+            'slug' => 'english-app',
+            'compatibility' => ['language' => 'en'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('language', 'nl')
+            ->assertSee('Notes')
+            ->assertDontSee('English App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
