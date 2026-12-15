@@ -87,6 +87,32 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('>Notes<');
     }
 
+    public function test_shows_dashboard_sections(): void
+    {
+        $this->package([
+            'downloads' => 50,
+            'rating' => 4.5,
+            'rating_count' => 10,
+            'is_verified' => true,
+        ]);
+        $this->package([
+            'package_name' => 'new-app',
+            'display_name' => 'New App',
+            'slug' => 'new-app',
+            'downloads' => 1,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Featured apps')
+            ->assertSee('Popular apps')
+            ->assertSee('Top rated apps')
+            ->assertSee('Recently added')
+            ->assertSee('Recently updated')
+            ->assertSee('Free apps in the spotlight')
+            ->assertSee('Verified developers')
+            ->assertSee('Spikster');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
