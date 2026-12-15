@@ -241,7 +241,9 @@ class ModuleStore extends Component
             $query->where(function (Builder $query): void {
                 $query->where('display_name', 'like', '%'.$this->search.'%')
                     ->orWhere('description', 'like', '%'.$this->search.'%')
-                    ->orWhere('package_name', 'like', '%'.$this->search.'%');
+                    ->orWhere('package_name', 'like', '%'.$this->search.'%')
+                    ->orWhere('author', 'like', '%'.$this->search.'%')
+                    ->orWhereJsonContains('tags', strtolower($this->search));
             });
         }
 

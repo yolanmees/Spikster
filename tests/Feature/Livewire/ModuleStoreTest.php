@@ -339,6 +339,28 @@ class ModuleStoreTest extends TestCase
             ->assertSee('Notes');
     }
 
+    public function test_searches_by_tag_and_author(): void
+    {
+        $this->package(['tags' => ['teamwork']]);
+        $this->package([
+            'package_name' => 'solo-app',
+            'display_name' => 'Solo App',
+            'slug' => 'solo-app',
+            'author' => 'Another Maker',
+            'tags' => ['personal'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'teamwork')
+            ->assertSee('Notes')
+            ->assertDontSee('Solo App');
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'Another')
+            ->assertSee('Solo App')
+            ->assertDontSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
