@@ -25,6 +25,9 @@
         @if($package->is_verified)
             <span class="text-zinc-500 dark:text-zinc-400">Verified</span>
         @endif
+        @if(!empty($package->compatibility['auto_updates']) || !empty($package->compatibility['auto_update']))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Auto updates</span>
+        @endif
     </div>
 
     <div class="mt-4 flex items-center gap-3 text-sm">

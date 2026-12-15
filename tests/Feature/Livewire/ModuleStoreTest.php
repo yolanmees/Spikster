@@ -530,6 +530,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Mysql App');
     }
 
+    public function test_shows_auto_updates_badge_and_filter(): void
+    {
+        $this->package(['compatibility' => ['auto_updates' => true]]);
+        $this->package([
+            'package_name' => 'manual-app',
+            'display_name' => 'Manual App',
+            'slug' => 'manual-app',
+            'compatibility' => ['auto_update' => false],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Auto updates')
+            ->set('autoUpdatesOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Manual App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
