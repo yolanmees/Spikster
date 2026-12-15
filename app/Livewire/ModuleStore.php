@@ -38,6 +38,8 @@ class ModuleStore extends Component
 
     public string $memory = '';
 
+    public string $language = '';
+
     public string $viewMode = 'grid';
 
     public string $sort = 'name';
@@ -66,6 +68,7 @@ class ModuleStore extends Component
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
         'memory' => ['except' => ''],
+        'language' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
@@ -117,6 +120,7 @@ class ModuleStore extends Component
                 'database' => $this->database,
                 'disk' => $this->disk,
                 'memory' => $this->memory,
+                'language' => $this->language,
                 'viewMode' => $this->viewMode,
                 'sort' => $this->sort,
             ],
@@ -146,6 +150,7 @@ class ModuleStore extends Component
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
         $this->memory = (string) ($filters['memory'] ?? '');
+        $this->language = (string) ($filters['language'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
@@ -169,6 +174,7 @@ class ModuleStore extends Component
         $this->database = '';
         $this->disk = '';
         $this->memory = '';
+        $this->language = '';
         $this->viewMode = 'grid';
         $this->sort = 'name';
     }
@@ -197,6 +203,10 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->isCompatibleWithServer($item))->values();
         }
 
+        if ($this->language !== '') {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
+        }
+
         $installedAliases = Module::query()
             ->where('is_installed', true)
             ->pluck('alias')
@@ -215,11 +225,12 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
             'memories' => $this->compatibilityValuesAny(['memory', 'ram']),
+            'languages' => $this->supportedLanguages(),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
@@ -328,6 +339,34 @@ class ModuleStore extends Component
      * @param  list<string>  $keys
      * @return list<string>
      */
+    /**
+     * @return list<string>
+     */
+    protected function supportedLanguages(): array
+    {
+        $languages = ModuleMarketplace::query()
+            ->active()
+            ->pluck('compatibility')
+            ->flatMap(fn ($compatibility): array => $this->languagesOf(new ModuleMarketplace(['compatibility' => $compatibility])))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return array_values($languages);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function languagesOf(ModuleMarketplace $item): array
+    {
+        $raw = $item->compatibility['languages'] ?? $item->compatibility['language'] ?? [];
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+
+        return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
+    }
+
     protected function compatibilityValuesAny(array $keys): array
     {
         $values = [];
