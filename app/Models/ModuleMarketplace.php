@@ -38,6 +38,8 @@ class ModuleMarketplace extends Model
 {
     use HasUuids;
 
+    protected $table = 'module_marketplace';
+
     protected $fillable = [
         'package_name',
         'display_name',
