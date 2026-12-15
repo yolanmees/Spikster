@@ -234,7 +234,14 @@
             @endif
         </div>
     @else
-        <div class="mb-3 flex items-center justify-end gap-2">
+        <div class="mb-3 flex flex-wrap items-center justify-end gap-2">
+            <label class="text-xs text-zinc-500 dark:text-zinc-400">Per page
+                <select wire:model.live="perPage" class="ml-1 h-8 rounded-lg border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                    @foreach([12, 24, 48] as $size)
+                        <option value="{{ $size }}">{{ $size }}</option>
+                    @endforeach
+                </select>
+            </label>
             <button type="button" wire:click="$set('viewMode', 'grid')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'grid' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Grid</button>
             <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
         </div>
@@ -243,5 +250,8 @@
                 @include('livewire.partials.store-package-card', ['package' => $package, 'installedAliases' => $installedAliases])
             @endforeach
         </div>
+        @if($packages->hasPages())
+            <div class="mt-6">{{ $packages->links() }}</div>
+        @endif
     @endif
 </div>

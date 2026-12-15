@@ -639,6 +639,25 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Us App');
     }
 
+    public function test_paginates_results_per_page(): void
+    {
+        for ($i = 1; $i <= 15; $i++) {
+            $this->package([
+                'package_name' => 'alpha-'.$i,
+                'display_name' => 'Alpha'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'slug' => 'alpha-'.$i,
+            ]);
+        }
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'alpha')
+            ->assertSee('Alpha01')
+            ->assertDontSee('Alpha13')
+            ->set('page', 2)
+            ->assertSee('Alpha13')
+            ->assertDontSee('Alpha01');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
