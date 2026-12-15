@@ -28,6 +28,12 @@
         @if(!empty($package->compatibility['auto_updates']) || !empty($package->compatibility['auto_update']))
             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Auto updates</span>
         @endif
+        @if(!empty($package->compatibility['auto_backups']) || !empty($package->compatibility['auto_backup']) || !empty($package->compatibility['backups']))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Auto backups</span>
+        @endif
+        @if(!empty($package->compatibility['staging']) || !empty($package->compatibility['staging_support']))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Staging</span>
+        @endif
     </div>
 
     <div class="mt-4 flex items-center gap-3 text-sm">
