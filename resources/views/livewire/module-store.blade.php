@@ -133,9 +133,14 @@
 
     {{-- Packages --}}
     @if($packages->isEmpty())
-        <p class="mt-8 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
-            No packages match your search.
-        </p>
+        <div class="mt-8 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+            <p>No packages match your search.</p>
+            @if(!empty($searchSuggestion))
+                <p class="mt-2">Did you mean
+                    <button type="button" wire:click="$set('search', '{{ $searchSuggestion }}')" class="font-medium text-purple-700 hover:underline dark:text-purple-300">{{ $searchSuggestion }}</button>?
+                </p>
+            @endif
+        </div>
     @else
         <div class="mb-3 flex items-center justify-end gap-2">
             <button type="button" wire:click="$set('viewMode', 'grid')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'grid' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Grid</button>

@@ -184,8 +184,43 @@ class ModuleStore extends Component
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
+            'searchSuggestion' => $packages->isEmpty() && $this->search !== '' ? $this->suggestSearch() : null,
             'savedFilters' => auth()->user() ? StoreSavedFilter::query()->where('user_id', auth()->id())->latest()->get() : collect(),
         ]);
+    }
+
+    /**
+     * Closest catalog term for a misspelled search, from local data only.
+     */
+    protected function suggestSearch(): ?string
+    {
+        $needle = strtolower(trim($this->search));
+
+        if (mb_strlen($needle) < 3) {
+            return null;
+        }
+
+        $candidates = ModuleMarketplace::query()->active()->get()
+            ->flatMap(fn (ModuleMarketplace $item): array => array_merge(
+                [$item->display_name, $item->package_name],
+                $item->tags ?? [],
+            ))
+            ->filter(fn ($candidate): bool => $candidate !== '')
+            ->unique();
+
+        $best = null;
+        $bestDistance = 3;
+
+        foreach ($candidates as $candidate) {
+            $distance = levenshtein($needle, strtolower((string) $candidate));
+
+            if ($distance > 0 && $distance < $bestDistance) {
+                $bestDistance = $distance;
+                $best = (string) $candidate;
+            }
+        }
+
+        return $best;
     }
 
     /**
