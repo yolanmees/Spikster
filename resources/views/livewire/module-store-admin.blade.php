@@ -12,6 +12,9 @@
                     <option value="{{ $type }}">{{ ucfirst($type) }}</option>
                 @endforeach
             </select>
+            <input type="url" wire:model="newPackage.repository_url" placeholder="Source URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="url" wire:model="newPackage.documentation_url" placeholder="Documentation URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="url" wire:model="newPackage.demo_url" placeholder="Demo URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2">
             <textarea wire:model="newPackage.description" placeholder="Description" rows="2" class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2"></textarea>
         </div>
         @error('newPackage.package_name') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -32,7 +35,28 @@
                         <option value="{{ $type }}">{{ ucfirst($type) }}</option>
                     @endforeach
                 </select>
+                <input type="url" wire:model="editPackage.repository_url" placeholder="Source URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <input type="url" wire:model="editPackage.documentation_url" placeholder="Documentation URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <input type="url" wire:model="editPackage.demo_url" placeholder="Demo URL (optional)" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2">
                 <textarea wire:model="editPackage.description" placeholder="Description" rows="2" class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2"></textarea>
+            </div>
+            @error('editPackage.repository_url') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
+            <div class="mt-4">
+                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Screenshots</p>
+                @php $editingPackage = $packages->firstWhere('id', $editingId); @endphp
+                <ul class="mt-2 space-y-1">
+                    @foreach($editingPackage?->screenshots ?? [] as $shot)
+                        <li class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                            <span class="truncate">{{ $shot }}</span>
+                            <button type="button" wire:click="removeScreenshot('{{ $shot }}')" class="text-red-600 hover:underline">Remove</button>
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="mt-2 flex gap-2">
+                    <input type="url" wire:model="screenshotDraft" placeholder="Screenshot URL" class="h-9 w-72 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                    <button type="button" wire:click="addScreenshot" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Add screenshot</button>
+                </div>
+                @error('screenshotDraft') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
             <div class="mt-3 flex gap-2">
                 <button type="button" wire:click="saveEdit" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Save changes</button>
