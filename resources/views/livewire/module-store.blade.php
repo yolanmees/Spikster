@@ -86,6 +86,10 @@
                 <option value="4">4 and up</option>
                 <option value="4.5">4.5 and up</option>
             </select>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="installedOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Installed only
+            </label>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
                     <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>

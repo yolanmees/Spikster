@@ -25,6 +25,8 @@ class ModuleStore extends Component
 
     public float $minRating = 0.0;
 
+    public bool $installedOnly = false;
+
     public string $sort = 'name';
 
     /**
@@ -37,7 +39,7 @@ class ModuleStore extends Component
      */
     public array $licenseTypes = ['all', 'free', 'paid', 'freemium', 'open-source'];
 
-    /** @var array<string, array<string, int|string>> */
+    /** @var array<string, array<string, bool|int|string>> */
     protected $queryString = [
         'search' => ['except' => ''],
         'licenseType' => ['except' => 'all'],
@@ -45,6 +47,7 @@ class ModuleStore extends Component
         'tag' => ['except' => ''],
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
+        'installedOnly' => ['except' => false],
         'sort' => ['except' => 'name'],
     ];
 
@@ -89,6 +92,7 @@ class ModuleStore extends Component
                 'tag' => $this->tag,
                 'category' => $this->category,
                 'minRating' => $this->minRating,
+                'installedOnly' => $this->installedOnly,
                 'sort' => $this->sort,
             ],
         ]);
@@ -111,6 +115,7 @@ class ModuleStore extends Component
         $this->tag = (string) ($filters['tag'] ?? '');
         $this->category = (string) ($filters['category'] ?? '');
         $this->minRating = (float) ($filters['minRating'] ?? 0);
+        $this->installedOnly = (bool) ($filters['installedOnly'] ?? false);
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
 
@@ -127,6 +132,7 @@ class ModuleStore extends Component
         $this->tag = '';
         $this->category = '';
         $this->minRating = 0.0;
+        $this->installedOnly = false;
         $this->sort = 'name';
     }
 
@@ -168,7 +174,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->sort !== 'name',
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
@@ -251,6 +257,10 @@ class ModuleStore extends Component
 
         if ($this->minRating > 0) {
             $query->where('rating', '>=', $this->minRating);
+        }
+
+        if ($this->installedOnly) {
+            $query->whereIn('package_name', Module::query()->where('is_installed', true)->pluck('alias'));
         }
 
         return $query;
