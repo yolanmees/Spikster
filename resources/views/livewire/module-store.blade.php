@@ -137,7 +137,11 @@
             No packages match your search.
         </p>
     @else
-        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mb-3 flex items-center justify-end gap-2">
+            <button type="button" wire:click="$set('viewMode', 'grid')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'grid' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Grid</button>
+            <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
+        </div>
+        <div class="{{ $viewMode === 'list' ? 'space-y-4' : 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }}">
             @foreach($packages as $package)
                 @include('livewire.partials.store-package-card', ['package' => $package, 'installedAliases' => $installedAliases])
             @endforeach
