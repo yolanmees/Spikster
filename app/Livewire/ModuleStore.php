@@ -28,6 +28,8 @@ class ModuleStore extends Component
 
     public bool $installedOnly = false;
 
+    public bool $compatibleOnly = false;
+
     public string $phpVersion = '';
 
     public string $database = '';
@@ -55,6 +57,7 @@ class ModuleStore extends Component
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'installedOnly' => ['except' => false],
+        'compatibleOnly' => ['except' => false],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
@@ -103,6 +106,7 @@ class ModuleStore extends Component
                 'category' => $this->category,
                 'minRating' => $this->minRating,
                 'installedOnly' => $this->installedOnly,
+                'compatibleOnly' => $this->compatibleOnly,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'viewMode' => $this->viewMode,
@@ -129,6 +133,7 @@ class ModuleStore extends Component
         $this->category = (string) ($filters['category'] ?? '');
         $this->minRating = (float) ($filters['minRating'] ?? 0);
         $this->installedOnly = (bool) ($filters['installedOnly'] ?? false);
+        $this->compatibleOnly = (bool) ($filters['compatibleOnly'] ?? false);
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
@@ -149,6 +154,7 @@ class ModuleStore extends Component
         $this->category = '';
         $this->minRating = 0.0;
         $this->installedOnly = false;
+        $this->compatibleOnly = false;
         $this->phpVersion = '';
         $this->database = '';
         $this->viewMode = 'grid';
@@ -175,6 +181,10 @@ class ModuleStore extends Component
     {
         $packages = $this->sorted($this->query())->get();
 
+        if ($this->compatibleOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->isCompatibleWithServer($item))->values();
+        }
+
         $installedAliases = Module::query()
             ->where('is_installed', true)
             ->pluck('alias')
@@ -193,7 +203,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->phpVersion !== '' || $this->database !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
@@ -280,9 +290,19 @@ class ModuleStore extends Component
         return $updates;
     }
 
-    /**
-     * @return Builder<ModuleMarketplace>
-     */
+    protected function isCompatibleWithServer(ModuleMarketplace $item): bool
+    {
+        $panelVersion = (string) config('app.version', '2.0.0');
+
+        if (! $item->isCompatible($panelVersion)) {
+            return false;
+        }
+
+        $requiredPhp = $item->compatibility['php'] ?? null;
+
+        return ! is_string($requiredPhp) || $requiredPhp === '' || version_compare(PHP_VERSION, $requiredPhp, '>=');
+    }
+
     /**
      * Distinct values for one compatibility key from active packages.
      *

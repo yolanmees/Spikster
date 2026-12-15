@@ -417,6 +417,29 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Modern App');
     }
 
+    public function test_filters_to_packages_compatible_with_this_server(): void
+    {
+        $this->package(['minimum_core_version' => '1.0.0', 'compatibility' => ['php' => '8.0']]);
+        $this->package([
+            'package_name' => 'future-app',
+            'display_name' => 'Future App',
+            'slug' => 'future-app',
+            'minimum_core_version' => '99.0.0',
+        ]);
+        $this->package([
+            'package_name' => 'hungry-app',
+            'display_name' => 'Hungry App',
+            'slug' => 'hungry-app',
+            'compatibility' => ['php' => '99.0'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('compatibleOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Future App')
+            ->assertDontSee('Hungry App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
