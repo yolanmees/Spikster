@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Domain;
 use App\Models\Site;
+use Illuminate\Http\RedirectResponse;
 
 class DnsRecordsController extends Controller
 {
     /**
      * Redirect legacy site DNS routes to the new domain DNS management.
      */
-    public function index($site_id)
+    public function index(string $site_id): RedirectResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
