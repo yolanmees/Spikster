@@ -106,6 +106,18 @@
                     <option value="{{ $item }}">{{ ucfirst($item) }}</option>
                 @endforeach
             </select>
+            <select wire:model.live="disk" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any disk space</option>
+                @foreach($disks as $item)
+                    <option value="{{ $item }}">{{ $item }} disk</option>
+                @endforeach
+            </select>
+            <select wire:model.live="memory" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any memory</option>
+                @foreach($memories as $item)
+                    <option value="{{ $item }}">{{ $item }} memory</option>
+                @endforeach
+            </select>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
                     <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>
