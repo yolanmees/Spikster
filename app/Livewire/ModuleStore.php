@@ -32,7 +32,7 @@ class ModuleStore extends Component
      */
     public array $licenseTypes = ['all', 'free', 'paid', 'freemium', 'open-source'];
 
-    /** @var array<string, array<string, string>> */
+    /** @var array<string, array<string, int|string>> */
     protected $queryString = [
         'search' => ['except' => ''],
         'licenseType' => ['except' => 'all'],
