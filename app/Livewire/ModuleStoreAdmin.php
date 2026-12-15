@@ -8,6 +8,11 @@ use Livewire\Component;
 
 class ModuleStoreAdmin extends Component
 {
+    /**
+     * @var array<string, string> Tag input per package id.
+     */
+    public array $tagDrafts = [];
+
     public function toggleActive(string $id): void
     {
         $this->toggle($id, 'is_active');
@@ -21,6 +26,37 @@ class ModuleStoreAdmin extends Component
     public function toggleVerified(string $id): void
     {
         $this->toggle($id, 'is_verified');
+    }
+
+    public function addTag(string $id): void
+    {
+        $this->authorize('server.configure');
+
+        $tag = strtolower(trim($this->tagDrafts[$id] ?? ''));
+
+        if ($tag === '') {
+            return;
+        }
+
+        $package = ModuleMarketplace::query()->findOrFail($id);
+        $tags = $package->tags ?? [];
+
+        if (! in_array($tag, $tags, true)) {
+            $tags[] = $tag;
+            $package->tags = $tags;
+            $package->save();
+        }
+
+        $this->tagDrafts[$id] = '';
+    }
+
+    public function removeTag(string $id, string $tag): void
+    {
+        $this->authorize('server.configure');
+
+        $package = ModuleMarketplace::query()->findOrFail($id);
+        $package->tags = array_values(array_filter($package->tags ?? [], fn (string $item): bool => $item !== $tag));
+        $package->save();
     }
 
     public function render(): View

@@ -61,6 +61,24 @@ class ModuleStoreAdminTest extends TestCase
             ->assertDontSee('Notes');
     }
 
+    public function test_add_and_remove_tags(): void
+    {
+        $package = $this->package();
+        $package->update(['tags' => ['notes']]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->set('tagDrafts.'.$package->id, ' Team ')
+            ->call('addTag', $package->id)
+            ->assertSee('team');
+
+        $this->assertSame(['notes', 'team'], $package->fresh()->tags);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->call('removeTag', $package->id, 'notes');
+
+        $this->assertSame(['team'], $package->fresh()->tags);
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
