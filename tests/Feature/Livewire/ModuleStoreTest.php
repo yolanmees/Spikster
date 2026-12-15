@@ -361,6 +361,17 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Notes');
     }
 
+    public function test_suggests_correction_for_misspelled_search(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'notez')
+            ->assertSee('No packages match your search.')
+            ->assertSee('Did you mean')
+            ->assertSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
