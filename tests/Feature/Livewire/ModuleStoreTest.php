@@ -306,6 +306,28 @@ class ModuleStoreTest extends TestCase
             ->assertSeeInOrder(['notes (2)', 'billing (1)']);
     }
 
+    public function test_filters_to_installed_only(): void
+    {
+        $this->package([]);
+        $this->package([
+            'package_name' => 'cloud-app',
+            'display_name' => 'Cloud App',
+            'slug' => 'cloud-app',
+        ]);
+
+        Module::query()->create([
+            'name' => 'Notes',
+            'alias' => 'notes',
+            'version' => '1.0.0',
+            'is_installed' => true,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('installedOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Cloud App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
