@@ -243,6 +243,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Current App v1.0.0');
     }
 
+    public function test_remembers_and_clears_search_history(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'notes')
+            ->assertSee('Notes');
+
+        $this->assertDatabaseHas('store_search_history', ['query' => 'notes']);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Recent searches:')
+            ->call('clearSearchHistory');
+
+        $this->assertDatabaseMissing('store_search_history', ['query' => 'notes']);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
