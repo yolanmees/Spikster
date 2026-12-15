@@ -285,7 +285,8 @@ class ModuleStore extends Component
                         ->orWhere('description', 'like', '%'.$term.'%')
                         ->orWhere('package_name', 'like', '%'.$term.'%')
                         ->orWhere('author', 'like', '%'.$term.'%')
-                        ->orWhereJsonContains('tags', strtolower($term));
+                        ->orWhereJsonContains('tags', strtolower($term))
+                        ->orWhere('compatibility', 'like', '%'.$term.'%');
                 }
             });
         }

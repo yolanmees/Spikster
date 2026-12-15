@@ -384,6 +384,18 @@ class ModuleStoreTest extends TestCase
             ->assertSee('Notes');
     }
 
+    public function test_searches_by_technology_in_compatibility(): void
+    {
+        $this->package([
+            'description' => 'Plain notes tool.',
+            'compatibility' => ['php' => '8.4', 'database' => 'mysql'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'mysql')
+            ->assertSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
