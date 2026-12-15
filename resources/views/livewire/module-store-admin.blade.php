@@ -65,6 +65,23 @@
         </section>
     @endif
 
+    <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Search synonyms</h3>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            <input type="text" wire:model="synonymTerm" placeholder="Search term" class="h-9 w-44 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <input type="text" wire:model="synonymValue" placeholder="Synonym" class="h-9 w-44 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <button type="button" wire:click="addSynonym" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Add synonym</button>
+        </div>
+        <ul class="mt-3 space-y-1">
+            @foreach($synonyms as $synonym)
+                <li class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                    <span>{{ $synonym->term }} → {{ $synonym->synonym }}</span>
+                    <button type="button" wire:click="deleteSynonym('{{ $synonym->id }}')" class="text-xs text-red-600 hover:underline">Remove</button>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     @if($packages->isEmpty())
         <p class="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
             No packages in the catalog yet.

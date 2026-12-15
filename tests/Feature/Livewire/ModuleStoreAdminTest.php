@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire;
 use App\Livewire\ModuleStore;
 use App\Livewire\ModuleStoreAdmin;
 use App\Models\ModuleMarketplace;
+use App\Models\StoreSearchSynonym;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
@@ -165,6 +166,24 @@ class ModuleStoreAdminTest extends TestCase
             ->call('removeScreenshot', 'https://example.com/shot.png');
 
         $this->assertSame([], $package->fresh()->screenshots);
+    }
+
+    public function test_add_and_delete_synonym(): void
+    {
+        Livewire::test(ModuleStoreAdmin::class)
+            ->set('synonymTerm', ' Billing ')
+            ->set('synonymValue', 'Invoices')
+            ->call('addSynonym')
+            ->assertSee('billing → invoices');
+
+        $saved = StoreSearchSynonym::query()->first();
+        $this->assertSame('billing', $saved->term);
+        $this->assertSame('invoices', $saved->synonym);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->call('deleteSynonym', $saved->id);
+
+        $this->assertDatabaseMissing('store_search_synonyms', ['term' => 'billing']);
     }
 
     public function test_toggle_featured_puts_package_in_featured_section(): void

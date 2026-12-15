@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
+use App\Models\StoreSearchSynonym;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -273,12 +274,19 @@ class ModuleStore extends Component
         $query = ModuleMarketplace::query()->active();
 
         if ($this->search !== '') {
-            $query->where(function (Builder $query): void {
-                $query->where('display_name', 'like', '%'.$this->search.'%')
-                    ->orWhere('description', 'like', '%'.$this->search.'%')
-                    ->orWhere('package_name', 'like', '%'.$this->search.'%')
-                    ->orWhere('author', 'like', '%'.$this->search.'%')
-                    ->orWhereJsonContains('tags', strtolower($this->search));
+            $terms = array_values(array_unique(array_merge(
+                [$this->search],
+                StoreSearchSynonym::forTerm($this->search),
+            )));
+
+            $query->where(function (Builder $query) use ($terms): void {
+                foreach ($terms as $term) {
+                    $query->orWhere('display_name', 'like', '%'.$term.'%')
+                        ->orWhere('description', 'like', '%'.$term.'%')
+                        ->orWhere('package_name', 'like', '%'.$term.'%')
+                        ->orWhere('author', 'like', '%'.$term.'%')
+                        ->orWhereJsonContains('tags', strtolower($term));
+                }
             });
         }
 
