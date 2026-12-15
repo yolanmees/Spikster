@@ -169,6 +169,22 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Other App');
     }
 
+    public function test_filters_by_category(): void
+    {
+        $this->package(['category' => 'productivity']);
+        $this->package([
+            'package_name' => 'shop-app',
+            'display_name' => 'Shop App',
+            'slug' => 'shop-app',
+            'category' => 'commerce',
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('category', 'commerce')
+            ->assertSee('Shop App')
+            ->assertDontSee('Notes');
+    }
+
     public function test_sorts_by_downloads(): void
     {
         $this->package(['package_name' => 'aaa-app', 'display_name' => 'AAA App', 'slug' => 'aaa-app', 'downloads' => 1]);

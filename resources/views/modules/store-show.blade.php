@@ -33,6 +33,7 @@
             <dl class="mt-3 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
                 <div class="flex justify-between"><dt>Version</dt><dd class="font-medium text-zinc-900 dark:text-white">{{ $package->version }}</dd></div>
                 <div class="flex justify-between"><dt>Licence</dt><dd class="font-medium text-zinc-900 dark:text-white">{{ ucfirst($package->license_type) }}</dd></div>
+                <div class="flex justify-between"><dt>Category</dt><dd class="font-medium text-zinc-900 dark:text-white">{{ $package->category ? ucfirst($package->category) : 'None' }}</dd></div>
                 <div class="flex justify-between"><dt>Author</dt><dd class="font-medium text-zinc-900 dark:text-white">{{ $package->author }}</dd></div>
                 <div class="flex justify-between"><dt>Downloads</dt><dd class="font-medium text-zinc-900 dark:text-white">{{ $package->downloads }}</dd></div>
                 @if($package->rating_count > 0)
