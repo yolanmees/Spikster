@@ -30,7 +30,12 @@ class ModuleStoreAdmin extends Component
         'version' => '',
         'category' => '',
         'license_type' => 'free',
+        'repository_url' => '',
+        'documentation_url' => '',
+        'demo_url' => '',
     ];
+
+    public string $screenshotDraft = '';
 
     /**
      * @var array<string, string>
@@ -126,10 +131,13 @@ class ModuleStoreAdmin extends Component
             'version' => $data['version'],
             'category' => $data['category'] !== '' ? strtolower($data['category']) : null,
             'license_type' => $data['license_type'],
+            'repository_url' => ($data['repository_url'] ?? '') ?: null,
+            'documentation_url' => ($data['documentation_url'] ?? '') ?: null,
+            'demo_url' => ($data['demo_url'] ?? '') ?: null,
             'is_active' => true,
         ]);
 
-        $this->newPackage = ['package_name' => '', 'display_name' => '', 'description' => '', 'author' => '', 'version' => '', 'category' => '', 'license_type' => 'free'];
+        $this->newPackage = ['package_name' => '', 'display_name' => '', 'description' => '', 'author' => '', 'version' => '', 'category' => '', 'license_type' => 'free', 'repository_url' => '', 'documentation_url' => '', 'demo_url' => ''];
 
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Package added successfully']);
     }
@@ -146,7 +154,11 @@ class ModuleStoreAdmin extends Component
             'version' => (string) $package->version,
             'category' => $package->category ?? '',
             'license_type' => $package->license_type,
+            'repository_url' => $package->repository_url ?? '',
+            'documentation_url' => $package->documentation_url ?? '',
+            'demo_url' => $package->demo_url ?? '',
         ];
+        $this->screenshotDraft = '';
     }
 
     public function saveEdit(): void
@@ -168,12 +180,51 @@ class ModuleStoreAdmin extends Component
             'version' => $data['version'],
             'category' => $data['category'] !== '' ? strtolower($data['category']) : null,
             'license_type' => $data['license_type'],
+            'repository_url' => ($data['repository_url'] ?? '') ?: null,
+            'documentation_url' => ($data['documentation_url'] ?? '') ?: null,
+            'demo_url' => ($data['demo_url'] ?? '') ?: null,
         ]);
 
         $this->editingId = null;
         $this->editPackage = [];
 
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Package updated successfully']);
+    }
+
+    public function addScreenshot(): void
+    {
+        $this->authorize('server.configure');
+
+        if ($this->editingId === null) {
+            return;
+        }
+
+        $this->validate(['screenshotDraft' => ['required', 'url', 'max:255']]);
+
+        $package = ModuleMarketplace::query()->findOrFail($this->editingId);
+        $shots = $package->screenshots ?? [];
+        $url = trim($this->screenshotDraft);
+
+        if (! in_array($url, $shots, true)) {
+            $shots[] = $url;
+            $package->screenshots = $shots;
+            $package->save();
+        }
+
+        $this->screenshotDraft = '';
+    }
+
+    public function removeScreenshot(string $url): void
+    {
+        $this->authorize('server.configure');
+
+        if ($this->editingId === null) {
+            return;
+        }
+
+        $package = ModuleMarketplace::query()->findOrFail($this->editingId);
+        $package->screenshots = array_values(array_filter($package->screenshots ?? [], fn (string $item): bool => $item !== $url));
+        $package->save();
     }
 
     public function cancelEdit(): void
@@ -196,6 +247,9 @@ class ModuleStoreAdmin extends Component
             $prefix.'.version' => ['required', 'string', 'max:64'],
             $prefix.'.category' => ['nullable', 'string', 'max:255'],
             $prefix.'.license_type' => ['required', 'in:'.implode(',', $this->licenseTypes)],
+            $prefix.'.repository_url' => ['nullable', 'url', 'max:255'],
+            $prefix.'.documentation_url' => ['nullable', 'url', 'max:255'],
+            $prefix.'.demo_url' => ['nullable', 'url', 'max:255'],
         ];
 
         if ($creating) {

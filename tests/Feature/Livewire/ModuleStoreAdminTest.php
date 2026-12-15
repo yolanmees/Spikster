@@ -143,6 +143,30 @@ class ModuleStoreAdminTest extends TestCase
         $this->assertSame('2.0.0', $package->fresh()->version);
     }
 
+    public function test_edit_links_and_screenshots(): void
+    {
+        $package = $this->package();
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->call('startEdit', $package->id)
+            ->set('editPackage.repository_url', 'https://example.com/source')
+            ->set('editPackage.demo_url', 'https://example.com/demo')
+            ->set('screenshotDraft', 'https://example.com/shot.png')
+            ->call('addScreenshot')
+            ->call('saveEdit');
+
+        $fresh = $package->fresh();
+        $this->assertSame('https://example.com/source', $fresh->repository_url);
+        $this->assertSame('https://example.com/demo', $fresh->demo_url);
+        $this->assertSame(['https://example.com/shot.png'], $fresh->screenshots);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->call('startEdit', $package->id)
+            ->call('removeScreenshot', 'https://example.com/shot.png');
+
+        $this->assertSame([], $package->fresh()->screenshots);
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
