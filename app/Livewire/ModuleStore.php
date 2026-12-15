@@ -40,6 +40,10 @@ class ModuleStore extends Component
 
     public string $language = '';
 
+    public string $operatingSystem = '';
+
+    public string $architecture = '';
+
     public string $viewMode = 'grid';
 
     public string $sort = 'name';
@@ -69,6 +73,8 @@ class ModuleStore extends Component
         'disk' => ['except' => ''],
         'memory' => ['except' => ''],
         'language' => ['except' => ''],
+        'operatingSystem' => ['except' => ''],
+        'architecture' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
@@ -121,6 +127,8 @@ class ModuleStore extends Component
                 'disk' => $this->disk,
                 'memory' => $this->memory,
                 'language' => $this->language,
+                'operatingSystem' => $this->operatingSystem,
+                'architecture' => $this->architecture,
                 'viewMode' => $this->viewMode,
                 'sort' => $this->sort,
             ],
@@ -151,6 +159,8 @@ class ModuleStore extends Component
         $this->disk = (string) ($filters['disk'] ?? '');
         $this->memory = (string) ($filters['memory'] ?? '');
         $this->language = (string) ($filters['language'] ?? '');
+        $this->operatingSystem = (string) ($filters['operatingSystem'] ?? '');
+        $this->architecture = (string) ($filters['architecture'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
@@ -175,6 +185,8 @@ class ModuleStore extends Component
         $this->disk = '';
         $this->memory = '';
         $this->language = '';
+        $this->operatingSystem = '';
+        $this->architecture = '';
         $this->viewMode = 'grid';
         $this->sort = 'name';
     }
@@ -225,12 +237,14 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
             'memories' => $this->compatibilityValuesAny(['memory', 'ram']),
             'languages' => $this->supportedLanguages(),
+            'operatingSystems' => $this->compatibilityValuesAny(['os', 'operating_system']),
+            'architectures' => $this->compatibilityValuesAny(['arch', 'architecture']),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
@@ -453,6 +467,14 @@ class ModuleStore extends Component
 
         if ($this->memory !== '') {
             $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"memory":"'.$this->memory.'"%')->orWhere('compatibility', 'like', '%"ram":"'.$this->memory.'"%'));
+        }
+
+        if ($this->operatingSystem !== '') {
+            $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"os":"'.$this->operatingSystem.'"%')->orWhere('compatibility', 'like', '%"operating_system":"'.$this->operatingSystem.'"%'));
+        }
+
+        if ($this->architecture !== '') {
+            $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"arch":"'.$this->architecture.'"%')->orWhere('compatibility', 'like', '%"architecture":"'.$this->architecture.'"%'));
         }
 
         if ($this->installedOnly) {

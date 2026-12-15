@@ -477,6 +477,27 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('English App');
     }
 
+    public function test_filters_by_operating_system_and_architecture(): void
+    {
+        $this->package(['compatibility' => ['os' => 'ubuntu', 'arch' => 'arm64']]);
+        $this->package([
+            'package_name' => 'server-app',
+            'display_name' => 'Server App',
+            'slug' => 'server-app',
+            'compatibility' => ['operating_system' => 'debian', 'architecture' => 'amd64'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('operatingSystem', 'debian')
+            ->assertSee('Server App')
+            ->assertDontSee('Notes');
+
+        Livewire::test(ModuleStore::class)
+            ->set('architecture', 'arm64')
+            ->assertSee('Notes')
+            ->assertDontSee('Server App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
