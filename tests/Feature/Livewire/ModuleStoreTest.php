@@ -136,6 +136,49 @@ class ModuleStoreTest extends TestCase
         $this->get(route('modules.store.show', 'notes'))->assertNotFound();
     }
 
+    public function test_filters_by_author_tag_and_rating(): void
+    {
+        $this->package([
+            'tags' => ['notes'],
+            'rating' => 5,
+            'rating_count' => 3,
+        ]);
+        $this->package([
+            'package_name' => 'other-app',
+            'display_name' => 'Other App',
+            'slug' => 'other-app',
+            'author' => 'Someone Else',
+            'tags' => ['shop'],
+            'rating' => 2,
+            'rating_count' => 1,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('author', 'Spikster')
+            ->assertSee('Notes')
+            ->assertDontSee('Other App');
+
+        Livewire::test(ModuleStore::class)
+            ->set('tag', 'shop')
+            ->assertSee('Other App')
+            ->assertDontSee('Notes');
+
+        Livewire::test(ModuleStore::class)
+            ->set('minRating', 4.5)
+            ->assertSee('Notes')
+            ->assertDontSee('Other App');
+    }
+
+    public function test_sorts_by_downloads(): void
+    {
+        $this->package(['package_name' => 'aaa-app', 'display_name' => 'AAA App', 'slug' => 'aaa-app', 'downloads' => 1]);
+        $this->package(['package_name' => 'zzz-app', 'display_name' => 'ZZZ App', 'slug' => 'zzz-app', 'downloads' => 99]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('sort', 'downloads')
+            ->assertSeeInOrder(['ZZZ App', 'AAA App']);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
