@@ -42,6 +42,14 @@
         @elseif(!empty($installMethod))
             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $installMethod)) }}</span>
         @endif
+        @php $maintenanceStatus = $package->compatibility['maintenance_status'] ?? $package->compatibility['maintenance'] ?? $package->compatibility['support_status'] ?? null; @endphp
+        @if(is_array($maintenanceStatus))
+            @foreach($maintenanceStatus as $status)
+                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $status)) }}</span>
+            @endforeach
+        @elseif(!empty($maintenanceStatus))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $maintenanceStatus)) }}</span>
+        @endif
     </div>
 
     <div class="mt-4 flex items-center gap-3 text-sm">
