@@ -108,6 +108,23 @@ class ModuleManagerDiscoveryTest extends TestCase
             ->assertDispatched('notify', fn (string $name, array $params): bool => ($params[0]['type'] ?? '') === 'error');
     }
 
+    public function test_bulk_health_check_counts_results(): void
+    {
+        $first = Module::query()->create(['name' => 'One', 'alias' => 'health-one', 'version' => '1.0.0', 'is_installed' => true]);
+        $second = Module::query()->create(['name' => 'Two', 'alias' => 'health-two', 'version' => '1.0.0', 'is_installed' => true]);
+
+        $registry = Mockery::mock(ModuleRegistry::class);
+        $registry->shouldReceive('discover')->andReturn([]);
+        $registry->shouldReceive('checkHealth')->twice()->andReturn(['status' => 'healthy']);
+        $this->app->instance(ModuleRegistry::class, $registry);
+
+        Livewire::test(ModuleManager::class)
+            ->set('selected', [$first->id, $second->id])
+            ->call('bulkHealthCheck')
+            ->assertDispatched('notify', fn (string $name, array $params): bool => ($params[0]['type'] ?? '') === 'success'
+                && str_contains($params[0]['message'] ?? '', '2 healthy, 0 not healthy'));
+    }
+
     public function test_shows_an_error_when_install_fails(): void
     {
         $registry = Mockery::mock(ModuleRegistry::class);

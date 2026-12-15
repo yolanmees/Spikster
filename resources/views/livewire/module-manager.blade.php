@@ -101,6 +101,7 @@
             <p class="text-sm font-medium text-purple-900 dark:text-purple-200">{{ count($selected) }} selected</p>
             <button type="button" wire:click="bulkEnable" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Enable selected</button>
             <button type="button" wire:click="bulkDisable" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Disable selected</button>
+            <button type="button" wire:click="bulkHealthCheck" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Health check selected</button>
             <button type="button" wire:click="$set('selected', [])" class="text-sm text-purple-700 hover:underline dark:text-purple-300">Clear</button>
         </div>
     @endif

@@ -201,6 +201,42 @@ class ModuleManager extends Component
         }
     }
 
+    public function bulkHealthCheck(): void
+    {
+        $this->authorize('server.configure');
+
+        if (empty($this->selected)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Select at least one module first',
+            ]);
+
+            return;
+        }
+
+        $registry = app(ModuleRegistry::class);
+        $healthy = 0;
+        $notHealthy = 0;
+
+        foreach (Module::query()->whereIn('id', $this->selected)->get() as $module) {
+            try {
+                $health = $registry->checkHealth($module);
+                if (($health['status'] ?? '') === 'healthy') {
+                    $healthy++;
+                } else {
+                    $notHealthy++;
+                }
+            } catch (\Exception) {
+                $notHealthy++;
+            }
+        }
+
+        $this->dispatch('notify', [
+            'type' => $notHealthy === 0 ? 'success' : 'warning',
+            'message' => "Health check complete: {$healthy} healthy, {$notHealthy} not healthy",
+        ]);
+    }
+
     public function bulkEnable(): void
     {
         $this->bulkApply(true);
