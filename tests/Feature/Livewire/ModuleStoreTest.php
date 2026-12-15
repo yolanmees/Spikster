@@ -547,6 +547,29 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Manual App');
     }
 
+    public function test_shows_backup_and_staging_badges_and_filters(): void
+    {
+        $this->package(['compatibility' => ['auto_backups' => true, 'staging' => true]]);
+        $this->package([
+            'package_name' => 'plain-app',
+            'display_name' => 'Plain App',
+            'slug' => 'plain-app',
+            'compatibility' => ['backups' => false, 'staging_support' => false],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Auto backups')
+            ->assertSee('Staging')
+            ->set('autoBackupsOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Plain App');
+
+        Livewire::test(ModuleStore::class)
+            ->set('stagingOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Plain App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

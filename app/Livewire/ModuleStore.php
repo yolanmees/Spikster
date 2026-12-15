@@ -34,6 +34,10 @@ class ModuleStore extends Component
 
     public bool $autoUpdatesOnly = false;
 
+    public bool $autoBackupsOnly = false;
+
+    public bool $stagingOnly = false;
+
     public string $phpVersion = '';
 
     public string $database = '';
@@ -76,6 +80,8 @@ class ModuleStore extends Component
         'compatibleOnly' => ['except' => false],
         'hostingPackageOnly' => ['except' => false],
         'autoUpdatesOnly' => ['except' => false],
+        'autoBackupsOnly' => ['except' => false],
+        'stagingOnly' => ['except' => false],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
@@ -133,6 +139,8 @@ class ModuleStore extends Component
                 'compatibleOnly' => $this->compatibleOnly,
                 'hostingPackageOnly' => $this->hostingPackageOnly,
                 'autoUpdatesOnly' => $this->autoUpdatesOnly,
+                'autoBackupsOnly' => $this->autoBackupsOnly,
+                'stagingOnly' => $this->stagingOnly,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'disk' => $this->disk,
@@ -168,6 +176,8 @@ class ModuleStore extends Component
         $this->compatibleOnly = (bool) ($filters['compatibleOnly'] ?? false);
         $this->hostingPackageOnly = (bool) ($filters['hostingPackageOnly'] ?? false);
         $this->autoUpdatesOnly = (bool) ($filters['autoUpdatesOnly'] ?? false);
+        $this->autoBackupsOnly = (bool) ($filters['autoBackupsOnly'] ?? false);
+        $this->stagingOnly = (bool) ($filters['stagingOnly'] ?? false);
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
@@ -197,6 +207,8 @@ class ModuleStore extends Component
         $this->compatibleOnly = false;
         $this->hostingPackageOnly = false;
         $this->autoUpdatesOnly = false;
+        $this->autoBackupsOnly = false;
+        $this->stagingOnly = false;
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -241,6 +253,14 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->hasAutoUpdates($item))->values();
         }
 
+        if ($this->autoBackupsOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->hasFlag($item, ['auto_backups', 'auto_backup', 'backups']))->values();
+        }
+
+        if ($this->stagingOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->hasFlag($item, ['staging', 'staging_support']))->values();
+        }
+
         if ($this->language !== '') {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
         }
@@ -267,7 +287,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
@@ -362,9 +382,23 @@ class ModuleStore extends Component
 
     protected function hasAutoUpdates(ModuleMarketplace $item): bool
     {
-        $value = $item->compatibility['auto_updates'] ?? $item->compatibility['auto_update'] ?? false;
+        return $this->hasFlag($item, ['auto_updates', 'auto_update']);
+    }
 
-        return $value === true || $value === 1 || $value === '1' || (is_string($value) && in_array(strtolower($value), ['true', 'yes'], true));
+    /**
+     * @param  list<string>  $keys
+     */
+    protected function hasFlag(ModuleMarketplace $item, array $keys): bool
+    {
+        foreach ($keys as $key) {
+            $value = $item->compatibility[$key] ?? null;
+
+            if ($value === true || $value === 1 || $value === '1' || (is_string($value) && in_array(strtolower($value), ['true', 'yes'], true))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function fitsHostingPackage(ModuleMarketplace $item): bool
