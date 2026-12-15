@@ -32,6 +32,8 @@ class ModuleStore extends Component
 
     public bool $hostingPackageOnly = false;
 
+    public bool $autoUpdatesOnly = false;
+
     public string $phpVersion = '';
 
     public string $database = '';
@@ -73,6 +75,7 @@ class ModuleStore extends Component
         'installedOnly' => ['except' => false],
         'compatibleOnly' => ['except' => false],
         'hostingPackageOnly' => ['except' => false],
+        'autoUpdatesOnly' => ['except' => false],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
@@ -129,6 +132,7 @@ class ModuleStore extends Component
                 'installedOnly' => $this->installedOnly,
                 'compatibleOnly' => $this->compatibleOnly,
                 'hostingPackageOnly' => $this->hostingPackageOnly,
+                'autoUpdatesOnly' => $this->autoUpdatesOnly,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'disk' => $this->disk,
@@ -163,6 +167,7 @@ class ModuleStore extends Component
         $this->installedOnly = (bool) ($filters['installedOnly'] ?? false);
         $this->compatibleOnly = (bool) ($filters['compatibleOnly'] ?? false);
         $this->hostingPackageOnly = (bool) ($filters['hostingPackageOnly'] ?? false);
+        $this->autoUpdatesOnly = (bool) ($filters['autoUpdatesOnly'] ?? false);
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
@@ -191,6 +196,7 @@ class ModuleStore extends Component
         $this->installedOnly = false;
         $this->compatibleOnly = false;
         $this->hostingPackageOnly = false;
+        $this->autoUpdatesOnly = false;
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -231,6 +237,10 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->fitsHostingPackage($item))->values();
         }
 
+        if ($this->autoUpdatesOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->hasAutoUpdates($item))->values();
+        }
+
         if ($this->language !== '') {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
         }
@@ -257,7 +267,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
@@ -348,6 +358,13 @@ class ModuleStore extends Component
         }
 
         return $updates;
+    }
+
+    protected function hasAutoUpdates(ModuleMarketplace $item): bool
+    {
+        $value = $item->compatibility['auto_updates'] ?? $item->compatibility['auto_update'] ?? false;
+
+        return $value === true || $value === 1 || $value === '1' || (is_string($value) && in_array(strtolower($value), ['true', 'yes'], true));
     }
 
     protected function fitsHostingPackage(ModuleMarketplace $item): bool
