@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\ModuleRegistry;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class ModuleController extends Controller
 {
@@ -62,6 +63,31 @@ class ModuleController extends Controller
             'related' => $related,
             'installed' => $installed,
         ]);
+    }
+
+    /**
+     * Compare up to four store packages side by side. Public catalog data only.
+     */
+    public function storeCompare(Request $request): View
+    {
+        $raw = $request->query('packages', '');
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+        $keys = array_values(array_filter(array_map('trim', $parts)));
+
+        $packages = ModuleMarketplace::query()
+            ->active()
+            ->where(fn ($query) => $query->whereIn('slug', $keys)->orWhereIn('package_name', $keys))
+            ->get()
+            ->sortBy(function (ModuleMarketplace $item) use ($keys): int {
+                $slugPos = array_search($item->slug, $keys, true);
+                $namePos = array_search($item->package_name, $keys, true);
+
+                return min($slugPos === false ? PHP_INT_MAX : $slugPos, $namePos === false ? PHP_INT_MAX : $namePos);
+            })
+            ->take(4)
+            ->values();
+
+        return view('modules.store-compare', ['packages' => $packages]);
     }
 
     /**
