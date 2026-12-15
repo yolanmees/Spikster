@@ -50,6 +50,14 @@
         @elseif(!empty($maintenanceStatus))
             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $maintenanceStatus)) }}</span>
         @endif
+        @php $integrations = $package->compatibility['integrations'] ?? $package->compatibility['integration'] ?? null; @endphp
+        @if(is_array($integrations))
+            @foreach($integrations as $integration)
+                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $integration)) }}</span>
+            @endforeach
+        @elseif(!empty($integrations))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $integrations)) }}</span>
+        @endif
     </div>
 
     <div class="mt-4 flex items-center gap-3 text-sm">
