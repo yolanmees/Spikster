@@ -28,6 +28,10 @@ class ModuleStore extends Component
 
     public bool $installedOnly = false;
 
+    public string $phpVersion = '';
+
+    public string $database = '';
+
     public string $viewMode = 'grid';
 
     public string $sort = 'name';
@@ -51,6 +55,8 @@ class ModuleStore extends Component
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'installedOnly' => ['except' => false],
+        'phpVersion' => ['except' => ''],
+        'database' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
@@ -97,6 +103,8 @@ class ModuleStore extends Component
                 'category' => $this->category,
                 'minRating' => $this->minRating,
                 'installedOnly' => $this->installedOnly,
+                'phpVersion' => $this->phpVersion,
+                'database' => $this->database,
                 'viewMode' => $this->viewMode,
                 'sort' => $this->sort,
             ],
@@ -121,6 +129,8 @@ class ModuleStore extends Component
         $this->category = (string) ($filters['category'] ?? '');
         $this->minRating = (float) ($filters['minRating'] ?? 0);
         $this->installedOnly = (bool) ($filters['installedOnly'] ?? false);
+        $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
+        $this->database = (string) ($filters['database'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
@@ -139,6 +149,8 @@ class ModuleStore extends Component
         $this->category = '';
         $this->minRating = 0.0;
         $this->installedOnly = false;
+        $this->phpVersion = '';
+        $this->database = '';
         $this->viewMode = 'grid';
         $this->sort = 'name';
     }
@@ -181,7 +193,9 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->phpVersion !== '' || $this->database !== '' || $this->sort !== 'name',
+            'phpVersions' => $this->compatibilityValues('php'),
+            'databases' => $this->compatibilityValues('database'),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
@@ -269,6 +283,27 @@ class ModuleStore extends Component
     /**
      * @return Builder<ModuleMarketplace>
      */
+    /**
+     * Distinct values for one compatibility key from active packages.
+     *
+     * @return list<string>
+     */
+    protected function compatibilityValues(string $key): array
+    {
+        $values = ModuleMarketplace::query()
+            ->active()
+            ->whereNotNull('compatibility')
+            ->pluck('compatibility')
+            ->map(fn ($compatibility): string => is_array($compatibility) ? (string) ($compatibility[$key] ?? '') : '')
+            ->filter(fn (string $value): bool => $value !== '')
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return array_values($values);
+    }
+
     protected function query(): Builder
     {
         $query = ModuleMarketplace::query()->active();
@@ -309,6 +344,14 @@ class ModuleStore extends Component
 
         if ($this->minRating > 0) {
             $query->where('rating', '>=', $this->minRating);
+        }
+
+        if ($this->phpVersion !== '') {
+            $query->where('compatibility', 'like', '%"php":"'.$this->phpVersion.'"%');
+        }
+
+        if ($this->database !== '') {
+            $query->where('compatibility', 'like', '%"database":"'.$this->database.'"%');
         }
 
         if ($this->installedOnly) {
