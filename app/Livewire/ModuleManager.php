@@ -21,6 +21,9 @@ class ModuleManager extends Component
 
     public $moduleDetails = null;
 
+    /** @var array<int, string> Module ids picked for bulk actions. */
+    public $selected = [];
+
     protected $queryString = [
         'search' => ['except' => ''],
         'category' => ['except' => ''],
@@ -196,6 +199,58 @@ class ModuleManager extends Component
                 'message' => $e->getMessage(),
             ]);
         }
+    }
+
+    public function bulkEnable(): void
+    {
+        $this->bulkApply(true);
+    }
+
+    public function bulkDisable(): void
+    {
+        $this->bulkApply(false);
+    }
+
+    private function bulkApply(bool $enable): void
+    {
+        $this->authorize('server.configure');
+
+        if (empty($this->selected)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Select at least one module first',
+            ]);
+
+            return;
+        }
+
+        $registry = app(ModuleRegistry::class);
+        $done = 0;
+        $failed = 0;
+
+        foreach (Module::query()->whereIn('id', $this->selected)->get() as $module) {
+            try {
+                if ($enable) {
+                    $registry->enable($module);
+                } else {
+                    $registry->disable($module);
+                }
+                $done++;
+            } catch (\Exception) {
+                $failed++;
+            }
+        }
+
+        $this->selected = [];
+        $verb = $enable ? 'enabled' : 'disabled';
+        $message = $failed === 0
+            ? "{$done} module(s) {$verb} successfully"
+            : "{$done} module(s) {$verb}, {$failed} failed";
+
+        $this->dispatch('notify', [
+            'type' => $failed === 0 ? 'success' : 'warning',
+            'message' => $message,
+        ]);
     }
 
     public function checkHealth($moduleId)
