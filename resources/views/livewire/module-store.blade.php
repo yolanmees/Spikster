@@ -1,5 +1,5 @@
 <div>
-    @if($search === '' && $licenseType === 'all')
+    @if(! $filtersActive)
         @foreach([
             ['title' => 'Featured apps', 'items' => $featured],
             ['title' => 'Popular apps', 'items' => $popular],
@@ -42,12 +42,36 @@
                    class="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 sm:w-64"
                    placeholder="Search the store...">
         </div>
-        <select wire:model.live="licenseType"
-                class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950">
-            @foreach($licenseTypes as $type)
-                <option value="{{ $type }}">{{ ucfirst($type === 'all' ? 'All licences' : $type) }}</option>
-            @endforeach
-        </select>
+        <div class="flex flex-wrap gap-2">
+            <select wire:model.live="licenseType" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                @foreach($licenseTypes as $type)
+                    <option value="{{ $type }}">{{ ucfirst($type === 'all' ? 'All licences' : $type) }}</option>
+                @endforeach
+            </select>
+            <select wire:model.live="author" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">All authors</option>
+                @foreach($authors as $item)
+                    <option value="{{ $item }}">{{ $item }}</option>
+                @endforeach
+            </select>
+            <select wire:model.live="tag" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">All tags</option>
+                @foreach($tags as $item)
+                    <option value="{{ $item }}">{{ $item }}</option>
+                @endforeach
+            </select>
+            <select wire:model.live.number="minRating" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="0">Any rating</option>
+                <option value="3">3 and up</option>
+                <option value="4">4 and up</option>
+                <option value="4.5">4.5 and up</option>
+            </select>
+            <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                @foreach($sorts as $option)
+                    <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>
+                @endforeach
+            </select>
+        </div>
     </div>
 
     {{-- Packages --}}
