@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Module;
 use App\Services\ModuleRegistry;
+use Illuminate\Contracts\View\View;
 
 class ModuleController extends Controller
 {
@@ -20,6 +21,14 @@ class ModuleController extends Controller
     {
         // Use the Livewire component for the module manager
         return view('modules.manager');
+    }
+
+    /**
+     * Display the app store with all available packages.
+     */
+    public function store(): View
+    {
+        return view('modules.store');
     }
 
     /**
