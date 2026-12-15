@@ -34,6 +34,14 @@
         @if(!empty($package->compatibility['staging']) || !empty($package->compatibility['staging_support']))
             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Staging</span>
         @endif
+        @php $installMethod = $package->compatibility['install_method'] ?? $package->compatibility['installMethod'] ?? $package->compatibility['installation_method'] ?? null; @endphp
+        @if(is_array($installMethod))
+            @foreach($installMethod as $method)
+                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $method)) }}</span>
+            @endforeach
+        @elseif(!empty($installMethod))
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst(str_replace('-', ' ', (string) $installMethod)) }}</span>
+        @endif
     </div>
 
     <div class="mt-4 flex items-center gap-3 text-sm">
