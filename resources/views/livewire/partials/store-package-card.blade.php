@@ -3,7 +3,7 @@
 <article class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
     <div class="flex items-start justify-between gap-3">
         <div>
-            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $package->display_name }}</h3>
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white"><a href="{{ route('modules.store.show', $package->slug ?? $package->package_name) }}" class="hover:underline">{{ $package->display_name }}</a></h3>
             <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ $package->package_name }} · v{{ $package->version }}</p>
         </div>
         @if(in_array($package->package_name, $installedAliases, true))

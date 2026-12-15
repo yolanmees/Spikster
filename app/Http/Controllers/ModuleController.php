@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Module;
+use App\Models\ModuleMarketplace;
 use App\Services\ModuleRegistry;
 use Illuminate\Contracts\View\View;
 
@@ -29,6 +30,38 @@ class ModuleController extends Controller
     public function store(): View
     {
         return view('modules.store');
+    }
+
+    /**
+     * Display one app store package. Public catalog data only, no shop data.
+     */
+    public function storeShow(string $package): View
+    {
+        $item = ModuleMarketplace::query()
+            ->active()
+            ->where(function ($query) use ($package): void {
+                $query->where('slug', $package)->orWhere('package_name', $package);
+            })
+            ->firstOrFail();
+
+        $related = ModuleMarketplace::query()
+            ->active()
+            ->whereKeyNot($item->getKey())
+            ->where('license_type', $item->license_type)
+            ->popular()
+            ->take(3)
+            ->get();
+
+        $installed = Module::query()
+            ->where('alias', $item->package_name)
+            ->where('is_installed', true)
+            ->exists();
+
+        return view('modules.store-show', [
+            'package' => $item,
+            'related' => $related,
+            'installed' => $installed,
+        ]);
     }
 
     /**
