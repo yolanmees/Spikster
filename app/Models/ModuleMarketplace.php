@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property float $rating
  * @property int $rating_count
  * @property bool $is_verified
+ * @property bool $is_featured
  * @property bool $is_active
  * @property array<int, string>|null $screenshots
  * @property array<int, string>|null $tags
@@ -58,6 +59,7 @@ class ModuleMarketplace extends Model
         'rating',
         'rating_count',
         'is_verified',
+        'is_featured',
         'is_active',
         'screenshots',
         'tags',
@@ -71,6 +73,7 @@ class ModuleMarketplace extends Model
         'downloads' => 'integer',
         'rating_count' => 'integer',
         'is_verified' => 'boolean',
+        'is_featured' => 'boolean',
         'is_active' => 'boolean',
         'screenshots' => 'array',
         'tags' => 'array',
@@ -110,6 +113,11 @@ class ModuleMarketplace extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
     }
 
     public function scopeVerified($query)

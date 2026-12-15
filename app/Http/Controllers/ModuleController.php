@@ -66,6 +66,14 @@ class ModuleController extends Controller
     }
 
     /**
+     * Display the store admin page for active and featured flags.
+     */
+    public function storeAdmin(): View
+    {
+        return view('modules.store-admin');
+    }
+
+    /**
      * Compare up to four store packages side by side. Public catalog data only.
      */
     public function storeCompare(Request $request): View
