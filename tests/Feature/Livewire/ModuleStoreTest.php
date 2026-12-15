@@ -7,6 +7,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
+use App\Models\StoreSearchSynonym;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
@@ -369,6 +370,17 @@ class ModuleStoreTest extends TestCase
             ->set('search', 'notez')
             ->assertSee('No packages match your search.')
             ->assertSee('Did you mean')
+            ->assertSee('Notes');
+    }
+
+    public function test_search_uses_synonyms(): void
+    {
+        $this->package(['description' => 'Send invoices to clients.']);
+
+        StoreSearchSynonym::query()->create(['term' => 'billing', 'synonym' => 'invoices']);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'billing')
             ->assertSee('Notes');
     }
 

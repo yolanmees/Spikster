@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\ModuleMarketplace;
+use App\Models\StoreSearchSynonym;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -48,6 +49,35 @@ class ModuleStoreAdmin extends Component
      * @var list<string>
      */
     public array $licenseTypes = ['free', 'paid', 'freemium', 'open-source'];
+
+    public string $synonymTerm = '';
+
+    public string $synonymValue = '';
+
+    public function addSynonym(): void
+    {
+        $this->authorize('server.configure');
+
+        $data = $this->validate([
+            'synonymTerm' => ['required', 'string', 'max:255'],
+            'synonymValue' => ['required', 'string', 'max:255'],
+        ]);
+
+        StoreSearchSynonym::query()->firstOrCreate([
+            'term' => strtolower(trim($data['synonymTerm'])),
+            'synonym' => strtolower(trim($data['synonymValue'])),
+        ]);
+
+        $this->synonymTerm = '';
+        $this->synonymValue = '';
+    }
+
+    public function deleteSynonym(string $id): void
+    {
+        $this->authorize('server.configure');
+
+        StoreSearchSynonym::query()->where('id', $id)->delete();
+    }
 
     public function toggleActive(string $id): void
     {
@@ -263,6 +293,7 @@ class ModuleStoreAdmin extends Component
     {
         return view('livewire.module-store-admin', [
             'packages' => ModuleMarketplace::query()->orderBy('display_name')->get(),
+            'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
         ]);
     }
 
