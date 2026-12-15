@@ -440,6 +440,27 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Hungry App');
     }
 
+    public function test_filters_by_disk_and_memory_requirements(): void
+    {
+        $this->package(['compatibility' => ['disk' => '1G', 'memory' => '256M']]);
+        $this->package([
+            'package_name' => 'big-app',
+            'display_name' => 'Big App',
+            'slug' => 'big-app',
+            'compatibility' => ['storage' => '10G', 'ram' => '2G'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('disk', '10G')
+            ->assertSee('Big App')
+            ->assertDontSee('Notes');
+
+        Livewire::test(ModuleStore::class)
+            ->set('memory', '256M')
+            ->assertSee('Notes')
+            ->assertDontSee('Big App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

@@ -34,6 +34,10 @@ class ModuleStore extends Component
 
     public string $database = '';
 
+    public string $disk = '';
+
+    public string $memory = '';
+
     public string $viewMode = 'grid';
 
     public string $sort = 'name';
@@ -60,6 +64,8 @@ class ModuleStore extends Component
         'compatibleOnly' => ['except' => false],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
+        'disk' => ['except' => ''],
+        'memory' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
@@ -109,6 +115,8 @@ class ModuleStore extends Component
                 'compatibleOnly' => $this->compatibleOnly,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
+                'disk' => $this->disk,
+                'memory' => $this->memory,
                 'viewMode' => $this->viewMode,
                 'sort' => $this->sort,
             ],
@@ -136,6 +144,8 @@ class ModuleStore extends Component
         $this->compatibleOnly = (bool) ($filters['compatibleOnly'] ?? false);
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
+        $this->disk = (string) ($filters['disk'] ?? '');
+        $this->memory = (string) ($filters['memory'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
@@ -157,6 +167,8 @@ class ModuleStore extends Component
         $this->compatibleOnly = false;
         $this->phpVersion = '';
         $this->database = '';
+        $this->disk = '';
+        $this->memory = '';
         $this->viewMode = 'grid';
         $this->sort = 'name';
     }
@@ -203,9 +215,11 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
+            'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
+            'memories' => $this->compatibilityValuesAny(['memory', 'ram']),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'recentSearches' => auth()->user() ? StoreSearchHistory::recentFor((string) auth()->id()) : [],
             'popularSearches' => StoreSearchHistory::popular(),
@@ -308,6 +322,26 @@ class ModuleStore extends Component
      *
      * @return list<string>
      */
+    /**
+     * Distinct values for any of the given compatibility keys.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    protected function compatibilityValuesAny(array $keys): array
+    {
+        $values = [];
+
+        foreach ($keys as $key) {
+            $values = array_merge($values, $this->compatibilityValues($key));
+        }
+
+        $values = array_values(array_unique($values));
+        sort($values);
+
+        return $values;
+    }
+
     protected function compatibilityValues(string $key): array
     {
         $values = ModuleMarketplace::query()
@@ -372,6 +406,14 @@ class ModuleStore extends Component
 
         if ($this->database !== '') {
             $query->where('compatibility', 'like', '%"database":"'.$this->database.'"%');
+        }
+
+        if ($this->disk !== '') {
+            $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"disk":"'.$this->disk.'"%')->orWhere('compatibility', 'like', '%"storage":"'.$this->disk.'"%'));
+        }
+
+        if ($this->memory !== '') {
+            $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"memory":"'.$this->memory.'"%')->orWhere('compatibility', 'like', '%"ram":"'.$this->memory.'"%'));
         }
 
         if ($this->installedOnly) {
