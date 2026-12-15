@@ -40,6 +40,8 @@ class ModuleStore extends Component
 
     public string $language = '';
 
+    public string $programmingLanguage = '';
+
     public string $operatingSystem = '';
 
     public string $architecture = '';
@@ -73,6 +75,7 @@ class ModuleStore extends Component
         'disk' => ['except' => ''],
         'memory' => ['except' => ''],
         'language' => ['except' => ''],
+        'programmingLanguage' => ['except' => ''],
         'operatingSystem' => ['except' => ''],
         'architecture' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
@@ -127,6 +130,7 @@ class ModuleStore extends Component
                 'disk' => $this->disk,
                 'memory' => $this->memory,
                 'language' => $this->language,
+                'programmingLanguage' => $this->programmingLanguage,
                 'operatingSystem' => $this->operatingSystem,
                 'architecture' => $this->architecture,
                 'viewMode' => $this->viewMode,
@@ -159,6 +163,7 @@ class ModuleStore extends Component
         $this->disk = (string) ($filters['disk'] ?? '');
         $this->memory = (string) ($filters['memory'] ?? '');
         $this->language = (string) ($filters['language'] ?? '');
+        $this->programmingLanguage = (string) ($filters['programmingLanguage'] ?? '');
         $this->operatingSystem = (string) ($filters['operatingSystem'] ?? '');
         $this->architecture = (string) ($filters['architecture'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
@@ -185,6 +190,7 @@ class ModuleStore extends Component
         $this->disk = '';
         $this->memory = '';
         $this->language = '';
+        $this->programmingLanguage = '';
         $this->operatingSystem = '';
         $this->architecture = '';
         $this->viewMode = 'grid';
@@ -219,6 +225,10 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
         }
 
+        if ($this->programmingLanguage !== '') {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->programmingLanguage), $this->programmingLanguagesOf($item), true))->values();
+        }
+
         $installedAliases = Module::query()
             ->where('is_installed', true)
             ->pluck('alias')
@@ -237,12 +247,13 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
             'memories' => $this->compatibilityValuesAny(['memory', 'ram']),
             'languages' => $this->supportedLanguages(),
+            'programmingLanguages' => $this->programmingLanguages(),
             'operatingSystems' => $this->compatibilityValuesAny(['os', 'operating_system']),
             'architectures' => $this->compatibilityValuesAny(['arch', 'architecture']),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
@@ -356,6 +367,34 @@ class ModuleStore extends Component
     /**
      * @return list<string>
      */
+    /**
+     * @return list<string>
+     */
+    protected function programmingLanguages(): array
+    {
+        $languages = ModuleMarketplace::query()
+            ->active()
+            ->pluck('compatibility')
+            ->flatMap(fn ($compatibility): array => $this->programmingLanguagesOf(new ModuleMarketplace(['compatibility' => $compatibility])))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return array_values($languages);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function programmingLanguagesOf(ModuleMarketplace $item): array
+    {
+        $raw = $item->compatibility['programming_language'] ?? $item->compatibility['lang'] ?? [];
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+
+        return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
+    }
+
     protected function supportedLanguages(): array
     {
         $languages = ModuleMarketplace::query()

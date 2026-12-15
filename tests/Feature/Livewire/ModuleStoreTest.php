@@ -498,6 +498,22 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Server App');
     }
 
+    public function test_filters_by_programming_language(): void
+    {
+        $this->package(['compatibility' => ['programming_language' => 'php']]);
+        $this->package([
+            'package_name' => 'go-app',
+            'display_name' => 'Go App',
+            'slug' => 'go-app',
+            'compatibility' => ['lang' => 'go'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('programmingLanguage', 'go')
+            ->assertSee('Go App')
+            ->assertDontSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

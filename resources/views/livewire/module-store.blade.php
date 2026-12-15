@@ -136,6 +136,12 @@
                     <option value="{{ $item }}">{{ $item }}</option>
                 @endforeach
             </select>
+            <select wire:model.live="programmingLanguage" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">Any programming language</option>
+                @foreach($programmingLanguages as $item)
+                    <option value="{{ $item }}">{{ ucfirst($item) }}</option>
+                @endforeach
+            </select>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
                     <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>
