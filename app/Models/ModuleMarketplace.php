@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property string $package_name
  * @property string $display_name
  * @property string|null $slug
+ * @property string|null $category
  * @property string|null $description
  * @property string|null $author
  * @property string|null $author_url
@@ -45,6 +46,7 @@ class ModuleMarketplace extends Model
         'package_name',
         'display_name',
         'slug',
+        'category',
         'description',
         'author',
         'author_url',

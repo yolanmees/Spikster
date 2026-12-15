@@ -19,6 +19,8 @@ class ModuleStore extends Component
 
     public string $tag = '';
 
+    public string $category = '';
+
     public float $minRating = 0.0;
 
     public string $sort = 'name';
@@ -39,6 +41,7 @@ class ModuleStore extends Component
         'licenseType' => ['except' => 'all'],
         'author' => ['except' => ''],
         'tag' => ['except' => ''],
+        'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'sort' => ['except' => 'name'],
     ];
@@ -65,7 +68,8 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->minRating > 0 || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->sort !== 'name',
+            'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
         ]);
     }
 
@@ -136,6 +140,10 @@ class ModuleStore extends Component
 
         if ($this->tag !== '') {
             $query->whereJsonContains('tags', $this->tag);
+        }
+
+        if ($this->category !== '') {
+            $query->where('category', $this->category);
         }
 
         if ($this->minRating > 0) {

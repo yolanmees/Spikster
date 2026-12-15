@@ -79,6 +79,18 @@ class ModuleStoreAdminTest extends TestCase
         $this->assertSame(['team'], $package->fresh()->tags);
     }
 
+    public function test_set_category(): void
+    {
+        $package = $this->package();
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->set('categoryDrafts.'.$package->id, ' Notes ')
+            ->call('setCategory', $package->id)
+            ->assertSee('notes');
+
+        $this->assertSame('notes', $package->fresh()->category);
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();

@@ -74,6 +74,12 @@
                     <option value="{{ $item }}">{{ $item }}</option>
                 @endforeach
             </select>
+            <select wire:model.live="category" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                <option value="">All categories</option>
+                @foreach($categories as $item)
+                    <option value="{{ $item }}">{{ ucfirst($item) }}</option>
+                @endforeach
+            </select>
             <select wire:model.live.number="minRating" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 <option value="0">Any rating</option>
                 <option value="3">3 and up</option>

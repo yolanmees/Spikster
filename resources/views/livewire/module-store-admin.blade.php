@@ -12,6 +12,7 @@
                         <th class="p-4 font-medium text-zinc-500 dark:text-zinc-400">Active</th>
                         <th class="p-4 font-medium text-zinc-500 dark:text-zinc-400">Featured</th>
                         <th class="p-4 font-medium text-zinc-500 dark:text-zinc-400">Verified</th>
+                        <th class="p-4 font-medium text-zinc-500 dark:text-zinc-400">Category</th>
                         <th class="p-4 font-medium text-zinc-500 dark:text-zinc-400">Tags</th>
                     </tr>
                 </thead>
@@ -36,6 +37,13 @@
                                 <button type="button" wire:click="toggleVerified('{{ $package->id }}')" class="rounded-full px-2.5 py-1 text-xs font-medium {{ $package->is_verified ? 'bg-purple-100 text-purple-700' : 'bg-zinc-100 text-zinc-600' }}">
                                     {{ $package->is_verified ? 'Verified' : 'Not verified' }}
                                 </button>
+                            </td>
+                            <td class="p-4">
+                                <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $package->category ?? 'None' }}</p>
+                                <div class="mt-2 flex gap-1">
+                                    <input type="text" wire:model="categoryDrafts.{{ $package->id }}" placeholder="Category" class="h-8 w-24 rounded-lg border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                                    <button type="button" wire:click="setCategory('{{ $package->id }}')" class="rounded-lg bg-purple-700 px-2 py-1 text-xs font-medium text-white hover:bg-purple-800">Save</button>
+                                </div>
                             </td>
                             <td class="p-4">
                                 <div class="flex flex-wrap gap-1">
