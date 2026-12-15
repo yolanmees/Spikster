@@ -328,6 +328,17 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Cloud App');
     }
 
+    public function test_switches_between_grid_and_list_view(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('md:grid-cols-2')
+            ->set('viewMode', 'list')
+            ->assertSee('space-y-4')
+            ->assertSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

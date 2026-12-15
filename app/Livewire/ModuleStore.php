@@ -27,6 +27,8 @@ class ModuleStore extends Component
 
     public bool $installedOnly = false;
 
+    public string $viewMode = 'grid';
+
     public string $sort = 'name';
 
     /**
@@ -48,6 +50,7 @@ class ModuleStore extends Component
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'installedOnly' => ['except' => false],
+        'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
 
@@ -93,6 +96,7 @@ class ModuleStore extends Component
                 'category' => $this->category,
                 'minRating' => $this->minRating,
                 'installedOnly' => $this->installedOnly,
+                'viewMode' => $this->viewMode,
                 'sort' => $this->sort,
             ],
         ]);
@@ -116,6 +120,7 @@ class ModuleStore extends Component
         $this->category = (string) ($filters['category'] ?? '');
         $this->minRating = (float) ($filters['minRating'] ?? 0);
         $this->installedOnly = (bool) ($filters['installedOnly'] ?? false);
+        $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
 
@@ -133,6 +138,7 @@ class ModuleStore extends Component
         $this->category = '';
         $this->minRating = 0.0;
         $this->installedOnly = false;
+        $this->viewMode = 'grid';
         $this->sort = 'name';
     }
 
