@@ -94,6 +94,10 @@
                 <input type="checkbox" wire:model.live="compatibleOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
                 Compatible with this server
             </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="hostingPackageOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Fits this hosting package
+            </label>
             <select wire:model.live="phpVersion" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 <option value="">Any PHP version</option>
                 @foreach($phpVersions as $item)

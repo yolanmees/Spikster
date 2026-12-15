@@ -514,6 +514,22 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Notes');
     }
 
+    public function test_filters_to_packages_fitting_this_hosting_package(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.0', 'database' => 'sqlite']]);
+        $this->package([
+            'package_name' => 'mysql-app',
+            'display_name' => 'Mysql App',
+            'slug' => 'mysql-app',
+            'compatibility' => ['php' => '8.0', 'database' => 'mysql'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('hostingPackageOnly', true)
+            ->assertSee('Notes')
+            ->assertDontSee('Mysql App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
