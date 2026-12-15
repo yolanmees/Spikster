@@ -604,6 +604,24 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Notes');
     }
 
+    public function test_shows_integration_badges_and_filter(): void
+    {
+        $this->package(['compatibility' => ['integrations' => ['stripe', 'paypal']]]);
+        $this->package([
+            'package_name' => 'plain-app',
+            'display_name' => 'Plain App',
+            'slug' => 'plain-app',
+            'compatibility' => ['integration' => 'github'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Stripe')
+            ->assertSee('Paypal')
+            ->set('integration', 'stripe')
+            ->assertSee('Notes')
+            ->assertDontSee('Plain App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

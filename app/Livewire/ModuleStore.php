@@ -42,6 +42,8 @@ class ModuleStore extends Component
 
     public string $maintenanceStatus = '';
 
+    public string $integration = '';
+
     public string $phpVersion = '';
 
     public string $database = '';
@@ -88,6 +90,7 @@ class ModuleStore extends Component
         'stagingOnly' => ['except' => false],
         'installMethod' => ['except' => ''],
         'maintenanceStatus' => ['except' => ''],
+        'integration' => ['except' => ''],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
@@ -149,6 +152,7 @@ class ModuleStore extends Component
                 'stagingOnly' => $this->stagingOnly,
                 'installMethod' => $this->installMethod,
                 'maintenanceStatus' => $this->maintenanceStatus,
+                'integration' => $this->integration,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'disk' => $this->disk,
@@ -188,6 +192,7 @@ class ModuleStore extends Component
         $this->stagingOnly = (bool) ($filters['stagingOnly'] ?? false);
         $this->installMethod = (string) ($filters['installMethod'] ?? '');
         $this->maintenanceStatus = (string) ($filters['maintenanceStatus'] ?? '');
+        $this->integration = (string) ($filters['integration'] ?? '');
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
@@ -221,6 +226,7 @@ class ModuleStore extends Component
         $this->stagingOnly = false;
         $this->installMethod = '';
         $this->maintenanceStatus = '';
+        $this->integration = '';
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -281,6 +287,10 @@ class ModuleStore extends Component
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->maintenanceStatus), $this->maintenanceStatusesOf($item), true))->values();
         }
 
+        if ($this->integration !== '') {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->integration), $this->integrationsOf($item), true))->values();
+        }
+
         if ($this->language !== '') {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->language), $this->languagesOf($item), true))->values();
         }
@@ -307,7 +317,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
-            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->installMethod !== '' || $this->maintenanceStatus !== '' || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
+            'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->installMethod !== '' || $this->maintenanceStatus !== '' || $this->integration !== '' || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
             'disks' => $this->compatibilityValuesAny(['disk', 'storage']),
@@ -316,6 +326,7 @@ class ModuleStore extends Component
             'programmingLanguages' => $this->programmingLanguages(),
             'installMethods' => $this->installMethods(),
             'maintenanceStatuses' => $this->maintenanceStatuses(),
+            'integrations' => $this->integrationOptions(),
             'operatingSystems' => $this->compatibilityValuesAny(['os', 'operating_system']),
             'architectures' => $this->compatibilityValuesAny(['arch', 'architecture']),
             'categories' => ModuleMarketplace::query()->active()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
@@ -474,6 +485,34 @@ class ModuleStore extends Component
     /**
      * @return list<string>
      */
+    /**
+     * @return list<string>
+     */
+    protected function integrationOptions(): array
+    {
+        $values = ModuleMarketplace::query()
+            ->active()
+            ->pluck('compatibility')
+            ->flatMap(fn ($compatibility): array => $this->integrationsOf(new ModuleMarketplace(['compatibility' => $compatibility])))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return array_values($values);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function integrationsOf(ModuleMarketplace $item): array
+    {
+        $raw = $item->compatibility['integrations'] ?? $item->compatibility['integration'] ?? [];
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+
+        return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
+    }
+
     protected function maintenanceStatuses(): array
     {
         $statuses = ModuleMarketplace::query()
