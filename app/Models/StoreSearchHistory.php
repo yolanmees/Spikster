@@ -31,6 +31,26 @@ class StoreSearchHistory extends Model
     }
 
     /**
+     * Most searched queries in this panel, counted across local users.
+     *
+     * @return list<array{query: string, searches: int}>
+     */
+    public static function popular(int $limit = 5): array
+    {
+        return static::query()
+            ->selectRaw('query, COUNT(*) as searches')
+            ->groupBy('query')
+            ->orderByDesc('searches')
+            ->limit($limit)
+            ->get()
+            ->map(fn (self $row): array => [
+                'query' => $row->query,
+                'searches' => (int) $row->getAttribute('searches'),
+            ])
+            ->all();
+    }
+
+    /**
      * Recent distinct searches for one user, newest first.
      *
      * @return list<string>
