@@ -587,6 +587,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Notes');
     }
 
+    public function test_shows_maintenance_status_badge_and_filter(): void
+    {
+        $this->package(['compatibility' => ['maintenance_status' => 'active']]);
+        $this->package([
+            'package_name' => 'old-app',
+            'display_name' => 'Old App',
+            'slug' => 'old-app',
+            'compatibility' => ['support_status' => 'deprecated'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('Active')
+            ->set('maintenanceStatus', 'deprecated')
+            ->assertSee('Old App')
+            ->assertDontSee('Notes');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
