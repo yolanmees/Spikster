@@ -814,7 +814,7 @@ class ModuleStoreTest extends TestCase
 
         Livewire::test(ModuleStore::class)
             ->set('phpVersion', '8.4')
-            ->assertSee('Active filters:')
+            ->assertSee('Active filters (1):')
             ->assertSee('PHP: 8.4')
             ->assertSee('Notes')
             ->assertDontSee('Legacy App')
@@ -832,7 +832,8 @@ class ModuleStoreTest extends TestCase
 
         Livewire::test(ModuleStore::class)
             ->set('phpVersion', '8.4')
-            ->assertSee('Active filters:')
+            ->set('database', 'mysql')
+            ->assertSee('Active filters (2):')
             ->assertSee('PHP: 8.4')
             ->assertDontSee('Featured apps');
     }
