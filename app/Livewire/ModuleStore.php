@@ -10,6 +10,7 @@ use App\Models\StoreSearchSynonym;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 
 class ModuleStore extends Component
@@ -45,6 +46,10 @@ class ModuleStore extends Component
     public string $integration = '';
 
     public string $dataLocation = '';
+
+    public int $perPage = 12;
+
+    public int $page = 1;
 
     public string $phpVersion = '';
 
@@ -94,6 +99,8 @@ class ModuleStore extends Component
         'maintenanceStatus' => ['except' => ''],
         'integration' => ['except' => ''],
         'dataLocation' => ['except' => ''],
+        'perPage' => ['except' => 12],
+        'page' => ['except' => 1],
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
@@ -105,6 +112,13 @@ class ModuleStore extends Component
         'viewMode' => ['except' => 'grid'],
         'sort' => ['except' => 'name'],
     ];
+
+    public function updated($property): void
+    {
+        if ($property !== 'page') {
+            $this->page = 1;
+        }
+    }
 
     public function updatedSearch(string $value): void
     {
@@ -157,6 +171,7 @@ class ModuleStore extends Component
                 'maintenanceStatus' => $this->maintenanceStatus,
                 'integration' => $this->integration,
                 'dataLocation' => $this->dataLocation,
+                'perPage' => $this->perPage,
                 'phpVersion' => $this->phpVersion,
                 'database' => $this->database,
                 'disk' => $this->disk,
@@ -198,6 +213,8 @@ class ModuleStore extends Component
         $this->maintenanceStatus = (string) ($filters['maintenanceStatus'] ?? '');
         $this->integration = (string) ($filters['integration'] ?? '');
         $this->dataLocation = (string) ($filters['dataLocation'] ?? '');
+        $this->perPage = in_array((int) ($filters['perPage'] ?? 12), [12, 24, 48], true) ? (int) $filters['perPage'] : 12;
+        $this->page = 1;
         $this->phpVersion = (string) ($filters['phpVersion'] ?? '');
         $this->database = (string) ($filters['database'] ?? '');
         $this->disk = (string) ($filters['disk'] ?? '');
@@ -233,6 +250,8 @@ class ModuleStore extends Component
         $this->maintenanceStatus = '';
         $this->integration = '';
         $this->dataLocation = '';
+        $this->perPage = 12;
+        $this->page = 1;
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -308,6 +327,17 @@ class ModuleStore extends Component
         if ($this->programmingLanguage !== '') {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => in_array(strtolower($this->programmingLanguage), $this->programmingLanguagesOf($item), true))->values();
         }
+
+        $perPage = in_array($this->perPage, [12, 24, 48], true) ? $this->perPage : 12;
+        $total = $packages->count();
+        $currentPage = max(1, min($this->page, max(1, (int) ceil($total / $perPage))));
+        $packages = new LengthAwarePaginator(
+            $packages->slice(($currentPage - 1) * $perPage, $perPage)->values(),
+            $total,
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'query' => request()->query()],
+        );
 
         $installedAliases = Module::query()
             ->where('is_installed', true)
