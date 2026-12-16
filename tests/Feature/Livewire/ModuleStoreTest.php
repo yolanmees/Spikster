@@ -816,6 +816,7 @@ class ModuleStoreTest extends TestCase
             ->set('phpVersion', '8.4')
             ->assertSee('1 active filter:')
             ->assertSee('Clear all')
+            ->assertSee('1 result')
             ->assertSee('PHP: 8.4')
             ->assertSee('Notes')
             ->assertDontSee('Legacy App')
