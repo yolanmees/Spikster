@@ -363,6 +363,26 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Paid (1) · 3 avg rating (1 rating)');
     }
 
+    public function test_shows_average_rating_per_author(): void
+    {
+        $this->package()->update(['rating' => 5, 'rating_count' => 1]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'other-app',
+            'display_name' => 'Other App',
+            'slug' => 'other-app',
+            'description' => 'Another app.',
+            'author' => 'Other Maker',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'rating' => 3,
+            'rating_count' => 1,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Spikster (1) · 5 avg rating')
+            ->assertSee('Other Maker (1) · 3 avg rating');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
