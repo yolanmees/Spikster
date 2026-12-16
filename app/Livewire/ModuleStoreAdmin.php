@@ -294,7 +294,41 @@ class ModuleStoreAdmin extends Component
         return view('livewire.module-store-admin', [
             'packages' => ModuleMarketplace::query()->orderBy('display_name')->get(),
             'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
+            'categoryCounts' => $this->categoryCounts(),
         ]);
+    }
+
+    /**
+     * Package counts per category, Uncategorized last.
+     *
+     * @return list<array{category: string, packages: int}>
+     */
+    private function categoryCounts(): array
+    {
+        $counts = ModuleMarketplace::query()
+            ->selectRaw('COALESCE(category, ?) as category_name, COUNT(*) as packages_count', ['Uncategorized'])
+            ->groupBy('category_name')
+            ->orderByDesc('packages_count')
+            ->orderBy('category_name')
+            ->get()
+            ->map(fn (ModuleMarketplace $item): array => [
+                'category' => (string) $item->getAttribute('category_name'),
+                'packages' => (int) $item->getAttribute('packages_count'),
+            ])
+            ->all();
+
+        usort($counts, function (array $a, array $b): int {
+            $aUncategorized = $a['category'] === 'Uncategorized';
+            $bUncategorized = $b['category'] === 'Uncategorized';
+
+            if ($aUncategorized !== $bUncategorized) {
+                return $aUncategorized ? 1 : -1;
+            }
+
+            return $b['packages'] <=> $a['packages'];
+        });
+
+        return $counts;
     }
 
     private function toggle(string $id, string $field): void

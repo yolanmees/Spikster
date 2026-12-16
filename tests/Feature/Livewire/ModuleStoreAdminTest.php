@@ -186,6 +186,36 @@ class ModuleStoreAdminTest extends TestCase
         $this->assertDatabaseMissing('store_search_synonyms', ['term' => 'billing']);
     }
 
+    public function test_shows_package_counts_per_category(): void
+    {
+        $this->package()->update(['category' => 'productivity']);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'task-app',
+            'display_name' => 'Task App',
+            'slug' => 'task-app',
+            'description' => 'Track tasks.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'category' => 'productivity',
+        ]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'shop-app',
+            'display_name' => 'Shop App',
+            'slug' => 'shop-app',
+            'description' => 'Run a shop.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'category' => 'commerce',
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Packages per category')
+            ->assertSee('Productivity (2)')
+            ->assertSee('Commerce (1)');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
