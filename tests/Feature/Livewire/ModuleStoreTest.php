@@ -773,6 +773,35 @@ class ModuleStoreTest extends TestCase
         ]);
     }
 
+    public function test_reset_filters_clears_metadata_filters_and_preferences(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.4', 'disk' => '1G', 'languages' => ['en'], 'integrations' => ['stripe'], 'maintenance_status' => 'active']]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('phpVersion', '8.4')
+            ->set('disk', '1G')
+            ->set('language', 'en')
+            ->set('integration', 'stripe')
+            ->set('maintenanceStatus', 'active')
+            ->set('perPage', 48)
+            ->set('sort', 'downloads')
+            ->call('resetFilters')
+            ->assertSet('phpVersion', '')
+            ->assertSet('disk', '')
+            ->assertSet('language', '')
+            ->assertSet('integration', '')
+            ->assertSet('maintenanceStatus', '')
+            ->assertSet('perPage', 12)
+            ->assertSet('sort', 'name')
+            ->assertSet('page', 1);
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'per_page' => 12,
+            'sort_mode' => 'name',
+        ]);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
