@@ -878,6 +878,16 @@ class ModuleStoreTest extends TestCase
             ->assertSee('page=2', false);
     }
 
+    public function test_store_page_includes_scroll_restore_script(): void
+    {
+        $this->package([]);
+
+        $this->get(route('modules.store'))
+            ->assertOk()
+            ->assertSee('spikster-store-scroll:v1', false)
+            ->assertSee('sessionStorage', false);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
