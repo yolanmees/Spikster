@@ -58,10 +58,17 @@ class ModuleController extends Controller
             ->where('is_installed', true)
             ->exists();
 
+        $previous = (string) request()->headers->get('referer', '');
+        $storePath = parse_url(route('modules.store'), PHP_URL_PATH);
+        $backUrl = $storePath && str_contains($previous, $storePath)
+            ? $previous
+            : route('modules.store');
+
         return view('modules.store-show', [
             'package' => $item,
             'related' => $related,
             'installed' => $installed,
+            'backUrl' => $backUrl,
         ]);
     }
 

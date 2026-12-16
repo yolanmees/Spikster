@@ -855,6 +855,29 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('2 results');
     }
 
+    public function test_restores_page_from_url_query(): void
+    {
+        for ($i = 1; $i <= 15; $i++) {
+            $this->package([
+                'package_name' => 'alpha-'.$i,
+                'display_name' => 'Alpha'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'slug' => 'alpha-'.$i,
+            ]);
+        }
+
+        $this->get(route('modules.store', ['search' => 'alpha', 'page' => 2]))
+            ->assertOk()
+            ->assertSee('Alpha13')
+            ->assertDontSee('Alpha01');
+
+        $storeUrl = route('modules.store', ['search' => 'alpha', 'page' => 2]);
+
+        $this->from($storeUrl)
+            ->get(route('modules.store.show', 'alpha-1'))
+            ->assertOk()
+            ->assertSee('page=2', false);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
