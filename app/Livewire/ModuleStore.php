@@ -70,6 +70,8 @@ class ModuleStore extends Component
 
     public string $viewMode = 'grid';
 
+    public string $density = 'comfortable';
+
     public string $sort = 'name';
 
     /**
@@ -111,6 +113,7 @@ class ModuleStore extends Component
         'operatingSystem' => ['except' => ''],
         'architecture' => ['except' => ''],
         'viewMode' => ['except' => 'grid'],
+        'density' => ['except' => 'comfortable'],
         'sort' => ['except' => 'name'],
     ];
 
@@ -119,6 +122,7 @@ class ModuleStore extends Component
         if (auth()->user()) {
             $this->perPage = StoreUserPreference::perPageFor((string) auth()->id());
             $this->viewMode = StoreUserPreference::viewModeFor((string) auth()->id());
+            $this->density = StoreUserPreference::densityFor((string) auth()->id());
             $this->sort = StoreUserPreference::sortFor((string) auth()->id());
         }
     }
@@ -135,6 +139,10 @@ class ModuleStore extends Component
 
         if ($property === 'viewMode' && auth()->user()) {
             StoreUserPreference::rememberViewMode((string) auth()->id(), $this->viewMode);
+        }
+
+        if ($property === 'density' && auth()->user()) {
+            StoreUserPreference::rememberDensity((string) auth()->id(), $this->density);
         }
 
         if ($property === 'sort' && auth()->user()) {
@@ -203,6 +211,7 @@ class ModuleStore extends Component
                 'operatingSystem' => $this->operatingSystem,
                 'architecture' => $this->architecture,
                 'viewMode' => $this->viewMode,
+                'density' => $this->density,
                 'sort' => $this->sort,
             ],
         ]);
@@ -246,6 +255,7 @@ class ModuleStore extends Component
         $this->operatingSystem = (string) ($filters['operatingSystem'] ?? '');
         $this->architecture = (string) ($filters['architecture'] ?? '');
         $this->viewMode = in_array($filters['viewMode'] ?? 'grid', ['grid', 'list'], true) ? $filters['viewMode'] : 'grid';
+        $this->density = in_array($filters['density'] ?? 'comfortable', ['comfortable', 'compact'], true) ? $filters['density'] : 'comfortable';
         $this->sort = (string) ($filters['sort'] ?? 'name');
     }
 
@@ -283,6 +293,7 @@ class ModuleStore extends Component
         $this->operatingSystem = '';
         $this->architecture = '';
         $this->viewMode = 'grid';
+        $this->density = 'comfortable';
         $this->sort = 'name';
     }
 

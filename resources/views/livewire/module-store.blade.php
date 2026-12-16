@@ -244,8 +244,10 @@
             </label>
             <button type="button" wire:click="$set('viewMode', 'grid')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'grid' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Grid</button>
             <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
+            <button type="button" wire:click="$set('density', 'comfortable')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'comfortable' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Comfortable</button>
+            <button type="button" wire:click="$set('density', 'compact')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'compact' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Compact</button>
         </div>
-        <div class="{{ $viewMode === 'list' ? 'space-y-4' : 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }}">
+        <div class="{{ $viewMode === 'list' ? ($density === 'compact' ? 'space-y-2' : 'space-y-4') : 'grid '.($density === 'compact' ? 'gap-2' : 'gap-4').' md:grid-cols-2 xl:grid-cols-3' }}">
             @foreach($packages as $package)
                 @include('livewire.partials.store-package-card', ['package' => $package, 'installedAliases' => $installedAliases])
             @endforeach
