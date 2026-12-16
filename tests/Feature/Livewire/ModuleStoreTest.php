@@ -802,6 +802,27 @@ class ModuleStoreTest extends TestCase
         ]);
     }
 
+    public function test_shows_active_filter_chips_and_clears_one(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.4']]);
+        $this->package([
+            'package_name' => 'legacy-app',
+            'display_name' => 'Legacy App',
+            'slug' => 'legacy-app',
+            'compatibility' => ['php' => '8.2'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('phpVersion', '8.4')
+            ->assertSee('Active filters:')
+            ->assertSee('PHP: 8.4')
+            ->assertSee('Notes')
+            ->assertDontSee('Legacy App')
+            ->call('clearFilter', 'phpVersion')
+            ->assertSet('phpVersion', '')
+            ->assertSee('Legacy App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
