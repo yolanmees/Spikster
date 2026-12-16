@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\CronJobFailed;
 use App\Models\CronJob;
 use App\Models\CronJobExecution;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CronExecutionController extends Controller
@@ -12,7 +13,7 @@ class CronExecutionController extends Controller
     /**
      * Get all executions for a cron job
      */
-    public function index(CronJob $cronJob)
+    public function index(CronJob $cronJob): JsonResponse
     {
         $executions = $cronJob->executions()
             ->orderBy('started_at', 'desc')
@@ -24,7 +25,7 @@ class CronExecutionController extends Controller
     /**
      * Store a new execution record
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'cron_job_id' => 'required|exists:cron_jobs,id',
@@ -43,7 +44,7 @@ class CronExecutionController extends Controller
     /**
      * Update an execution record
      */
-    public function update(Request $request, CronJobExecution $execution)
+    public function update(Request $request, CronJobExecution $execution): JsonResponse
     {
         $validated = $request->validate([
             'finished_at' => 'nullable|date',
@@ -68,7 +69,7 @@ class CronExecutionController extends Controller
     /**
      * Get a single execution
      */
-    public function show(CronJobExecution $execution)
+    public function show(CronJobExecution $execution): JsonResponse
     {
         return response()->json($execution->load('cronJob'));
     }
@@ -76,7 +77,7 @@ class CronExecutionController extends Controller
     /**
      * Delete an execution
      */
-    public function destroy(CronJobExecution $execution)
+    public function destroy(CronJobExecution $execution): JsonResponse
     {
         $execution->delete();
 
@@ -86,7 +87,7 @@ class CronExecutionController extends Controller
     /**
      * Clean up old executions
      */
-    public function cleanup(Request $request)
+    public function cleanup(Request $request): JsonResponse
     {
         $days = $request->input('days', 30);
 
