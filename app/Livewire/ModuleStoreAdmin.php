@@ -297,6 +297,7 @@ class ModuleStoreAdmin extends Component
             'categoryCounts' => $this->categoryCounts(),
             'licenseCounts' => $this->licenseCounts(),
             'statusCounts' => $this->statusCounts(),
+            'authorCounts' => $this->authorCounts(),
         ]);
     }
 
@@ -315,6 +316,26 @@ class ModuleStoreAdmin extends Component
      *
      * @return list<array{status: string, packages: int}>
      */
+    /**
+     * Package counts per author, most packages first.
+     *
+     * @return list<array{author: string, packages: int}>
+     */
+    private function authorCounts(): array
+    {
+        return ModuleMarketplace::query()
+            ->selectRaw('author as author_name, COUNT(*) as packages_count')
+            ->groupBy('author_name')
+            ->orderByDesc('packages_count')
+            ->orderBy('author_name')
+            ->get()
+            ->map(fn (ModuleMarketplace $item): array => [
+                'author' => (string) $item->getAttribute('author_name'),
+                'packages' => (int) $item->getAttribute('packages_count'),
+            ])
+            ->all();
+    }
+
     private function statusCounts(): array
     {
         $counts = ModuleMarketplace::query()

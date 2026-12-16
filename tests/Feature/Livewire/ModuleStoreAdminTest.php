@@ -256,6 +256,34 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Inactive (1)');
     }
 
+    public function test_shows_package_counts_per_author(): void
+    {
+        $this->package();
+        ModuleMarketplace::query()->create([
+            'package_name' => 'other-app',
+            'display_name' => 'Other App',
+            'slug' => 'other-app',
+            'description' => 'Another app.',
+            'author' => 'Other Maker',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+        ]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'second-app',
+            'display_name' => 'Second App',
+            'slug' => 'second-app',
+            'description' => 'Second app.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Packages per author')
+            ->assertSee('Spikster (2)')
+            ->assertSee('Other Maker (1)');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
