@@ -709,6 +709,24 @@ class ModuleStoreTest extends TestCase
             ->assertSet('sort', 'downloads');
     }
 
+    public function test_remembers_density_per_user(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('density', 'compact')
+            ->assertSet('density', 'compact')
+            ->assertSee('gap-2');
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'density' => 'compact',
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSet('density', 'compact');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

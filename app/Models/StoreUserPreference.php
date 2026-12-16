@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property int $per_page
  * @property string $view_mode
  * @property string $sort_mode
+ * @property string $density
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -27,6 +28,7 @@ class StoreUserPreference extends Model
         'per_page',
         'view_mode',
         'sort_mode',
+        'density',
     ];
 
     protected $casts = [
@@ -70,6 +72,25 @@ class StoreUserPreference extends Model
         $saved = static::query()->where('user_id', $userId)->value('per_page');
 
         return in_array((int) $saved, [12, 24, 48], true) ? (int) $saved : 12;
+    }
+
+    public static function densityFor(string $userId): string
+    {
+        $saved = static::query()->where('user_id', $userId)->value('density');
+
+        return in_array($saved, ['comfortable', 'compact'], true) ? $saved : 'comfortable';
+    }
+
+    public static function rememberDensity(string $userId, string $density): void
+    {
+        if (! in_array($density, ['comfortable', 'compact'], true)) {
+            return;
+        }
+
+        static::query()->updateOrCreate(
+            ['user_id' => $userId],
+            ['density' => $density, 'per_page' => static::perPageFor($userId), 'view_mode' => static::viewModeFor($userId), 'sort_mode' => static::sortFor($userId)],
+        );
     }
 
     public static function viewModeFor(string $userId): string
