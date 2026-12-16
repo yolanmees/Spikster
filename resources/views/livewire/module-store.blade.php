@@ -242,12 +242,20 @@
                     @endforeach
                 </select>
             </label>
+            <label class="text-xs text-zinc-500 dark:text-zinc-400">Columns
+                <select wire:model.live="columns" class="ml-1 h-8 rounded-lg border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+                    @foreach([2, 3, 4] as $size)
+                        <option value="{{ $size }}">{{ $size }}</option>
+                    @endforeach
+                </select>
+            </label>
             <button type="button" wire:click="$set('viewMode', 'grid')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'grid' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Grid</button>
             <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
             <button type="button" wire:click="$set('density', 'comfortable')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'comfortable' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Comfortable</button>
             <button type="button" wire:click="$set('density', 'compact')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'compact' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Compact</button>
         </div>
-        <div class="{{ $viewMode === 'list' ? ($density === 'compact' ? 'space-y-2' : 'space-y-4') : 'grid '.($density === 'compact' ? 'gap-2' : 'gap-4').' md:grid-cols-2 xl:grid-cols-3' }}">
+        @php $gridColumnsClass = [2 => 'xl:grid-cols-2', 3 => 'xl:grid-cols-3', 4 => 'xl:grid-cols-4'][$columns] ?? 'xl:grid-cols-3'; @endphp
+        <div class="{{ $viewMode === 'list' ? ($density === 'compact' ? 'space-y-2' : 'space-y-4') : 'grid '.($density === 'compact' ? 'gap-2' : 'gap-4').' md:grid-cols-2 '.$gridColumnsClass }}">
             @foreach($packages as $package)
                 @include('livewire.partials.store-package-card', ['package' => $package, 'installedAliases' => $installedAliases])
             @endforeach

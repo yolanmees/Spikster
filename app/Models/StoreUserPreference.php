@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $view_mode
  * @property string $sort_mode
  * @property string $density
+ * @property int $grid_columns
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -29,10 +30,12 @@ class StoreUserPreference extends Model
         'view_mode',
         'sort_mode',
         'density',
+        'grid_columns',
     ];
 
     protected $casts = [
         'per_page' => 'integer',
+        'grid_columns' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -72,6 +75,25 @@ class StoreUserPreference extends Model
         $saved = static::query()->where('user_id', $userId)->value('per_page');
 
         return in_array((int) $saved, [12, 24, 48], true) ? (int) $saved : 12;
+    }
+
+    public static function gridColumnsFor(string $userId): int
+    {
+        $saved = static::query()->where('user_id', $userId)->value('grid_columns');
+
+        return in_array((int) $saved, [2, 3, 4], true) ? (int) $saved : 3;
+    }
+
+    public static function rememberGridColumns(string $userId, int $columns): void
+    {
+        if (! in_array($columns, [2, 3, 4], true)) {
+            return;
+        }
+
+        static::query()->updateOrCreate(
+            ['user_id' => $userId],
+            ['grid_columns' => $columns, 'per_page' => static::perPageFor($userId), 'view_mode' => static::viewModeFor($userId), 'sort_mode' => static::sortFor($userId), 'density' => static::densityFor($userId)],
+        );
     }
 
     public static function densityFor(string $userId): string
