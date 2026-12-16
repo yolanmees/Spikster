@@ -675,6 +675,23 @@ class ModuleStoreTest extends TestCase
             ->assertSet('perPage', 48);
     }
 
+    public function test_remembers_view_mode_per_user(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('viewMode', 'list')
+            ->assertSet('viewMode', 'list');
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'view_mode' => 'list',
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSet('viewMode', 'list');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
