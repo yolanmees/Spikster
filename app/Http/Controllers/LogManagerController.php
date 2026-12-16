@@ -8,12 +8,13 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class LogManagerController extends Controller
 {
-    public function index($server_id): View
+    public function index(string $server_id): View
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $logs = ['logs' => [], 'server_logs' => []];
@@ -32,7 +33,7 @@ class LogManagerController extends Controller
     /**
      * Search all logs on one server for a domain, an IP address or other text.
      */
-    public function search($server_id, Request $request): View
+    public function search(string $server_id, Request $request): View
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $term = trim((string) $request->query('term', ''));
@@ -63,7 +64,7 @@ class LogManagerController extends Controller
         return view('server.logs.search', compact('server', 'term', 'results', 'error'));
     }
 
-    public function show($server_id, $log): View
+    public function show(string $server_id, string $log): View
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
@@ -83,7 +84,7 @@ class LogManagerController extends Controller
         return view('server.logs.show', compact('server', 'log'));
     }
 
-    public function download($server_id, $log)
+    public function download(string $server_id, string $log): Response
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
@@ -104,7 +105,7 @@ class LogManagerController extends Controller
             ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 
-    public function delete($server_id, $log): RedirectResponse
+    public function delete(string $server_id, string $log): RedirectResponse
     {
         $server = Server::where(['server_id' => $server_id])->firstOrFail();
         $log = $this->sanitizeLogParam($log);
