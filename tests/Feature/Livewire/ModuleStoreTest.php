@@ -823,6 +823,20 @@ class ModuleStoreTest extends TestCase
             ->assertSee('Legacy App');
     }
 
+    public function test_active_filter_chips_show_above_dashboard_area(): void
+    {
+        $this->package([
+            'is_featured' => true,
+            'compatibility' => ['php' => '8.4'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('phpVersion', '8.4')
+            ->assertSee('Active filters:')
+            ->assertSee('PHP: 8.4')
+            ->assertDontSee('Featured apps');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
