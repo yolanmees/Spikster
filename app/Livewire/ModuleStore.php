@@ -274,6 +274,23 @@ class ModuleStore extends Component
         $this->ownedSavedFilter($id)?->delete();
     }
 
+    public function resetPreferences(): void
+    {
+        $this->perPage = 12;
+        $this->viewMode = 'grid';
+        $this->density = 'comfortable';
+        $this->columns = 3;
+        $this->page = 1;
+
+        if (auth()->user()) {
+            $userId = (string) auth()->id();
+            StoreUserPreference::rememberPerPage($userId, $this->perPage);
+            StoreUserPreference::rememberViewMode($userId, $this->viewMode);
+            StoreUserPreference::rememberDensity($userId, $this->density);
+            StoreUserPreference::rememberGridColumns($userId, $this->columns);
+        }
+    }
+
     public function resetFilters(): void
     {
         $this->search = '';
