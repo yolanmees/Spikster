@@ -727,6 +727,24 @@ class ModuleStoreTest extends TestCase
             ->assertSet('density', 'compact');
     }
 
+    public function test_remembers_grid_columns_per_user(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('columns', 4)
+            ->assertSet('columns', 4)
+            ->assertSee('xl:grid-cols-4');
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'grid_columns' => 4,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSet('columns', 4);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
