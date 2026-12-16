@@ -901,6 +901,27 @@ class ModuleStoreTest extends TestCase
             ->assertSee('1 result');
     }
 
+    public function test_active_filters_bar_shows_with_search_only(): void
+    {
+        $this->package(['description' => 'Send invoices to clients.']);
+        $this->package([
+            'package_name' => 'diary-app',
+            'display_name' => 'Diary App',
+            'slug' => 'diary-app',
+            'description' => 'Keep a daily diary.',
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('search', 'invoices')
+            ->assertSee('1 active filter:')
+            ->assertSee('Search: invoices')
+            ->assertSee('1 result')
+            ->assertSee('Clear all')
+            ->call('resetFilters')
+            ->assertSet('search', '')
+            ->assertSee('Diary App');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
