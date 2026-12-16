@@ -295,6 +295,7 @@ class ModuleStoreAdmin extends Component
             'packages' => ModuleMarketplace::query()->orderBy('display_name')->get(),
             'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
             'categoryCounts' => $this->categoryCounts(),
+            'licenseCounts' => $this->licenseCounts(),
         ]);
     }
 
@@ -303,6 +304,26 @@ class ModuleStoreAdmin extends Component
      *
      * @return list<array{category: string, packages: int}>
      */
+    /**
+     * Package counts per licence type, most packages first.
+     *
+     * @return list<array{license: string, packages: int}>
+     */
+    private function licenseCounts(): array
+    {
+        return ModuleMarketplace::query()
+            ->selectRaw('license_type as license_name, COUNT(*) as packages_count')
+            ->groupBy('license_name')
+            ->orderByDesc('packages_count')
+            ->orderBy('license_name')
+            ->get()
+            ->map(fn (ModuleMarketplace $item): array => [
+                'license' => (string) $item->getAttribute('license_name'),
+                'packages' => (int) $item->getAttribute('packages_count'),
+            ])
+            ->all();
+    }
+
     private function categoryCounts(): array
     {
         $counts = ModuleMarketplace::query()

@@ -216,6 +216,26 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Commerce (1)');
     }
 
+    public function test_shows_package_counts_per_licence(): void
+    {
+        $this->package();
+        ModuleMarketplace::query()->create([
+            'package_name' => 'pro-app',
+            'display_name' => 'Pro App',
+            'slug' => 'pro-app',
+            'description' => 'Pro features.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'paid',
+            'price' => 19,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Packages per licence')
+            ->assertSee('Free (1)')
+            ->assertSee('Paid (1)');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
