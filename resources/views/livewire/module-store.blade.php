@@ -266,6 +266,9 @@
             <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
             <button type="button" wire:click="$set('density', 'comfortable')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'comfortable' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Comfortable</button>
             <button type="button" wire:click="$set('density', 'compact')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'compact' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Compact</button>
+            @if(count($activeFilterChips) > 0)
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ count($activeFilterChips) }} active {{ count($activeFilterChips) === 1 ? 'filter' : 'filters' }}</span>
+            @endif
             <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $packages->total() }} {{ $packages->total() === 1 ? 'result' : 'results' }}</span>
             <button type="button" wire:click="resetPreferences" class="text-xs text-purple-700 hover:underline dark:text-purple-300">Reset view preferences</button>
         </section>

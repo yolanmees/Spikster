@@ -888,6 +888,17 @@ class ModuleStoreTest extends TestCase
             ->assertSee('sessionStorage', false);
     }
 
+    public function test_shows_active_filter_count_in_preferences_bar(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.4', 'database' => 'mysql']]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('phpVersion', '8.4')
+            ->set('database', 'mysql')
+            ->assertSee('2 active filters')
+            ->assertSee('1 result');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
