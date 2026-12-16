@@ -342,6 +342,27 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Productivity (2) · 0 downloads · 4.5 avg rating (2 ratings)');
     }
 
+    public function test_shows_average_rating_per_licence(): void
+    {
+        $this->package()->update(['rating' => 5, 'rating_count' => 1]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'pro-app',
+            'display_name' => 'Pro App',
+            'slug' => 'pro-app',
+            'description' => 'Pro features.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'paid',
+            'price' => 19,
+            'rating' => 3,
+            'rating_count' => 1,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Free (1) · 5 avg rating')
+            ->assertSee('Paid (1) · 3 avg rating');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
