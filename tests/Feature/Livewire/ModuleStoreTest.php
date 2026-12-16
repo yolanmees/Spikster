@@ -745,6 +745,31 @@ class ModuleStoreTest extends TestCase
             ->assertSet('columns', 4);
     }
 
+    public function test_resets_view_preferences_to_defaults(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('perPage', 48)
+            ->set('viewMode', 'list')
+            ->set('density', 'compact')
+            ->set('columns', 4)
+            ->call('resetPreferences')
+            ->assertSet('perPage', 12)
+            ->assertSet('viewMode', 'grid')
+            ->assertSet('density', 'comfortable')
+            ->assertSet('columns', 3)
+            ->assertSee('View preferences');
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'per_page' => 12,
+            'view_mode' => 'grid',
+            'density' => 'comfortable',
+            'grid_columns' => 3,
+        ]);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

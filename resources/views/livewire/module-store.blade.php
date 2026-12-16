@@ -234,7 +234,8 @@
             @endif
         </div>
     @else
-        <div class="mb-3 flex flex-wrap items-center justify-end gap-2">
+        <section class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+            <span class="mr-auto text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">View preferences</span>
             <label class="text-xs text-zinc-500 dark:text-zinc-400">Per page
                 <select wire:model.live="perPage" class="ml-1 h-8 rounded-lg border border-zinc-200 bg-white px-2 text-xs outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                     @foreach([12, 24, 48] as $size)
@@ -253,7 +254,8 @@
             <button type="button" wire:click="$set('viewMode', 'list')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $viewMode === 'list' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">List</button>
             <button type="button" wire:click="$set('density', 'comfortable')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'comfortable' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Comfortable</button>
             <button type="button" wire:click="$set('density', 'compact')" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $density === 'compact' ? 'bg-purple-700 text-white' : 'border border-zinc-300 text-zinc-700 dark:text-zinc-300' }}">Compact</button>
-        </div>
+            <button type="button" wire:click="resetPreferences" class="text-xs text-purple-700 hover:underline dark:text-purple-300">Reset view preferences</button>
+        </section>
         @php $gridColumnsClass = [2 => 'xl:grid-cols-2', 3 => 'xl:grid-cols-3', 4 => 'xl:grid-cols-4'][$columns] ?? 'xl:grid-cols-3'; @endphp
         <div class="{{ $viewMode === 'list' ? ($density === 'compact' ? 'space-y-2' : 'space-y-4') : 'grid '.($density === 'compact' ? 'gap-2' : 'gap-4').' md:grid-cols-2 '.$gridColumnsClass }}">
             @foreach($packages as $package)
