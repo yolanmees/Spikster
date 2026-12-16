@@ -359,8 +359,8 @@ class ModuleStoreAdminTest extends TestCase
         ]);
 
         Livewire::test(ModuleStoreAdmin::class)
-            ->assertSee('Free (1) · 5 avg rating')
-            ->assertSee('Paid (1) · 3 avg rating');
+            ->assertSee('Free (1) · 5 avg rating (1 rating)')
+            ->assertSee('Paid (1) · 3 avg rating (1 rating)');
     }
 
     public function test_toggle_featured_puts_package_in_featured_section(): void
