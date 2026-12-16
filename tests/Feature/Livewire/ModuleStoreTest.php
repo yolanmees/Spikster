@@ -692,6 +692,23 @@ class ModuleStoreTest extends TestCase
             ->assertSet('viewMode', 'list');
     }
 
+    public function test_remembers_sort_per_user(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('sort', 'downloads')
+            ->assertSet('sort', 'downloads');
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'sort_mode' => 'downloads',
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSet('sort', 'downloads');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);

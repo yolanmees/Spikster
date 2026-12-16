@@ -119,6 +119,7 @@ class ModuleStore extends Component
         if (auth()->user()) {
             $this->perPage = StoreUserPreference::perPageFor((string) auth()->id());
             $this->viewMode = StoreUserPreference::viewModeFor((string) auth()->id());
+            $this->sort = StoreUserPreference::sortFor((string) auth()->id());
         }
     }
 
@@ -134,6 +135,10 @@ class ModuleStore extends Component
 
         if ($property === 'viewMode' && auth()->user()) {
             StoreUserPreference::rememberViewMode((string) auth()->id(), $this->viewMode);
+        }
+
+        if ($property === 'sort' && auth()->user()) {
+            StoreUserPreference::rememberSort((string) auth()->id(), $this->sort);
         }
     }
 
