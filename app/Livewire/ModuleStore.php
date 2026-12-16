@@ -280,6 +280,7 @@ class ModuleStore extends Component
         $this->viewMode = 'grid';
         $this->density = 'comfortable';
         $this->columns = 3;
+        $this->sort = 'name';
         $this->page = 1;
 
         if (auth()->user()) {
@@ -288,6 +289,7 @@ class ModuleStore extends Component
             StoreUserPreference::rememberViewMode($userId, $this->viewMode);
             StoreUserPreference::rememberDensity($userId, $this->density);
             StoreUserPreference::rememberGridColumns($userId, $this->columns);
+            StoreUserPreference::rememberSort($userId, $this->sort);
         }
     }
 
