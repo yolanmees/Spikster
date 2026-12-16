@@ -236,6 +236,26 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Paid (1)');
     }
 
+    public function test_shows_package_counts_per_status(): void
+    {
+        $this->package();
+        ModuleMarketplace::query()->create([
+            'package_name' => 'hidden-app',
+            'display_name' => 'Hidden App',
+            'slug' => 'hidden-app',
+            'description' => 'Not active.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'is_active' => false,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Packages per status')
+            ->assertSee('Active (1)')
+            ->assertSee('Inactive (1)');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();

@@ -296,6 +296,7 @@ class ModuleStoreAdmin extends Component
             'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
             'categoryCounts' => $this->categoryCounts(),
             'licenseCounts' => $this->licenseCounts(),
+            'statusCounts' => $this->statusCounts(),
         ]);
     }
 
@@ -309,6 +310,34 @@ class ModuleStoreAdmin extends Component
      *
      * @return list<array{license: string, packages: int}>
      */
+    /**
+     * Package counts per active status.
+     *
+     * @return list<array{status: string, packages: int}>
+     */
+    private function statusCounts(): array
+    {
+        $counts = ModuleMarketplace::query()
+            ->selectRaw('is_active, COUNT(*) as packages_count')
+            ->groupBy('is_active')
+            ->get()
+            ->map(fn (ModuleMarketplace $item): array => [
+                'status' => $item->is_active ? 'Active' : 'Inactive',
+                'packages' => (int) $item->getAttribute('packages_count'),
+            ])
+            ->all();
+
+        $byStatus = [];
+        foreach ($counts as $row) {
+            $byStatus[$row['status']] = $row;
+        }
+
+        return [
+            $byStatus['Active'] ?? ['status' => 'Active', 'packages' => 0],
+            $byStatus['Inactive'] ?? ['status' => 'Inactive', 'packages' => 0],
+        ];
+    }
+
     private function licenseCounts(): array
     {
         return ModuleMarketplace::query()

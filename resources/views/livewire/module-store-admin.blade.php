@@ -1,4 +1,15 @@
 <div>
+    @if(!empty($statusCounts))
+        <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Packages per status</h3>
+            <div class="mt-3 flex flex-wrap gap-2">
+                @foreach($statusCounts as $row)
+                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $row['status'] }} ({{ $row['packages'] }})</span>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if(!empty($licenseCounts))
         <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Packages per licence</h3>
