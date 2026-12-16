@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-8">
         <p class="text-sm text-gray-500 dark:text-gray-400">
-            <a href="{{ route('modules.store') }}" class="hover:underline">App Store</a> · {{ $package->package_name }}
+            <a href="{{ $backUrl }}" class="hover:underline">App Store</a> · {{ $package->package_name }}
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-3">
             <h2 class="text-3xl font-bold text-gray-900 dark:text-white">{{ $package->display_name }}</h2>
