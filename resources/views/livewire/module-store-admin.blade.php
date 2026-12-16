@@ -48,7 +48,7 @@
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Packages per category</h3>
             <div class="mt-3 flex flex-wrap gap-2">
                 @foreach($categoryCounts as $row)
-                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst($row['category']) }} ({{ $row['packages'] }})</span>
+                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ ucfirst($row['category']) }} ({{ $row['packages'] }}) · {{ $row['downloads'] }} downloads</span>
                 @endforeach
             </div>
         </section>

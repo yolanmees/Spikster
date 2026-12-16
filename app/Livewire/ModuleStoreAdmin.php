@@ -305,7 +305,7 @@ class ModuleStoreAdmin extends Component
     /**
      * Package counts per category, Uncategorized last.
      *
-     * @return list<array{category: string, packages: int}>
+     * @return list<array{category: string, packages: int, downloads: int}>
      */
     /**
      * Package counts per licence type, most packages first.
@@ -397,7 +397,7 @@ class ModuleStoreAdmin extends Component
     private function categoryCounts(): array
     {
         $counts = ModuleMarketplace::query()
-            ->selectRaw('COALESCE(category, ?) as category_name, COUNT(*) as packages_count', ['Uncategorized'])
+            ->selectRaw('COALESCE(category, ?) as category_name, COUNT(*) as packages_count, SUM(downloads) as downloads_sum', ['Uncategorized'])
             ->groupBy('category_name')
             ->orderByDesc('packages_count')
             ->orderBy('category_name')
@@ -405,6 +405,7 @@ class ModuleStoreAdmin extends Component
             ->map(fn (ModuleMarketplace $item): array => [
                 'category' => (string) $item->getAttribute('category_name'),
                 'packages' => (int) $item->getAttribute('packages_count'),
+                'downloads' => (int) ($item->getAttribute('downloads_sum') ?? 0),
             ])
             ->all();
 
