@@ -838,6 +838,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Featured apps');
     }
 
+    public function test_shows_result_count_in_preferences_bar(): void
+    {
+        $this->package(['compatibility' => ['php' => '8.4']]);
+        $this->package([
+            'package_name' => 'second-app',
+            'display_name' => 'Second App',
+            'slug' => 'second-app',
+            'compatibility' => ['php' => '8.2'],
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSee('2 results')
+            ->set('phpVersion', '8.4')
+            ->assertSee('1 result')
+            ->assertDontSee('2 results');
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
