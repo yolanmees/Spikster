@@ -303,6 +303,25 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSeeInOrder(['Notes (10)', 'Quiet App (2)']);
     }
 
+    public function test_shows_download_totals_per_category(): void
+    {
+        $this->package()->update(['category' => 'productivity', 'downloads' => 10]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'task-app',
+            'display_name' => 'Task App',
+            'slug' => 'task-app',
+            'description' => 'Track tasks.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'category' => 'productivity',
+            'downloads' => 5,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Productivity (2) · 15 downloads');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
