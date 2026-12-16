@@ -339,7 +339,7 @@ class ModuleStoreAdminTest extends TestCase
         ]);
 
         Livewire::test(ModuleStoreAdmin::class)
-            ->assertSee('Productivity (2) · 0 downloads · 4.5 avg rating');
+            ->assertSee('Productivity (2) · 0 downloads · 4.5 avg rating (2 ratings)');
     }
 
     public function test_toggle_featured_puts_package_in_featured_section(): void

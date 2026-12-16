@@ -397,7 +397,7 @@ class ModuleStoreAdmin extends Component
     private function categoryCounts(): array
     {
         $counts = ModuleMarketplace::query()
-            ->selectRaw('COALESCE(category, ?) as category_name, COUNT(*) as packages_count, SUM(downloads) as downloads_sum, AVG(CASE WHEN rating_count > 0 THEN rating END) as rating_avg', ['Uncategorized'])
+            ->selectRaw('COALESCE(category, ?) as category_name, COUNT(*) as packages_count, SUM(downloads) as downloads_sum, AVG(CASE WHEN rating_count > 0 THEN rating END) as rating_avg, SUM(rating_count) as ratings_sum', ['Uncategorized'])
             ->groupBy('category_name')
             ->orderByDesc('packages_count')
             ->orderBy('category_name')
@@ -407,6 +407,7 @@ class ModuleStoreAdmin extends Component
                 'packages' => (int) $item->getAttribute('packages_count'),
                 'downloads' => (int) ($item->getAttribute('downloads_sum') ?? 0),
                 'rating_avg' => ($avg = $item->getAttribute('rating_avg')) !== null ? round((float) $avg, 1) : null,
+                'ratings' => (int) ($item->getAttribute('ratings_sum') ?? 0),
             ])
             ->all();
 
