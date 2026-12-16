@@ -7,6 +7,7 @@ use App\Models\ModuleMarketplace;
 use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
 use App\Models\StoreSearchSynonym;
+use App\Models\StoreUserPreference;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -113,10 +114,21 @@ class ModuleStore extends Component
         'sort' => ['except' => 'name'],
     ];
 
+    public function mount(): void
+    {
+        if (auth()->user()) {
+            $this->perPage = StoreUserPreference::perPageFor((string) auth()->id());
+        }
+    }
+
     public function updated($property): void
     {
         if ($property !== 'page') {
             $this->page = 1;
+        }
+
+        if ($property === 'perPage' && auth()->user()) {
+            StoreUserPreference::rememberPerPage((string) auth()->id(), $this->perPage);
         }
     }
 

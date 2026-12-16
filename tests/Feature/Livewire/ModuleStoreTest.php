@@ -658,6 +658,23 @@ class ModuleStoreTest extends TestCase
             ->assertDontSee('Alpha01');
     }
 
+    public function test_remembers_per_page_per_user(): void
+    {
+        $this->package([]);
+
+        Livewire::test(ModuleStore::class)
+            ->set('perPage', 48)
+            ->assertSet('perPage', 48);
+
+        $this->assertDatabaseHas('store_user_preferences', [
+            'user_id' => auth()->id(),
+            'per_page' => 48,
+        ]);
+
+        Livewire::test(ModuleStore::class)
+            ->assertSet('perPage', 48);
+    }
+
     public function test_searches_by_name_and_description(): void
     {
         $this->package([]);
