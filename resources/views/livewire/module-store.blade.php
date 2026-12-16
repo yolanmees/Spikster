@@ -1,13 +1,14 @@
 <div>
     @if(!empty($activeFilterChips))
         <div class="mt-3 flex flex-wrap items-center gap-2">
-            <span class="text-xs text-zinc-500 dark:text-zinc-400">Active filters ({{ count($activeFilterChips) }}):</span>
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ count($activeFilterChips) }} active {{ count($activeFilterChips) === 1 ? 'filter' : 'filters' }}:</span>
             @foreach($activeFilterChips as $chip)
                 <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-xs text-purple-800 dark:bg-purple-700/20 dark:text-purple-200">
                     {{ $chip['label'] }}
                     <button type="button" wire:click="clearFilter('{{ $chip['key'] }}')" class="hover:text-red-600" aria-label="Remove filter {{ $chip['label'] }}">×</button>
                 </span>
             @endforeach
+            <button type="button" wire:click="resetFilters" class="text-xs text-purple-700 hover:underline dark:text-purple-300">Clear all</button>
         </div>
     @endif
 
