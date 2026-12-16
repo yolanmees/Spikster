@@ -754,11 +754,13 @@ class ModuleStoreTest extends TestCase
             ->set('viewMode', 'list')
             ->set('density', 'compact')
             ->set('columns', 4)
+            ->set('sort', 'downloads')
             ->call('resetPreferences')
             ->assertSet('perPage', 12)
             ->assertSet('viewMode', 'grid')
             ->assertSet('density', 'comfortable')
             ->assertSet('columns', 3)
+            ->assertSet('sort', 'name')
             ->assertSee('View preferences');
 
         $this->assertDatabaseHas('store_user_preferences', [
@@ -767,6 +769,7 @@ class ModuleStoreTest extends TestCase
             'view_mode' => 'grid',
             'density' => 'comfortable',
             'grid_columns' => 3,
+            'sort_mode' => 'name',
         ]);
     }
 
