@@ -15,7 +15,7 @@
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Packages per author</h3>
             <div class="mt-3 flex flex-wrap gap-2">
                 @foreach($authorCounts as $row)
-                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $row['author'] }} ({{ $row['packages'] }}){{ $row['rating_avg'] !== null ? ' · '.$row['rating_avg'].' avg rating' : '' }}</span>
+                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $row['author'] }} ({{ $row['packages'] }}){{ $row['rating_avg'] !== null ? ' · '.$row['rating_avg'].' avg rating ('.$row['ratings'].' '.($row['ratings'] === 1 ? 'rating' : 'ratings').')' : '' }}</span>
                 @endforeach
             </div>
         </section>
