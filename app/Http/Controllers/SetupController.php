@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Server;
 use App\Models\SetupToken;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -14,7 +16,7 @@ class SetupController extends Controller
     /**
      * Show setup form if token is valid.
      */
-    public function show(string $token)
+    public function show(string $token): View
     {
         $setup = SetupToken::where('token', $token)->first();
 
@@ -28,7 +30,7 @@ class SetupController extends Controller
     /**
      * Handle setup form submission.
      */
-    public function complete(Request $request, string $token)
+    public function complete(Request $request, string $token): RedirectResponse
     {
         $setup = SetupToken::where('token', $token)->first();
 
