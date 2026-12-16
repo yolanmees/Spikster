@@ -322,6 +322,26 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Productivity (2) · 15 downloads');
     }
 
+    public function test_shows_average_rating_per_category(): void
+    {
+        $this->package()->update(['category' => 'productivity', 'rating' => 5, 'rating_count' => 1]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'task-app',
+            'display_name' => 'Task App',
+            'slug' => 'task-app',
+            'description' => 'Track tasks.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'category' => 'productivity',
+            'rating' => 4,
+            'rating_count' => 1,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Productivity (2) · 0 downloads · 4.5 avg rating');
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();
