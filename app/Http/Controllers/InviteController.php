@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserInvite;
 use App\Services\UserInviteService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class InviteController extends Controller
 {
-    public function show(string $token)
+    public function show(string $token): View
     {
         $invite = UserInvite::where('token', $token)->first();
 
@@ -26,7 +28,7 @@ class InviteController extends Controller
         ]);
     }
 
-    public function accept(Request $request, string $token, UserInviteService $invites)
+    public function accept(Request $request, string $token, UserInviteService $invites): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
