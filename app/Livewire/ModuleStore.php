@@ -295,6 +295,8 @@ class ModuleStore extends Component
 
     public function resetFilters(): void
     {
+        $this->resetPreferences();
+
         $this->search = '';
         $this->licenseType = 'all';
         $this->author = '';
@@ -311,8 +313,6 @@ class ModuleStore extends Component
         $this->maintenanceStatus = '';
         $this->integration = '';
         $this->dataLocation = '';
-        $this->perPage = 12;
-        $this->page = 1;
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
@@ -321,10 +321,6 @@ class ModuleStore extends Component
         $this->programmingLanguage = '';
         $this->operatingSystem = '';
         $this->architecture = '';
-        $this->viewMode = 'grid';
-        $this->density = 'comfortable';
-        $this->columns = 3;
-        $this->sort = 'name';
     }
 
     private function ownedSavedFilter(string $id): ?StoreSavedFilter
