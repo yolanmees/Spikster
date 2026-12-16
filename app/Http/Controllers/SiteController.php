@@ -18,6 +18,7 @@ use App\Services\SiteCloneService;
 use App\Services\SiteService;
 use App\Services\SiteTemplateService;
 use App\Services\WildcardCertificateService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -35,7 +36,7 @@ class SiteController extends Controller
     /**
      * List all sites
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Site::class);
 
@@ -239,7 +240,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function create(Request $request)
+    public function create(Request $request): JsonResponse
     {
         $this->authorize('create', Site::class);
 
@@ -392,7 +393,7 @@ class SiteController extends Controller
      *     @OA\Response(response=500, description="Daemon clone failed")
      * )
      */
-    public function clone(Request $request, string $site_id)
+    public function clone(Request $request, string $site_id): JsonResponse
     {
         $source = Site::where('site_id', $site_id)->first();
 
@@ -684,7 +685,7 @@ class SiteController extends Controller
      *      ),
      * )
      */
-    public function edit(Request $request, string $site_id)
+    public function edit(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1049,7 +1050,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function show(string $site_id)
+    public function show(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1139,7 +1140,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function destroy(string $site_id)
+    public function destroy(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1214,7 +1215,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function ssl(string $site_id)
+    public function ssl(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1273,7 +1274,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function replaceSsl(string $site_id)
+    public function replaceSsl(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1350,7 +1351,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function importSsl(Request $request, string $site_id)
+    public function importSsl(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1436,7 +1437,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function wildcardSsl(Request $request, string $site_id)
+    public function wildcardSsl(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -1509,7 +1510,7 @@ class SiteController extends Controller
      *      )
      * )
      */
-    public function revokeSsl(string $site_id)
+    public function revokeSsl(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
