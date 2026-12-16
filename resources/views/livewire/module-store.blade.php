@@ -8,6 +8,7 @@
                     <button type="button" wire:click="clearFilter('{{ $chip['key'] }}')" class="hover:text-red-600" aria-label="Remove filter {{ $chip['label'] }}">×</button>
                 </span>
             @endforeach
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $packages->total() }} {{ $packages->total() === 1 ? 'result' : 'results' }}</span>
             <button type="button" wire:click="resetFilters" class="text-xs text-purple-700 hover:underline dark:text-purple-300">Clear all</button>
         </div>
     @endif
