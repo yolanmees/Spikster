@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\ModuleRegistry;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ModuleController extends Controller
@@ -19,7 +20,7 @@ class ModuleController extends Controller
     /**
      * Display a listing of the modules.
      */
-    public function index()
+    public function index(): View
     {
         // Use the Livewire component for the module manager
         return view('modules.manager');
@@ -108,7 +109,7 @@ class ModuleController extends Controller
     /**
      * Display the specified module.
      */
-    public function show(string $id)
+    public function show(string $id): View
     {
         $module = Module::with(['menuItems', 'permissions'])->findOrFail($id);
 
@@ -120,7 +121,7 @@ class ModuleController extends Controller
     /**
      * Enable a module.
      */
-    public function enable(string $id)
+    public function enable(string $id): RedirectResponse
     {
         $this->authorize('server.configure');
         $module = Module::findOrFail($id);
@@ -141,7 +142,7 @@ class ModuleController extends Controller
     /**
      * Disable a module.
      */
-    public function disable(string $id)
+    public function disable(string $id): RedirectResponse
     {
         $this->authorize('server.configure');
         $module = Module::findOrFail($id);
@@ -162,7 +163,7 @@ class ModuleController extends Controller
     /**
      * Toggle module status (enable/disable).
      */
-    public function toggle(string $id)
+    public function toggle(string $id): RedirectResponse
     {
         $module = Module::findOrFail($id);
 
