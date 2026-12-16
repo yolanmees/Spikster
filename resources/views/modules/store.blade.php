@@ -11,4 +11,44 @@
     </div>
 
     @livewire('module-store')
+
+    <script>
+        (function () {
+            var key = 'spikster-store-scroll:v1';
+            var scheduled = false;
+
+            function save() {
+                scheduled = false;
+                try {
+                    sessionStorage.setItem(key, JSON.stringify({
+                        url: window.location.href,
+                        x: window.scrollX,
+                        y: window.scrollY,
+                    }));
+                } catch (e) {}
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!scheduled) {
+                    scheduled = true;
+                    requestAnimationFrame(save);
+                }
+            }, { passive: true });
+
+            function restore() {
+                try {
+                    var saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+                    if (saved && saved.url === window.location.href) {
+                        window.scrollTo(saved.x || 0, saved.y || 0);
+                    }
+                } catch (e) {}
+            }
+
+            if (document.readyState === 'complete') {
+                restore();
+            } else {
+                window.addEventListener('load', restore);
+            }
+        })();
+    </script>
 @endsection
