@@ -284,6 +284,25 @@ class ModuleStoreAdminTest extends TestCase
             ->assertSee('Other Maker (1)');
     }
 
+    public function test_shows_top_downloads(): void
+    {
+        $this->package()->update(['downloads' => 10]);
+        ModuleMarketplace::query()->create([
+            'package_name' => 'quiet-app',
+            'display_name' => 'Quiet App',
+            'slug' => 'quiet-app',
+            'description' => 'Barely used.',
+            'author' => 'Spikster',
+            'version' => '1.0.0',
+            'license_type' => 'free',
+            'downloads' => 2,
+        ]);
+
+        Livewire::test(ModuleStoreAdmin::class)
+            ->assertSee('Top downloads')
+            ->assertSeeInOrder(['Notes (10)', 'Quiet App (2)']);
+    }
+
     public function test_toggle_featured_puts_package_in_featured_section(): void
     {
         $package = $this->package();

@@ -298,6 +298,7 @@ class ModuleStoreAdmin extends Component
             'licenseCounts' => $this->licenseCounts(),
             'statusCounts' => $this->statusCounts(),
             'authorCounts' => $this->authorCounts(),
+            'topDownloads' => $this->topDownloads(),
         ]);
     }
 
@@ -321,6 +322,25 @@ class ModuleStoreAdmin extends Component
      *
      * @return list<array{author: string, packages: int}>
      */
+    /**
+     * Top five packages by download count.
+     *
+     * @return list<array{name: string, downloads: int}>
+     */
+    private function topDownloads(): array
+    {
+        return ModuleMarketplace::query()
+            ->orderByDesc('downloads')
+            ->orderBy('display_name')
+            ->take(5)
+            ->get()
+            ->map(fn (ModuleMarketplace $item): array => [
+                'name' => $item->display_name,
+                'downloads' => (int) $item->downloads,
+            ])
+            ->all();
+    }
+
     private function authorCounts(): array
     {
         return ModuleMarketplace::query()
