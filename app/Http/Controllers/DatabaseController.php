@@ -17,6 +17,7 @@ use App\Services\DatabaseService;
 use App\Services\DatabaseUserPrivilegeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -58,7 +59,7 @@ class DatabaseController extends Controller
         $this->databaseUserPrivilegeService = $databaseUserPrivilegeService;
     }
 
-    public function index($siteId): View
+    public function index(string $siteId): View
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -83,7 +84,7 @@ class DatabaseController extends Controller
         return view('site.database.index', compact('databases', 'databaseUsers', 'links', 'databaseInfo', 'maintenance', 'siteId', 'site', 'externalServers'));
     }
 
-    public function createDatabase(Request $request, $siteId): RedirectResponse
+    public function createDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -103,7 +104,7 @@ class DatabaseController extends Controller
             : redirect()->back()->with('failed', $response['message']);
     }
 
-    public function createUser(Request $request, $siteId): RedirectResponse
+    public function createUser(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -125,7 +126,7 @@ class DatabaseController extends Controller
             : redirect()->back()->with('failed', $response['message']);
     }
 
-    public function linkDatabaseUser(Request $request, $siteId): RedirectResponse
+    public function linkDatabaseUser(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -147,7 +148,7 @@ class DatabaseController extends Controller
             : redirect()->back()->with('failed', $response['message']);
     }
 
-    public function exportDatabase(Request $request, $siteId)
+    public function exportDatabase(Request $request, string $siteId): Response|RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -169,7 +170,7 @@ class DatabaseController extends Controller
         ]);
     }
 
-    public function previewImport(Request $request, $siteId)
+    public function previewImport(Request $request, string $siteId): \Illuminate\Contracts\View\View|RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -195,7 +196,7 @@ class DatabaseController extends Controller
         ]);
     }
 
-    public function importDatabase(Request $request, $siteId): RedirectResponse
+    public function importDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -214,7 +215,7 @@ class DatabaseController extends Controller
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
-    public function cloneDatabase(Request $request, $siteId): RedirectResponse
+    public function cloneDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -233,7 +234,7 @@ class DatabaseController extends Controller
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
-    public function renameDatabase(Request $request, $siteId): RedirectResponse
+    public function renameDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -252,7 +253,7 @@ class DatabaseController extends Controller
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
-    public function maintainDatabase(Request $request, $siteId): RedirectResponse
+    public function maintainDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -276,7 +277,7 @@ class DatabaseController extends Controller
             ->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
-    public function deleteDatabase(Request $request, $siteId): RedirectResponse
+    public function deleteDatabase(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -289,7 +290,7 @@ class DatabaseController extends Controller
             : redirect()->back()->with('failed', $response['message']);
     }
 
-    public function deleteUser(Request $request, $siteId): RedirectResponse
+    public function deleteUser(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -302,7 +303,7 @@ class DatabaseController extends Controller
             : redirect()->back()->with('failed', $response['message']);
     }
 
-    public function updatePrivileges(Request $request, $siteId): RedirectResponse
+    public function updatePrivileges(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
@@ -325,7 +326,7 @@ class DatabaseController extends Controller
         return redirect()->back()->with($result['success'] ? 'success' : 'failed', $result['message']);
     }
 
-    public function deleteLink(Request $request, $siteId): RedirectResponse
+    public function deleteLink(Request $request, string $siteId): RedirectResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageDatabases', $site);
