@@ -293,6 +293,78 @@ class ModuleStore extends Component
         }
     }
 
+    public function clearFilter(string $key): void
+    {
+        match ($key) {
+            'search' => $this->search = '',
+            'licenseType' => $this->licenseType = 'all',
+            'author' => $this->author = '',
+            'tag' => $this->tag = '',
+            'category' => $this->category = '',
+            'minRating' => $this->minRating = 0.0,
+            'installedOnly' => $this->installedOnly = false,
+            'compatibleOnly' => $this->compatibleOnly = false,
+            'hostingPackageOnly' => $this->hostingPackageOnly = false,
+            'autoUpdatesOnly' => $this->autoUpdatesOnly = false,
+            'autoBackupsOnly' => $this->autoBackupsOnly = false,
+            'stagingOnly' => $this->stagingOnly = false,
+            'installMethod' => $this->installMethod = '',
+            'maintenanceStatus' => $this->maintenanceStatus = '',
+            'integration' => $this->integration = '',
+            'dataLocation' => $this->dataLocation = '',
+            'phpVersion' => $this->phpVersion = '',
+            'database' => $this->database = '',
+            'disk' => $this->disk = '',
+            'memory' => $this->memory = '',
+            'language' => $this->language = '',
+            'programmingLanguage' => $this->programmingLanguage = '',
+            'operatingSystem' => $this->operatingSystem = '',
+            'architecture' => $this->architecture = '',
+            default => null,
+        };
+    }
+
+    /**
+     * @return list<array{key: string, label: string}>
+     */
+    protected function activeFilterChips(): array
+    {
+        $chips = [];
+
+        $add = function (string $key, string $label, bool $active) use (&$chips): void {
+            if ($active) {
+                $chips[] = ['key' => $key, 'label' => $label];
+            }
+        };
+
+        $add('search', 'Search: '.$this->search, $this->search !== '');
+        $add('licenseType', 'License: '.$this->licenseType, $this->licenseType !== 'all');
+        $add('author', 'Author: '.$this->author, $this->author !== '');
+        $add('tag', 'Tag: '.$this->tag, $this->tag !== '');
+        $add('category', 'Category: '.$this->category, $this->category !== '');
+        $add('minRating', 'Rating: '.$this->minRating.'+', $this->minRating > 0);
+        $add('installedOnly', 'Installed only', $this->installedOnly);
+        $add('compatibleOnly', 'Compatible with this server', $this->compatibleOnly);
+        $add('hostingPackageOnly', 'Fits this hosting package', $this->hostingPackageOnly);
+        $add('autoUpdatesOnly', 'Auto updates only', $this->autoUpdatesOnly);
+        $add('autoBackupsOnly', 'Auto backups only', $this->autoBackupsOnly);
+        $add('stagingOnly', 'Staging supported only', $this->stagingOnly);
+        $add('installMethod', 'Install: '.$this->installMethod, $this->installMethod !== '');
+        $add('maintenanceStatus', 'Maintenance: '.$this->maintenanceStatus, $this->maintenanceStatus !== '');
+        $add('integration', 'Integration: '.$this->integration, $this->integration !== '');
+        $add('dataLocation', 'Data location: '.$this->dataLocation, $this->dataLocation !== '');
+        $add('phpVersion', 'PHP: '.$this->phpVersion, $this->phpVersion !== '');
+        $add('database', 'Database: '.$this->database, $this->database !== '');
+        $add('disk', 'Disk: '.$this->disk, $this->disk !== '');
+        $add('memory', 'Memory: '.$this->memory, $this->memory !== '');
+        $add('language', 'Language: '.$this->language, $this->language !== '');
+        $add('programmingLanguage', 'Programming language: '.$this->programmingLanguage, $this->programmingLanguage !== '');
+        $add('operatingSystem', 'OS: '.$this->operatingSystem, $this->operatingSystem !== '');
+        $add('architecture', 'Architecture: '.$this->architecture, $this->architecture !== '');
+
+        return $chips;
+    }
+
     public function resetFilters(): void
     {
         $this->resetPreferences();
@@ -416,6 +488,7 @@ class ModuleStore extends Component
             'availableUpdates' => $this->availableUpdates(),
             'authors' => ModuleMarketplace::query()->active()->distinct()->orderBy('author')->pluck('author'),
             'tags' => $this->allTags(),
+            'activeFilterChips' => $this->activeFilterChips(),
             'filtersActive' => $this->search !== '' || $this->licenseType !== 'all' || $this->author !== '' || $this->tag !== '' || $this->category !== '' || $this->minRating > 0 || $this->installedOnly || $this->compatibleOnly || $this->hostingPackageOnly || $this->autoUpdatesOnly || $this->autoBackupsOnly || $this->stagingOnly || $this->installMethod !== '' || $this->maintenanceStatus !== '' || $this->integration !== '' || $this->dataLocation !== '' || $this->phpVersion !== '' || $this->database !== '' || $this->disk !== '' || $this->memory !== '' || $this->language !== '' || $this->programmingLanguage !== '' || $this->operatingSystem !== '' || $this->architecture !== '' || $this->sort !== 'name',
             'phpVersions' => $this->compatibilityValues('php'),
             'databases' => $this->compatibilityValues('database'),
