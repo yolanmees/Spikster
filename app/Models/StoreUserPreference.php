@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property int $per_page
  * @property string $view_mode
+ * @property string $sort_mode
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -25,6 +26,7 @@ class StoreUserPreference extends Model
         'user_id',
         'per_page',
         'view_mode',
+        'sort_mode',
     ];
 
     protected $casts = [
@@ -34,6 +36,33 @@ class StoreUserPreference extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function allowedSorts(): array
+    {
+        return ['name', 'downloads', 'rating', 'newest', 'updated'];
+    }
+
+    public static function sortFor(string $userId): string
+    {
+        $saved = static::query()->where('user_id', $userId)->value('sort_mode');
+
+        return in_array($saved, static::allowedSorts(), true) ? $saved : 'name';
+    }
+
+    public static function rememberSort(string $userId, string $sort): void
+    {
+        if (! in_array($sort, static::allowedSorts(), true)) {
+            return;
+        }
+
+        static::query()->updateOrCreate(
+            ['user_id' => $userId],
+            ['sort_mode' => $sort, 'per_page' => static::perPageFor($userId), 'view_mode' => static::viewModeFor($userId)],
+        );
     }
 
     public static function perPageFor(string $userId): int
