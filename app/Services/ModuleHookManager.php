@@ -8,9 +8,10 @@ use Illuminate\Support\Collection;
 
 class ModuleHookManager
 {
+    /** @var array<string, array<int, mixed>> */
     protected array $hooks = [];
 
-    public function doAction(string $hookName, ...$args): void
+    public function doAction(string $hookName, mixed ...$args): void
     {
         $hooks = $this->getHooks($hookName, 'action');
 
@@ -19,7 +20,7 @@ class ModuleHookManager
         }
     }
 
-    public function applyFilter(string $hookName, $value, ...$args): mixed
+    public function applyFilter(string $hookName, mixed $value, mixed ...$args): mixed
     {
         $hooks = $this->getHooks($hookName, 'filter');
 
@@ -37,6 +38,9 @@ class ModuleHookManager
         return $value;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function registerHook(Module $module, array $data): ModuleHook
     {
         // Idempotent upsert: match on stable key, update the rest.
@@ -69,6 +73,9 @@ class ModuleHookManager
         $this->hooks = [];
     }
 
+    /**
+     * @return Collection<int, ModuleHook>
+     */
     public function getHooks(string $hookName, ?string $type = null): Collection
     {
         $cacheKey = $hookName.($type ? ":{$type}" : '');
@@ -97,6 +104,9 @@ class ModuleHookManager
         return $hooks;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getAvailableHooks(): array
     {
         return [
