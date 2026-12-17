@@ -4,6 +4,9 @@ namespace App\Livewire;
 
 use App\Models\Module;
 use App\Services\ModuleRegistry;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,46 +14,51 @@ class ModuleManager extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $category = '';
+    public string $category = '';
 
-    public $statusFilter = 'all'; // all, active, inactive
+    public string $statusFilter = 'all'; // all, active, inactive
 
-    public $showingModule = null;
+    public mixed $showingModule = null;
 
-    public $moduleDetails = null;
+    public mixed $moduleDetails = null;
 
     /** @var array<int, string> Module ids picked for bulk actions. */
-    public $selected = [];
+    /** @var array<int, string> */
+    public array $selected = [];
 
-    protected $queryString = [
+    /** @var array<string, array<string, string>> */
+    protected array $queryString = [
         'search' => ['except' => ''],
         'category' => ['except' => ''],
         'statusFilter' => ['except' => 'all'],
     ];
 
-    public function mount()
+    public function mount(): void
     {
         //
     }
 
-    public function updatingSearch()
+    public function updatingSearch(mixed $property): void
     {
         $this->resetPage();
     }
 
-    public function updatingCategory()
+    public function updatingCategory(mixed $value): void
     {
         $this->resetPage();
     }
 
-    public function updatingStatusFilter()
+    public function updatingStatusFilter(mixed $value): void
     {
         $this->resetPage();
     }
 
-    public function getModulesProperty()
+    /**
+     * @return LengthAwarePaginator<int, Module>
+     */
+    public function getModulesProperty(): LengthAwarePaginator
     {
         $query = Module::query()
             ->with(['dependencies', 'menuItems', 'widgets', 'hooks'])
@@ -77,7 +85,10 @@ class ModuleManager extends Component
         return $query->paginate(12);
     }
 
-    public function getCategoriesProperty()
+    /**
+     * @return Collection<int, string>
+     */
+    public function getCategoriesProperty(): Collection
     {
         return Module::query()
             ->select('category')
@@ -87,7 +98,7 @@ class ModuleManager extends Component
             ->sort();
     }
 
-    public function showDetails($moduleId)
+    public function showDetails(int|string $moduleId): void
     {
         $this->showingModule = $moduleId;
         $this->moduleDetails = Module::with([
@@ -102,7 +113,7 @@ class ModuleManager extends Component
         ])->find($moduleId);
     }
 
-    public function closeDetails()
+    public function closeDetails(): void
     {
         $this->showingModule = null;
         $this->moduleDetails = null;
@@ -159,7 +170,7 @@ class ModuleManager extends Component
         }
     }
 
-    public function toggleModule($moduleId)
+    public function toggleModule(int|string $moduleId): void
     {
         $module = Module::find($moduleId);
 
@@ -289,7 +300,7 @@ class ModuleManager extends Component
         ]);
     }
 
-    public function checkHealth($moduleId)
+    public function checkHealth(int|string $moduleId): void
     {
         $module = Module::find($moduleId);
 
@@ -318,7 +329,7 @@ class ModuleManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.module-manager', [
             'modules' => $this->getModulesProperty(),
