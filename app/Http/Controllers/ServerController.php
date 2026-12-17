@@ -976,7 +976,7 @@ class ServerController extends Controller
                     'errors' => $validator->errors()->getMessages(),
                 ], 400);
             }
-            if (! $server->default && $request->ip == str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'))) {
+            if (! $server->default && $request->ip == str_replace("\n", '', (string) file_get_contents('https://checkip.amazonaws.com'))) {
                 return response()->json([
                     'message' => __('spikster.edit_server_current_ip_error_message'),
                     'errors' => __('spikster.server_conflict'),
@@ -989,7 +989,7 @@ class ServerController extends Controller
                 ], 409);
             }
             if ($server->default) {
-                $server->ip = str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'));
+                $server->ip = str_replace("\n", '', (string) file_get_contents('https://checkip.amazonaws.com'));
             } else {
                 $server->ip = $request->ip;
             }
