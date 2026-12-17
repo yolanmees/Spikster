@@ -66,6 +66,36 @@ class StoreCatalogService
     }
 
     /**
+     * Fetch a single package detail from the store.
+     *
+     * Returns null when the store is offline and no cache exists.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function packageDetail(string $key): ?array
+    {
+        $cacheKey = "store.catalog.package.{$key}";
+
+        try {
+            $response = Http::timeout(config('store.timeout', 10))
+                ->get("{$this->storeUrl}/api/v1/packages/{$key}");
+
+            if ($response->successful()) {
+                $data = $response->json();
+                Cache::put($cacheKey, $data, config('store.cache_ttl', 86400));
+
+                return $data;
+            }
+        } catch (\Throwable $e) {
+            // Fall through to cache
+        }
+
+        $cached = Cache::get($cacheKey);
+
+        return is_array($cached) ? $cached : null;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     protected function bundledCatalog(): array
