@@ -131,7 +131,7 @@ class ModuleStore extends Component
         }
     }
 
-    public function updated($property): void
+    public function updated(string $property): void
     {
         if ($property !== 'page') {
             $this->page = 1;
@@ -689,6 +689,9 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @return list<string>
+     */
     protected function integrationOptions(): array
     {
         $values = ModuleMarketplace::query()
@@ -714,6 +717,9 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @return list<string>
+     */
     protected function maintenanceStatuses(): array
     {
         $statuses = ModuleMarketplace::query()
@@ -739,6 +745,9 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @return list<string>
+     */
     protected function installMethods(): array
     {
         $methods = ModuleMarketplace::query()
@@ -764,6 +773,9 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @return list<string>
+     */
     protected function programmingLanguages(): array
     {
         $languages = ModuleMarketplace::query()
@@ -789,6 +801,9 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @return list<string>
+     */
     protected function supportedLanguages(): array
     {
         $languages = ModuleMarketplace::query()
@@ -814,6 +829,10 @@ class ModuleStore extends Component
         return array_values(array_filter(array_map(fn ($part): string => strtolower(trim((string) $part)), $parts)));
     }
 
+    /**
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
     protected function compatibilityValuesAny(array $keys): array
     {
         $values = [];
@@ -828,6 +847,9 @@ class ModuleStore extends Component
         return $values;
     }
 
+    /**
+     * @return list<string>
+     */
     protected function compatibilityValues(string $key): array
     {
         $values = ModuleMarketplace::query()
@@ -844,6 +866,9 @@ class ModuleStore extends Component
         return array_values($values);
     }
 
+    /**
+     * @return Builder<ModuleMarketplace>
+     */
     protected function query(): Builder
     {
         $query = ModuleMarketplace::query()->active();
@@ -918,6 +943,10 @@ class ModuleStore extends Component
     }
 
     /**
+     * @return Builder<ModuleMarketplace>
+     */
+    /**
+     * @param  Builder<ModuleMarketplace>  $query
      * @return Builder<ModuleMarketplace>
      */
     protected function sorted(Builder $query): Builder
