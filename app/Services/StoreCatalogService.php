@@ -115,4 +115,43 @@ class StoreCatalogService
 
         return $result;
     }
+
+    /**
+     * Verify the Ed25519 signature of a canonical manifest.
+     *
+     * @param  string  $message  The canonical manifest JSON
+     * @param  string  $signature  Base64 encoded signature
+     * @param  string  $publicKey  Base64 encoded public key
+     */
+    public function verifySignature(string $message, string $signature, string $publicKey): bool
+    {
+        try {
+            $signatureBin = base64_decode($signature, true);
+            $publicKeyBin = base64_decode($publicKey, true);
+
+            if ($signatureBin === false || $publicKeyBin === false) {
+                return false;
+            }
+
+            return sodium_crypto_sign_verify_detached($signatureBin, $message, $publicKeyBin);
+        } catch (\SodiumException $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Get the pinned store public key from config.
+     */
+    public function publicKey(): string
+    {
+        return config('store.public_key', '');
+    }
+
+    /**
+     * Get the active signing key id.
+     */
+    public function keyId(): string
+    {
+        return config('store.key_id', 'store-2026-12');
+    }
 }
