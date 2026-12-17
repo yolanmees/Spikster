@@ -25,6 +25,9 @@ class AlertingService
         protected Cache $cache
     ) {}
 
+    /**
+     * @return array{status: string, alerts_sent: bool, issues: array<int, array{type: string, severity: string, value: int|float, message: string}>}
+     */
     public function checkAndAlert(Server $server): array
     {
         $issues = [];
@@ -38,21 +41,21 @@ class AlertingService
         $alerts = [];
 
         if ($this->thresholdExceeded((float) $metric->cpu_percent, $thresholds['cpu']['critical'] ?? 90)) {
-            $alerts[] = ['type' => 'cpu', 'severity' => 'critical', 'value' => $metric->cpu_percent, 'message' => "CPU usage critical: {$metric->cpu_percent}%"];
+            $alerts[] = ['type' => 'cpu', 'severity' => 'critical', 'value' => (int) $metric->cpu_percent, 'message' => "CPU usage critical: {$metric->cpu_percent}%"];
         } elseif ($this->thresholdExceeded((float) $metric->cpu_percent, $thresholds['cpu']['warning'] ?? 70)) {
-            $alerts[] = ['type' => 'cpu', 'severity' => 'warning', 'value' => $metric->cpu_percent, 'message' => "CPU usage high: {$metric->cpu_percent}%"];
+            $alerts[] = ['type' => 'cpu', 'severity' => 'warning', 'value' => (int) $metric->cpu_percent, 'message' => "CPU usage high: {$metric->cpu_percent}%"];
         }
 
         if ($this->thresholdExceeded((float) $metric->memory_percent, $thresholds['memory']['critical'] ?? 95)) {
-            $alerts[] = ['type' => 'memory', 'severity' => 'critical', 'value' => $metric->memory_percent, 'message' => "Memory usage critical: {$metric->memory_percent}%"];
+            $alerts[] = ['type' => 'memory', 'severity' => 'critical', 'value' => (int) $metric->memory_percent, 'message' => "Memory usage critical: {$metric->memory_percent}%"];
         } elseif ($this->thresholdExceeded((float) $metric->memory_percent, $thresholds['memory']['warning'] ?? 80)) {
-            $alerts[] = ['type' => 'memory', 'severity' => 'warning', 'value' => $metric->memory_percent, 'message' => "Memory usage high: {$metric->memory_percent}%"];
+            $alerts[] = ['type' => 'memory', 'severity' => 'warning', 'value' => (int) $metric->memory_percent, 'message' => "Memory usage high: {$metric->memory_percent}%"];
         }
 
         if ($this->thresholdExceeded((float) $metric->disk_percent, $thresholds['disk']['critical'] ?? 90)) {
-            $alerts[] = ['type' => 'disk', 'severity' => 'critical', 'value' => $metric->disk_percent, 'message' => "Disk usage critical: {$metric->disk_percent}%"];
+            $alerts[] = ['type' => 'disk', 'severity' => 'critical', 'value' => (int) $metric->disk_percent, 'message' => "Disk usage critical: {$metric->disk_percent}%"];
         } elseif ($this->thresholdExceeded((float) $metric->disk_percent, $thresholds['disk']['warning'] ?? 80)) {
-            $alerts[] = ['type' => 'disk', 'severity' => 'warning', 'value' => $metric->disk_percent, 'message' => "Disk usage high: {$metric->disk_percent}%"];
+            $alerts[] = ['type' => 'disk', 'severity' => 'warning', 'value' => (int) $metric->disk_percent, 'message' => "Disk usage high: {$metric->disk_percent}%"];
         }
 
         if (empty($alerts)) {
@@ -68,6 +71,9 @@ class AlertingService
         ];
     }
 
+    /**
+     * @return array<string, array{status: string, alerts_sent: bool, issues: array<int, array{type: string, severity: string, value: int|float, message: string}>}>
+     */
     public function checkAllServers(): array
     {
         $results = [];
@@ -184,6 +190,9 @@ class AlertingService
         return $value >= $threshold;
     }
 
+    /**
+     * @param  array<int, array{type: string, severity: string, value: int|float, message: string}>  $alerts
+     */
     protected function sendAlerts(Server $server, array $alerts): void
     {
         $severity = collect($alerts)->contains(fn ($a) => $a['severity'] === 'critical') ? 'critical' : 'warning';
