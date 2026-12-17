@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\StoreCatalogService;
+use App\Services\StorePackageInstallService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -25,6 +26,39 @@ class StoreBrowser extends Component
         $this->packages = $result['packages'];
         $this->offline = $result['offline'];
         $this->snapshot = $result['snapshot'];
+    }
+
+    public function install(string $key, string $version, string $expectedSha256, string $signature): void
+    {
+        $installer = app(StorePackageInstallService::class);
+
+        $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
+
+        if (! $result['success']) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Download failed: '.($result['error'] ?? 'unknown error'),
+            ]);
+
+            return;
+        }
+
+        $manifest = json_encode(['key' => $key, 'version' => $version]);
+        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+
+        if (! $verified) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Signature verification failed.',
+            ]);
+
+            return;
+        }
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'message' => "Package {$key} v{$version} downloaded and verified.",
+        ]);
     }
 
     public function render(): View
