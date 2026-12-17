@@ -79,9 +79,9 @@ class StorePackageInstallService
     /**
      * Verify a manifest signature.
      */
-    public function verifyManifest(string $canonicalManifest, string $signature): bool
+    public function verifyManifest(string $canonicalManifest, string $signature, ?string $publicKey = null): bool
     {
-        return $this->installer->verifyManifestSignature($canonicalManifest, $signature);
+        return $this->installer->verifyManifestSignature($canonicalManifest, $signature, $publicKey);
     }
 
     protected function catalogUrl(): string
