@@ -6,6 +6,9 @@ use App\Models\Server;
 
 class CloudInitService
 {
+    /**
+     * @param  array<string, mixed>  $options
+     */
     public function generate(Server $server, array $options = []): string
     {
         $sshKey = $options['ssh_key'] ?? (file_get_contents('/etc/spikster/ssh_key.pub') ?: '');
@@ -36,6 +39,9 @@ class CloudInitService
         return $yaml;
     }
 
+    /**
+     * @return array{valid: bool, errors: list<string>}
+     */
     public function validate(string $yaml): array
     {
         $errors = [];
