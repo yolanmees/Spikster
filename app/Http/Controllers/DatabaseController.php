@@ -312,7 +312,7 @@ class DatabaseController extends Controller
             'privileges' => ['required', 'string', 'in:all,admin,read,write'],
         ]);
 
-        $link = DatabaseUserLink::with(['databaseUser', 'database'])->findOrFail($request->input('link_id'));
+        $link = DatabaseUserLink::with(['databaseUser', 'database'])->findOrFail((int) $request->input('link_id'));
 
         if (
             (string) ($link->database?->site_id) !== (string) $siteId
