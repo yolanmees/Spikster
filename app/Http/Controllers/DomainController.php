@@ -779,7 +779,7 @@ class DomainController extends Controller
     /**
      * Remove a saved zone template.
      */
-    public function deleteZoneTemplate(mixed $domain_id, mixed $template_id): mixed
+    public function deleteZoneTemplate(mixed $domain_id, int|string $template_id): mixed
     {
         $template = DnsZoneTemplate::findOrFail($template_id);
         $template->delete();
