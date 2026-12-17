@@ -64,14 +64,20 @@ class ModuleRegistry
      * Get the payload to sign from module.json.
      * Excludes the signature field itself and any metadata.
      */
+    /**
+     * @param  array<string, mixed>  $moduleJson
+     */
     protected function getSignablePayload(array $moduleJson): string
     {
         $fields = array_diff_key($moduleJson, array_flip(['signature', 'metadata']));
         ksort($fields);
 
-        return json_encode($fields, JSON_UNESCAPED_SLASHES);
+        return json_encode($fields, JSON_UNESCAPED_SLASHES) ?: '';
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function discover(): array
     {
         $discovered = [];
@@ -136,6 +142,9 @@ class ModuleRegistry
         return $module;
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $dependencies
+     */
     protected function registerDependencies(Module $module, array $dependencies): void
     {
         foreach ($dependencies as $dependency) {
@@ -195,6 +204,9 @@ class ModuleRegistry
         return true;
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function checkDependencies(Module $module): array
     {
         $unsatisfied = [];
@@ -217,6 +229,9 @@ class ModuleRegistry
         return $unsatisfied;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function checkHealth(Module $module): array
     {
         $health = [
@@ -255,6 +270,9 @@ class ModuleRegistry
         return $health;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     protected function getModuleJson(string $modulePath): ?array
     {
         $jsonPath = $modulePath.'/module.json';
