@@ -61,6 +61,39 @@ class StoreBrowser extends Component
         ]);
     }
 
+    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion): void
+    {
+        $installer = app(StorePackageInstallService::class);
+
+        $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
+
+        if (! $result['success']) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Update download failed: '.($result['error'] ?? 'unknown error'),
+            ]);
+
+            return;
+        }
+
+        $manifest = json_encode(['key' => $key, 'version' => $version]);
+        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+
+        if (! $verified) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Update signature verification failed.',
+            ]);
+
+            return;
+        }
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'message' => "Package {$key} updated from v{$previousVersion} to v{$version}. Downloaded and verified.",
+        ]);
+    }
+
     public function render(): View
     {
         return view('livewire.store-browser');
