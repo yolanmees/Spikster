@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 
 class ModuleMenuManager
 {
+    /**
+     * @return Collection<int, ModuleMenuItem>
+     */
     public function getMenuItems(string $location = 'main', bool $checkPermissions = true): Collection
     {
         $query = ModuleMenuItem::query()
@@ -49,6 +52,10 @@ class ModuleMenuManager
         return $items;
     }
 
+    /**
+     * @param  Collection<int|string, mixed>  $items
+     * @return array<int|string, mixed>
+     */
     public function buildTree(Collection $items): array
     {
         return $items->map(function ($item) {
@@ -61,11 +68,14 @@ class ModuleMenuManager
                 'badge' => $this->getBadge($item),
                 'target' => $item->target,
                 'is_external' => $item->is_external,
-                'children' => $item->children ? $this->buildTree($item->children) : [],
+                'children' => $this->buildTree($item->children),
             ];
         })->toArray();
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getBadge(ModuleMenuItem $item): ?array
     {
         if ($item->badge_type === 'none') {
@@ -85,6 +95,9 @@ class ModuleMenuManager
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function registerMenuItem(Module $module, array $data): ModuleMenuItem
     {
         // Find parent if specified
@@ -113,6 +126,9 @@ class ModuleMenuManager
         ModuleMenuItem::where('module_id', $module->id)->delete();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getMenuLocations(): array
     {
         return [
@@ -123,6 +139,9 @@ class ModuleMenuManager
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getBadgeTypes(): array
     {
         return [
@@ -133,6 +152,9 @@ class ModuleMenuManager
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getIconTypes(): array
     {
         return [
