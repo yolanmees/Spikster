@@ -303,29 +303,9 @@ class ModuleStoreAdmin extends Component
     }
 
     /**
-     * Package counts per category, Uncategorized last.
-     *
-     * @return list<array{category: string, packages: int, downloads: int}>
-     */
-    /**
-     * Package counts per licence type, most packages first.
-     *
-     * @return list<array{license: string, packages: int}>
-     */
-    /**
-     * Package counts per active status.
-     *
-     * @return list<array{status: string, packages: int}>
-     */
-    /**
-     * Package counts per author, most packages first.
-     *
-     * @return list<array{author: string, packages: int}>
-     */
-    /**
      * Top five packages by download count.
      *
-     * @return list<array{name: string, downloads: int}>
+     * @return array<int, array{name: string, downloads: int}>
      */
     private function topDownloads(): array
     {
@@ -341,6 +321,11 @@ class ModuleStoreAdmin extends Component
             ->all();
     }
 
+    /**
+     * Package counts per author, most packages first.
+     *
+     * @return array<int, array{author: string, packages: int, rating_avg: float|null, ratings: int}>
+     */
     private function authorCounts(): array
     {
         return ModuleMarketplace::query()
@@ -358,6 +343,11 @@ class ModuleStoreAdmin extends Component
             ->all();
     }
 
+    /**
+     * Package counts per active status.
+     *
+     * @return array<int, array{status: string, packages: int}>
+     */
     private function statusCounts(): array
     {
         $counts = ModuleMarketplace::query()
@@ -381,6 +371,11 @@ class ModuleStoreAdmin extends Component
         ];
     }
 
+    /**
+     * Package counts per licence type, most packages first.
+     *
+     * @return array<int, array{license: string, packages: int, rating_avg: float|null, ratings: int}>
+     */
     private function licenseCounts(): array
     {
         return ModuleMarketplace::query()
@@ -398,6 +393,11 @@ class ModuleStoreAdmin extends Component
             ->all();
     }
 
+    /**
+     * Package counts per category, Uncategorized last.
+     *
+     * @return array<int, array{category: string, packages: int, downloads: int, rating_avg: float|null, ratings: int}>
+     */
     private function categoryCounts(): array
     {
         $counts = ModuleMarketplace::query()
