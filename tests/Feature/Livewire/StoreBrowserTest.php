@@ -47,4 +47,47 @@ class StoreBrowserTest extends TestCase
         Livewire::test(StoreBrowser::class)
             ->assertSee('WordPress');
     }
+
+    public function test_install_dispatches_error_on_download_failure(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test']);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('install', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig')
+            ->assertDispatched('notify');
+    }
+
+    public function test_install_dispatches_error_on_bad_signature(): void
+    {
+        $content = 'test archive';
+        $sha256 = hash('sha256', $content);
+
+        Http::fake([
+            '*/download' => Http::response(['download_url' => 'http://test.com/archive', 'sha256' => $sha256], 200),
+            'http://test.com/archive' => Http::response($content, 200),
+        ]);
+
+        config(['store.url' => 'http://test.com', 'store.public_key' => '']);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('install', 'wordpress', '6.7.0', $sha256, 'invalid-sig')
+            ->assertDispatched('notify');
+    }
+
+    public function test_update_dispatches_error_on_download_failure(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test']);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('update', 'wordpress', '6.8.0', str_repeat('a', 64), 'invalid-sig', '6.7.0')
+            ->assertDispatched('notify');
+    }
 }
