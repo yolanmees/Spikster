@@ -179,4 +179,107 @@ class StoreBrowserTest extends TestCase
             ->set('search', 'nonexistent')
             ->assertSee('No packages match your search');
     }
+
+    public function test_sorts_by_name_ascending(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'zebra', 'display_name' => 'Zebra', 'summary' => 'Z', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'alpha', 'display_name' => 'Alpha', 'summary' => 'A', 'category' => 'CMS', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'name_asc');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Alpha', $packages[0]['display_name']);
+        $this->assertEquals('Zebra', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_name_descending(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'alpha', 'display_name' => 'Alpha', 'summary' => 'A', 'category' => 'CMS', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'zebra', 'display_name' => 'Zebra', 'summary' => 'Z', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'name_desc');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Zebra', $packages[0]['display_name']);
+        $this->assertEquals('Alpha', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_newest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'old', 'display_name' => 'Old Package', 'summary' => 'Old', 'category' => 'CMS', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'new', 'display_name' => 'New Package', 'summary' => 'New', 'category' => 'Tool', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'newest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('New Package', $packages[0]['display_name']);
+        $this->assertEquals('Old Package', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_oldest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'new', 'display_name' => 'New Package', 'summary' => 'New', 'category' => 'Tool', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'old', 'display_name' => 'Old Package', 'summary' => 'Old', 'category' => 'CMS', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'oldest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Old Package', $packages[0]['display_name']);
+        $this->assertEquals('New Package', $packages[1]['display_name']);
+    }
+
+    public function test_sort_combines_with_search_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'php-tool', 'display_name' => 'PHP Tool', 'summary' => 'Tool', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-10T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('search', 'PHP')
+            ->set('sortBy', 'newest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertCount(2, $packages);
+        $this->assertEquals('Static PHP', $packages[0]['display_name']);
+        $this->assertEquals('PHP Tool', $packages[1]['display_name']);
+    }
 }
