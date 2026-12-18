@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard;
 
 use App\Models\Module;
+use App\Models\ModuleUpdateBackup;
 use App\Services\StoreCatalogService;
 use App\Services\StorePackageInstallService;
 use Illuminate\Contracts\View\View;
@@ -58,10 +59,19 @@ class StoreAvailableUpdates extends Component
         foreach ($this->updates as $update) {
             $key = $update['key'];
             $version = $update['available_version'];
+            $oldVersion = $update['current_version'] ?? null;
+
+            $backup = ModuleUpdateBackup::create([
+                'package_key' => $key,
+                'old_version' => $oldVersion,
+                'new_version' => $version,
+                'status' => 'pending',
+            ]);
 
             $result = $installer->fetchDownloadUrl($key, $version);
 
             if (! $result['success']) {
+                $backup->update(['status' => 'error', 'error_message' => $result['error'] ?? 'Download failed']);
                 $this->results[] = [
                     'key' => $key,
                     'status' => 'error',
@@ -74,6 +84,7 @@ class StoreAvailableUpdates extends Component
             $download = $installer->downloadAndVerify($key, $version, $result['sha256'] ?? '');
 
             if (! $download['success']) {
+                $backup->update(['status' => 'error', 'error_message' => $download['error'] ?? 'Verification failed']);
                 $this->results[] = [
                     'key' => $key,
                     'status' => 'error',
@@ -83,6 +94,7 @@ class StoreAvailableUpdates extends Component
                 continue;
             }
 
+            $backup->update(['status' => 'success']);
             $this->results[] = [
                 'key' => $key,
                 'status' => 'success',

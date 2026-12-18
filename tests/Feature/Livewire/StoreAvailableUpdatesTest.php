@@ -149,4 +149,64 @@ class StoreAvailableUpdatesTest extends TestCase
         Livewire::test(StoreAvailableUpdates::class)
             ->assertDontSee('Update all');
     }
+
+    public function test_backup_record_created_on_success(): void
+    {
+        Module::create([
+            'alias' => 'wordpress',
+            'name' => 'WordPress',
+            'version' => '6.6.0',
+            'is_installed' => true,
+        ]);
+
+        Http::fake([
+            'http://test.com/archive' => Http::response('content', 200),
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+                'download_url' => 'http://test.com/archive',
+                'sha256' => hash('sha256', 'content'),
+            ], 200),
+        ]);
+
+        Livewire::test(StoreAvailableUpdates::class)
+            ->call('updateAll');
+
+        $this->assertDatabaseHas('module_update_backups', [
+            'package_key' => 'wordpress',
+            'old_version' => '6.6.0',
+            'new_version' => '6.7.0',
+            'status' => 'success',
+        ]);
+    }
+
+    public function test_backup_record_error_on_failure(): void
+    {
+        Module::create([
+            'alias' => 'wordpress',
+            'name' => 'WordPress',
+            'version' => '6.6.0',
+            'is_installed' => true,
+        ]);
+
+        Http::fake([
+            '*/download' => Http::response(null, 500),
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreAvailableUpdates::class)
+            ->call('updateAll');
+
+        $this->assertDatabaseHas('module_update_backups', [
+            'package_key' => 'wordpress',
+            'status' => 'error',
+        ]);
+    }
 }
