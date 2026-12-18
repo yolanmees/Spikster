@@ -89,6 +89,14 @@
                             @if(!empty($ver['published_at']))
                                 <span class="ml-2 text-zinc-400">{{ $ver['published_at'] }}</span>
                             @endif
+                            @php
+                                $notes = $ver['notes'] ?? $ver['changelog'] ?? $ver['release_notes'] ?? null;
+                            @endphp
+                            @if(!empty($notes))
+                                <p class="mt-1 text-zinc-500">{{ is_array($notes) ? implode(' ', $notes) : $notes }}</p>
+                            @else
+                                <p class="mt-1 text-zinc-400 italic">No release notes.</p>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
