@@ -6,6 +6,7 @@ use App\Jobs\InstallCatalogAppJob;
 use App\Livewire\AppCatalog;
 use App\Models\Server;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -85,5 +86,49 @@ class AppCatalogTest extends TestCase
             ->assertHasNoErrors();
 
         Queue::assertPushed(InstallCatalogAppJob::class, fn (InstallCatalogAppJob $job): bool => $job->appKey === 'static-php');
+    }
+
+    public function test_resolve_source_store_when_package_in_snapshot(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(AppCatalog::class)
+            ->call('selectApp', 'wordpress');
+
+        $this->assertEquals('store', $component->get('source'));
+    }
+
+    public function test_resolve_source_bundled_when_store_offline(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        $component = Livewire::test(AppCatalog::class)
+            ->call('selectApp', 'wordpress');
+
+        $this->assertEquals('bundled', $component->get('source'));
+    }
+
+    public function test_resolve_source_unknown_for_unknown_package(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(AppCatalog::class)
+            ->call('selectApp', 'nonexistent');
+
+        $this->assertEquals('unknown', $component->get('source'));
     }
 }

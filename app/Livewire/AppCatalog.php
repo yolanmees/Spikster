@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Jobs\InstallCatalogAppJob;
 use App\Services\AppCatalogService;
 use App\Services\ServerService;
+use App\Services\StoreCatalogService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -17,6 +18,8 @@ class AppCatalog extends Component
     public array $selected = [];
 
     public string $appKey = '';
+
+    public string $source = '';
 
     public string $serverId = '';
 
@@ -51,6 +54,7 @@ class AppCatalog extends Component
                 $this->appKey = $key;
                 $this->selected = $app;
                 $this->resetErrorBag();
+                $this->resolveSource($key);
 
                 return;
             }
@@ -58,6 +62,49 @@ class AppCatalog extends Component
 
         $this->appKey = '';
         $this->selected = [];
+        $this->resolveSource($key);
+    }
+
+    public function resolveSource(string $key, ?StoreCatalogService $catalog = null): string
+    {
+        $catalog = $catalog ?: app(StoreCatalogService::class);
+
+        try {
+            $result = $catalog->verifiedSnapshot();
+            if (! ($result['offline'] ?? false)) {
+                foreach ($result['packages'] as $package) {
+                    if (($package['key'] ?? '') === $key) {
+                        $this->source = 'store';
+
+                        return 'store';
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // fall through
+        }
+
+        foreach ($this->apps as $app) {
+            if ($app['key'] === $key) {
+                $this->source = 'bundled';
+
+                return 'bundled';
+            }
+        }
+
+        $this->source = 'unknown';
+
+        return 'unknown';
+    }
+
+    public function installSource(string $key, ?StoreCatalogService $catalog = null): string
+    {
+        return $this->resolveSource($key, $catalog);
+    }
+
+    public function checkSource(string $key, ?StoreCatalogService $catalog = null): string
+    {
+        return $this->resolveSource($key, $catalog);
     }
 
     public function submit(): void
