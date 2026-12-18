@@ -23,6 +23,9 @@ class StoreBrowser extends Component
 
     public string $sortBy = 'name_asc';
 
+    /** @var list<string> */
+    public array $compare = [];
+
     /** @var array<string, mixed>|null */
     public ?array $detail = null;
 
@@ -243,6 +246,43 @@ class StoreBrowser extends Component
         }
 
         return null;
+    }
+
+    public function selectForCompare(string $key): void
+    {
+        if (in_array($key, $this->compare, true)) {
+            return;
+        }
+
+        if (count($this->compare) >= 2) {
+            array_shift($this->compare);
+        }
+
+        $this->compare[] = $key;
+    }
+
+    public function clearCompare(): void
+    {
+        $this->compare = [];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getComparisonPackagesProperty(): array
+    {
+        $result = [];
+
+        foreach ($this->compare as $key) {
+            foreach ($this->packages as $pkg) {
+                if (($pkg['key'] ?? '') === $key) {
+                    $result[] = $pkg;
+                    break;
+                }
+            }
+        }
+
+        return $result;
     }
 
     public function render(): View
