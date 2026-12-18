@@ -71,7 +71,7 @@ class AppCatalog extends Component
 
         try {
             $result = $catalog->verifiedSnapshot();
-            if (! ($result['offline'] ?? false)) {
+            if (! $result['offline']) {
                 foreach ($result['packages'] as $package) {
                     if (($package['key'] ?? '') === $key) {
                         $this->source = 'store';
