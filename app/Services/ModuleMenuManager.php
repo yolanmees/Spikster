@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Module;
 use App\Models\ModuleMenuItem;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 
 class ModuleMenuManager
@@ -110,15 +111,22 @@ class ModuleMenuManager
             unset($data['parent_title']);
         }
 
-        // Idempotent upsert: match on stable key (module + title), update the rest.
+        // Idempotent upsert: match on stable key (module + title + parent), update the rest.
         $match = [
             'module_id' => $module->id,
             'title' => $data['title'] ?? null,
+            'parent_id' => $data['parent_id'] ?? null,
         ];
 
         $values = array_merge(['module_id' => $module->id], $data);
 
-        return ModuleMenuItem::updateOrCreate($match, $values);
+        try {
+            return ModuleMenuItem::updateOrCreate($match, $values);
+        } catch (QueryException $e) {
+            // Race condition: another request created the row between our
+            // check and insert. Retry the upsert once.
+            return ModuleMenuItem::updateOrCreate($match, $values);
+        }
     }
 
     public function unregisterMenuItems(Module $module): void
