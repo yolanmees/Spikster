@@ -490,9 +490,9 @@ class StoreBrowserTest extends TestCase
             ->call('showDetail', 'wordpress');
 
         $html = $component->html();
-        $posNew = strpos($html, "2.0.0");
-        $posOld = strpos($html, "1.0.0");
-        $this->assertTrue($posNew < $posOld, "newest should appear first");
+        $posNew = strpos($html, '2.0.0');
+        $posOld = strpos($html, '1.0.0');
+        $this->assertTrue($posNew < $posOld, 'newest should appear first');
     }
 
     public function test_detail_missing_data_shows_empty_state(): void
