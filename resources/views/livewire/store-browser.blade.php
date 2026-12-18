@@ -7,6 +7,12 @@
                 <option value="{{ $cat }}">{{ $cat }}</option>
             @endforeach
         </select>
+        <select wire:model.live="author" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <option value="">All authors</option>
+            @foreach(collect($packages)->pluck('author_name')->filter()->unique()->sort()->values() as $author)
+                <option value="{{ $author }}">{{ $author }}</option>
+            @endforeach
+        </select>
         <select wire:model.live="sortBy" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
             <option value="name_asc">Name A-Z</option>
             <option value="name_desc">Name Z-A</option>
