@@ -399,5 +399,4 @@ class StoreBrowserTest extends TestCase
             ->assertSee('WordPress')
             ->assertSee('Static PHP');
     }
-
 }
