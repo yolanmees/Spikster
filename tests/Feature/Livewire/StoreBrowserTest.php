@@ -509,4 +509,40 @@ class StoreBrowserTest extends TestCase
 
         $component->assertSee('No version history available');
     }
+
+    public function test_detail_shows_release_notes_for_version_with_notes(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z', 'notes' => 'Fixed a bug.'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('Fixed a bug.');
+    }
+
+    public function test_detail_shows_empty_state_for_version_without_notes(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No release notes.');
+    }
 }
