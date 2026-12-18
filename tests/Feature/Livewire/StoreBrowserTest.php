@@ -592,4 +592,57 @@ class StoreBrowserTest extends TestCase
         $component->assertSee('No screenshots available.')
             ->assertDontSee('http://example.com/shot1.png');
     }
+
+    public function test_detail_shows_license_author_and_links(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'license' => 'MIT',
+                'author_name' => 'Alice',
+                'documentation_url' => 'https://docs.example.com',
+                'source_url' => 'https://github.com/example/wp',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('MIT')
+            ->assertSee('Alice')
+            ->assertSee('https://docs.example.com')
+            ->assertSee('https://github.com/example/wp');
+    }
+
+    public function test_detail_missing_meta_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No license or author info.')
+            ->assertSee('No links available.');
+    }
+
+    public function test_detail_http_links_not_rendered_as_link(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'documentation_url' => 'http://docs.example.com',
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $html = $component->html();
+        $this->assertStringNotContainsString('href="http://docs.example.com"', $html);
+    }
 }
