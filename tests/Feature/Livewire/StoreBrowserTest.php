@@ -341,4 +341,62 @@ class StoreBrowserTest extends TestCase
             ->call('install', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', '2.0.0', null)
             ->assertDispatched('notify');
     }
+
+    public function test_author_filter_filters_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('author', 'Alice')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_author_filter_combines_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Alice'],
+                    ['key' => 'php-tool', 'display_name' => 'PHP Tool', 'summary' => 'Tool', 'category' => 'Tool', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'PHP')
+            ->set('author', 'Alice')
+            ->assertSee('Static PHP')
+            ->assertDontSee('PHP Tool')
+            ->assertDontSee('WordPress');
+    }
+
+    public function test_clearing_author_shows_all_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('author', 'Alice')
+            ->set('author', '')
+            ->assertSee('WordPress')
+            ->assertSee('Static PHP');
+    }
 }

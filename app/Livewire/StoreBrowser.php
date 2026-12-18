@@ -19,6 +19,8 @@ class StoreBrowser extends Component
 
     public string $category = '';
 
+    public string $author = '';
+
     public string $sortBy = 'name_asc';
 
     /** @var array<string, mixed>|null */
@@ -143,6 +145,12 @@ class StoreBrowser extends Component
         if ($this->category !== '' && $this->category !== 'all') {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return ($pkg['category'] ?? '') === $this->category;
+            }));
+        }
+
+        if ($this->author !== '' && $this->author !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return ($pkg['author_name'] ?? '') === $this->author;
             }));
         }
 
