@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard;
 
 use App\Models\Module;
+use App\Models\ModuleUpdateBackup;
 use App\Services\StoreCatalogService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -43,6 +44,10 @@ class InstalledApps extends Component
                 $source = 'bundled';
             }
 
+            $hasBackup = ModuleUpdateBackup::where('package_key', $module->alias)
+                ->where('status', 'success')
+                ->exists();
+
             $apps[] = [
                 'key' => $module->alias,
                 'name' => $module->name,
@@ -50,6 +55,7 @@ class InstalledApps extends Component
                 'source' => $source,
                 'available_version' => $available,
                 'has_update' => $available && $module->version && version_compare($available, $module->version, '>'),
+                'has_backup' => $hasBackup,
             ];
         }
 
