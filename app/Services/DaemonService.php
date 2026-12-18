@@ -404,6 +404,20 @@ class DaemonService
         ])['success'] ?? false;
     }
 
+    public function installPhpVersion(string $version): bool
+    {
+        return $this->send('server.php-install', [
+            'version' => $version,
+        ])['success'] ?? false;
+    }
+
+    public function removePhpVersion(string $version): bool
+    {
+        return $this->send('server.php-remove', [
+            'version' => $version,
+        ])['success'] ?? false;
+    }
+
     public function setMinTlsVersion(string $username, ?string $version): bool
     {
         return $this->send('site.min-tls', [
@@ -1014,5 +1028,16 @@ class DaemonService
         $text = preg_replace('/"db_root"\s*:\s*"[^"]*"/', '"db_root":"***REDACTED***"', $text);
 
         return $text;
+    }
+
+    public function applyPanelDomainRestrict(?string $domain): bool
+    {
+        try {
+            $result = $this->send('panel_domain_restrict', ['domain' => $domain]);
+
+            return (bool) ($result['ok'] ?? true);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

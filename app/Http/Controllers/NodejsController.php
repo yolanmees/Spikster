@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\DaemonService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NodejsController extends Controller
@@ -172,7 +173,7 @@ class NodejsController extends Controller
      *      ),
      * )
      */
-    public function setup(Request $request, string $site_id)
+    public function setup(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -378,7 +379,7 @@ class NodejsController extends Controller
      *      ),
      * )
      */
-    public function stop(Request $request, string $site_id)
+    public function stop(Request $request, string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 

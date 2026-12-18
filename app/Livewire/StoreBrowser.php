@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Services\StoreCatalogService;
+use App\Services\StorePackageInstallService;
+use Illuminate\Contracts\View\View;
+use Livewire\Component;
+
+class StoreBrowser extends Component
+{
+    public array $packages = [];
+
+    public bool $offline = false;
+
+    public ?int $snapshot = null;
+
+    public string $search = '';
+
+    public string $category = '';
+
+    /** @var array<string, mixed>|null */
+    public ?array $detail = null;
+
+    public function mount(StoreCatalogService $catalog): void
+    {
+        $result = $catalog->verifiedSnapshot();
+
+        $this->packages = $result['packages'];
+        $this->offline = $result['offline'];
+        $this->snapshot = $result['snapshot'];
+    }
+
+    public function install(string $key, string $version, string $expectedSha256, string $signature): void
+    {
+        $installer = app(StorePackageInstallService::class);
+
+        $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
+
+        if (! $result['success']) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Download failed: '.($result['error'] ?? 'unknown error'),
+            ]);
+
+            return;
+        }
+
+        $manifest = json_encode(['key' => $key, 'version' => $version]);
+        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+
+        if (! $verified) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Signature verification failed.',
+            ]);
+
+            return;
+        }
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'message' => "Package {$key} v{$version} downloaded and verified.",
+        ]);
+    }
+
+    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion): void
+    {
+        $installer = app(StorePackageInstallService::class);
+
+        $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
+
+        if (! $result['success']) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Update download failed: '.($result['error'] ?? 'unknown error'),
+            ]);
+
+            return;
+        }
+
+        $manifest = json_encode(['key' => $key, 'version' => $version]);
+        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+
+        if (! $verified) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Update signature verification failed.',
+            ]);
+
+            return;
+        }
+
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'message' => "Package {$key} updated from v{$previousVersion} to v{$version}. Downloaded and verified.",
+        ]);
+    }
+
+    /**
+     * Filtered packages based on search and category.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getFilteredPackagesProperty(): array
+    {
+        $packages = $this->packages;
+
+        if ($this->search !== '') {
+            $term = strtolower($this->search);
+            $packages = array_values(array_filter($packages, function (array $pkg) use ($term): bool {
+                $name = strtolower($pkg['display_name'] ?? $pkg['key'] ?? '');
+                $summary = strtolower($pkg['summary'] ?? '');
+
+                return str_contains($name, $term) || str_contains($summary, $term);
+            }));
+        }
+
+        if ($this->category !== '' && $this->category !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return ($pkg['category'] ?? '') === $this->category;
+            }));
+        }
+
+        return $packages;
+    }
+
+    public function showDetail(string $key): void
+    {
+        $catalog = app(StoreCatalogService::class);
+        $detail = $catalog->packageDetail($key);
+
+        if ($detail === null) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Could not load package details.',
+            ]);
+
+            return;
+        }
+
+        $this->detail = $detail;
+    }
+
+    public function closeDetail(): void
+    {
+        $this->detail = null;
+    }
+
+    public function render(): View
+    {
+        return view('livewire.store-browser');
+    }
+}

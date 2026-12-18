@@ -13,6 +13,9 @@ class AuditService
 {
     /**
      * Log an audit event.
+     *
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
      */
     public static function log(
         string $eventType,
@@ -93,6 +96,9 @@ class AuditService
 
     /**
      * Log a model update.
+     */
+    /**
+     * @param  array<string, mixed>  $oldValues
      */
     public static function logUpdate(Model $model, array $oldValues, ?string $description = null): AuditLog
     {
@@ -175,6 +181,9 @@ class AuditService
     /**
      * Log a suspicious activity.
      */
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     public static function logSuspiciousActivity(
         string $description,
         ?Model $auditable = null,
@@ -192,6 +201,9 @@ class AuditService
     /**
      * Get recent audit logs for a user.
      */
+    /**
+     * @return Collection<int, AuditLog>
+     */
     public static function getRecentLogsForUser(int $userId, int $limit = 50): Collection
     {
         return AuditLog::where('user_id', $userId)
@@ -202,6 +214,9 @@ class AuditService
 
     /**
      * Get recent audit logs for a model.
+     */
+    /**
+     * @return Collection<int, AuditLog>
      */
     public static function getRecentLogsForModel(Model $model, int $limit = 50): Collection
     {
@@ -214,6 +229,9 @@ class AuditService
 
     /**
      * Get critical security events.
+     */
+    /**
+     * @return Collection<int, AuditLog>
      */
     public static function getCriticalEvents(int $limit = 100): Collection
     {

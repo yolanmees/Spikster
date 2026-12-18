@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 
 class ModuleWidgetManager
 {
+    /**
+     * @return Collection<int, ModuleWidget>
+     */
     public function getActiveWidgets(bool $checkPermissions = true): Collection
     {
         $query = ModuleWidget::query()
@@ -35,32 +38,43 @@ class ModuleWidgetManager
         try {
             $component = app($widget->component_class);
 
+            if (! is_object($component)) {
+                return "<div class='text-red-500'>Widget component not found: {$widget->component_class}</div>";
+            }
+
             if (method_exists($component, 'render')) {
                 return $component->render()->render();
             }
 
-            return (string) $component;
+            return $component instanceof \Stringable ? (string) $component : get_class($component);
         } catch (\Exception $e) {
             return "<div class='text-red-500'>Error rendering widget: {$e->getMessage()}</div>";
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function registerWidget(Module $module, array $data): ModuleWidget
     {
-        return ModuleWidget::create([
-            'module_id' => $module->id,
-            'widget_key' => $data['key'],
-            'widget_name' => $data['name'],
-            'component_class' => $data['component'],
-            'title' => $data['title'],
-            'description' => $data['description'] ?? null,
-            'icon' => $data['icon'] ?? null,
-            'width' => $data['width'] ?? 'half',
-            'height' => $data['height'] ?? 'medium',
-            'order_index' => $data['order'] ?? 0,
-            'permission' => $data['permission'] ?? null,
-            'config' => $data['config'] ?? null,
-        ]);
+        // Idempotent upsert: match on stable key (module + widget_key), update the rest.
+        return ModuleWidget::updateOrCreate(
+            ['module_id' => $module->id, 'widget_key' => $data['key']],
+            [
+                'module_id' => $module->id,
+                'widget_key' => $data['key'],
+                'widget_name' => $data['name'],
+                'component_class' => $data['component'],
+                'title' => $data['title'],
+                'description' => $data['description'] ?? null,
+                'icon' => $data['icon'] ?? null,
+                'width' => $data['width'] ?? 'half',
+                'height' => $data['height'] ?? 'medium',
+                'order_index' => $data['order'] ?? 0,
+                'permission' => $data['permission'] ?? null,
+                'config' => $data['config'] ?? null,
+            ]
+        );
     }
 
     public function unregisterWidgets(Module $module): void
@@ -75,6 +89,10 @@ class ModuleWidgetManager
         return $widget->is_active;
     }
 
+    /**
+     * @param  Collection<int, ModuleWidget>  $widgets
+     * @return array<int, array<string, mixed>>
+     */
     public function getWidgetGrid(Collection $widgets): array
     {
         return $widgets->map(function ($widget) {
@@ -94,6 +112,9 @@ class ModuleWidgetManager
         })->toArray();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getWidthOptions(): array
     {
         return [
@@ -104,6 +125,9 @@ class ModuleWidgetManager
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getHeightOptions(): array
     {
         return [

@@ -95,12 +95,24 @@
         </div>
     </div>
 
+    {{-- Bulk actions --}}
+    @if(count($selected) > 0)
+        <div class="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-purple-200 bg-purple-50 p-3 dark:border-purple-800 dark:bg-purple-950/40">
+            <p class="text-sm font-medium text-purple-900 dark:text-purple-200">{{ count($selected) }} selected</p>
+            <button type="button" wire:click="bulkEnable" class="rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Enable selected</button>
+            <button type="button" wire:click="bulkDisable" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Disable selected</button>
+            <button type="button" wire:click="bulkHealthCheck" class="rounded-lg border border-purple-300 px-3 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:text-purple-200">Health check selected</button>
+            <button type="button" wire:click="$set('selected', [])" class="text-sm text-purple-700 hover:underline dark:text-purple-300">Clear</button>
+        </div>
+    @endif
+
     {{-- Modules Grid --}}
     <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($modules as $module)
             <article class="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft dark:border-zinc-800 dark:bg-zinc-900">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3">
+                        <input type="checkbox" wire:model.live="selected" value="{{ $module->id }}" aria-label="Select {{ $module->name }} for bulk actions" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
                         @if ($module->icon)
                             <span class="flex h-9 w-9 items-center justify-center rounded-lg text-white"
                                   style="background-color: {{ $module->color ?? '#7c3aed' }}">

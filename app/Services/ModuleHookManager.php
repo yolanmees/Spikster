@@ -8,9 +8,10 @@ use Illuminate\Support\Collection;
 
 class ModuleHookManager
 {
+    /** @var array<string, array<int, mixed>> */
     protected array $hooks = [];
 
-    public function doAction(string $hookName, ...$args): void
+    public function doAction(string $hookName, mixed ...$args): void
     {
         $hooks = $this->getHooks($hookName, 'action');
 
@@ -19,7 +20,7 @@ class ModuleHookManager
         }
     }
 
-    public function applyFilter(string $hookName, $value, ...$args): mixed
+    public function applyFilter(string $hookName, mixed $value, mixed ...$args): mixed
     {
         $hooks = $this->getHooks($hookName, 'filter');
 
@@ -37,18 +38,31 @@ class ModuleHookManager
         return $value;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function registerHook(Module $module, array $data): ModuleHook
     {
-        return ModuleHook::create([
-            'module_id' => $module->id,
-            'hook_name' => $data['name'],
-            'hook_type' => $data['type'], // 'action' or 'filter'
-            'callback_class' => $data['class'],
-            'callback_method' => $data['method'],
-            'priority' => $data['priority'] ?? 10,
-            'accepted_args' => $data['accepted_args'] ?? 1,
-            'description' => $data['description'] ?? null,
-        ]);
+        // Idempotent upsert: match on stable key, update the rest.
+        return ModuleHook::updateOrCreate(
+            [
+                'module_id' => $module->id,
+                'hook_name' => $data['name'],
+                'hook_type' => $data['type'],
+                'callback_class' => $data['class'],
+                'callback_method' => $data['method'],
+            ],
+            [
+                'module_id' => $module->id,
+                'hook_name' => $data['name'],
+                'hook_type' => $data['type'], // 'action' or 'filter'
+                'callback_class' => $data['class'],
+                'callback_method' => $data['method'],
+                'priority' => $data['priority'] ?? 10,
+                'accepted_args' => $data['accepted_args'] ?? 1,
+                'description' => $data['description'] ?? null,
+            ]
+        );
     }
 
     public function unregisterHooks(Module $module): void
@@ -59,6 +73,9 @@ class ModuleHookManager
         $this->hooks = [];
     }
 
+    /**
+     * @return Collection<int, ModuleHook>
+     */
     public function getHooks(string $hookName, ?string $type = null): Collection
     {
         $cacheKey = $hookName.($type ? ":{$type}" : '');
@@ -87,6 +104,9 @@ class ModuleHookManager
         return $hooks;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getAvailableHooks(): array
     {
         return [

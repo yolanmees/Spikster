@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Server;
 use App\Models\ServerMetric;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ServerMetricsController extends Controller
 {
-    public function getChartData(Request $request, $serverId)
+    public function getChartData(Request $request, string $serverId): JsonResponse
     {
         $server = Server::where('server_id', $serverId)->firstOrFail();
         $hours = (int) $request->get('hours', 1);
@@ -18,7 +19,7 @@ class ServerMetricsController extends Controller
         return response()->json($data);
     }
 
-    public function getBatchMetrics(Request $request)
+    public function getBatchMetrics(Request $request): JsonResponse
     {
         $idsParam = $request->get('ids', '');
         $uuids = array_filter(explode(',', $idsParam));

@@ -35,29 +35,29 @@ class DomainController extends Controller
      */
     private const DNS_HOST_PATTERN = '/^(@|\*|(?:(?:[a-zA-Z0-9_](?:[a-zA-Z0-9_\-]{0,61}[a-zA-Z0-9_])?|\*)\.)*[a-zA-Z0-9_](?:[a-zA-Z0-9_\-]{0,61}[a-zA-Z0-9_])?\.?)$/';
 
-    protected $domainService;
+    protected mixed $domainService;
 
-    protected $dnsService;
+    protected mixed $dnsService;
 
-    protected $daemonService;
+    protected mixed $daemonService;
 
-    protected $dnsConflictService;
+    protected mixed $dnsConflictService;
 
-    protected $dnsChanges;
+    protected mixed $dnsChanges;
 
-    protected $zoneTemplates;
+    protected mixed $zoneTemplates;
 
-    protected $zoneImports;
+    protected mixed $zoneImports;
 
-    protected $templateApplies;
+    protected mixed $templateApplies;
 
-    protected $zoneClones;
+    protected mixed $zoneClones;
 
-    protected $availability;
+    protected mixed $availability;
 
-    protected $registrars;
+    protected mixed $registrars;
 
-    protected $dnsSecondary;
+    protected mixed $dnsSecondary;
 
     public function __construct(
         DomainService $domainService,
@@ -90,7 +90,7 @@ class DomainController extends Controller
     /**
      * Check whether a name is free before the user adds it to the panel.
      */
-    public function checkAvailability(Request $request)
+    public function checkAvailability(Request $request): mixed
     {
         $validated = $request->validate([
             'domain' => ['required', 'string', 'max:253'],
@@ -113,7 +113,7 @@ class DomainController extends Controller
      * Place a register order from the domain page. A real order is only sent
      * after the confirm box is checked.
      */
-    public function registerDomain(Request $request)
+    public function registerDomain(Request $request): mixed
     {
         $validated = $request->validate([
             'domain' => ['required', 'string', 'max:253'],
@@ -141,7 +141,7 @@ class DomainController extends Controller
     /**
      * Start a transfer order from the domain page.
      */
-    public function transferDomain(Request $request)
+    public function transferDomain(Request $request): mixed
     {
         $validated = $request->validate([
             'domain' => ['required', 'string', 'max:253'],
@@ -179,7 +179,7 @@ class DomainController extends Controller
     /**
      * Replace nameservers at the registrar from the domain page.
      */
-    public function updateRegistrarNameservers(Request $request, $domain_id)
+    public function updateRegistrarNameservers(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -213,7 +213,7 @@ class DomainController extends Controller
      * Replace glue records at the registrar from the domain page. Each line is
      * one host and address, separated by a space or an equals sign.
      */
-    public function updateRegistrarGlueRecords(Request $request, $domain_id)
+    public function updateRegistrarGlueRecords(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -266,7 +266,7 @@ class DomainController extends Controller
         return redirect()->route('domain.show', $domain_id)->with('registrar_result', $result);
     }
 
-    public function index()
+    public function index(): mixed
     {
         $stats = [
             'total' => Domain::count(),
@@ -281,7 +281,7 @@ class DomainController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): mixed
     {
         $servers = Server::all();
         $sites = Site::all();
@@ -289,7 +289,7 @@ class DomainController extends Controller
         return view('domain.create', compact('servers', 'sites'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): mixed
     {
         $validated = $request->validate([
             'domain' => 'required|string|max:255',
@@ -325,7 +325,7 @@ class DomainController extends Controller
         return redirect()->route('domain.list');
     }
 
-    public function show($domain_id)
+    public function show(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -364,7 +364,7 @@ class DomainController extends Controller
     /**
      * Copy the current zone records and default TTL to another domain.
      */
-    public function cloneZone(Request $request, $domain_id)
+    public function cloneZone(Request $request, mixed $domain_id): mixed
     {
         $source = $this->domainService->getDomainById($domain_id);
 
@@ -402,7 +402,7 @@ class DomainController extends Controller
      * Set what the domain is used for. Email and DNS only domains lose the
      * link to a website so they never serve one by accident.
      */
-    public function updatePurpose(Request $request, $domain_id)
+    public function updatePurpose(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -449,7 +449,7 @@ class DomainController extends Controller
     /**
      * Issue a certificate for an alias domain that serves a website.
      */
-    public function secureAlias($domain_id)
+    public function secureAlias(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -500,7 +500,7 @@ class DomainController extends Controller
     /**
      * Store the registrar expiry date for a domain.
      */
-    public function updateExpiry(Request $request, $domain_id)
+    public function updateExpiry(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -524,7 +524,7 @@ class DomainController extends Controller
     /**
      * Store the default TTL used for records in this zone.
      */
-    public function updateDefaultTtl(Request $request, $domain_id)
+    public function updateDefaultTtl(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -549,7 +549,7 @@ class DomainController extends Controller
     /**
      * Store the SOA settings for this zone and sync the local zone file.
      */
-    public function updateSoa(Request $request, $domain_id)
+    public function updateSoa(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -597,7 +597,7 @@ class DomainController extends Controller
     /**
      * Compare DNS answers from public resolvers for this domain.
      */
-    public function checkPropagation(Request $request, $domain_id)
+    public function checkPropagation(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -632,7 +632,7 @@ class DomainController extends Controller
     /**
      * Show the BIND zone import form.
      */
-    public function importZoneForm($domain_id)
+    public function importZoneForm(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -650,7 +650,7 @@ class DomainController extends Controller
     /**
      * Parse uploaded zone text and show what would be imported without writing anything.
      */
-    public function previewZoneImport(Request $request, $domain_id)
+    public function previewZoneImport(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -678,7 +678,7 @@ class DomainController extends Controller
     /**
      * Import a previewed BIND zone into the database and the local zone file.
      */
-    public function importZone(Request $request, $domain_id)
+    public function importZone(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -706,7 +706,7 @@ class DomainController extends Controller
     /**
      * Save the current records of a zone as a reusable template.
      */
-    public function storeZoneTemplate(Request $request, $domain_id)
+    public function storeZoneTemplate(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -737,7 +737,7 @@ class DomainController extends Controller
     /**
      * Apply a saved template to this zone after checking for conflicts.
      */
-    public function applyZoneTemplate(Request $request, $domain_id)
+    public function applyZoneTemplate(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -779,7 +779,7 @@ class DomainController extends Controller
     /**
      * Remove a saved zone template.
      */
-    public function deleteZoneTemplate($domain_id, $template_id)
+    public function deleteZoneTemplate(mixed $domain_id, int|string $template_id): mixed
     {
         $template = DnsZoneTemplate::findOrFail($template_id);
         $template->delete();
@@ -792,7 +792,7 @@ class DomainController extends Controller
     /**
      * Download the current DNS records as a BIND zone file.
      */
-    public function exportZone($domain_id, ZoneExportService $export)
+    public function exportZone(mixed $domain_id, ZoneExportService $export): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -810,7 +810,7 @@ class DomainController extends Controller
     /**
      * Sign a zone with DNSSEC and show the DS records for the registrar.
      */
-    public function enableDnssec($domain_id)
+    public function enableDnssec(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -836,7 +836,7 @@ class DomainController extends Controller
     /**
      * Build the TSIG key and BIND snippets for secondary name servers.
      */
-    public function configureSecondaryDns(Request $request, $domain_id)
+    public function configureSecondaryDns(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -869,7 +869,7 @@ class DomainController extends Controller
         return redirect()->route('domain.show', $domain_id);
     }
 
-    public function update(Request $request, $domain_id)
+    public function update(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -894,7 +894,7 @@ class DomainController extends Controller
         return redirect()->route('domain.show', $domain_id);
     }
 
-    public function destroy($domain_id)
+    public function destroy(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -918,7 +918,7 @@ class DomainController extends Controller
         return redirect()->route('domain.list');
     }
 
-    public function newDnsRecord($domain_id)
+    public function newDnsRecord(mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -929,7 +929,7 @@ class DomainController extends Controller
         return view('domain.dns.new', compact('domain'));
     }
 
-    public function createDnsRecord(Request $request, $domain_id)
+    public function createDnsRecord(Request $request, mixed $domain_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
 
@@ -989,7 +989,7 @@ class DomainController extends Controller
         return redirect()->route('domain.show', $domain_id);
     }
 
-    public function editDnsRecord($domain_id, $dns_id)
+    public function editDnsRecord(mixed $domain_id, mixed $dns_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
         $dnsRecord = DnsRecord::where('domain_id', $domain_id)->where('id', $dns_id)->first();
@@ -1001,7 +1001,7 @@ class DomainController extends Controller
         return view('domain.dns.edit', compact('domain', 'dnsRecord'));
     }
 
-    public function updateDnsRecord(Request $request, $domain_id, $dns_id)
+    public function updateDnsRecord(Request $request, mixed $domain_id, mixed $dns_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
         $dnsRecord = DnsRecord::where('domain_id', $domain_id)->where('id', $dns_id)->first();
@@ -1080,7 +1080,7 @@ class DomainController extends Controller
         return redirect()->route('domain.show', $domain_id);
     }
 
-    public function deleteDnsRecord($domain_id, $dns_id)
+    public function deleteDnsRecord(mixed $domain_id, mixed $dns_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
         $dnsRecord = DnsRecord::where('domain_id', $domain_id)->where('id', $dns_id)->first();
@@ -1119,7 +1119,7 @@ class DomainController extends Controller
     /**
      * Undo the last change made to one DNS record.
      */
-    public function rollbackDnsChange($domain_id, $change_id)
+    public function rollbackDnsChange(mixed $domain_id, mixed $change_id): mixed
     {
         $domain = $this->domainService->getDomainById($domain_id);
         $change = DnsChange::where('domain_id', $domain_id)->findOrFail($change_id);

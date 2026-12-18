@@ -173,7 +173,7 @@ class FetchServerMetricsJob implements ShouldBeUnique, ShouldQueue
     private function getAgentUrl(): string
     {
         // Default port for spikster-agent
-        $port = 9273;
+        $port = 9274;
 
         // Use server IP - agent listens on localhost but we connect via server IP
         $host = $this->server->ip ?? $this->server->domain;

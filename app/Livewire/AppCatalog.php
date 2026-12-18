@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Jobs\InstallCatalogAppJob;
 use App\Services\AppCatalogService;
 use App\Services\ServerService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class AppCatalog extends Component
@@ -101,7 +102,7 @@ class AppCatalog extends Component
         $this->isSubmitting = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.app-catalog');
     }

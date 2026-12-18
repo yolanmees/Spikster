@@ -13,8 +13,6 @@
          'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.5 6h15v12h-15zM9 6v12m6-12v12M4.5 10.5h15"/>'],
         ['href' => '/domains',    'pattern' => 'domains*',  'label' => 'Domains & DNS',
          'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5"/>'],
-        ['href' => '/wordpress',  'pattern' => 'wordpress*', 'label' => 'WordPress',
-         'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0-18a9 9 0 013.9 17.1M12 3a9 9 0 00-3.9 17.1M3 12h18M12 3c2.5 0 4.5 4 4.5 9S14.5 21 12 21m0-18C9.5 3 7.5 7 7.5 12S9.5 21 12 21"/>'],
     ];
 @endphp
 
@@ -39,7 +37,7 @@
     <li>
         <a href="{{ $menuItem->getUrl() }}"
             @if(!$menuItem->is_external) wire:navigate @endif
-            class="@if(request()->is(trim($menuItem->route, '/').'*')) sidebar-item-active @else sidebar-item @endif"
+            class="@if(request()->is(trim(parse_url($menuItem->getUrl(), PHP_URL_PATH), '/').'*')) sidebar-item-active @else sidebar-item @endif"
             @if($menuItem->is_external) target="{{ $menuItem->target }}" @endif>
             @if($menuItem->icon)
                 @if($menuItem->icon_type === 'heroicon')

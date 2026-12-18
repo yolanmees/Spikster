@@ -4,6 +4,9 @@ namespace App\Livewire;
 
 use App\Models\Module;
 use App\Services\ModuleRegistry;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,43 +14,51 @@ class ModuleManager extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $category = '';
+    public string $category = '';
 
-    public $statusFilter = 'all'; // all, active, inactive
+    public string $statusFilter = 'all'; // all, active, inactive
 
-    public $showingModule = null;
+    public mixed $showingModule = null;
 
-    public $moduleDetails = null;
+    public mixed $moduleDetails = null;
 
-    protected $queryString = [
+    /** @var array<int, string> Module ids picked for bulk actions. */
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    /** @var array<string, array<string, string>> */
+    protected array $queryString = [
         'search' => ['except' => ''],
         'category' => ['except' => ''],
         'statusFilter' => ['except' => 'all'],
     ];
 
-    public function mount()
+    public function mount(): void
     {
         //
     }
 
-    public function updatingSearch()
+    public function updatingSearch(mixed $property): void
     {
         $this->resetPage();
     }
 
-    public function updatingCategory()
+    public function updatingCategory(mixed $value): void
     {
         $this->resetPage();
     }
 
-    public function updatingStatusFilter()
+    public function updatingStatusFilter(mixed $value): void
     {
         $this->resetPage();
     }
 
-    public function getModulesProperty()
+    /**
+     * @return LengthAwarePaginator<int, Module>
+     */
+    public function getModulesProperty(): LengthAwarePaginator
     {
         $query = Module::query()
             ->with(['dependencies', 'menuItems', 'widgets', 'hooks'])
@@ -74,7 +85,10 @@ class ModuleManager extends Component
         return $query->paginate(12);
     }
 
-    public function getCategoriesProperty()
+    /**
+     * @return Collection<int, string>
+     */
+    public function getCategoriesProperty(): Collection
     {
         return Module::query()
             ->select('category')
@@ -84,7 +98,7 @@ class ModuleManager extends Component
             ->sort();
     }
 
-    public function showDetails($moduleId)
+    public function showDetails(int|string $moduleId): void
     {
         $this->showingModule = $moduleId;
         $this->moduleDetails = Module::with([
@@ -99,7 +113,7 @@ class ModuleManager extends Component
         ])->find($moduleId);
     }
 
-    public function closeDetails()
+    public function closeDetails(): void
     {
         $this->showingModule = null;
         $this->moduleDetails = null;
@@ -156,7 +170,7 @@ class ModuleManager extends Component
         }
     }
 
-    public function toggleModule($moduleId)
+    public function toggleModule(int|string $moduleId): void
     {
         $module = Module::find($moduleId);
 
@@ -198,7 +212,95 @@ class ModuleManager extends Component
         }
     }
 
-    public function checkHealth($moduleId)
+    public function bulkHealthCheck(): void
+    {
+        $this->authorize('server.configure');
+
+        if (empty($this->selected)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Select at least one module first',
+            ]);
+
+            return;
+        }
+
+        $registry = app(ModuleRegistry::class);
+        $healthy = 0;
+        $notHealthy = 0;
+
+        foreach (Module::query()->whereIn('id', $this->selected)->get() as $module) {
+            try {
+                $health = $registry->checkHealth($module);
+                if (($health['status'] ?? '') === 'healthy') {
+                    $healthy++;
+                } else {
+                    $notHealthy++;
+                }
+            } catch (\Exception) {
+                $notHealthy++;
+            }
+        }
+
+        $this->dispatch('notify', [
+            'type' => $notHealthy === 0 ? 'success' : 'warning',
+            'message' => "Health check complete: {$healthy} healthy, {$notHealthy} not healthy",
+        ]);
+    }
+
+    public function bulkEnable(): void
+    {
+        $this->bulkApply(true);
+    }
+
+    public function bulkDisable(): void
+    {
+        $this->bulkApply(false);
+    }
+
+    private function bulkApply(bool $enable): void
+    {
+        $this->authorize('server.configure');
+
+        if (empty($this->selected)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Select at least one module first',
+            ]);
+
+            return;
+        }
+
+        $registry = app(ModuleRegistry::class);
+        $done = 0;
+        $failed = 0;
+
+        foreach (Module::query()->whereIn('id', $this->selected)->get() as $module) {
+            try {
+                if ($enable) {
+                    $registry->enable($module);
+                } else {
+                    $registry->disable($module);
+                }
+                $done++;
+            } catch (\Exception) {
+                $failed++;
+            }
+        }
+
+        $this->selected = [];
+        $verb = $enable ? 'enabled' : 'disabled';
+        $message = $failed === 0
+            ? "{$done} module(s) {$verb} successfully"
+            : "{$done} module(s) {$verb}, {$failed} failed";
+
+        $this->dispatch('notify', [
+            'type' => $failed === 0 ? 'success' : 'warning',
+            'message' => $message,
+        ]);
+    }
+
+    public function checkHealth(int|string $moduleId): void
     {
         $module = Module::find($moduleId);
 
@@ -227,7 +329,7 @@ class ModuleManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.module-manager', [
             'modules' => $this->getModulesProperty(),

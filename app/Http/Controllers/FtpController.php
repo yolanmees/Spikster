@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FtpUser;
 use App\Models\Site;
 use App\Services\FtpService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -46,7 +47,7 @@ class FtpController extends Controller
      *     )
      * )
      */
-    public function index(Request $request, string $siteId)
+    public function index(Request $request, string $siteId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -75,7 +76,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user details")
      * )
      */
-    public function show(string $siteId, string $userId)
+    public function show(string $siteId, string $userId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -115,7 +116,7 @@ class FtpController extends Controller
      *     @OA\Response(response=201, description="FTP user created successfully")
      * )
      */
-    public function store(Request $request, string $siteId)
+    public function store(Request $request, string $siteId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -171,7 +172,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user updated")
      * )
      */
-    public function update(Request $request, string $siteId, string $userId)
+    public function update(Request $request, string $siteId, string $userId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -215,7 +216,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user deleted")
      * )
      */
-    public function destroy(string $siteId, string $userId)
+    public function destroy(string $siteId, string $userId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -250,7 +251,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Password reset successful")
      * )
      */
-    public function resetPassword(Request $request, string $siteId, string $userId)
+    public function resetPassword(Request $request, string $siteId, string $userId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -296,7 +297,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Quota updated")
      * )
      */
-    public function updateQuota(Request $request, string $siteId, string $userId)
+    public function updateQuota(Request $request, string $siteId, string $userId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('manageFtp', $site);
@@ -333,7 +334,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Usage statistics")
      * )
      */
-    public function getUsageStats(string $siteId, string $userId)
+    public function getUsageStats(string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.view');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);
@@ -367,7 +368,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Connection test result")
      * )
      */
-    public function testConnection(Request $request, string $siteId, string $userId)
+    public function testConnection(Request $request, string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.view');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);
@@ -400,7 +401,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Connection information")
      * )
      */
-    public function getConnectionInfo(string $siteId, string $userId)
+    public function getConnectionInfo(string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.view');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);
@@ -423,7 +424,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="Site FTP statistics")
      * )
      */
-    public function getSiteStatistics(string $siteId)
+    public function getSiteStatistics(string $siteId): JsonResponse
     {
         $site = Site::where('site_id', $siteId)->firstOrFail();
         $this->authorize('ftp.view');
@@ -447,7 +448,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user enabled")
      * )
      */
-    public function enable(string $siteId, string $userId)
+    public function enable(string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.edit');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);
@@ -472,7 +473,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user disabled")
      * )
      */
-    public function disable(string $siteId, string $userId)
+    public function disable(string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.edit');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);
@@ -497,7 +498,7 @@ class FtpController extends Controller
      *     @OA\Response(response=200, description="FTP user unlocked")
      * )
      */
-    public function unlock(string $siteId, string $userId)
+    public function unlock(string $siteId, string $userId): JsonResponse
     {
         $this->authorize('ftp.edit');
         $ftpUser = FtpUser::where('site_id', $siteId)->findOrFail($userId);

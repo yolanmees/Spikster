@@ -9,6 +9,8 @@ use App\Models\Site;
 use App\Models\Userdatabase;
 use App\Services\DaemonService;
 use App\Services\ServerService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -113,7 +115,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function index()
+    public function index(): JsonResponse
     {
         $this->authorize('viewAny', Server::class);
 
@@ -247,7 +249,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function create(StoreServerRequest $request)
+    public function create(StoreServerRequest $request): JsonResponse
     {
         $this->authorize('create', Server::class);
 
@@ -333,7 +335,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function destroy(string $server_id)
+    public function destroy(string $server_id): JsonResponse
     {
         $server = $this->serverService->getServerById($server_id);
 
@@ -473,7 +475,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function show(string $server_id)
+    public function show(string $server_id): JsonResponse
     {
         $server = $this->serverService->getServerById($server_id);
 
@@ -598,7 +600,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function panel()
+    public function panel(): JsonResponse
     {
         $server = Server::where('default', 1)->first();
 
@@ -686,7 +688,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function paneldomain(Request $request)
+    public function paneldomain(Request $request): JsonResponse
     {
         $server = Server::where('default', 1)->first();
 
@@ -766,7 +768,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function panelssl()
+    public function panelssl(): JsonResponse
     {
         $server = Server::where('default', 1)->first();
 
@@ -951,7 +953,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function edit(Request $request, string $server_id)
+    public function edit(Request $request, string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -974,7 +976,7 @@ class ServerController extends Controller
                     'errors' => $validator->errors()->getMessages(),
                 ], 400);
             }
-            if (! $server->default && $request->ip == str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'))) {
+            if (! $server->default && $request->ip == str_replace("\n", '', (string) file_get_contents('https://checkip.amazonaws.com'))) {
                 return response()->json([
                     'message' => __('spikster.edit_server_current_ip_error_message'),
                     'errors' => __('spikster.server_conflict'),
@@ -987,7 +989,7 @@ class ServerController extends Controller
                 ], 409);
             }
             if ($server->default) {
-                $server->ip = str_replace("\n", '', file_get_contents('https://checkip.amazonaws.com'));
+                $server->ip = str_replace("\n", '', (string) file_get_contents('https://checkip.amazonaws.com'));
             } else {
                 $server->ip = $request->ip;
             }
@@ -1093,7 +1095,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function ping(string $server_id)
+    public function ping(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -1185,7 +1187,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function rootreset(string $server_id)
+    public function rootreset(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
         if (! $server) {
@@ -1267,7 +1269,7 @@ class ServerController extends Controller
      *      ),
      * )
      */
-    public function servicerestart(string $server_id, string $service)
+    public function servicerestart(string $server_id, string $service): JsonResponse
     {
         if (! in_array($service, config('spikster.services'))) {
             return response()->json([
@@ -1398,7 +1400,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function sites(string $server_id)
+    public function sites(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
         if (! $server) {
@@ -1469,7 +1471,7 @@ class ServerController extends Controller
      *      )
      * )
      */
-    public function domains(string $server_id)
+    public function domains(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
         if (! $server) {
@@ -1486,7 +1488,7 @@ class ServerController extends Controller
         return response()->json($domains);
     }
 
-    public function createdatabase(Request $request)
+    public function createdatabase(Request $request): RedirectResponse
     {
         $request->validate([
             'database_name' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_]+$/'],
@@ -1506,7 +1508,7 @@ class ServerController extends Controller
     /**
      * Get server health metrics (cpu, ram, hdd percentages).
      */
-    public function healthy(string $server_id)
+    public function healthy(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->first();
         if (! $server) {

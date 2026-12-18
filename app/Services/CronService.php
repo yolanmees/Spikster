@@ -29,6 +29,9 @@ class CronService
     /**
      * Build crontab file content from cron jobs.
      */
+    /**
+     * @param  iterable<CronJob>  $cronJobs
+     */
     protected function buildCrontabContent($cronJobs): string
     {
         $content = "# Spikster Managed Cron Jobs\n";
@@ -89,7 +92,7 @@ class CronService
 
             $parts = preg_split('/\s+/', $line, 6);
 
-            if (count($parts) >= 6) {
+            if (is_array($parts) && count($parts) >= 6) {
                 $schedule = implode(' ', array_slice($parts, 0, 5));
                 $command = $parts[5];
 

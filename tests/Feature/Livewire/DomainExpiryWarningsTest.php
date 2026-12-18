@@ -69,4 +69,14 @@ class DomainExpiryWarningsTest extends TestCase
             ->call('load')
             ->assertSet('warnings.0.domain', 'still-expiring.test');
     }
+
+    public function test_load_handles_null_result_gracefully(): void
+    {
+        $service = $this->createMock(DomainService::class);
+        $service->method('getExpiringDomains')->willThrowException(new \RuntimeException('boom'));
+        $this->app->instance(DomainService::class, $service);
+
+        Livewire::test(DomainExpiryWarnings::class)
+            ->assertSet('warnings', []);
+    }
 }

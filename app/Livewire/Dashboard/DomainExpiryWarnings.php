@@ -11,12 +11,17 @@ class DomainExpiryWarnings extends Component
 
     public function mount(DomainService $domains): void
     {
-        $this->load($domains);
+        try {
+            $this->load($domains);
+        } catch (\Throwable $e) {
+            $this->warnings = [];
+        }
     }
 
     public function load(DomainService $domains): void
     {
-        $this->warnings = $domains->getExpiringDomains();
+        $result = $domains->getExpiringDomains();
+        $this->warnings = (array) $result;
     }
 
     public function render()

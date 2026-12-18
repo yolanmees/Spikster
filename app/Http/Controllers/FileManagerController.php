@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\FileManager;
 use App\Services\ImageConversionService;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
@@ -67,7 +68,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function index(FileManager $fileManager, Request $request, $params = null)
+    public function index(FileManager $fileManager, Request $request, mixed $params = null): mixed
     {
         $path = $request->query('site-uuid', '');
         $queryPath = $request->getQueryString() ?? '';
@@ -160,7 +161,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function store(Request $request, FileManager $fileManager)
+    public function store(Request $request, FileManager $fileManager): RedirectResponse|Response
     {
         $isStored = $fileManager->storeFile(
             $request->validate([
@@ -194,7 +195,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function show()
+    public function show(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -235,7 +236,7 @@ class FileManagerController extends Controller
         }
     }
 
-    public function showMediaFile($path)
+    public function showMediaFile(string $path): RedirectResponse|Response
     {
         try {
             return decrypt($path);
@@ -262,7 +263,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function edit()
+    public function edit(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -299,6 +300,8 @@ class FileManagerController extends Controller
         ])) {
             return File::get($pathName);
         }
+
+        return null;
     }
 
     /**
@@ -306,7 +309,7 @@ class FileManagerController extends Controller
      *
      * @param  int  $id
      */
-    public function update(Request $request, $id): Response
+    public function update(Request $request, $id): RedirectResponse|Response
     {
         return response()->noContent();
     }
@@ -329,7 +332,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request): mixed
     {
         $validated = $request->validate([
             'pathName' => 'required|string',
@@ -353,7 +356,7 @@ class FileManagerController extends Controller
     /**
      * Change file or folder permissions from the browser file manager.
      */
-    public function permissions(Request $request, FileManager $fileManager)
+    public function permissions(Request $request, FileManager $fileManager): RedirectResponse
     {
         $validated = $request->validate([
             'pathName' => 'required|string',
@@ -370,7 +373,7 @@ class FileManagerController extends Controller
     /**
      * Upload a file into the current directory of the file manager.
      */
-    public function upload(Request $request, FileManager $fileManager)
+    public function upload(Request $request, FileManager $fileManager): RedirectResponse
     {
         $validated = $request->validate([
             'path' => 'required|string',
@@ -384,7 +387,7 @@ class FileManagerController extends Controller
         return redirect()->back()->with('success', 'File uploaded successfully.');
     }
 
-    public function compress(Request $request, FileManager $fileManager)
+    public function compress(Request $request, FileManager $fileManager): RedirectResponse
     {
         $validated = $request->validate([
             'pathName' => 'required|string',
@@ -399,7 +402,7 @@ class FileManagerController extends Controller
         return redirect()->back()->with('success', 'Archive created: '.basename($archive));
     }
 
-    public function extract(Request $request, FileManager $fileManager)
+    public function extract(Request $request, FileManager $fileManager): RedirectResponse
     {
         $validated = $request->validate([
             'pathName' => 'required|string',
@@ -415,7 +418,7 @@ class FileManagerController extends Controller
     }
 
     /** Write a WebP or AVIF copy of a selected image. */
-    public function convertImage(Request $request, ImageConversionService $images)
+    public function convertImage(Request $request, ImageConversionService $images): RedirectResponse
     {
         $validated = $request->validate([
             'pathName' => 'required|string',
@@ -449,7 +452,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function download()
+    public function download(): string
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -460,7 +463,7 @@ class FileManagerController extends Controller
         return 'download_file_object/'.encrypt($path);
     }
 
-    public function downloadObject($id)
+    public function downloadObject(string $id): mixed
     {
         try {
             return response()->download(decrypt($id));
@@ -487,7 +490,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function createDirectory(FileManager $fileManager)
+    public function createDirectory(FileManager $fileManager): RedirectResponse
     {
         $validated = request()->validate([
             'path' => 'required',
@@ -518,7 +521,7 @@ class FileManagerController extends Controller
      *      @OA\Response(response=401, description="Unauthorized")
      * )
      */
-    public function createFile(FileManager $fileManager)
+    public function createFile(FileManager $fileManager): RedirectResponse
     {
         $validated = request()->validate([
             'path' => 'required',
@@ -550,7 +553,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function renameFile(FileManager $fileManager)
+    public function renameFile(FileManager $fileManager): RedirectResponse
     {
         $validated = request()->validate([
             'content' => 'required|json',
@@ -582,7 +585,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function copy(FileManager $fileManager)
+    public function copy(FileManager $fileManager): RedirectResponse
     {
         $validated = request()->validate([
             'content' => 'required|json',
@@ -614,7 +617,7 @@ class FileManagerController extends Controller
      *
      * )
      */
-    public function move(FileManager $fileManager)
+    public function move(FileManager $fileManager): RedirectResponse
     {
         $validated = request()->validate([
             'content' => 'required|json',
@@ -628,7 +631,7 @@ class FileManagerController extends Controller
         return redirect()->back()->with('success', 'File moved successfully');
     }
 
-    public function getSlashByOS()
+    public function getSlashByOS(): string
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             return '\\';

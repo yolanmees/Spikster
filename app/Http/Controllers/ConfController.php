@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alias;
 use App\Models\Server;
 use App\Models\Site;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -13,7 +14,7 @@ class ConfController extends Controller
     /**
      * Crontab file configuration
      */
-    public function cron(string $server_id)
+    public function cron(string $server_id): Response
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->firstOrFail();
 
@@ -35,7 +36,7 @@ class ConfController extends Controller
     /**
      * Cipi nginx configuration
      */
-    public function panel()
+    public function panel(): Response
     {
         $server = Server::where('default', 1)->firstOrFail();
 
@@ -52,7 +53,7 @@ class ConfController extends Controller
     /**
      * Site host configuration
      */
-    public function host($site_id)
+    public function host(string $site_id): Response
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
 
@@ -74,7 +75,7 @@ class ConfController extends Controller
     /**
      * Nodejs Site host configuration
      */
-    public function hostNodeJs($site_id)
+    public function hostNodeJs(string $site_id): Response
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
 
@@ -89,7 +90,7 @@ class ConfController extends Controller
     /**
      * Site alias configuration
      */
-    public function alias($alias_id)
+    public function alias(string $alias_id): Response
     {
         $alias = Alias::where('alias_id', $alias_id)->firstOrFail();
 
@@ -111,7 +112,7 @@ class ConfController extends Controller
     /**
      * Site PHP configuration
      */
-    public function php($site_id)
+    public function php(string $site_id): Response
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
 
@@ -125,7 +126,7 @@ class ConfController extends Controller
     /**
      * Site nginx configuration
      */
-    public function nginx()
+    public function nginx(): Response
     {
         $script = Storage::get('cipi/nginx.conf');
 
@@ -135,7 +136,7 @@ class ConfController extends Controller
     /**
      * Site supervisor configuration
      */
-    public function supervisor()
+    public function supervisor(): Response
     {
         $script = Storage::get('cipi/supervisor.conf');
 

@@ -75,11 +75,15 @@ class LogManagerController extends Controller
         // Only allow log files, not arbitrary paths
         $log = $this->resolveLogPath($log);
 
-        if ($log === null) {
+        if ($log === null || ! is_file($log) || ! is_readable($log)) {
             return response()->json(['error' => 'Log not found'], 404);
         }
 
-        $content = file_get_contents($log);
+        // Cap the read so a huge or unexpected file cannot exhaust memory.
+        $size = (int) filesize($log);
+        $max = 1024 * 1024;
+        $offset = max(0, $size - $max);
+        $content = file_get_contents($log, false, null, $offset, $max);
 
         return response()->json([
             'name' => $originalLog,
