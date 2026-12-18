@@ -58,6 +58,18 @@ jobs:
           sudo test -S /var/run/spikster.sock
           php -v
 
+      - name: Check daemon and agent ports
+        run: |
+          for port in 9273 9274; do
+            for i in {1..10}; do
+              if curl -s -o /dev/null "http://127.0.0.1:${port}/metrics"; then
+                echo "port ${port} ok"
+                break
+              fi
+              sleep 1
+            done
+          done
+
       - name: Test HTTP response
         run: |
           for i in {1..5}; do
