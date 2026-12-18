@@ -1,4 +1,5 @@
 <div>
+<div>
     <div class="mb-4 flex flex-wrap gap-3">
         <input type="text" wire:model.live="search" placeholder="Search packages..." class="h-9 flex-1 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950" />
         <select wire:model.live="category" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
@@ -165,3 +166,36 @@
         @endif
     </div>
 @endif
+
+@if(!empty($this->comparisonPackages))
+    <div class="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Comparison</h3>
+            <button wire:click="clearCompare" class="text-xs text-zinc-500 hover:text-zinc-700">Clear</button>
+        </div>
+        <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-xs text-zinc-700 dark:text-zinc-300">
+                <thead>
+                    <tr>
+                        <th class="p-2 text-left">Field</th>
+                        @foreach($this->comparisonPackages as $pkg)
+                            <th class="p-2 text-left">{{ $pkg['display_name'] ?? $pkg['key'] }}</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="p-2 font-medium">Summary</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['summary'] ?? '' }}</td>@endforeach</tr>
+                    <tr><td class="p-2 font-medium">Category</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['category'] ?? '' }}</td>@endforeach</tr>
+                    <tr><td class="p-2 font-medium">Author</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['author_name'] ?? $pkg['author'] ?? '' }}</td>@endforeach</tr>
+                    <tr><td class="p-2 font-medium">License</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['license'] ?? '' }}</td>@endforeach</tr>
+                    <tr><td class="p-2 font-medium">Version</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['version'] ?? '' }}</td>@endforeach</tr>
+                    <tr><td class="p-2 font-medium">Min panel version</td>@foreach($this->comparisonPackages as $pkg)<td class="p-2">{{ $pkg['min_panel_version'] ?? '' }}</td>@endforeach</tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+@else
+    <p class="mt-6 text-xs text-zinc-500">No packages selected for comparison.</p>
+@endif
+
+</div>

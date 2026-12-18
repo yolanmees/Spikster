@@ -645,4 +645,57 @@ class StoreBrowserTest extends TestCase
         $html = $component->html();
         $this->assertStringNotContainsString('href="http://docs.example.com"', $html);
     }
+
+    public function test_select_for_compare_shows_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->assertSee('Comparison')
+            ->assertSee('WordPress');
+    }
+
+    public function test_select_second_package_adds_to_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->call('selectForCompare', 'static-php')
+            ->assertSee('WordPress')
+            ->assertSee('Static PHP');
+    }
+
+    public function test_clear_compare_empties_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->call('clearCompare')
+            ->assertSee('No packages selected for comparison.');
+    }
 }
