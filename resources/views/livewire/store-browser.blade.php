@@ -46,3 +46,55 @@
         <p class="text-sm text-zinc-500">No packages match your search.</p>
     @endif
 </div>
+
+@if($detail)
+    <div class="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $detail['display_name'] ?? $detail['key'] ?? '' }}</h3>
+            <button wire:click="closeDetail" class="text-xs text-zinc-500 hover:text-zinc-700">Close</button>
+        </div>
+
+        @if(!empty($detail['dependencies']))
+            <div class="mt-3">
+                <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Dependencies</h4>
+                <ul class="mt-1 list-disc pl-5 text-xs text-zinc-600 dark:text-zinc-400">
+                    @foreach($detail['dependencies'] as $dep)
+                        <li>{{ is_array($dep) ? ($dep['name'] ?? $dep['key'] ?? json_encode($dep)) : $dep }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(!empty($detail['conflicts']))
+            <div class="mt-3">
+                <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Conflicts</h4>
+                <ul class="mt-1 list-disc pl-5 text-xs text-zinc-600 dark:text-zinc-400">
+                    @foreach($detail['conflicts'] as $conf)
+                        <li>{{ is_array($conf) ? ($conf['name'] ?? $conf['key'] ?? json_encode($conf)) : $conf }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(!empty($detail['versions']))
+            <div class="mt-3">
+                <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Version history</h4>
+                <ul class="mt-1 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    @foreach(collect($detail['versions'])->sortByDesc('published_at')->values() as $ver)
+                        <li>
+                            <span class="font-medium">{{ $ver['version'] ?? '' }}</span>
+                            @if(($ver['version'] ?? '') === ($detail['version'] ?? ''))
+                                <span class="ml-1 rounded bg-purple-100 px-1 text-[0.6rem] text-purple-700">current</span>
+                            @endif
+                            @if(!empty($ver['published_at']))
+                                <span class="ml-2 text-zinc-400">{{ $ver['published_at'] }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @else
+            <p class="mt-3 text-xs text-zinc-500">No version history available.</p>
+        @endif
+    </div>
+@endif
