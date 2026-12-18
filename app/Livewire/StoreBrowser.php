@@ -19,6 +19,8 @@ class StoreBrowser extends Component
 
     public string $category = '';
 
+    public string $sortBy = 'name_asc';
+
     /** @var array<string, mixed>|null */
     public ?array $detail = null;
 
@@ -121,6 +123,21 @@ class StoreBrowser extends Component
                 return ($pkg['category'] ?? '') === $this->category;
             }));
         }
+
+        // Sort
+        usort($packages, function (array $a, array $b): int {
+            $nameA = $a['display_name'] ?? $a['key'] ?? '';
+            $nameB = $b['display_name'] ?? $b['key'] ?? '';
+            $dateA = $a['published_at'] ?? '';
+            $dateB = $b['published_at'] ?? '';
+
+            return match ($this->sortBy) {
+                'name_desc' => strcasecmp($nameB, $nameA),
+                'newest' => strcmp($dateB, $dateA),
+                'oldest' => strcmp($dateA, $dateB),
+                default => strcasecmp($nameA, $nameB),
+            };
+        });
 
         return $packages;
     }
