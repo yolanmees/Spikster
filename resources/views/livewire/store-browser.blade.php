@@ -101,6 +101,40 @@
             <p class="mt-3 text-xs text-zinc-500">No screenshots available.</p>
         @endif
 
+        @if(!empty($detail['license']) || !empty($detail['author_name']) || !empty($detail['author']))
+            <div class="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
+                @if(!empty($detail['license']))
+                    <p>License: {{ $detail['license'] }}</p>
+                @endif
+                @if(!empty($detail['author_name']) || !empty($detail['author']))
+                    <p>Author: {{ $detail['author_name'] ?? $detail['author'] }}</p>
+                @endif
+            </div>
+        @else
+            <p class="mt-3 text-xs text-zinc-500">No license or author info.</p>
+        @endif
+
+        @php
+            $docUrl = $detail['documentation_url'] ?? null;
+            $srcUrl = $detail['source_url'] ?? null;
+        @endphp
+        @if($docUrl || $srcUrl)
+            <div class="mt-3 text-xs">
+                @if($docUrl && str_starts_with($docUrl, 'https://'))
+                    <a href="{{ $docUrl }}" target="_blank" rel="noopener" class="text-purple-700 hover:underline">Documentation</a>
+                @elseif($docUrl)
+                    <span class="text-zinc-500">Documentation: {{ $docUrl }}</span>
+                @endif
+                @if($srcUrl && str_starts_with($srcUrl, 'https://'))
+                    <a href="{{ $srcUrl }}" target="_blank" rel="noopener" class="ml-3 text-purple-700 hover:underline">Source</a>
+                @elseif($srcUrl)
+                    <span class="ml-3 text-zinc-500">Source: {{ $srcUrl }}</span>
+                @endif
+            </div>
+        @else
+            <p class="mt-3 text-xs text-zinc-500">No links available.</p>
+        @endif
+
         @if(!empty($detail['versions']))
             <div class="mt-3">
                 <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Version history</h4>
