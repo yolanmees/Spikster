@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard;
 
 use App\Models\Module;
 use App\Services\StoreCatalogService;
+use App\Services\StorePackageInstallService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -13,6 +14,9 @@ class StoreAvailableUpdates extends Component
     public array $updates = [];
 
     public bool $offline = false;
+
+    /** @var list<array{key:string,status:string,message:string}> */
+    public array $results = [];
 
     public function mount(StoreCatalogService $catalog): void
     {
@@ -45,6 +49,56 @@ class StoreAvailableUpdates extends Component
         }
 
         $this->updates = $updates;
+    }
+
+    public function updateAll(StorePackageInstallService $installer): void
+    {
+        $this->results = [];
+
+        foreach ($this->updates as $update) {
+            $key = $update['key'];
+            $version = $update['available_version'];
+
+            $result = $installer->fetchDownloadUrl($key, $version);
+
+            if (! $result['success']) {
+                $this->results[] = [
+                    'key' => $key,
+                    'status' => 'error',
+                    'message' => $result['error'] ?? 'Download failed',
+                ];
+
+                continue;
+            }
+
+            $download = $installer->downloadAndVerify($key, $version, $result['sha256'] ?? '');
+
+            if (! $download['success']) {
+                $this->results[] = [
+                    'key' => $key,
+                    'status' => 'error',
+                    'message' => $download['error'] ?? 'Verification failed',
+                ];
+
+                continue;
+            }
+
+            $this->results[] = [
+                'key' => $key,
+                'status' => 'success',
+                'message' => "Updated {$key} to {$version}.",
+            ];
+        }
+
+        // Remove successfully updated from list
+        $updatedKeys = array_column(
+            array_filter($this->results, fn ($r) => $r['status'] === 'success'),
+            'key'
+        );
+        $this->updates = array_values(array_filter(
+            $this->updates,
+            fn ($u) => ! in_array($u['key'], $updatedKeys, true)
+        ));
     }
 
     public function render(): View
