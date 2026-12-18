@@ -76,6 +76,31 @@
             </div>
         @endif
 
+        @php
+            $screenshots = collect($detail['screenshots'] ?? [])
+                ->filter(function ($shot) {
+                    $url = is_array($shot) ? ($shot['url'] ?? $shot['src'] ?? '') : $shot;
+                    return is_string($url) && str_starts_with($url, 'https://');
+                })
+                ->values();
+        @endphp
+        @if($screenshots->isNotEmpty())
+            <div class="mt-3">
+                <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Screenshots</h4>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach($screenshots as $shot)
+                        @php
+                            $url = is_array($shot) ? ($shot['url'] ?? $shot['src'] ?? '') : $shot;
+                            $alt = is_array($shot) ? ($shot['alt'] ?? ($detail['display_name'] ?? $detail['key'] ?? '')) : ($detail['display_name'] ?? $detail['key'] ?? '');
+                        @endphp
+                        <img src="{{ $url }}" alt="{{ $alt }}" class="h-24 w-auto rounded border border-zinc-200 dark:border-zinc-800" />
+                    @endforeach
+                </div>
+            </div>
+        @else
+            <p class="mt-3 text-xs text-zinc-500">No screenshots available.</p>
+        @endif
+
         @if(!empty($detail['versions']))
             <div class="mt-3">
                 <h4 class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Version history</h4>
