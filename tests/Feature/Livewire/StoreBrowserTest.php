@@ -341,8 +341,6 @@ class StoreBrowserTest extends TestCase
             ->call('install', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', '2.0.0', null)
             ->assertDispatched('notify');
     }
-}
-
 
     public function test_author_filter_filters_packages(): void
     {
@@ -401,3 +399,5 @@ class StoreBrowserTest extends TestCase
             ->assertSee('WordPress')
             ->assertSee('Static PHP');
     }
+
+}
