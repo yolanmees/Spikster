@@ -90,4 +90,93 @@ class StoreBrowserTest extends TestCase
             ->call('update', 'wordpress', '6.8.0', str_repeat('a', 64), 'invalid-sig', '6.7.0')
             ->assertDispatched('notify');
     }
+
+    public function test_search_filters_packages_by_name(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'WordPress')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_search_filters_packages_by_summary(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'Blog platform', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter site', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'Blog')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_category_filter_filters_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('category', 'CMS')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_clearing_search_shows_all_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'WordPress')
+            ->set('search', '')
+            ->assertSee('WordPress')
+            ->assertSee('Static PHP');
+    }
+
+    public function test_no_match_shows_empty_message(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'nonexistent')
+            ->assertSee('No packages match your search');
+    }
 }

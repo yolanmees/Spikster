@@ -94,6 +94,34 @@ class StoreBrowser extends Component
         ]);
     }
 
+    /**
+     * Filtered packages based on search and category.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getFilteredPackagesProperty(): array
+    {
+        $packages = $this->packages;
+
+        if ($this->search !== '') {
+            $term = strtolower($this->search);
+            $packages = array_values(array_filter($packages, function (array $pkg) use ($term): bool {
+                $name = strtolower($pkg['display_name'] ?? $pkg['key'] ?? '');
+                $summary = strtolower($pkg['summary'] ?? '');
+
+                return str_contains($name, $term) || str_contains($summary, $term);
+            }));
+        }
+
+        if ($this->category !== '' && $this->category !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return ($pkg['category'] ?? '') === $this->category;
+            }));
+        }
+
+        return $packages;
+    }
+
     public function render(): View
     {
         return view('livewire.store-browser');
