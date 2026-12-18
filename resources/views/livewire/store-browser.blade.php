@@ -199,3 +199,29 @@
 @endif
 
 </div>
+@if($pendingInstall)
+    @php
+        $pendingPkg = null;
+        foreach ($packages as $p) {
+            if (($p['key'] ?? '') === $pendingInstall['key']) {
+                $pendingPkg = $p;
+                break;
+            }
+        }
+        $pendingCompatible = $this->isCompatible(['min_panel_version' => $pendingInstall['minPanelVersion'], 'max_panel_version' => $pendingInstall['maxPanelVersion']]);
+    @endphp
+    <div class="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Confirm {{ $pendingInstall['isUpdate'] ? 'update' : 'install' }}</h3>
+        <div class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>Name: {{ $pendingPkg['display_name'] ?? $pendingInstall['key'] }}</p>
+            <p>Version: {{ $pendingInstall['version'] }}</p>
+            <p>Category: {{ $pendingPkg['category'] ?? '' }}</p>
+            <p>License: {{ $pendingPkg['license'] ?? '' }}</p>
+            <p>Compatible: {{ $pendingCompatible ? 'Yes' : 'No' }}</p>
+        </div>
+        <div class="mt-4 flex gap-2">
+            <button wire:click="confirmInstall" class="rounded bg-purple-700 px-3 py-1 text-xs text-white">Confirm</button>
+            <button wire:click="cancelInstall" class="rounded border border-zinc-300 px-3 py-1 text-xs">Cancel</button>
+        </div>
+    </div>
+@endif
