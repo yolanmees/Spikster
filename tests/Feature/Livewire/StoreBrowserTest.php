@@ -545,4 +545,51 @@ class StoreBrowserTest extends TestCase
             ->call('showDetail', 'wordpress')
             ->assertSee('No release notes.');
     }
+
+    public function test_detail_renders_screenshots_with_alt(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'screenshots' => ['https://example.com/shot1.png'],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('https://example.com/shot1.png')
+            ->assertSee('WordPress');
+    }
+
+    public function test_detail_no_screenshots_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No screenshots available.');
+    }
+
+    public function test_detail_ignores_non_https_screenshots(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'screenshots' => ['http://example.com/shot1.png'],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('No screenshots available.')
+            ->assertDontSee('http://example.com/shot1.png');
+    }
 }
