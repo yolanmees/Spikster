@@ -14,6 +14,11 @@ class InstalledApps extends Component
 
     public bool $offline = false;
 
+    /** @var array<string, mixed>|null */
+    public ?array $pendingUninstall = null;
+
+    public ?string $uninstallError = null;
+
     public function mount(StoreCatalogService $catalog): void
     {
         $result = $catalog->verifiedSnapshot();
@@ -49,6 +54,50 @@ class InstalledApps extends Component
         }
 
         $this->apps = $apps;
+    }
+
+    public function requestUninstall(string $key): void
+    {
+        foreach ($this->apps as $app) {
+            if (($app['key'] ?? '') === $key) {
+                $this->pendingUninstall = $app;
+                $this->uninstallError = null;
+
+                return;
+            }
+        }
+    }
+
+    public function cancelUninstall(): void
+    {
+        $this->pendingUninstall = null;
+        $this->uninstallError = null;
+    }
+
+    public function confirmUninstall(): void
+    {
+        if ($this->pendingUninstall === null) {
+            return;
+        }
+
+        $key = $this->pendingUninstall['key'] ?? '';
+        $this->pendingUninstall = null;
+
+        try {
+            $module = Module::where('alias', $key)->first();
+            if ($module) {
+                $module->is_installed = false;
+                $module->save();
+            }
+
+            $this->apps = array_values(array_filter(
+                $this->apps,
+                fn ($a) => ($a['key'] ?? '') !== $key
+            ));
+            $this->uninstallError = null;
+        } catch (\Throwable $e) {
+            $this->uninstallError = $e->getMessage();
+        }
     }
 
     public function render(): View

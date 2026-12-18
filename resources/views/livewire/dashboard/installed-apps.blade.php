@@ -16,9 +16,22 @@
                             <span class="ml-1 rounded bg-amber-100 px-1 text-[0.6rem] text-amber-700">update {{ $app['available_version'] }}</span>
                         @endif
                         <span class="ml-2 text-zinc-400">({{ $app['source'] }})</span>
+                        <button wire:click="requestUninstall('{{ $app['key'] }}')" class="ml-2 text-red-600 hover:underline">Uninstall</button>
                     </span>
                 </li>
             @endforeach
         </ul>
+    @endif
+    @if($pendingUninstall)
+        <div class="mt-4 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+            <p class="text-xs text-zinc-700 dark:text-zinc-300">Uninstall {{ $pendingUninstall['name'] ?? '' }} ({{ $pendingUninstall['installed_version'] ?? '' }})?</p>
+            <div class="mt-2 flex gap-2">
+                <button wire:click="confirmUninstall" class="rounded bg-red-600 px-3 py-1 text-xs text-white">Confirm</button>
+                <button wire:click="cancelUninstall" class="rounded border border-zinc-300 px-3 py-1 text-xs">Cancel</button>
+            </div>
+        </div>
+    @endif
+    @if($uninstallError)
+        <p class="mt-2 text-xs text-red-600">{{ $uninstallError }}</p>
     @endif
 </div>
