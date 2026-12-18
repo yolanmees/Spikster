@@ -698,4 +698,53 @@ class StoreBrowserTest extends TestCase
             ->call('clearCompare')
             ->assertSee('No packages selected for comparison.');
     }
+
+    public function test_install_confirmation_screen_shows(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'license' => 'MIT'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'sig', null, null)
+            ->assertSee('Confirm install')
+            ->assertSee('WordPress')
+            ->assertSee('6.7.0');
+    }
+
+    public function test_cancel_install_does_not_install(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'sig', null, null)
+            ->call('cancelInstall')
+            ->assertDontSee('Confirm install');
+    }
+
+    public function test_confirm_install_dispatches_notify(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test']);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', null, null)
+            ->call('confirmInstall')
+            ->assertDispatched('notify');
+    }
 }

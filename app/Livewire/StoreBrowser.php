@@ -27,6 +27,9 @@ class StoreBrowser extends Component
     public array $compare = [];
 
     /** @var array<string, mixed>|null */
+    public ?array $pendingInstall = null;
+
+    /** @var array<string, mixed>|null */
     public ?array $detail = null;
 
     public function mount(StoreCatalogService $catalog): void
@@ -283,6 +286,56 @@ class StoreBrowser extends Component
         }
 
         return $result;
+    }
+
+    public function requestInstall(string $key, string $version, string $expectedSha256, string $signature, ?string $minPanelVersion = null, ?string $maxPanelVersion = null, bool $isUpdate = false, ?string $previousVersion = null): void
+    {
+        $this->pendingInstall = [
+            'key' => $key,
+            'version' => $version,
+            'expectedSha256' => $expectedSha256,
+            'signature' => $signature,
+            'minPanelVersion' => $minPanelVersion,
+            'maxPanelVersion' => $maxPanelVersion,
+            'isUpdate' => $isUpdate,
+            'previousVersion' => $previousVersion,
+        ];
+    }
+
+    public function cancelInstall(): void
+    {
+        $this->pendingInstall = null;
+    }
+
+    public function confirmInstall(): void
+    {
+        if ($this->pendingInstall === null) {
+            return;
+        }
+
+        $p = $this->pendingInstall;
+        $this->pendingInstall = null;
+
+        if ($p['isUpdate']) {
+            $this->update(
+                $p['key'],
+                $p['version'],
+                $p['expectedSha256'],
+                $p['signature'],
+                $p['previousVersion'] ?? '',
+                $p['minPanelVersion'],
+                $p['maxPanelVersion']
+            );
+        } else {
+            $this->install(
+                $p['key'],
+                $p['version'],
+                $p['expectedSha256'],
+                $p['signature'],
+                $p['minPanelVersion'],
+                $p['maxPanelVersion']
+            );
+        }
     }
 
     public function render(): View
