@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ request()->cookie('theme') === 'dark' ? 'dark' : '' }}" data-theme="{{ request()->cookie('theme') === 'dark' ? 'dark' : 'light' }}"
     x-data="{ sidebarOpen: false }">
 
 <head>
@@ -15,7 +15,8 @@
     <script>
         (function () {
             try {
-                var savedTheme = localStorage.getItem('theme');
+                var cookieTheme = (document.cookie.match(/(?:^|; )theme=(dark|light)/) || [])[1];
+                var savedTheme = cookieTheme || localStorage.getItem('theme');
                 var isDark = savedTheme
                     ? savedTheme === 'dark'
                     : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -74,7 +75,7 @@
                 @livewire('global-search')
 
                 {{-- Dark mode toggle --}}
-                <button type="button" onclick="(function(){var d=document.documentElement.classList.toggle('dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');localStorage.setItem('theme',d?'dark':'light');})();"
+                <button type="button" onclick="(function(){var d=document.documentElement.classList.toggle('dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');localStorage.setItem('theme',d?'dark':'light');document.cookie='theme='+(d?'dark':'light')+'; path=/; max-age=31536000; SameSite=Lax';})();"
                     class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
                     aria-label="Toggle theme">
                     <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
@@ -223,6 +224,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
     @stack('scripts')
     @livewireScripts
+    <script>
+        document.addEventListener('livewire:navigated', function () {
+            try {
+                var m = document.cookie.match(/(?:^|; )theme=(dark|light)/);
+                var t = (m && m[1]) || localStorage.getItem('theme');
+                if (t) {
+                    document.documentElement.classList.toggle('dark', t === 'dark');
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        });
+    </script>
     @yield('js')
 
     {{-- Toast container --}}
