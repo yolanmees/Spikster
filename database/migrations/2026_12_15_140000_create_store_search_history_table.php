@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('store_search_history', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('query', 255);
             $table->timestamps();
 
