@@ -19,6 +19,9 @@ class StoreBrowser extends Component
 
     public string $category = '';
 
+    /** @var array<string, mixed>|null */
+    public ?array $detail = null;
+
     public function mount(StoreCatalogService $catalog): void
     {
         $result = $catalog->verifiedSnapshot();
@@ -120,6 +123,28 @@ class StoreBrowser extends Component
         }
 
         return $packages;
+    }
+
+    public function showDetail(string $key): void
+    {
+        $catalog = app(StoreCatalogService::class);
+        $detail = $catalog->packageDetail($key);
+
+        if ($detail === null) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => 'Could not load package details.',
+            ]);
+
+            return;
+        }
+
+        $this->detail = $detail;
+    }
+
+    public function closeDetail(): void
+    {
+        $this->detail = null;
     }
 
     public function render(): View
