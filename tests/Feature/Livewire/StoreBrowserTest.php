@@ -452,4 +452,61 @@ class StoreBrowserTest extends TestCase
             ->assertSee('WordPress')
             ->assertDontSee('Static PHP');
     }
+
+    public function test_detail_shows_dependencies(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'dependencies' => ['php', 'mysql'],
+                'versions' => [],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('Dependencies')
+            ->assertSee('php')
+            ->assertSee('mysql');
+    }
+
+    public function test_detail_versions_sorted_newest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '1.0.0', 'published_at' => '2026-01-01T00:00:00Z'],
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $html = $component->html();
+        $posNew = strpos($html, "2.0.0");
+        $posOld = strpos($html, "1.0.0");
+        $this->assertTrue($posNew < $posOld, "newest should appear first");
+    }
+
+    public function test_detail_missing_data_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('No version history available');
+    }
 }
