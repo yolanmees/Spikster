@@ -33,8 +33,19 @@ class StoreBrowser extends Component
         $this->snapshot = $result['snapshot'];
     }
 
-    public function install(string $key, string $version, string $expectedSha256, string $signature): void
+    public function install(string $key, string $version, string $expectedSha256, string $signature, ?string $minPanelVersion = null, ?string $maxPanelVersion = null): void
     {
+        $package = ['min_panel_version' => $minPanelVersion, 'max_panel_version' => $maxPanelVersion];
+
+        if (! $this->isCompatible($package)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => $this->compatibilityWarning($package) ?? 'Incompatible panel version.',
+            ]);
+
+            return;
+        }
+
         $installer = app(StorePackageInstallService::class);
 
         $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
@@ -66,8 +77,19 @@ class StoreBrowser extends Component
         ]);
     }
 
-    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion): void
+    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion, ?string $minPanelVersion = null, ?string $maxPanelVersion = null): void
     {
+        $package = ['min_panel_version' => $minPanelVersion, 'max_panel_version' => $maxPanelVersion];
+
+        if (! $this->isCompatible($package)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => $this->compatibilityWarning($package) ?? 'Incompatible panel version.',
+            ]);
+
+            return;
+        }
+
         $installer = app(StorePackageInstallService::class);
 
         $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
@@ -162,6 +184,46 @@ class StoreBrowser extends Component
     public function closeDetail(): void
     {
         $this->detail = null;
+    }
+
+    /**
+     * Check if a package version is compatible with the current panel version.
+     */
+    public function isCompatible(array $package): bool
+    {
+        $panelVersion = config('store.panel_version', '2.0.0');
+        $minVersion = $package['min_panel_version'] ?? null;
+        $maxVersion = $package['max_panel_version'] ?? null;
+
+        if ($minVersion && version_compare($panelVersion, $minVersion, '<')) {
+            return false;
+        }
+
+        if ($maxVersion && version_compare($panelVersion, $maxVersion, '>')) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get a compatibility warning message for a package.
+     */
+    public function compatibilityWarning(array $package): ?string
+    {
+        $panelVersion = config('store.panel_version', '2.0.0');
+        $minVersion = $package['min_panel_version'] ?? null;
+        $maxVersion = $package['max_panel_version'] ?? null;
+
+        if ($minVersion && version_compare($panelVersion, $minVersion, '<')) {
+            return "Requires panel version {$minVersion} or higher. Your panel is {$panelVersion}.";
+        }
+
+        if ($maxVersion && version_compare($panelVersion, $maxVersion, '>')) {
+            return "Compatible up to panel version {$maxVersion}. Your panel is {$panelVersion}.";
+        }
+
+        return null;
     }
 
     public function render(): View

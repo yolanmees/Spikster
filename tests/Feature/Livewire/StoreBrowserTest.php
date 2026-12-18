@@ -282,4 +282,63 @@ class StoreBrowserTest extends TestCase
         $this->assertEquals('Static PHP', $packages[0]['display_name']);
         $this->assertEquals('PHP Tool', $packages[1]['display_name']);
     }
+
+    public function test_compatible_package_can_install(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test', 'store.public_key' => '']);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '1.0.0', 'max_panel_version' => null]);
+
+        $this->assertTrue($compatible);
+    }
+
+    public function test_incompatible_min_version_blocks_install(): void
+    {
+        config(['store.panel_version' => '1.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '2.0.0', 'max_panel_version' => null]);
+
+        $this->assertFalse($compatible);
+        $warning = $component->instance()->compatibilityWarning(['min_panel_version' => '2.0.0', 'max_panel_version' => null]);
+        $this->assertStringContainsString('Requires panel version 2.0.0', $warning);
+    }
+
+    public function test_incompatible_max_version_blocks_install(): void
+    {
+        config(['store.panel_version' => '3.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '1.0.0', 'max_panel_version' => '2.0.0']);
+
+        $this->assertFalse($compatible);
+        $warning = $component->instance()->compatibilityWarning(['min_panel_version' => '1.0.0', 'max_panel_version' => '2.0.0']);
+        $this->assertStringContainsString('Compatible up to panel version 2.0.0', $warning);
+    }
+
+    public function test_install_blocked_on_incompatible_version(): void
+    {
+        config(['store.panel_version' => '1.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('install', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', '2.0.0', null)
+            ->assertDispatched('notify');
+    }
 }
