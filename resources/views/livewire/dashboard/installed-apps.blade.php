@@ -16,6 +16,9 @@
                             <span class="ml-1 rounded bg-amber-100 px-1 text-[0.6rem] text-amber-700">update {{ $app['available_version'] }}</span>
                         @endif
                         <span class="ml-2 text-zinc-400">({{ $app['source'] }})</span>
+                        @if($app['has_backup'] ?? false)
+                            <span class="ml-1 text-[0.6rem] text-green-600">backup</span>
+                        @endif
                         <button wire:click="requestUninstall('{{ $app['key'] }}')" class="ml-2 text-red-600 hover:underline">Uninstall</button>
                     </span>
                 </li>
