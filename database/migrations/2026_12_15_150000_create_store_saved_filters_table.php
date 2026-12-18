@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('store_saved_filters', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 255);
             $table->json('filters');
             $table->timestamps();

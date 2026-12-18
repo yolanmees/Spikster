@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('store_user_preferences', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->unique()->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->unsignedInteger('per_page')->default(12);
             $table->timestamps();
         });
