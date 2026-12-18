@@ -399,4 +399,57 @@ class StoreBrowserTest extends TestCase
             ->assertSee('WordPress')
             ->assertSee('Static PHP');
     }
+
+    public function test_search_filters_packages_by_tag(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'tags' => ['blog', 'cms']],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['starter']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'blog')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_search_by_tag_no_match(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'tags' => ['blog', 'cms']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'nonexistent')
+            ->assertSee('No packages match your search');
+    }
+
+    public function test_search_by_tag_combines_with_author_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice', 'tags' => ['blog']],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob', 'tags' => ['blog']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'blog')
+            ->set('author', 'Alice')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
 }

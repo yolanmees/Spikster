@@ -137,8 +137,19 @@ class StoreBrowser extends Component
             $packages = array_values(array_filter($packages, function (array $pkg) use ($term): bool {
                 $name = strtolower($pkg['display_name'] ?? $pkg['key'] ?? '');
                 $summary = strtolower($pkg['summary'] ?? '');
+                $tags = array_map('strtolower', (array) ($pkg['tags'] ?? []));
 
-                return str_contains($name, $term) || str_contains($summary, $term);
+                if (str_contains($name, $term) || str_contains($summary, $term)) {
+                    return true;
+                }
+
+                foreach ($tags as $tag) {
+                    if (str_contains($tag, $term)) {
+                        return true;
+                    }
+                }
+
+                return false;
             }));
         }
 
