@@ -4,6 +4,7 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\UptimeService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Uptime extends Component
@@ -12,6 +13,7 @@ class Uptime extends Component
 
     public int $days = 7;
 
+    /** @var array<string, mixed> */
     public array $timeline = [
         'points' => [],
         'outages' => [],
@@ -20,6 +22,7 @@ class Uptime extends Component
         'period_days' => 7,
     ];
 
+    /** @var array<int, int> */
     public array $periods = [7, 30];
 
     public function mount(string $server_id): void
@@ -56,7 +59,7 @@ class Uptime extends Component
         $this->timeline = app(UptimeService::class)->getTimeline($server, $this->days);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.uptime');
     }
