@@ -22,7 +22,7 @@ class WebhookManager extends Component
     /** @var array<int, mixed> */
     public array $selectedEvents = [];
 
-    public function render(WebhookService $webhookService): \Illuminate\Contracts\View\View
+    public function render(WebhookService $webhookService): View
     {
         $webhooks = Webhook::where('user_id', auth()->id())
             ->withCount('deliveries')
