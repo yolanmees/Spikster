@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\ReverseProxyService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ReverseProxy extends Component
@@ -50,7 +51,7 @@ class ReverseProxy extends Component
         $this->save($service);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.reverse-proxy');
     }

@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\PhpFpmReloadService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PhpFpmReload extends Component
@@ -40,7 +41,7 @@ class PhpFpmReload extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.php-fpm-reload', [
             'site' => $this->site(),

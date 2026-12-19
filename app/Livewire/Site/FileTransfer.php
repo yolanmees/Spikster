@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\SiteFileTransferService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
@@ -67,7 +68,7 @@ class FileTransfer extends Component
             : 'File copied to '.$target->domain.': '.basename($path);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.file-transfer', [
             'targets' => $this->targets(),

@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\CachePurgeService;
 use App\Services\CloudflareService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CachePurge extends Component
@@ -42,7 +43,7 @@ class CachePurge extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.cache-purge');
     }

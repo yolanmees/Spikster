@@ -3,6 +3,7 @@
 namespace App\Livewire\Server;
 
 use App\Services\ReplicationStatusService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ReplicationStatus extends Component
@@ -20,7 +21,7 @@ class ReplicationStatus extends Component
         $this->status = $replication->status();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.replication-status');
     }

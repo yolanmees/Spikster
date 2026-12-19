@@ -4,6 +4,7 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 
@@ -87,7 +88,7 @@ class NginxConfig extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.nginx-config');
     }

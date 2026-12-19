@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
@@ -64,7 +65,7 @@ class RoleSummary extends Component
         ];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.role-summary', [
             'summary' => $this->summary(),

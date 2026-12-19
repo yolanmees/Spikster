@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\RequestTimeoutService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class RequestTimeout extends Component
@@ -69,7 +70,7 @@ class RequestTimeout extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.request-timeout');
     }

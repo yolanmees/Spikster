@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\CertificateVerificationService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CertificateVerification extends Component
@@ -45,7 +46,7 @@ class CertificateVerification extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.certificate-verification');
     }
