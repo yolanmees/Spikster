@@ -16,6 +16,7 @@ class WpStaging extends Component
 
     public string $stagingDomain = '';
 
+    /** @var list<string> */
     public array $parts = [];
 
     public ?int $stagingId = null;
@@ -58,7 +59,7 @@ class WpStaging extends Component
             return;
         }
 
-        $result = $service->push($this->site, $staging, $this->parts);
+        $result = $service->push($this->site, $staging, array_values($this->parts));
         $this->message = (string) ($result['message'] ?? '');
         $this->output = $result['success'] ? (string) ($result['output'] ?? '') : '';
     }
