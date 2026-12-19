@@ -33,6 +33,7 @@ class ResellerDelegationService
             ->delete();
     }
 
+    /** @return array<int, mixed> */
     public function getResellerCustomers(User $reseller): array
     {
         $ids = DB::table('reseller_customer')
@@ -58,6 +59,7 @@ class ResellerDelegationService
             ->toArray();
     }
 
+    /** @return array<int, mixed> */
     public function getCustomerResellers(User $customer): array
     {
         $ids = DB::table('reseller_customer')
@@ -68,6 +70,7 @@ class ResellerDelegationService
         return User::whereIn('id', $ids)->get()->toArray();
     }
 
+    /** @return array<string, mixed> */
     public function getResellerStats(User $reseller): array
     {
         $customerIds = DB::table('reseller_customer')
