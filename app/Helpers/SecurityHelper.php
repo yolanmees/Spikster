@@ -129,7 +129,11 @@ class SecurityHelper
      */
     public static function sanitizeUrl(string $url): ?string
     {
-        $url = filter_var($url, FILTER_SANITIZE_URL);
+        $sanitized = filter_var($url, FILTER_SANITIZE_URL);
+        if ($sanitized === false) {
+            return null;
+        }
+        $url = $sanitized;
 
         if (filter_var($url, FILTER_VALIDATE_URL) === false) {
             return null;
@@ -137,6 +141,9 @@ class SecurityHelper
 
         // Only allow http and https protocols
         $parsed = parse_url($url);
+        if ($parsed === false) {
+            return null;
+        }
         if (! in_array($parsed['scheme'] ?? '', ['http', 'https'])) {
             return null;
         }

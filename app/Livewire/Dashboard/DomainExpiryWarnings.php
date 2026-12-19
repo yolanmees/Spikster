@@ -3,10 +3,12 @@
 namespace App\Livewire\Dashboard;
 
 use App\Services\DomainService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class DomainExpiryWarnings extends Component
 {
+    /** @var array<int, mixed> */
     public array $warnings = [];
 
     public function mount(DomainService $domains): void
@@ -24,7 +26,7 @@ class DomainExpiryWarnings extends Component
         $this->warnings = (array) $result;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.domain-expiry-warnings');
     }
