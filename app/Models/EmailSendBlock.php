@@ -58,7 +58,7 @@ class EmailSendBlock extends Model
      * Limit a query to blocks that still stop sending.
      */
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      * @return Builder<self>
      */
     public function scopeActive(Builder $query): Builder
