@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\RemoteDaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -11,6 +12,7 @@ class MailIpReputation extends Component
 {
     public Site $site;
 
+    /** @var array<int, mixed> */
     public array $results = [];
 
     public bool $listed = false;
@@ -59,7 +61,7 @@ class MailIpReputation extends Component
         $this->message = $this->listed ? 'This IP is listed on a blocklist.' : 'This IP is not listed.';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.mail-ip-reputation');
     }

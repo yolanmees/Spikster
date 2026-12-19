@@ -4,6 +4,7 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ProcessManager extends Component
@@ -14,6 +15,7 @@ class ProcessManager extends Component
 
     public string $direction = 'desc';
 
+    /** @var array<int, mixed> */
     public array $processes = [];
 
     public bool $loading = true;
@@ -117,7 +119,7 @@ class ProcessManager extends Component
         $this->refresh();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.process-manager');
     }

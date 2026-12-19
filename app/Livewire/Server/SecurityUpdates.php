@@ -4,12 +4,14 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SecurityUpdates extends Component
 {
     public string $serverId;
 
+    /** @var array<int, mixed> */
     public array $updates = [];
 
     public int $securityCount = 0;
@@ -61,7 +63,7 @@ class SecurityUpdates extends Component
         $this->loading = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.security-updates');
     }

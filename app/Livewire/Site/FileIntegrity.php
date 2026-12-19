@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\FileIntegrityService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class FileIntegrity extends Component
@@ -20,6 +21,7 @@ class FileIntegrity extends Component
 
     public ?int $changeCount = null;
 
+    /** @var array<int, mixed> */
     public array $changes = [];
 
     public function generate(FileIntegrityService $integrity): void
@@ -90,7 +92,7 @@ class FileIntegrity extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.file-integrity');
     }

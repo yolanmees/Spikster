@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailSendBlockService;
+use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -17,6 +18,7 @@ class MailBlockManager extends Component
 
     public int $minutes = 60;
 
+    /** @var array<int, mixed> */
     public array $blocks = [];
 
     public string $message = '';
@@ -68,7 +70,7 @@ class MailBlockManager extends Component
         $this->message = 'Mailbox released.';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.mail-block-manager');
     }

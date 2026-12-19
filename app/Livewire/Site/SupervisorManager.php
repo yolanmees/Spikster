@@ -5,12 +5,14 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\DaemonService;
 use App\Services\SupervisorAutoRestartService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SupervisorManager extends Component
 {
     public string $siteId;
 
+    /** @var array<int, mixed> */
     public array $processes = [];
 
     public ?string $logOutput = null;
@@ -102,7 +104,7 @@ class SupervisorManager extends Component
         $this->logOutput = null;
     }
 
-    public function render()
+    public function render(): View
     {
         if ($this->loading) {
             $this->refresh(app(DaemonService::class));

@@ -18,6 +18,7 @@ class WebhookManager extends Component
 
     public string $secret = '';
 
+    /** @var array<int, mixed> */
     public array $selectedEvents = [];
 
     public function render(WebhookService $webhookService)

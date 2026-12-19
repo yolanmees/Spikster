@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\RemoteDaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -13,6 +14,7 @@ class QuarantineManager extends Component
 
     public string $filter = '';
 
+    /** @var array<int, mixed> */
     public array $messages = [];
 
     public string $message = '';
@@ -112,7 +114,7 @@ class QuarantineManager extends Component
         return (bool) preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/D', $id) && ! str_contains($id, '..');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.quarantine-manager');
     }
