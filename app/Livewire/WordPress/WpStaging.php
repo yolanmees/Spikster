@@ -59,7 +59,7 @@ class WpStaging extends Component
             return;
         }
 
-        $result = $service->push($this->site, $staging, array_values($this->parts));
+        $result = $service->push($this->site, $staging, $this->parts);
         $this->message = (string) ($result['message'] ?? '');
         $this->output = $result['success'] ? (string) ($result['output'] ?? '') : '';
     }
