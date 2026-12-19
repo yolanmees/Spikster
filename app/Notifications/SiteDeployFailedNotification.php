@@ -20,6 +20,7 @@ class SiteDeployFailedNotification extends Notification
         public ?string $deployBranch = null
     ) {}
 
+    /** @return array<int, string> */
     public function via(object $notifiable): array
     {
         $channels = [];
@@ -59,6 +60,7 @@ class SiteDeployFailedNotification extends Notification
             ->action('View Site', url('/servers/'.$server->server_id.'/sites/'.$this->site->id));
     }
 
+    /** @return array<string, mixed> */
     public function toArray(object $notifiable): array
     {
         return [

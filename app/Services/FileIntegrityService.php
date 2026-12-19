@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class FileIntegrityService
 {
+    /** @return array<string, mixed> */
     public function generateBaseline(Site $site): array
     {
         $rootPath = "/home/{$site->username}/web";
@@ -43,6 +44,7 @@ class FileIntegrityService
         return ['generated' => true, 'files_count' => count($baseline)];
     }
 
+    /** @return array<string, mixed> */
     public function verify(Site $site): array
     {
         $path = storage_path("app/integrity/{$site->site_id}.json");

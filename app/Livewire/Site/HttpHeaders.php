@@ -4,13 +4,14 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\HttpHeadersService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class HttpHeaders extends Component
 {
     public Site $site;
 
-    /** @var list<array{name: string, value: string}> */
+    /** @var array<int, array{name: string, value: string}> */
     public array $headers = [];
 
     public string $newName = '';
@@ -115,7 +116,7 @@ class HttpHeaders extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.http-headers');
     }
