@@ -27,7 +27,7 @@ class StoreSearchSynonym extends Model
     /**
      * Synonyms stored for one search term, in lowercase.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     public static function forTerm(string $term): array
     {
@@ -35,6 +35,8 @@ class StoreSearchSynonym extends Model
             ->where('term', strtolower(trim($term)))
             ->orderBy('synonym')
             ->pluck('synonym')
+            ->map(fn ($value): string => (string) $value)
+            ->values()
             ->all();
     }
 }
