@@ -39,6 +39,7 @@ class ImageConversionService
     }
 
     /** Formats this PHP build can actually write. */
+    /** @return array<int, string> */
     public static function supportedFormats(): array
     {
         return array_values(array_filter(

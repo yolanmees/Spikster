@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 class DatabaseInfoService
 {
     /** @param iterable<Database> $databases */
+    /**
+     * @param  iterable<int, mixed>  $databases
+     * @return array<string, mixed>
+     */
     public function detailsFor(iterable $databases): array
     {
         $names = [];

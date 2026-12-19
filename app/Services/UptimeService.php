@@ -7,6 +7,7 @@ use App\Models\ServerMetric;
 
 class UptimeService
 {
+    /** @return array<string, mixed> */
     public function getTimeline(Server $server, int $days = 7): array
     {
         $metrics = ServerMetric::forServer($server->id)

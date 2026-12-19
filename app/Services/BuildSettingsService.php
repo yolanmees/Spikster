@@ -84,6 +84,10 @@ class BuildSettingsService
     /**
      * @return array{build_command: string|null, publish_dir: string|null}
      */
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
     public static function normalizeAll(array $values): array
     {
         return [

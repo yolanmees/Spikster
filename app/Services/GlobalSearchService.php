@@ -24,6 +24,7 @@ class GlobalSearchService
     /**
      * @return array{sites: list<SearchResult>, domains: list<SearchResult>, mailboxes: list<SearchResult>, servers: list<SearchResult>}
      */
+    /** @return array<string, mixed> */
     public function search(string $query): array
     {
         $empty = ['sites' => [], 'domains' => [], 'mailboxes' => [], 'servers' => []];
