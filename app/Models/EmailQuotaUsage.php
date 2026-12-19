@@ -56,6 +56,7 @@ class EmailQuotaUsage extends Model
     /**
      * Get the email account that owns the quota usage.
      */
+    /** @return BelongsTo<EmailAccount, $this> */
     public function emailAccount(): BelongsTo
     {
         return $this->belongsTo(EmailAccount::class);

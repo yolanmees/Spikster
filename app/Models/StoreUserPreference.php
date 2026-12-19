@@ -38,6 +38,7 @@ class StoreUserPreference extends Model
         'grid_columns' => 'integer',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

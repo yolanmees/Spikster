@@ -48,6 +48,7 @@ class EmailRateLimitEvent extends Model
     /**
      * Get the limit that recorded this send.
      */
+    /** @return BelongsTo<EmailRateLimit, $this> */
     public function rateLimit(): BelongsTo
     {
         return $this->belongsTo(EmailRateLimit::class, 'email_rate_limit_id');
