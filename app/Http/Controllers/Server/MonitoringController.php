@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
 
 class MonitoringController extends Controller
 {
-    public function listServices(Request $request)
+    public function listServices(Request $request): mixed
     {
         $format = $request->get('format', 'json');
         $process = new Process(['sudo', '/var/www/html/bin/spikster', 'list-services', '--format', $format]);
@@ -33,7 +33,7 @@ class MonitoringController extends Controller
         return response($output)->header('Content-Type', 'application/json');
     }
 
-    public function manageService(Request $request)
+    public function manageService(Request $request): mixed
     {
         $allowedActions = ['start', 'stop', 'restart', 'status', 'reload'];
         $allowedFormats = ['json', 'text'];
@@ -70,7 +70,7 @@ class MonitoringController extends Controller
         return response()->json(json_decode($process->getOutput(), true));
     }
 
-    public function malwareScan(string $server_id, RemoteDaemonService $daemon)
+    public function malwareScan(string $server_id, RemoteDaemonService $daemon): mixed
     {
         $server = Server::where('server_id', $server_id)->firstOrFail();
 
