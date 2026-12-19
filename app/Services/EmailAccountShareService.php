@@ -34,7 +34,7 @@ class EmailAccountShareService
     /**
      * Plain rows for a Livewire table.
      *
-     * @return list<array{id: int, name: string, email: string, access: string}>
+     * @return array<int, array{id: int, name: string, email: string, access: string}>
      */
     public function listForAccount(EmailAccount $account): array
     {
@@ -45,6 +45,7 @@ class EmailAccountShareService
                 'email' => $share->user->email,
                 'access' => $share->access,
             ])
+            ->values()
             ->all();
     }
 
@@ -191,28 +192,30 @@ class EmailAccountShareService
     /**
      * Ids a user may see on a site.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public function visibleAccountIds(Site $site, User $user): array
     {
-        return $this->visibleAccounts($site, $user)->pluck('id')->all();
+        return $this->visibleAccounts($site, $user)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
     }
 
     /**
      * Ids a user may change on a site.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public function manageableAccountIds(Site $site, User $user): array
     {
         if ($this->isManager($site, $user)) {
-            return EmailAccount::where('site_id', $site->id)->pluck('id')->all();
+            return EmailAccount::where('site_id', $site->id)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
         }
 
         return EmailAccountShare::where('user_id', $user->id)
             ->where('access', 'manage')
             ->whereHas('account', fn ($q) => $q->where('site_id', $site->id))
             ->pluck('email_account_id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
             ->all();
     }
 
