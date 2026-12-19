@@ -42,7 +42,7 @@ class Require2FA
 
         // Check if device is trusted
         $deviceToken = $request->cookie('2fa_device_token');
-        if ($deviceToken && $this->twoFactorService->isDeviceTrusted($user, $deviceToken)) {
+        if (is_string($deviceToken) && $deviceToken !== '' && $this->twoFactorService->isDeviceTrusted($user, $deviceToken)) {
             // Mark session as verified
             $request->session()->put('2fa_verified', true);
 
