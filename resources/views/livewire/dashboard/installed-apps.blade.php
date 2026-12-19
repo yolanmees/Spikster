@@ -20,6 +20,9 @@
                             <span class="ml-1 text-[0.6rem] text-green-600">backup</span>
                         @endif
                         <button wire:click="requestUninstall('{{ $app['key'] }}')" class="ml-2 text-red-600 hover:underline">Uninstall</button>
+                        @if($app['has_backup'] ?? false)
+                            <button wire:click="requestRestore('{{ $app['key'] }}')" class="ml-2 text-blue-600 hover:underline">Restore</button>
+                        @endif
                     </span>
                 </li>
             @endforeach
@@ -36,5 +39,18 @@
     @endif
     @if($uninstallError)
         <p class="mt-2 text-xs text-red-600">{{ $uninstallError }}</p>
+    @endif
+
+    @if($pendingRestore)
+        <div class="mt-4 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+            <p class="text-xs text-zinc-700 dark:text-zinc-300">Restore {{ $pendingRestore['name'] ?? '' }} to {{ $pendingRestore['target_version'] ?? '' }}?</p>
+            <div class="mt-2 flex gap-2">
+                <button wire:click="confirmRestore" class="rounded bg-blue-600 px-3 py-1 text-xs text-white">Confirm</button>
+                <button wire:click="cancelRestore" class="rounded border border-zinc-300 px-3 py-1 text-xs">Cancel</button>
+            </div>
+        </div>
+    @endif
+    @if($restoreError)
+        <p class="mt-2 text-xs text-red-600">{{ $restoreError }}</p>
     @endif
 </div>
