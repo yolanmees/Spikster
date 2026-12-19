@@ -15,9 +15,9 @@ class ProvisionDavSSH implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 120;
+    public int $timeout = 120;
 
-    public $tries = 3;
+    public int $tries = 3;
 
     /**
      * @param  list<string>  $usernames

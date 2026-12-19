@@ -17,9 +17,9 @@ class InstallRoundcubeSSH implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 600;
+    public int $timeout = 600;
 
-    public $tries = 2;
+    public int $tries = 2;
 
     public function __construct(
         public Site $site
