@@ -29,6 +29,7 @@ class WebhookDelivery extends Model
         'payload' => 'array',
     ];
 
+    /** @return BelongsTo<Webhook, $this> */
     public function webhook(): BelongsTo
     {
         return $this->belongsTo(Webhook::class);
