@@ -4,16 +4,17 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\CorsService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Cors extends Component
 {
     public Site $site;
 
-    /** @var list<string> */
+    /** @var array<int, string> */
     public array $origins = [];
 
-    /** @var list<string> */
+    /** @var array<int, string> */
     public array $methods = [];
 
     public string $newOrigin = '';
@@ -167,7 +168,7 @@ class Cors extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.cors');
     }
