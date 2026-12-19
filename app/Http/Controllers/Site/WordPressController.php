@@ -13,14 +13,14 @@ use Illuminate\View\View;
 
 class WordPressController extends Controller
 {
-    protected $wordpressService;
+    protected WordPressService $wordpressService;
 
     public function __construct(WordPressService $wordpressService)
     {
         $this->wordpressService = $wordpressService;
     }
 
-    public function index($site_id): View
+    public function index(string $site_id): View
     {
         // Verify site exists
         $site = Site::where('site_id', $site_id)->first();
@@ -33,7 +33,7 @@ class WordPressController extends Controller
         return view('site.wordpress.index', compact('site_id', 'site', 'wordpresses'));
     }
 
-    public function create(Request $request, $site_id): RedirectResponse
+    public function create(Request $request, string $site_id): RedirectResponse
     {
         $request->validate([
             'path' => 'required|string',

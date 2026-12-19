@@ -82,6 +82,7 @@ class SiteTransferController extends Controller
             'customer_id' => 'required|integer|exists:users,id',
         ]);
 
+        /** @var User $customer */
         $customer = User::query()->findOrFail($data['customer_id']);
         $caller = $request->user();
 
@@ -96,7 +97,9 @@ class SiteTransferController extends Controller
         }
 
         try {
-            $previousOwner = $this->transfer->transfer($site, $customer, $caller instanceof User ? $caller : null);
+            /** @var User|null $callerUser */
+            $callerUser = $caller instanceof User ? $caller : null;
+            $previousOwner = $this->transfer->transfer($site, $customer, $callerUser);
         } catch (InvalidArgumentException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
