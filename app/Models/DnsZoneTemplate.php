@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DnsZoneTemplate extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     protected $table = 'dns_zone_templates';
