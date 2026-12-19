@@ -5,6 +5,7 @@ namespace App\Livewire\Server;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\RdpService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -22,7 +23,7 @@ class RdpManager extends Component
 
     public bool $isOpeningFirewall = false;
 
-    public function mount($server_id): void
+    public function mount(int $server_id): void
     {
         $this->server_id = (string) $server_id;
         $this->server = Server::where('server_id', $this->server_id)->firstOrFail();
@@ -67,7 +68,7 @@ class RdpManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.rdp-manager');
     }
