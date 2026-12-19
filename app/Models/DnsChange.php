@@ -20,11 +20,13 @@ class DnsChange extends Model
         'after' => 'array',
     ];
 
+    /** @return BelongsTo<Domain, $this> */
     public function domain(): BelongsTo
     {
         return $this->belongsTo(Domain::class, 'domain_id', 'domain_id');
     }
 
+    /** @return BelongsTo<DnsRecord, $this> */
     public function dnsRecord(): BelongsTo
     {
         return $this->belongsTo(DnsRecord::class, 'dns_record_id');

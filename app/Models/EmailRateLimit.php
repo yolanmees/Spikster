@@ -62,6 +62,7 @@ class EmailRateLimit extends Model
     /**
      * Get the site that owns the limit.
      */
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
@@ -70,6 +71,7 @@ class EmailRateLimit extends Model
     /**
      * Get the recorded sends for the limit.
      */
+    /** @return HasMany<EmailRateLimitEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(EmailRateLimitEvent::class);

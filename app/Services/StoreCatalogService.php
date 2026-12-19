@@ -167,7 +167,7 @@ class StoreCatalogService
             $signatureBin = base64_decode($signature, true);
             $publicKeyBin = base64_decode($publicKey, true);
 
-            if ($signatureBin === false || $publicKeyBin === false) {
+            if ($signatureBin === false || $publicKeyBin === false || $signatureBin === '' || $publicKeyBin === '') {
                 return false;
             }
 
