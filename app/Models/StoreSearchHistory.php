@@ -25,6 +25,7 @@ class StoreSearchHistory extends Model
         'query',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -33,7 +34,7 @@ class StoreSearchHistory extends Model
     /**
      * Most searched queries in this panel, counted across local users.
      *
-     * @return list<array{query: string, searches: int}>
+     * @return array<int, array{query: string, searches: int}>
      */
     public static function popular(int $limit = 5): array
     {
@@ -53,7 +54,7 @@ class StoreSearchHistory extends Model
     /**
      * Recent distinct searches for one user, newest first.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     public static function recentFor(string $userId, int $limit = 8): array
     {
