@@ -17,9 +17,9 @@ class AllowRdpFirewallSSH implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 60;
+    public int $timeout = 60;
 
-    public $tries = 2;
+    public int $tries = 2;
 
     public function __construct(public Site $site) {}
 
