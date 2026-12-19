@@ -113,14 +113,14 @@ class EmailMailingListService
         if (is_string($members)) {
             $members = preg_split('/[\s,]+/', $members) ?: [];
         }
-        $members = array_values(array_unique(array_filter(array_map(
+        $members = array_unique(array_filter(array_map(
             fn ($member) => strtolower(trim((string) $member)),
             (array) $members
-        ))));
+        )));
 
         $validator = Validator::make([
             'address' => $address,
-            'members' => $members,
+            'members' => array_values($members),
             'description' => $description,
         ], [
             'address' => ['required', 'email', 'max:255'],
@@ -147,7 +147,7 @@ class EmailMailingListService
 
         return [
             'address' => $address,
-            'members' => $members,
+            'members' => array_values($members),
             'description' => $description !== '' ? $description : null,
         ];
     }

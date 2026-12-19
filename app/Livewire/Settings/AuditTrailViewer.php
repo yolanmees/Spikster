@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AuditLogQueryService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,9 +25,10 @@ class AuditTrailViewer extends Component
 
     public string $dateTo = '';
 
+    /** @var array<int, string> */
     protected $queryString = ['search', 'eventType', 'severity', 'userId', 'dateFrom', 'dateTo'];
 
-    public function render()
+    public function render(): View
     {
         $logs = app(AuditLogQueryService::class)->query([
             'search' => $this->search,
