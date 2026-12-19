@@ -146,7 +146,7 @@ class TwoFactorAuthService
             );
         }
 
-        return $valid;
+        return (bool) $valid;
     }
 
     /**
@@ -225,6 +225,7 @@ class TwoFactorAuthService
     /**
      * Generate backup codes for a user.
      */
+    /** @return array<int, string> */
     public function generateBackupCodes(User $user, int $count = 10): array
     {
         // Delete existing backup codes
@@ -352,6 +353,7 @@ class TwoFactorAuthService
     /**
      * Get 2FA statistics for a user.
      */
+    /** @return array<string, mixed> */
     public function get2FAStats(User $user): array
     {
         return [
