@@ -42,6 +42,7 @@ class GenerateOpenApiCommand extends Command
         return 0;
     }
 
+    /** @return array<string, mixed> */
     protected function generateMinimalSpec(): array
     {
         return [
