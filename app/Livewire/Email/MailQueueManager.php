@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\RemoteDaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -13,10 +14,12 @@ class MailQueueManager extends Component
 
     public string $filter = '';
 
+    /** @var array<int, mixed> */
     public array $queue = [];
 
     public string $traceQueueId = '';
 
+    /** @var array<int, mixed> */
     public array $trace = [];
 
     public string $message = '';
@@ -104,7 +107,7 @@ class MailQueueManager extends Component
         $this->search($daemon);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.mail-queue-manager');
     }
