@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class PackagesController extends Controller
 {
-    public function index(string $server_id)
+    public function index(string $server_id): mixed
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -56,7 +56,7 @@ class PackagesController extends Controller
         return response()->json([$packages]);
     }
 
-    public function install(string $server_id, Request $request)
+    public function install(string $server_id, Request $request): mixed
     {
         Server::where('server_id', $server_id)->where('status', 1)->firstOrFail();
 
@@ -80,7 +80,7 @@ class PackagesController extends Controller
         return response()->json([]);
     }
 
-    public function uninstall(string $server_id, Request $request)
+    public function uninstall(string $server_id, Request $request): mixed
     {
         Server::where('server_id', $server_id)->where('status', 1)->firstOrFail();
 
