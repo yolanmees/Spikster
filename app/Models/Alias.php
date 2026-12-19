@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\AliasFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  */
 class Alias extends Model
 {
+    /** @use HasFactory<AliasFactory> */
     use HasFactory;
 
     /**
