@@ -11,6 +11,7 @@ class GlobalSearch extends Component
     public string $query = '';
 
     /** @var array{sites: list<array{label: string, detail: string, url: string}>, domains: list<array{label: string, detail: string, url: string}>, mailboxes: list<array{label: string, detail: string, url: string}>, servers: list<array{label: string, detail: string, url: string}>} */
+    /** @var array<string, mixed> */
     public array $results = [
         'sites' => [],
         'domains' => [],
