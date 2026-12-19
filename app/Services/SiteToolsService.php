@@ -13,6 +13,7 @@ class SiteToolsService
         $this->daemon = $daemon;
     }
 
+    /** @return array<string, mixed> */
     public function detect(Site $site): array
     {
         $root = $this->getRoot($site);
@@ -74,6 +75,7 @@ class SiteToolsService
         return $result;
     }
 
+    /** @return array<string, mixed> */
     public function artisan(Site $site, string $command): array
     {
         $root = dirname($site->basepath);
@@ -114,6 +116,7 @@ class SiteToolsService
         return $result['success'] ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function tailLog(Site $site, int $lines = 50): array
     {
         $root = dirname($site->basepath);
@@ -128,6 +131,7 @@ class SiteToolsService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function maintenanceMode(Site $site, bool $down, string $secret = ''): array
     {
         $root = dirname($site->basepath);
