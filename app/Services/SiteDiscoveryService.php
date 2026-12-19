@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 
 class SiteDiscoveryService
 {
+    /** @return Collection<int, array<string, mixed>> */
     public function discover(): Collection
     {
         $candidates = collect();
@@ -15,7 +16,11 @@ class SiteDiscoveryService
             return $candidates;
         }
 
-        foreach (glob($dir.'/*') as $file) {
+        $files = glob($dir.'/*');
+        if ($files === false) {
+            return $candidates;
+        }
+        foreach ($files as $file) {
             $content = @file_get_contents($file);
             if (! $content) {
                 continue;
@@ -24,7 +29,11 @@ class SiteDiscoveryService
             preg_match_all('/server_name\s+([^;]+);/', $content, $m);
             $names = [];
             foreach ($m[1] as $group) {
-                foreach (preg_split('/\s+/', trim($group)) as $n) {
+                $parts = preg_split('/\s+/', trim($group));
+                if ($parts === false) {
+                    continue;
+                }
+                foreach ($parts as $n) {
                     if ($n !== '' && $n !== '_') {
                         $names[] = $n;
                     }
