@@ -13,7 +13,7 @@ class Bandwidth extends Component
 
     public int $days = 30;
 
-    /** @var array<int, mixed> */
+    /** @var array<string, mixed> */
     public array $stats = [
         'bytes_sent' => 0,
         'requests' => 0,
