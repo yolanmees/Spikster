@@ -4,13 +4,14 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\NginxDirectivesService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class NginxDirectives extends Component
 {
     public Site $site;
 
-    /** @var list<array{directive: string, value: string}> */
+    /** @var array<int, array{directive: string, value: string}> */
     public array $directives = [];
 
     public string $newDirective = 'client_max_body_size';
@@ -120,7 +121,7 @@ class NginxDirectives extends Component
         return NginxDirectivesService::directives();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.nginx-directives', [
             'options' => NginxDirectivesService::directives(),
