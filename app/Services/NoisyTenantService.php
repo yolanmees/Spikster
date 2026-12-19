@@ -7,6 +7,7 @@ use App\Models\ServerMetric;
 
 class NoisyTenantService
 {
+    /** @return array<string, mixed> */
     public function getResourceUsage(Server $server): array
     {
         $agg = ServerMetric::forServer($server->id)
@@ -30,6 +31,7 @@ class NoisyTenantService
         ];
     }
 
+    /** @return array<int, mixed> */
     public function getNoisyTenants(): array
     {
         $thresholds = config('spikster.noisy_tenant_thresholds', [
@@ -67,6 +69,7 @@ class NoisyTenantService
         return $noisy;
     }
 
+    /** @return array<string, mixed> */
     public function getCapacityPlan(): array
     {
         $servers = Server::active()->withCount('sites')->get();

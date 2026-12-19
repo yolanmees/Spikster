@@ -7,6 +7,7 @@ use Spatie\Permission\Models\Role;
 
 class PrivilegeEscalationGuardService
 {
+    /** @return array<string, mixed> */
     public function checkBeforeRoleChange(User $actor, User $target, string $newRole): array
     {
         $issues = [];
@@ -38,6 +39,7 @@ class PrivilegeEscalationGuardService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function checkBeforeDelete(User $actor, User $target): array
     {
         $issues = [];
@@ -61,6 +63,7 @@ class PrivilegeEscalationGuardService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function checkBeforePermissionRevoke(User $actor, string $permission): array
     {
         $issues = [];
