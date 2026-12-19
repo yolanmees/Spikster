@@ -13,6 +13,7 @@ class CertificateRenewalService
         protected DaemonService $daemonService
     ) {}
 
+    /** @return array<string, mixed> */
     public function checkAndRenew(): array
     {
         $results = [];

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Process;
  */
 class DatabaseExportService
 {
+    /** @return array<string, mixed> */
     public function dump(Database $database): array
     {
         $name = (string) $database->database_name;
