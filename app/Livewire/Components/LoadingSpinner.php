@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class LoadingSpinner extends Component
@@ -15,7 +16,7 @@ class LoadingSpinner extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.components.loading-spinner');
     }

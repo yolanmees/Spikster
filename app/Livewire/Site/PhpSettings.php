@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\PhpSettingsService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PhpSettings extends Component
@@ -75,7 +76,7 @@ class PhpSettings extends Component
         return $values;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.php-settings');
     }

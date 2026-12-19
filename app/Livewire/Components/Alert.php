@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Alert extends Component
@@ -17,7 +18,7 @@ class Alert extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.components.alert');
     }

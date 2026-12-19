@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Models\User;
 use App\Services\UserLocaleService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -44,7 +45,7 @@ class LanguagePreferences extends Component
         session()->flash('message', __('preferences.saved'));
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.language-preferences', [
             'locales' => app(UserLocaleService::class)->options(),

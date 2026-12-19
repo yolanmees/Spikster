@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\PageCacheService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PageCache extends Component
@@ -43,7 +44,7 @@ class PageCache extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.page-cache');
     }

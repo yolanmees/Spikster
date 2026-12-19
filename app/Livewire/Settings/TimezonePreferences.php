@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Models\User;
 use App\Services\UserTimezoneService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -44,7 +45,7 @@ class TimezonePreferences extends Component
         session()->flash('message', 'Timezone saved.');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.timezone-preferences', [
             'timezones' => app(UserTimezoneService::class)->options(),

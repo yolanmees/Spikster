@@ -3,6 +3,7 @@
 namespace App\Livewire\Server;
 
 use App\Services\FailoverWatchService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class FailoverStatus extends Component
@@ -32,7 +33,7 @@ class FailoverStatus extends Component
         $this->drift = $watch->detectDrift('panel', $settings);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.failover-status');
     }

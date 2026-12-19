@@ -6,6 +6,7 @@ use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\ExternalDatabaseServer;
 use App\Services\ExternalDatabaseServerService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Throwable;
@@ -96,7 +97,7 @@ class ExternalServers extends Component
         $this->message = 'External database server removed.';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.database.external-servers', [
             'servers' => ExternalDatabaseServer::where('user_id', Auth::id())->orderBy('name')->get(),

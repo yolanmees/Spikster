@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\CertificateImportService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CertificateImport extends Component
@@ -51,7 +52,7 @@ class CertificateImport extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.certificate-import');
     }

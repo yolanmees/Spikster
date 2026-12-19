@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\RewriteRulesService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class RewriteRules extends Component
@@ -96,7 +97,7 @@ class RewriteRules extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.rewrite-rules');
     }

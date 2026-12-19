@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\RestoreFromRemoteServerService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -91,7 +92,7 @@ class RestoreFromRemoteServer extends Component
         $this->dispatch('backup-restored-from-remote-server');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.restore-from-remote-server');
     }

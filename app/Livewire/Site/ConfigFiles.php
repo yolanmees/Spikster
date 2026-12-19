@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\ConfigFileService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ConfigFiles extends Component
@@ -84,7 +85,7 @@ class ConfigFiles extends Component
         return ConfigFileService::FILES;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.config-files');
     }

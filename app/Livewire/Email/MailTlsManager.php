@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\MailTlsService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -44,7 +45,7 @@ class MailTlsManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.mail-tls-manager');
     }

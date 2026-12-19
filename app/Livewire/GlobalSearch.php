@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\GlobalSearchService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class GlobalSearch extends Component
@@ -43,7 +44,7 @@ class GlobalSearch extends Component
         $this->searched = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.global-search');
     }

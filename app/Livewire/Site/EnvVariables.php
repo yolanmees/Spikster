@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\EnvVariablesService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class EnvVariables extends Component
@@ -60,7 +61,7 @@ class EnvVariables extends Component
         $this->saveVariables($service, $site, $variables);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.env-variables', [
             'variables' => $this->site()->envVariables()->orderBy('key')->get(),

@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\RubyRuntimeService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -42,7 +43,7 @@ class RubyRuntime extends Component
         $this->runAction($service, 'stop');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.ruby-runtime', [
             'site' => $this->site(),

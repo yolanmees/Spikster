@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\PreviewUrlService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PreviewUrl extends Component
@@ -53,7 +54,7 @@ class PreviewUrl extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.preview-url');
     }

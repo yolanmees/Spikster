@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\SiteWafService;
+use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Component;
 use Throwable;
@@ -52,7 +53,7 @@ class WafFilter extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.waf-filter');
     }
