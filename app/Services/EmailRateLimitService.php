@@ -125,7 +125,9 @@ class EmailRateLimitService
 
         $decision = $this->decision($site, $sender, $rules);
         $decision['allowed'] = true;
-        $decision['warning'] = $decision['warning'] || collect($decision['rules'])
+        /** @var array<int, array<string, mixed>> $rules */
+        $rules = $decision['rules'];
+        $decision['warning'] = $decision['warning'] || collect($rules)
             ->contains(fn (array $rule): bool => $rule['hour']['level'] !== 'ok' || $rule['day']['level'] !== 'ok');
         $decision['message'] = $decision['warning'] ? 'The sender has reached a rate limit.' : 'Sending is allowed.';
         $this->notifyRules($decision, true);
