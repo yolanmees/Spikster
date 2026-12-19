@@ -48,7 +48,7 @@ class EmailMailingListService
             'description' => $values['description'],
         ]);
 
-        CreateMailingListSSH::dispatch($site->server, $list->address, $list->members);
+        CreateMailingListSSH::dispatch($site->server, $list->address, array_values((array) $list->members));
 
         return $list;
     }
@@ -81,7 +81,7 @@ class EmailMailingListService
             DeleteMailingListSSH::dispatch($site->server, $oldAddress);
         }
 
-        CreateMailingListSSH::dispatch($site->server, $list->address, $list->members);
+        CreateMailingListSSH::dispatch($site->server, $list->address, array_values((array) $list->members));
 
         return $list;
     }

@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard;
 
 use App\Models\Site;
 use App\Models\UserSiteAccess;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
@@ -12,7 +13,7 @@ class TopSites extends Component
     /** @var Collection<int, Site> */
     public $sites;
 
-    public function mount()
+    public function mount(): void
     {
         $this->sites = Site::query()->with('server')
             ->orderByDesc('created_at')
@@ -41,7 +42,7 @@ class TopSites extends Component
             ->all();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.top-sites', [
             'accessLevels' => $this->accessLevels(),

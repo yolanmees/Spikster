@@ -16,6 +16,7 @@ class WpStaging extends Component
 
     public string $stagingDomain = '';
 
+    /** @var list<string> */
     public array $parts = [];
 
     public ?int $stagingId = null;
