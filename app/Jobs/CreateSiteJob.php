@@ -22,6 +22,7 @@ class CreateSiteJob implements ShouldQueue
     public int $tries = 1;
 
     public function __construct(
+        /** @var array<string, mixed> */
         public array $data,
         public int $userId = 0,
         public ?int $taskId = null,

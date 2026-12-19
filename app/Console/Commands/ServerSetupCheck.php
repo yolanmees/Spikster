@@ -48,7 +48,8 @@ class ServerSetupCheck extends Command
 
                 if ($remote->status() == 200) {
                     try {
-                        $server->github_key = file_get_contents('http://'.$server->ip.'/ghkey_'.$server->server_id.'.php');
+                        $ghKey = file_get_contents('http://'.$server->ip.'/ghkey_'.$server->server_id.'.php');
+                        $server->github_key = $ghKey === false ? null : $ghKey;
 
                         $ssh = new SSH2($server->ip, 22);
                         $ssh->setTimeout(360);

@@ -33,6 +33,7 @@ class SiteCreatedByJob implements ShouldBroadcast
         return 'site.created';
     }
 
+    /** @return array<string, mixed> */
     public function broadcastWith(): array
     {
         return ['domain' => $this->domain];
