@@ -48,6 +48,7 @@ class EmailSendBlock extends Model
     /**
      * Get the site that owns the block.
      */
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
@@ -55,6 +56,10 @@ class EmailSendBlock extends Model
 
     /**
      * Limit a query to blocks that still stop sending.
+     */
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeActive(Builder $query): Builder
     {
