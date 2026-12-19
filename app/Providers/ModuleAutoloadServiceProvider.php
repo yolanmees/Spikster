@@ -38,8 +38,16 @@ class ModuleAutoloadServiceProvider extends ServiceProvider
             return;
         }
 
-        foreach (glob($modulesPath.'/*/module.json') as $manifestFile) {
-            $meta = json_decode(file_get_contents($manifestFile), true);
+        $manifestFiles = glob($modulesPath.'/*/module.json');
+        if ($manifestFiles === false) {
+            return;
+        }
+        foreach ($manifestFiles as $manifestFile) {
+            $contents = file_get_contents($manifestFile);
+            if ($contents === false) {
+                continue;
+            }
+            $meta = json_decode($contents, true);
             if (! is_array($meta)) {
                 continue;
             }

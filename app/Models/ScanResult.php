@@ -24,11 +24,13 @@ class ScanResult extends Model
         'scanned_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Server, $this> */
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class, 'server_id', 'server_id');
     }
 
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class, 'site_id', 'site_id');

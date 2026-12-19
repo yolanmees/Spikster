@@ -31,6 +31,7 @@ class DnsRecord extends Model
     /**
      * Get the domain that owns the DNS record.
      */
+    /** @return BelongsTo<Domain, $this> */
     public function domain(): BelongsTo
     {
         return $this->belongsTo(Domain::class, 'domain_id', 'domain_id');
@@ -39,6 +40,7 @@ class DnsRecord extends Model
     /**
      * Get the site that owns the DNS record (for backward compatibility).
      */
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class, 'site_id', 'site_id');
