@@ -204,6 +204,7 @@ class ZoneTemplateController extends Controller
             'template_id' => 'required|integer|exists:dns_zone_templates,id',
         ]);
 
+        /** @var DnsZoneTemplate $template */
         $template = DnsZoneTemplate::findOrFail($validated['template_id']);
 
         try {
