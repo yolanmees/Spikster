@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int|null $ttl
+ * @property int|null $priority
+ */
 class DnsRecord extends Model
 {
     /** @use HasFactory<Factory> */

@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\DnsRecord;
 use App\Models\Domain;
 use App\Models\Site;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -72,7 +74,8 @@ class DomainService
     /**
      * Get all domains query.
      */
-    public function getAllDomainsQuery()
+    /** @return Builder<Domain> */
+    public function getAllDomainsQuery(): Builder
     {
         return Domain::with(['site', 'server', 'dnsRecords']);
     }
@@ -80,7 +83,8 @@ class DomainService
     /**
      * Get all domains.
      */
-    public function getAllDomains()
+    /** @return Collection<int, Domain> */
+    public function getAllDomains(): Collection
     {
         return $this->getAllDomainsQuery()->get();
     }
@@ -98,7 +102,8 @@ class DomainService
     /**
      * Get domains by site.
      */
-    public function getDomainsBySite(string $siteId)
+    /** @return Collection<int, Domain> */
+    public function getDomainsBySite(string $siteId): Collection
     {
         return Domain::where('site_id', $siteId)
             ->with(['dnsRecords'])
@@ -108,7 +113,8 @@ class DomainService
     /**
      * Get domains by server.
      */
-    public function getDomainsByServer(string $serverId)
+    /** @return Collection<int, Domain> */
+    public function getDomainsByServer(string $serverId): Collection
     {
         return Domain::where('server_id', $serverId)
             ->with(['site', 'dnsRecords'])
@@ -118,6 +124,7 @@ class DomainService
     /**
      * Create a new domain.
      */
+    /** @param array<string, mixed> $data */
     public function createDomain(array $data): Domain
     {
         $purpose = self::normalizePurpose($data['purpose'] ?? null);
@@ -138,6 +145,7 @@ class DomainService
     /**
      * Update a domain.
      */
+    /** @param array<string, mixed> $data */
     public function updateDomain(Domain $domain, array $data): Domain
     {
         $purpose = self::normalizePurpose($data['purpose'] ?? $domain->purpose);
@@ -197,7 +205,8 @@ class DomainService
     /**
      * Get DNS records for a domain.
      */
-    public function getDnsRecords(string $domainId)
+    /** @return Collection<int, DnsRecord> */
+    public function getDnsRecords(string $domainId): Collection
     {
         return DnsRecord::where('domain_id', $domainId)
             ->orderBy('type')
@@ -287,6 +296,7 @@ class DomainService
     /**
      * Get domain statistics.
      */
+    /** @return array<string, mixed> */
     public function getDomainStats(Domain $domain): array
     {
         return [
