@@ -50,7 +50,7 @@ class SupportBundleCommand extends Command
         File::deleteDirectory($workDir);
 
         $this->info("Support bundle created: {$outputPath}");
-        $this->line('Size: '.$this->formatBytes(filesize($outputPath)));
+        $this->line('Size: '.$this->formatBytes((int) filesize($outputPath)));
 
         return Command::SUCCESS;
     }
@@ -85,7 +85,7 @@ class SupportBundleCommand extends Command
             $yaml .= "{$key}: {$value}\n";
         }
 
-        File::put($dir.'/system-info.txt', $yaml);
+        File::put($dir.'/system-info.txt', (string) $yaml);
         $this->line('  ✓ System info');
     }
 
@@ -102,7 +102,7 @@ class SupportBundleCommand extends Command
             $config[$key] = $this->sanitizeArray($values, $sensitive);
         }
 
-        File::put($dir.'/config.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        File::put($dir.'/config.json', (string) json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
         $this->line('  ✓ Config dump');
     }
 
@@ -120,7 +120,7 @@ class SupportBundleCommand extends Command
             ];
         }
 
-        File::put($dir.'/composer-packages.json', json_encode([
+        File::put($dir.'/composer-packages.json', (string) json_encode([
             'require' => $composer['require'] ?? [],
             'require-dev' => $composer['require-dev'] ?? [],
             'installed' => $packages,
@@ -138,7 +138,7 @@ class SupportBundleCommand extends Command
                 $count = DB::table($table->name)->count();
                 $stats[] = "{$table->name}: {$count} rows";
             }
-            File::put($dir.'/database-stats.txt', implode("\n", $stats));
+            File::put($dir.'/database-stats.txt', (string) implode("\n", $stats));
             $this->line('  ✓ Database stats');
         } catch (\Throwable) {
             File::put($dir.'/database-stats.txt', 'Could not read database stats');
@@ -164,7 +164,7 @@ class SupportBundleCommand extends Command
                         $content = "[...truncated to last {$maxBytes} bytes...]\n".$content;
                     }
 
-                    File::put($targetDir.'/'.$file->getFilename(), $content);
+                    File::put($targetDir.'/'.$file->getFilename(), (string) $content);
                 }
             }
             $this->line('  ✓ Logs');
@@ -183,7 +183,7 @@ class SupportBundleCommand extends Command
         $content = preg_replace('/^DAEMON_TOKEN=.*$/m', 'DAEMON_TOKEN=***REDACTED***', $content);
         $content = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=***REDACTED***', $content);
 
-        File::put($dir.'/env.txt', $content);
+        File::put($dir.'/env.txt', (string) $content);
         $this->line('  ✓ Environment (sanitized)');
     }
 
@@ -212,6 +212,11 @@ class SupportBundleCommand extends Command
         $zip->close();
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $sensitive
+     * @return array<string, mixed>
+     */
     private function sanitizeArray(array $data, array $sensitive, string $prefix = ''): array
     {
         $result = [];
