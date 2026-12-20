@@ -8,6 +8,9 @@ use App\Services\DaemonService;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -16,7 +19,7 @@ class CredentialController extends Controller
     /**
      * Reset site SSH password
      */
-    public function resetSsh(string $site_id)
+    public function resetSsh(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -51,7 +54,7 @@ class CredentialController extends Controller
     /**
      * Reset site MySQL password
      */
-    public function resetDb(string $site_id)
+    public function resetDb(string $site_id): JsonResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -87,7 +90,7 @@ class CredentialController extends Controller
     /**
      * Download site credentials PDF (time-limited token)
      */
-    public function pdf(string $site_id, string $pdftoken)
+    public function pdf(string $site_id, string $pdftoken): Response
     {
         try {
             JWT::decode($pdftoken, new Key(config('app.key').'-Pdf', 'HS256'));
@@ -115,7 +118,7 @@ class CredentialController extends Controller
     /**
      * Auto-login to phpMyAdmin
      */
-    public function autoLoginPMA(string $site_id)
+    public function autoLoginPMA(string $site_id): RedirectResponse
     {
         $site = Site::where('site_id', $site_id)->first();
 
