@@ -18,6 +18,7 @@ class MonitoringService
      *
      * Returns cached metrics if agent is unreachable and caching is enabled.
      */
+    /** @return array<string, mixed>|null */
     public function getLatestMetrics(Server $server): ?array
     {
         $cacheKey = "server_metrics_{$server->server_id}";
@@ -50,6 +51,7 @@ class MonitoringService
     /**
      * Get metrics for a specific time period.
      */
+    /** @return array<int, array<string, mixed>> */
     public function getMetricsForPeriod(Server $server, int $hours = 24): array
     {
         return ServerMetric::forServer($server->id)
@@ -63,6 +65,7 @@ class MonitoringService
     /**
      * Get aggregated metrics for charts.
      */
+    /** @return array<int, array<string, mixed>> */
     public function getChartData(Server $server, int $hours = 24): array
     {
         return ServerMetric::getTimeSeriesData($server->id, $hours);
@@ -71,6 +74,7 @@ class MonitoringService
     /**
      * Get aggregated statistics for a server.
      */
+    /** @return array<string, mixed> */
     public function getAggregatedStats(Server $server, int $hours = 24): array
     {
         return ServerMetric::getAggregatedMetrics($server->id, $hours);
@@ -79,6 +83,7 @@ class MonitoringService
     /**
      * Check if a server is healthy based on latest metrics.
      */
+    /** @return array<string, mixed> */
     public function checkServerHealth(Server $server): array
     {
         $metric = ServerMetric::getLatestForServer($server->id);
@@ -136,6 +141,7 @@ class MonitoringService
     /**
      * Format a ServerMetric for display.
      */
+    /** @return array<string, mixed> */
     private function formatMetricForDisplay(ServerMetric $metric): array
     {
         return [
