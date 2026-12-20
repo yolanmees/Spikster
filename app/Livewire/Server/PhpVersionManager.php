@@ -5,16 +5,20 @@ namespace App\Livewire\Server;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PhpVersionManager extends Component
 {
     public string $serverId;
 
+    /** @var list<string> */
     public array $versions = ['8.1', '8.2', '8.3', '8.4'];
 
+    /** @var list<string> */
     public array $installed = [];
 
+    /** @var array<string, bool> */
     public array $busy = [];
 
     public ?string $message = null;
@@ -35,9 +39,10 @@ class PhpVersionManager extends Component
         return Site::where('server_id', $this->serverId)->where('php', $version)->count();
     }
 
-    public function sitesUsingList(string $version)
+    /** @return array<int, string> */
+    public function sitesUsingList(string $version): array
     {
-        return Site::where('server_id', $this->serverId)->where('php', $version)->pluck('domain')->toArray();
+        return Site::where('server_id', $this->serverId)->where('php', $version)->pluck('domain')->map(fn ($d) => (string) $d)->values()->all();
     }
 
     public function install(string $version, DaemonService $daemon): void
@@ -84,7 +89,7 @@ class PhpVersionManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.php-version-manager');
     }
