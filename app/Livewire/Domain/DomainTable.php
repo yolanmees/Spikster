@@ -3,6 +3,7 @@
 namespace App\Livewire\Domain;
 
 use App\Services\DomainService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -10,20 +11,20 @@ class DomainTable extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $sortField = 'created_at';
+    public string $sortField = 'created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
-    public $filterType = ''; // primary, alias, all
+    public string $filterType = ''; // primary, alias, all
 
-    public $filterServer = '';
+    public string $filterServer = '';
 
     /**
      * Render the component.
      */
-    public function render(DomainService $domainService)
+    public function render(DomainService $domainService): View
     {
         $domains = $domainService->getAllDomainsQuery()
             ->when($this->search, function ($query) {
