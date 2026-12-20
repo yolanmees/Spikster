@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class BackupStorageLocation extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory, HasUuids;
 
     protected $fillable = [
@@ -37,6 +40,8 @@ class BackupStorageLocation extends Model
 
     /**
      * Get the user that owns this storage location.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -46,7 +51,11 @@ class BackupStorageLocation extends Model
     /**
      * Scope for active storage locations.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<BackupStorageLocation>  $query
+     * @return Builder<BackupStorageLocation>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true);
     }
@@ -54,7 +63,11 @@ class BackupStorageLocation extends Model
     /**
      * Scope for specific storage type.
      */
-    public function scopeOfType($query, string $type)
+    /**
+     * @param  Builder<BackupStorageLocation>  $query
+     * @return Builder<BackupStorageLocation>
+     */
+    public function scopeOfType($query, string $type): Builder
     {
         return $query->where('type', $type);
     }
@@ -157,6 +170,7 @@ class BackupStorageLocation extends Model
     /**
      * Get storage credentials for use in SSH jobs.
      */
+    /** @return array<string, mixed> */
     public function getCredentials(): array
     {
         return match ($this->type) {
