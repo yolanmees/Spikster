@@ -91,7 +91,7 @@ class PasskeyService
         }
 
         $offset = 37 + 16;
-        $idLength = unpack('n', substr($authData, $offset, 2))[1];
+        $idLength = (unpack('n', substr($authData, $offset, 2)) ?: [1 => 0])[1];
         $offset += 2;
         $credentialId = substr($authData, $offset, $idLength);
         $offset += $idLength;
@@ -176,6 +176,7 @@ class PasskeyService
         return $passkey->user;
     }
 
+    /** @param array<string, mixed> $response */
     private function clientData(array $response, string $type, string $challenge): string
     {
         $json = $this->decode((string) ($response['clientDataJSON'] ?? ''));
@@ -217,7 +218,7 @@ class PasskeyService
 
     private function signCount(string $authData): int
     {
-        return unpack('N', substr($authData, 33, 4))[1];
+        return (unpack('N', substr($authData, 33, 4)) ?: [1 => 0])[1];
     }
 
     /**
@@ -281,10 +282,10 @@ class PasskeyService
             $length = ord($data[$offset]);
             $offset++;
         } elseif ($extra === 25) {
-            $length = (int) unpack('n', substr($data, $offset, 2))[1];
+            $length = (int) (unpack('n', substr($data, $offset, 2)) ?: [1 => 0])[1];
             $offset += 2;
         } elseif ($extra === 26) {
-            $length = (int) unpack('N', substr($data, $offset, 4))[1];
+            $length = (int) (unpack('N', substr($data, $offset, 4)) ?: [1 => 0])[1];
             $offset += 4;
         } else {
             throw new InvalidArgumentException('The passkey public key is not valid.');
