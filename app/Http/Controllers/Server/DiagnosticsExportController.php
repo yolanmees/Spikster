@@ -21,6 +21,9 @@ class DiagnosticsExportController extends Controller
         $this->authorize('view', $server);
 
         $handle = fopen('php://temp', 'r+');
+        if ($handle === false) {
+            throw new \RuntimeException('Unable to open temp stream.');
+        }
         fputcsv($handle, ['Section', 'Item', 'Value', 'Measured at']);
 
         foreach ($this->diagnostics->rows($server) as $row) {
