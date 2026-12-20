@@ -4,6 +4,7 @@ namespace App\Services;
 
 class DrRunbookService
 {
+    /** @return array<string, mixed> */
     public function getRunbooks(): array
     {
         return [
@@ -118,6 +119,7 @@ class DrRunbookService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function getP1P2P3Criteria(): array
     {
         return [
@@ -142,6 +144,7 @@ class DrRunbookService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function getIncidentResponseProcess(): array
     {
         return [
@@ -174,6 +177,7 @@ class DrRunbookService
         ];
     }
 
+    /** @return array<string, mixed> */
     public function getStatusPageData(): array
     {
         return [
@@ -189,6 +193,7 @@ class DrRunbookService
         ];
     }
 
+    /** @return array<string, mixed> */
     protected function checkEndpoint(string $url): array
     {
         $start = microtime(true);
@@ -208,6 +213,7 @@ class DrRunbookService
         ];
     }
 
+    /** @return array<string, mixed> */
     protected function checkDatabase(): array
     {
         try {
@@ -219,6 +225,7 @@ class DrRunbookService
         }
     }
 
+    /** @return array<string, mixed> */
     protected function checkCache(): array
     {
         try {
@@ -230,6 +237,7 @@ class DrRunbookService
         }
     }
 
+    /** @return array<string, mixed> */
     protected function checkQueue(): array
     {
         try {
