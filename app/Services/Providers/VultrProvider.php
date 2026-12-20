@@ -20,6 +20,7 @@ class VultrProvider implements CloudProviderInterface
         return 'Vultr';
     }
 
+    /** @return array<int, mixed> */
     public function listRegions(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/regions");
@@ -27,6 +28,7 @@ class VultrProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('regions') : [];
     }
 
+    /** @return array<int, mixed> */
     public function listSizes(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/plans");
@@ -34,6 +36,7 @@ class VultrProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('plans') : [];
     }
 
+    /** @return array<int, mixed> */
     public function listImages(): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->get("{$this->apiBase}/os");
@@ -41,6 +44,7 @@ class VultrProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('os') : [];
     }
 
+    /** @return array<string, mixed> */
     public function createServer(string $name, string $region, string $size, string $image): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])->post("{$this->apiBase}/instances", [
@@ -59,6 +63,7 @@ class VultrProvider implements CloudProviderInterface
             ->delete("{$this->apiBase}/instances/{$providerId}")->successful();
     }
 
+    /** @return array<string, mixed> */
     public function getServer(string $providerId): array
     {
         $response = Http::withHeaders(['Authorization' => "Bearer {$this->token}"])
