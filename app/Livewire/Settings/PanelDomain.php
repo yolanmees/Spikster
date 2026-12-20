@@ -4,27 +4,28 @@ namespace App\Livewire\Settings;
 
 use App\Models\Server;
 use App\Models\Site;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Livewire\Component;
 
 class PanelDomain extends Component
 {
-    public $panel_domain;
+    public string $panel_domain = '';
 
-    public function mount()
+    public function mount(): void
     {
         $server = Server::where('default', 1)->first();
         $site = $server ? Site::where('server_id', $server->id)->where('panel', 1)->first() : null;
         $this->panel_domain = $site ? $site->domain : '';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.panel-domain');
     }
 
-    public function updatePanelDomain()
+    public function updatePanelDomain(): void
     {
         $token = Auth::user()->createToken('panel-domain')->plainTextToken;
 
@@ -39,7 +40,7 @@ class PanelDomain extends Component
         }
     }
 
-    public function sslPanelDomain()
+    public function sslPanelDomain(): void
     {
         $token = Auth::user()->createToken('panel-ssl')->plainTextToken;
 
