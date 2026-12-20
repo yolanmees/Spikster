@@ -3,6 +3,7 @@
 namespace App\Livewire\Server;
 
 use App\Services\ServerService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -10,32 +11,32 @@ use Livewire\Component;
 class NewServer extends Component
 {
     #[Validate('required|string|max:255')]
-    public $serverName = '';
+    public string $serverName = '';
 
     #[Validate('required|ip')]
-    public $serverIp = '';
+    public string $serverIp = '';
 
     #[Validate('required|string|max:255')]
-    public $serverProvider = '';
+    public string $serverProvider = '';
 
     #[Validate('nullable|string|max:255')]
-    public $serverApiKey = '';
+    public string $serverApiKey = '';
 
     #[Validate('nullable|string|max:255')]
-    public $serverLocation = '';
+    public string $serverLocation = '';
 
     #[Validate('required|integer|min:1|max:65535')]
-    public $serverSshPort = 22;
+    public int $serverSshPort = 22;
 
     #[Validate('required|string|min:8')]
-    public $serverSshPassword = '';
+    public string $serverSshPassword = '';
 
-    public $isSubmitting = false;
+    public bool $isSubmitting = false;
 
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.new-server');
     }
