@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmailForwarder extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -54,6 +57,7 @@ class EmailForwarder extends Model
     /**
      * Get destination emails as array.
      */
+    /** @return list<string> */
     public function getDestinationsAttribute(): array
     {
         return array_map('trim', explode(',', $this->destination));
@@ -62,6 +66,7 @@ class EmailForwarder extends Model
     /**
      * Set destination emails from array.
      */
+    /** @param list<string> $emails */
     public function setDestinationsAttribute(array $emails): void
     {
         $this->attributes['destination'] = implode(',', $emails);
@@ -70,7 +75,11 @@ class EmailForwarder extends Model
     /**
      * Scope a query to only include active forwarders.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<EmailForwarder>  $query
+     * @return Builder<EmailForwarder>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('active', true);
     }
@@ -78,7 +87,11 @@ class EmailForwarder extends Model
     /**
      * Scope a query to only include catch-all forwarders.
      */
-    public function scopeCatchAll($query)
+    /**
+     * @param  Builder<EmailForwarder>  $query
+     * @return Builder<EmailForwarder>
+     */
+    public function scopeCatchAll($query): Builder
     {
         return $query->where('source', 'like', '@%');
     }
