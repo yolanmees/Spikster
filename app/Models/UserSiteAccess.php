@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,8 @@ class UserSiteAccess extends Model
 
     /**
      * Get the user that has access.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -46,6 +49,8 @@ class UserSiteAccess extends Model
 
     /**
      * Get the user who granted access.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function grantedBy(): BelongsTo
     {
@@ -63,7 +68,11 @@ class UserSiteAccess extends Model
     /**
      * Scope to only active access.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<UserSiteAccess>  $query
+     * @return Builder<UserSiteAccess>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where(function ($q) {
             $q->whereNull('expires_at')
@@ -74,7 +83,11 @@ class UserSiteAccess extends Model
     /**
      * Scope to expired access.
      */
-    public function scopeExpired($query)
+    /**
+     * @param  Builder<UserSiteAccess>  $query
+     * @return Builder<UserSiteAccess>
+     */
+    public function scopeExpired($query): Builder
     {
         return $query->whereNotNull('expires_at')
             ->where('expires_at', '<=', now());
