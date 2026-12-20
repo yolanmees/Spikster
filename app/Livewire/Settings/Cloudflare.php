@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Services\CloudflareService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Cloudflare extends Component
@@ -11,20 +12,21 @@ class Cloudflare extends Component
 
     public string $accountId = '';
 
+    /** @var array<int, array<string, mixed>> */
     public array $zones = [];
 
     public bool $configured = false;
 
     public string $statusMessage = '';
 
-    public function mount(CloudflareService $cloudflare)
+    public function mount(CloudflareService $cloudflare): void
     {
         $this->apiToken = config('services.cloudflare.api_token') ?? '';
         $this->accountId = config('services.cloudflare.account_id') ?? '';
         $this->checkConnection($cloudflare);
     }
 
-    public function checkConnection(CloudflareService $cloudflare)
+    public function checkConnection(CloudflareService $cloudflare): void
     {
         $this->configured = $cloudflare->isConfigured();
         if ($this->configured) {
@@ -38,7 +40,7 @@ class Cloudflare extends Component
         }
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate([
             'apiToken' => 'required|string',
@@ -69,7 +71,7 @@ class Cloudflare extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.cloudflare');
     }
