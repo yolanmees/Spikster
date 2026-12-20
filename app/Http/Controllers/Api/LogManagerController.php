@@ -15,7 +15,7 @@ class LogManagerController extends Controller
     public function index(): JsonResponse
     {
         $logs = [];
-        $log_files = glob(storage_path('logs/*.log'));
+        $log_files = glob(storage_path('logs/*.log')) ?: [];
         foreach ($log_files as $file) {
             $logs[] = [
                 'name' => basename($file),
@@ -25,7 +25,7 @@ class LogManagerController extends Controller
         }
         // also get the logs inside of subfolders
         $server_logs = [];
-        $server_log_files = glob(storage_path('server_logs/*.log'));
+        $server_log_files = glob(storage_path('server_logs/*.log')) ?: [];
         foreach ($server_log_files as $file) {
             $server_logs[] = [
                 'name' => basename($file),
@@ -33,7 +33,7 @@ class LogManagerController extends Controller
                 'modified' => filemtime($file),
             ];
         }
-        $server_log_files = glob(storage_path('server_logs/*/*.log'));
+        $server_log_files = glob(storage_path('server_logs/*/*.log')) ?: [];
         foreach ($server_log_files as $file) {
             $server_logs[] = [
                 'name' => basename(dirname($file)).'_'.basename($file),
@@ -69,7 +69,7 @@ class LogManagerController extends Controller
         return response()->json($search->search($validated['term']));
     }
 
-    public function show($log): JsonResponse
+    public function show(string $log): JsonResponse
     {
         $originalLog = $log;
         // Only allow log files, not arbitrary paths
@@ -91,7 +91,7 @@ class LogManagerController extends Controller
         ]);
     }
 
-    public function download($log): BinaryFileResponse|JsonResponse
+    public function download(string $log): BinaryFileResponse|JsonResponse
     {
         $log = $this->resolveLogPath($log);
 
@@ -102,7 +102,7 @@ class LogManagerController extends Controller
         return response()->download($log);
     }
 
-    public function delete($log): JsonResponse
+    public function delete(string $log): JsonResponse
     {
         // Only allow deleting application logs, not server logs for safety
         if (strpos($log, '_') !== false) {
