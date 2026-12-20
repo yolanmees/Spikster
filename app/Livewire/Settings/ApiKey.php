@@ -5,19 +5,20 @@ namespace App\Livewire\Settings;
 use App\Models\Server;
 use App\Models\Site;
 use Auth;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ApiKey extends Component
 {
-    public $api_endpoint;
+    public string $api_endpoint = '';
 
-    public $api_key;
+    public string $api_key = '';
 
-    public $panel_domain;
+    public string $panel_domain = '';
 
-    public $show_api_key = false;
+    public bool $show_api_key = false;
 
-    public function mount()
+    public function mount(): void
     {
         $server = Server::where('default', 1)->first();
         $site = $server ? Site::where('server_id', $server->id)->where('panel', 1)->first() : null;
@@ -26,12 +27,12 @@ class ApiKey extends Component
         $this->api_endpoint = $this->panel_domain.'api';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.api-key');
     }
 
-    public function generateApiKey()
+    public function generateApiKey(): void
     {
         abort_unless(Auth::user()?->can('api.access'), 403);
 
