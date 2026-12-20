@@ -4,14 +4,15 @@ namespace App\Livewire\Stats;
 
 use App\Models\Server;
 use App\Services\MonitoringService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 
 class Chart extends Component
 {
-    protected $server;
+    protected ?Server $server = null;
 
-    protected $monitoringService;
+    protected MonitoringService $monitoringService;
 
     public string $type;
 
@@ -21,14 +22,17 @@ class Chart extends Component
 
     public ?int $yMax = null;
 
+    /** @var list<mixed> */
     public array $dataset = [];
 
+    /** @var list<string> */
     public array $labels = [];
 
     public ?float $total = null;
 
     public string $timeRange = '24h';
 
+    /** @var array<string, string> */
     public array $timeRangeOptions = [
         '1h' => 'Last Hour',
         '6h' => 'Last 6 Hours',
@@ -50,7 +54,7 @@ class Chart extends Component
         $this->monitoringService = $monitoringService;
     }
 
-    public function mount($server_id, $type): void
+    public function mount(string $server_id, string $type): void
     {
         if (! isset(self::TYPE_CONFIG[$type])) {
             throw new \InvalidArgumentException("Invalid chart type: {$type}");
@@ -76,10 +80,12 @@ class Chart extends Component
         $this->loadChartData(self::TYPE_CONFIG[$this->type]);
     }
 
+    /** @param array<string, mixed> $config */
     private function loadChartData(array $config): void
     {
         try {
             $hours = $this->getHoursFromRange($this->timeRange);
+            /** @var array<string, mixed> $chartData */
             $chartData = $this->monitoringService->getChartData($this->server, $hours);
 
             if (! empty($config['needsTotal'])) {
@@ -123,7 +129,7 @@ class Chart extends Component
         };
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.stats.chart');
     }
