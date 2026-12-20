@@ -17,6 +17,7 @@ class SecurityAuditCommand extends Command
 
     protected $description = 'Run a comprehensive security baseline audit';
 
+    /** @var list<array<string, mixed>> */
     private array $results = [];
 
     private int $passed = 0;
@@ -383,9 +384,9 @@ class SecurityAuditCommand extends Command
             $envContent = file_get_contents($envPath);
 
             foreach ($sensitiveKeys as $key) {
-                if (preg_match("/^{$key}=$/m", $envContent)) {
+                if (preg_match("/^{$key}=$/m", (string) $envContent)) {
                     $exposed[] = "{$key} is empty";
-                } elseif (preg_match("/^{$key}=['\"]?test|default|password|secret['\"]?$/mi", $envContent)) {
+                } elseif (preg_match("/^{$key}=['\"]?test|default|password|secret['\"]?$/mi", (string) $envContent)) {
                     $exposed[] = "{$key} uses default value";
                 }
             }
@@ -432,7 +433,7 @@ class SecurityAuditCommand extends Command
     private function renderResults(): void
     {
         if ($this->option('json')) {
-            $this->output->writeln(json_encode([
+            $this->output->writeln((string) json_encode([
                 'summary' => [
                     'passed' => $this->passed,
                     'warnings' => $this->warnings,
