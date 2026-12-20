@@ -6,16 +6,19 @@ use App\Models\EmailAccount;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\EmailAccountShareService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SharedMailboxAccess extends Component
 {
     public Site $site;
 
-    public $accountId = null;
+    public ?int $accountId = null;
 
+    /** @var array<int, array{id: int, email: string}> */
     public array $mailboxes = [];
 
+    /** @var array<string, mixed> */
     public array $settings = [];
 
     public string $message = '';
@@ -82,7 +85,7 @@ class SharedMailboxAccess extends Component
             ->all();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.shared-mailbox-access');
     }
