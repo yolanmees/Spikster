@@ -39,6 +39,7 @@ class SiteHealthController extends Controller
         ]);
     }
 
+    /** @return array<string, string> */
     private function checkHttpEndpoint(Site $site): array
     {
         $start = microtime(true);
@@ -76,6 +77,7 @@ class SiteHealthController extends Controller
         }
     }
 
+    /** @return array<string, string> */
     private function checkService(Site $site, string $service): array
     {
         try {
@@ -95,6 +97,7 @@ class SiteHealthController extends Controller
         }
     }
 
+    /** @return array<string, string> */
     private function checkPhpFpm(Site $site): array
     {
         $service = "php{$site->php}-fpm";
@@ -102,6 +105,7 @@ class SiteHealthController extends Controller
         return $this->checkService($site, $service);
     }
 
+    /** @return array<string, string> */
     private function checkDiskUsage(Site $site): array
     {
         try {
