@@ -6,6 +6,7 @@ use App\Models\EmailAccount;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\EmailAccountShareService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -14,7 +15,7 @@ class SharedMailboxManager extends Component
 {
     public Site $site;
 
-    public $accountId = null;
+    public ?int $accountId = null;
 
     public string $userEmail = '';
 
@@ -22,10 +23,13 @@ class SharedMailboxManager extends Component
 
     public bool $canManage = false;
 
+    /** @var array<int, array{id: int, email: string}> */
     public array $accounts = [];
 
+    /** @var array<int, array{id: int, name: string, email: string, access: string}> */
     public array $shares = [];
 
+    /** @var array<int, array{email: string, access: string}> */
     public array $myMailboxes = [];
 
     public string $message = '';
@@ -145,7 +149,7 @@ class SharedMailboxManager extends Component
             ->all();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.shared-mailbox-manager');
     }
