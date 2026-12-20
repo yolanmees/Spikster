@@ -9,6 +9,7 @@ use Livewire\Component;
 
 class StoreBrowser extends Component
 {
+    /** @var array<int, array<string, mixed>> */
     public array $packages = [];
 
     public bool $offline = false;
@@ -68,7 +69,7 @@ class StoreBrowser extends Component
         }
 
         $manifest = json_encode(['key' => $key, 'version' => $version]);
-        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+        $verified = $installer->verifyManifest((string) $manifest, $signature, config('store.public_key'));
 
         if (! $verified) {
             $this->dispatch('notify', [
@@ -112,7 +113,7 @@ class StoreBrowser extends Component
         }
 
         $manifest = json_encode(['key' => $key, 'version' => $version]);
-        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+        $verified = $installer->verifyManifest((string) $manifest, $signature, config('store.public_key'));
 
         if (! $verified) {
             $this->dispatch('notify', [
@@ -214,6 +215,7 @@ class StoreBrowser extends Component
     /**
      * Check if a package version is compatible with the current panel version.
      */
+    /** @param array<string, mixed> $package */
     public function isCompatible(array $package): bool
     {
         $panelVersion = config('store.panel_version', '2.0.0');
@@ -234,6 +236,7 @@ class StoreBrowser extends Component
     /**
      * Get a compatibility warning message for a package.
      */
+    /** @param array<string, mixed> $package */
     public function compatibilityWarning(array $package): ?string
     {
         $panelVersion = config('store.panel_version', '2.0.0');
