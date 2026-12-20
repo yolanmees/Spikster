@@ -33,6 +33,9 @@ class AuditExportController extends Controller
         $rows = $this->logs->query($filters)->limit(self::MAX_ROWS)->get();
 
         $handle = fopen('php://temp', 'r+');
+        if ($handle === false) {
+            throw new \RuntimeException('Unable to open temp stream.');
+        }
         fputcsv($handle, ['Time', 'Event', 'Severity', 'Actor', 'Description', 'IP', 'Target']);
 
         foreach ($rows as $log) {
