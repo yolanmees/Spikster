@@ -24,6 +24,7 @@ class WebhookService
         'email.rate-limit',
     ];
 
+    /** @param array<string, mixed> $payload */
     public function dispatch(string $event, array $payload = []): void
     {
         $webhooks = Webhook::active()->get()->filter(fn (Webhook $w) => $w->listensFor($event));
@@ -33,6 +34,7 @@ class WebhookService
         }
     }
 
+    /** @param array<string, mixed> $payload */
     public function send(Webhook $webhook, string $event, array $payload): WebhookDelivery
     {
         // Validate URL destination before sending — block SSRF to internal services
@@ -54,7 +56,7 @@ class WebhookService
         ];
 
         if ($webhook->secret) {
-            $signature = hash_hmac('sha256', json_encode($body), $webhook->secret);
+            $signature = hash_hmac('sha256', (string) json_encode($body), $webhook->secret);
             $headers['X-Webhook-Signature'] = $signature;
         }
 
@@ -106,6 +108,7 @@ class WebhookService
         ]);
     }
 
+    /** @return list<string> */
     public function availableEvents(): array
     {
         return self::EVENTS;
