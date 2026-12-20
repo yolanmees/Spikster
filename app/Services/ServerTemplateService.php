@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 
 class ServerTemplateService
 {
+    /** @var array<string, mixed> */
     protected array $templates = [];
 
     public function __construct()
@@ -14,16 +15,19 @@ class ServerTemplateService
         $this->templates = config('server-templates.templates', []);
     }
 
+    /** @return array<string, mixed> */
     public function getTemplates(): array
     {
         return $this->templates;
     }
 
+    /** @return array<string, mixed>|null */
     public function getTemplate(string $name): ?array
     {
         return $this->templates[$name] ?? null;
     }
 
+    /** @return array<string, mixed> */
     public function getProviders(): array
     {
         return config('server-templates.providers', [
@@ -48,6 +52,7 @@ class ServerTemplateService
         ]);
     }
 
+    /** @param array<string, mixed> $overrides */
     public function createFromTemplate(string $templateName, array $overrides = []): Server
     {
         $template = $this->getTemplate($templateName);
