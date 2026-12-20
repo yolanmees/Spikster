@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\TwoFactorAuthService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PragmaRX\Google2FA\Google2FA;
@@ -20,7 +21,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Get 2FA status and statistics for the authenticated user.
      */
-    public function status(Request $request)
+    public function status(Request $request): JsonResponse
     {
         try {
             $stats = $this->twoFactorService->get2FAStats($request->user());
@@ -41,7 +42,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Generate a new secret for 2FA setup.
      */
-    public function generateSecret(Request $request)
+    public function generateSecret(Request $request): JsonResponse
     {
         try {
             $user = $request->user();
@@ -67,7 +68,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Enable 2FA for the authenticated user.
      */
-    public function enable(Request $request)
+    public function enable(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'secret' => 'required|string',
@@ -126,7 +127,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Disable 2FA for the authenticated user.
      */
-    public function disable(Request $request)
+    public function disable(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'code' => 'required|string',
@@ -169,7 +170,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Verify a 2FA code during login.
      */
-    public function verify(Request $request)
+    public function verify(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'code' => 'required|string',
@@ -223,7 +224,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Regenerate backup codes.
      */
-    public function regenerateBackupCodes(Request $request)
+    public function regenerateBackupCodes(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'code' => 'required|string',
@@ -269,7 +270,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Get all trusted devices.
      */
-    public function getTrustedDevices(Request $request)
+    public function getTrustedDevices(Request $request): JsonResponse
     {
         try {
             $devices = $request->user()
@@ -294,7 +295,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Remove a trusted device.
      */
-    public function removeTrustedDevice(Request $request, string $deviceId)
+    public function removeTrustedDevice(Request $request, string $deviceId): JsonResponse
     {
         try {
             $this->twoFactorService->removeTrustedDevice($request->user(), $deviceId);
@@ -315,7 +316,7 @@ class TwoFactorAuthController extends Controller
     /**
      * Get audit logs.
      */
-    public function getAuditLogs(Request $request)
+    public function getAuditLogs(Request $request): JsonResponse
     {
         try {
             $logs = $request->user()
