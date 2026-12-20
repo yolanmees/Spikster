@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailForwarder;
 use App\Models\Site;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -14,17 +16,17 @@ class EmailForwardersTable extends Component
 
     public Site $site;
 
-    public $search = '';
+    public string $search = '';
 
-    public $sortField = 'created_at';
+    public string $sortField = 'created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
-    public $confirmingDeletion = false;
+    public bool $confirmingDeletion = false;
 
-    public $forwarderToDelete = null;
+    public ?string $forwarderToDelete = null;
 
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
     /**
      * Mount the component.
@@ -37,7 +39,7 @@ class EmailForwardersTable extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         $forwarders = $this->site->emailForwarders()
             ->when($this->search, function ($query) {
@@ -118,8 +120,13 @@ class EmailForwardersTable extends Component
             return;
         }
 
+        $forwarder = EmailForwarder::find($this->forwarderToDelete);
+        if (! $forwarder) {
+            return;
+        }
+
         try {
-            $emailService->deleteForwarder($this->forwarderToDelete);
+            $emailService->deleteForwarder($forwarder);
 
             session()->flash('success', 'Email forwarder deleted successfully.');
 
