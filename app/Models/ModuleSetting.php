@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,12 +42,13 @@ class ModuleSetting extends Model
         'order_index' => 'integer',
     ];
 
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class);
     }
 
-    public function getValue()
+    public function getValue(): mixed
     {
         $value = $this->setting_value;
 
@@ -63,17 +65,29 @@ class ModuleSetting extends Model
         };
     }
 
-    public function scopeByGroup($query, string $group)
+    /**
+     * @param  Builder<ModuleSetting>  $query
+     * @return Builder<ModuleSetting>
+     */
+    public function scopeByGroup($query, string $group): Builder
     {
         return $query->where('group_name', $group);
     }
 
-    public function scopeVisible($query)
+    /**
+     * @param  Builder<ModuleSetting>  $query
+     * @return Builder<ModuleSetting>
+     */
+    public function scopeVisible($query): Builder
     {
         return $query->where('is_visible', true);
     }
 
-    public function scopeOrdered($query)
+    /**
+     * @param  Builder<ModuleSetting>  $query
+     * @return Builder<ModuleSetting>
+     */
+    public function scopeOrdered($query): Builder
     {
         return $query->orderBy('order_index')->orderBy('setting_key');
     }
