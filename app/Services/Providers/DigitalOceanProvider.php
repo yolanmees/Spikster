@@ -20,6 +20,7 @@ class DigitalOceanProvider implements CloudProviderInterface
         return 'DigitalOcean';
     }
 
+    /** @return array<int, mixed> */
     public function listRegions(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/regions");
@@ -27,6 +28,7 @@ class DigitalOceanProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('regions') : [];
     }
 
+    /** @return array<int, mixed> */
     public function listSizes(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/sizes");
@@ -34,6 +36,7 @@ class DigitalOceanProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('sizes') : [];
     }
 
+    /** @return array<int, mixed> */
     public function listImages(): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/images", ['type' => 'distribution']);
@@ -41,6 +44,7 @@ class DigitalOceanProvider implements CloudProviderInterface
         return $response->successful() ? $response->json('images') : [];
     }
 
+    /** @return array<string, mixed> */
     public function createServer(string $name, string $region, string $size, string $image): array
     {
         $response = Http::withToken($this->token)->post("{$this->apiBase}/droplets", [
@@ -58,6 +62,7 @@ class DigitalOceanProvider implements CloudProviderInterface
         return Http::withToken($this->token)->delete("{$this->apiBase}/droplets/{$providerId}")->successful();
     }
 
+    /** @return array<string, mixed> */
     public function getServer(string $providerId): array
     {
         $response = Http::withToken($this->token)->get("{$this->apiBase}/droplets/{$providerId}");
