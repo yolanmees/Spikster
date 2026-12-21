@@ -505,11 +505,9 @@ class FileManager
         };
 
         /** @var Collection<int, mixed> $folders */
-        /** @phpstan-ignore-next-line */
-        $folders = collect($directories)->values()->sort($compare)->values();
+        $folders = collect(iterator_to_array($directories))->values()->sort($compare)->values();
         /** @var Collection<int, mixed> $sortedFiles */
-        /** @phpstan-ignore-next-line */
-        $sortedFiles = collect($files)->values()->sort($compare)->values();
+        $sortedFiles = collect(iterator_to_array($files))->values()->sort($compare)->values();
 
         return $folders->concat($sortedFiles)->values();
     }
