@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Services\DomainNameService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,6 +81,7 @@ use Illuminate\Support\Carbon;
  */
 class Site extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -291,7 +294,8 @@ class Site extends Model
     /**
      * Get the primary domain for this site.
      */
-    public function primaryDomain()
+    /** @return HasOne<Domain, $this> */
+    public function primaryDomain(): HasOne
     {
         return $this->hasOne(Domain::class, 'site_id', 'site_id')->where('is_primary', true);
     }
@@ -316,11 +320,13 @@ class Site extends Model
         return $this->hasMany(EmailAccount::class);
     }
 
+    /** @return HasMany<EmailForwarder, $this> */
     public function emailForwarders(): HasMany
     {
         return $this->hasMany(EmailForwarder::class);
     }
 
+    /** @return HasMany<EmailDkimKey, $this> */
     public function emailDkimKeys(): HasMany
     {
         return $this->hasMany(EmailDkimKey::class);
@@ -387,7 +393,11 @@ class Site extends Model
     /**
      * Scope a query to only include non-panel sites.
      */
-    public function scopeNonPanel($query)
+    /**
+     * @param  Builder<Site>  $query
+     * @return Builder<Site>
+     */
+    public function scopeNonPanel($query): Builder
     {
         return $query->where('panel', false);
     }
@@ -395,7 +405,11 @@ class Site extends Model
     /**
      * Scope a query to only include sites by PHP version.
      */
-    public function scopeByPhpVersion($query, string $version)
+    /**
+     * @param  Builder<Site>  $query
+     * @return Builder<Site>
+     */
+    public function scopeByPhpVersion($query, string $version): Builder
     {
         return $query->where('php', $version);
     }
@@ -403,7 +417,11 @@ class Site extends Model
     /**
      * Scope a query to only include sites with repositories.
      */
-    public function scopeWithRepository($query)
+    /**
+     * @param  Builder<Site>  $query
+     * @return Builder<Site>
+     */
+    public function scopeWithRepository($query): Builder
     {
         return $query->whereNotNull('repository');
     }
@@ -411,7 +429,11 @@ class Site extends Model
     /**
      * Scope a query to only include sites belonging to a specific server.
      */
-    public function scopeOnServer($query, int $serverId)
+    /**
+     * @param  Builder<Site>  $query
+     * @return Builder<Site>
+     */
+    public function scopeOnServer($query, int $serverId): Builder
     {
         return $query->where('server_id', $serverId);
     }
