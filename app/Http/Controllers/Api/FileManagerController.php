@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class FileManagerController extends Controller
 {
-    public function index(FileManager $fileManager, $params = null)
+    public function index(FileManager $fileManager, mixed $params = null): mixed
     {
         $path = request('site-uuid');
         $queryPath = request()->getQueryString() ?? '';
@@ -64,12 +64,12 @@ class FileManagerController extends Controller
      *
      * @return Response
      */
-    public function create()
+    public function create(): mixed
     {
         return response()->noContent();
     }
 
-    public function store(Request $request, FileManager $fileManager)
+    public function store(Request $request, FileManager $fileManager): mixed
     {
         $isStored = $fileManager->storeFile(
             $request->validate([
@@ -97,7 +97,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function show()
+    public function show(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -144,7 +144,7 @@ class FileManagerController extends Controller
         }
     }
 
-    public function showMediaFile($path)
+    public function showMediaFile(mixed $path): mixed
     {
         try {
             return decrypt($path);
@@ -153,7 +153,7 @@ class FileManagerController extends Controller
         }
     }
 
-    public function edit()
+    public function edit(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -163,7 +163,7 @@ class FileManagerController extends Controller
         $ext = Str::afterLast($pathName, '.');
 
         if (! in_array($ext, ['jpg', 'png', 'jpeg', 'webm', 'flv', 'mp3', 'svg', 'WebP', 'mkv', 'gif', 'amv', '3gp', 'flv', 'f4v', 'f4p', 'svi', 'f4a', 'f4b'])) {
-            response()->json(
+            return response()->json(
                 [
                     'status' => true,
                     'data' => File::get($pathName),
@@ -171,6 +171,8 @@ class FileManagerController extends Controller
                 200
             );
         }
+
+        return null;
     }
 
     /**
@@ -179,12 +181,12 @@ class FileManagerController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, mixed $id): mixed
     {
         return response()->noContent();
     }
 
-    public function destroy()
+    public function destroy(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -218,7 +220,7 @@ class FileManagerController extends Controller
         }
     }
 
-    public function download()
+    public function download(): mixed
     {
         $validated = request()->validate([
             'pathName' => 'required|string',
@@ -229,7 +231,7 @@ class FileManagerController extends Controller
         return 'download_file_object/'.encrypt($path);
     }
 
-    public function downloadObject($id)
+    public function downloadObject(mixed $id): mixed
     {
         try {
             response()->download(decrypt($id));
@@ -252,7 +254,7 @@ class FileManagerController extends Controller
         }
     }
 
-    public function createDirectory(FileManager $fileManager)
+    public function createDirectory(FileManager $fileManager): mixed
     {
         $validated = request()->validate([
             'path' => 'required',
@@ -278,7 +280,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function createFile(FileManager $fileManager)
+    public function createFile(FileManager $fileManager): mixed
     {
         $validated = request()->validate([
             'path' => 'required',
@@ -304,7 +306,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function renameFile(FileManager $fileManager)
+    public function renameFile(FileManager $fileManager): mixed
     {
         $validated = request()->validate([
             'content' => 'required|json',
@@ -330,7 +332,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function copy(FileManager $fileManager)
+    public function copy(FileManager $fileManager): mixed
     {
 
         $validated = request()->validate([
@@ -357,7 +359,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function move(FileManager $fileManager)
+    public function move(FileManager $fileManager): mixed
     {
 
         $validated = request()->validate([
@@ -384,7 +386,7 @@ class FileManagerController extends Controller
         );
     }
 
-    public function getSlashByOS()
+    public function getSlashByOS(): mixed
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             return '\\';
