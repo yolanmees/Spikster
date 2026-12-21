@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -17,20 +18,22 @@ class RoleManagement extends Component
 
     private const PROTECTED_ROLES = ['Super Admin', 'Admin', 'Reseller', 'Customer', 'User'];
 
-    public $search = '';
+    public string $search = '';
 
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
-    public $showEditModal = false;
+    public bool $showEditModal = false;
 
-    public $showDeleteModal = false;
+    public bool $showDeleteModal = false;
 
-    public $roleId;
+    public ?int $roleId = null;
 
-    public $roleName;
+    public string $roleName = '';
 
+    /** @var list<int|string> */
     public $selectedPermissions = [];
 
+    /** @var array<int, string> */
     protected $queryString = ['search'];
 
     private function ensureCan(string $permission): void
@@ -45,7 +48,7 @@ class RoleManagement extends Component
         return (bool) ($user && $user->hasRole(self::SUPER_ADMIN_ROLE));
     }
 
-    public function render()
+    public function render(): View
     {
         $this->ensureCan('role.view');
 
@@ -79,7 +82,7 @@ class RoleManagement extends Component
         ]);
     }
 
-    public function openCreateModal()
+    public function openCreateModal(): void
     {
         $this->ensureCan('role.create');
 
@@ -87,22 +90,23 @@ class RoleManagement extends Component
         $this->showCreateModal = true;
     }
 
-    public function openEditModal($roleId)
+    public function openEditModal(int $roleId): void
     {
         $this->ensureCan('role.edit');
 
+        /** @var Role $role */
         $role = Role::findOrFail($roleId);
         if (in_array($role->name, self::PROTECTED_ROLES, true) && ! $this->isSuperAdmin()) {
             abort(403);
         }
 
-        $this->roleId = $role->id;
+        $this->roleId = (int) $role->id;
         $this->roleName = $role->name;
-        $this->selectedPermissions = $role->permissions->pluck('id')->toArray();
+        $this->selectedPermissions = array_values($role->permissions->pluck('id')->toArray());
         $this->showEditModal = true;
     }
 
-    public function openDeleteModal($roleId)
+    public function openDeleteModal(int $roleId): void
     {
         $this->ensureCan('role.delete');
 
@@ -115,7 +119,7 @@ class RoleManagement extends Component
         $this->showDeleteModal = true;
     }
 
-    public function createRole()
+    public function createRole(): void
     {
         $this->ensureCan('role.create');
         $this->ensureCan('permission.assign');
@@ -125,6 +129,7 @@ class RoleManagement extends Component
             'selectedPermissions' => 'array',
         ]);
 
+        /** @var Role $role */
         $role = Role::create(['name' => $this->roleName]);
 
         if (! empty($this->selectedPermissions)) {
@@ -136,7 +141,7 @@ class RoleManagement extends Component
         $this->resetForm();
     }
 
-    public function updateRole()
+    public function updateRole(): void
     {
         $this->ensureCan('role.edit');
         $this->ensureCan('permission.assign');
@@ -146,6 +151,7 @@ class RoleManagement extends Component
             'selectedPermissions' => 'array',
         ]);
 
+        /** @var Role $role */
         $role = Role::findOrFail($this->roleId);
 
         if (in_array($role->name, self::PROTECTED_ROLES, true) && ! $this->isSuperAdmin()) {
@@ -160,10 +166,11 @@ class RoleManagement extends Component
         $this->resetForm();
     }
 
-    public function deleteRole()
+    public function deleteRole(): void
     {
         $this->ensureCan('role.delete');
 
+        /** @var Role $role */
         $role = Role::findOrFail($this->roleId);
 
         if (in_array($role->name, self::PROTECTED_ROLES, true)) {
@@ -188,7 +195,7 @@ class RoleManagement extends Component
         $this->resetForm();
     }
 
-    public function resetForm()
+    public function resetForm(): void
     {
         $this->roleId = null;
         $this->roleName = '';
@@ -199,7 +206,7 @@ class RoleManagement extends Component
         $this->resetValidation();
     }
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
