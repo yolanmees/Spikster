@@ -4,33 +4,37 @@ namespace App\Livewire\Backup;
 
 use App\Models\BackupSchedule;
 use App\Models\Site;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
 class BackupScheduleManager extends Component
 {
     public Site $site;
 
+    /** @var Collection<int, BackupSchedule> */
     public $schedules;
 
-    protected function getListeners()
+    /** @return array<string, string> */
+    protected function getListeners(): array
     {
         return [
             'restore-schedule' => 'restoreSchedule',
         ];
     }
 
-    public function mount(Site $site)
+    public function mount(Site $site): void
     {
         $this->site = $site;
         $this->loadSchedules();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.backup-schedule-manager');
     }
 
-    public function loadSchedules()
+    public function loadSchedules(): void
     {
         $this->schedules = BackupSchedule::where('site_id', $this->site->id)
             ->with('backups')
@@ -38,7 +42,7 @@ class BackupScheduleManager extends Component
             ->get();
     }
 
-    public function toggleSchedule($scheduleId)
+    public function toggleSchedule(int $scheduleId): void
     {
         $schedule = BackupSchedule::where('site_id', $this->site->id)->find($scheduleId);
 
@@ -58,7 +62,7 @@ class BackupScheduleManager extends Component
         }
     }
 
-    public function deleteSchedule($scheduleId)
+    public function deleteSchedule(int $scheduleId): void
     {
         $schedule = BackupSchedule::where('site_id', $this->site->id)->findOrFail($scheduleId);
         $name = $schedule->name;
@@ -73,7 +77,7 @@ class BackupScheduleManager extends Component
         );
     }
 
-    public function restoreSchedule($scheduleId)
+    public function restoreSchedule(int $scheduleId): void
     {
         $schedule = BackupSchedule::withTrashed()
             ->where('site_id', $this->site->id)
