@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Server;
 use App\Services\DaemonService;
 use App\Services\Fail2banService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -20,7 +21,7 @@ class Fail2banController extends Controller
     /**
      * Get all Fail2ban jails with statistics
      */
-    public function jails(string $server_id)
+    public function jails(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -42,7 +43,7 @@ class Fail2banController extends Controller
     /**
      * Get status of a specific Fail2ban jail
      */
-    public function jailStatus(string $server_id, string $jail)
+    public function jailStatus(string $server_id, string $jail): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -64,7 +65,7 @@ class Fail2banController extends Controller
     /**
      * Ban an IP address
      */
-    public function banIp(Request $request, string $server_id)
+    public function banIp(Request $request, string $server_id): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'ip' => 'required|ip',
@@ -100,7 +101,7 @@ class Fail2banController extends Controller
     /**
      * Unban an IP address
      */
-    public function unbanIp(Request $request, string $server_id)
+    public function unbanIp(Request $request, string $server_id): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'ip' => 'required|ip',
@@ -137,7 +138,7 @@ class Fail2banController extends Controller
     /**
      * Check if IP is banned
      */
-    public function checkIp(string $server_id, string $ip)
+    public function checkIp(string $server_id, string $ip): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -159,7 +160,7 @@ class Fail2banController extends Controller
     /**
      * Get Fail2ban statistics
      */
-    public function stats(string $server_id)
+    public function stats(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -182,7 +183,7 @@ class Fail2banController extends Controller
     /**
      * Get Fail2ban logs
      */
-    public function logs(Request $request, string $server_id)
+    public function logs(Request $request, string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -205,7 +206,7 @@ class Fail2banController extends Controller
     /**
      * Whitelist an IP address
      */
-    public function whitelistIp(Request $request, string $server_id)
+    public function whitelistIp(Request $request, string $server_id): JsonResponse
     {
         $validator = Validator::make($request->all(), ['ip' => 'required|ip']);
 
@@ -234,7 +235,7 @@ class Fail2banController extends Controller
     /**
      * Get whitelisted IPs
      */
-    public function getWhitelist(string $server_id)
+    public function getWhitelist(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
@@ -256,7 +257,7 @@ class Fail2banController extends Controller
     /**
      * Install fail2ban on the server via daemon
      */
-    public function deploy(string $server_id)
+    public function deploy(string $server_id): JsonResponse
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->first();
 
