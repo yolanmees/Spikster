@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Server;
+use App\Models\Site;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ class ServerService
     /**
      * Get all servers query builder.
      */
+    /** @return Builder<Server> */
     public function getAllServersQuery(): Builder
     {
         return Server::query();
@@ -25,6 +27,7 @@ class ServerService
     /**
      * Get all servers for the authenticated user.
      */
+    /** @return Collection<int, Server> */
     public function getAllServers(): Collection
     {
         return Server::all();
@@ -49,6 +52,7 @@ class ServerService
     /**
      * Create a new server.
      */
+    /** @param array<string, mixed> $data */
     public function createServer(array $data): Server
     {
         // Generate unique server ID
@@ -73,6 +77,7 @@ class ServerService
     /**
      * Update a server.
      */
+    /** @param array<string, mixed> $data */
     public function updateServer(Server $server, array $data): Server
     {
         $server->update($data);
@@ -103,6 +108,7 @@ class ServerService
     /**
      * Get server statistics.
      */
+    /** @return array<string, mixed> */
     public function getServerStats(Server $server): array
     {
         return [
@@ -118,6 +124,7 @@ class ServerService
     /**
      * Check if server is healthy.
      */
+    /** @return array<string, mixed> */
     public function checkServerHealth(Server $server): array
     {
         // This would typically include SSH connectivity checks, service status, etc.
@@ -134,6 +141,7 @@ class ServerService
     /**
      * Get all sites for a server.
      */
+    /** @return Collection<int, Site> */
     public function getServerSites(Server $server, bool $includePanelSites = false): Collection
     {
         return $includePanelSites ? $server->allsites : $server->sites;
@@ -178,6 +186,7 @@ class ServerService
     /**
      * Get server load information.
      */
+    /** @return array<string, mixed> */
     public function getServerLoad(Server $server): array
     {
         // This would fetch actual server load via SSH
@@ -210,6 +219,7 @@ class ServerService
     /**
      * Get installed packages on the server.
      */
+    /** @return array<int, mixed> */
     public function getInstalledPackages(Server $server): array
     {
         // This would fetch actual installed packages via SSH
