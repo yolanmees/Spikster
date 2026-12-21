@@ -41,7 +41,7 @@ class FileManager
     public const MAX_LARGEST_FILES = 10;
 
     /** @return array<string, mixed> */
-    public function fetchServerContents(string $params, string $path, string $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
+    public function fetchServerContents(mixed $params, string $path, string $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
