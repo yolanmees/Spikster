@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +35,7 @@ use Illuminate\Support\Carbon;
  */
 class Server extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -182,7 +185,11 @@ class Server extends Model
     /**
      * Scope a query to only include active servers.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<Server>  $query
+     * @return Builder<Server>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('status', 1);
     }
@@ -190,7 +197,11 @@ class Server extends Model
     /**
      * Scope a query to only include the default server.
      */
-    public function scopeDefault($query)
+    /**
+     * @param  Builder<Server>  $query
+     * @return Builder<Server>
+     */
+    public function scopeDefault($query): Builder
     {
         return $query->where('default', true);
     }
@@ -198,7 +209,11 @@ class Server extends Model
     /**
      * Scope a query to only include servers by provider.
      */
-    public function scopeByProvider($query, string $provider)
+    /**
+     * @param  Builder<Server>  $query
+     * @return Builder<Server>
+     */
+    public function scopeByProvider($query, string $provider): Builder
     {
         return $query->where('provider', $provider);
     }
@@ -206,7 +221,11 @@ class Server extends Model
     /**
      * Scope a query to only include servers by build version.
      */
-    public function scopeByBuild($query, int $build)
+    /**
+     * @param  Builder<Server>  $query
+     * @return Builder<Server>
+     */
+    public function scopeByBuild($query, int $build): Builder
     {
         return $query->where('build', $build);
     }
