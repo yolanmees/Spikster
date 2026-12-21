@@ -4,29 +4,32 @@ namespace App\Livewire\Server\Fail2ban;
 
 use App\Models\Server;
 use App\Services\Fail2banService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Iptables extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
-    public $server;
+    public ?Server $server = null;
 
-    public $iptables;
+    /** @var array<int, mixed> */
+    public $iptables = [];
 
-    public $selectedJail = 'all';
+    public string $selectedJail = 'all';
 
-    public $searchIp = '';
+    public string $searchIp = '';
 
-    public function mount($server_id)
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
         $this->server = Server::where('server_id', $server_id)->first();
         $this->iptables = $this->getIptables();
     }
 
-    public function getIptables()
+    /** @return array<int, mixed> */
+    public function getIptables(): array
     {
         try {
             $service = app(Fail2banService::class);
@@ -38,12 +41,12 @@ class Iptables extends Component
     }
 
     #[On('refreshIptables')]
-    public function refresh()
+    public function refresh(): void
     {
         $this->iptables = $this->getIptables();
     }
 
-    public function unbanIp($ip, $jail = null)
+    public function unbanIp(string $ip, ?string $jail = null): void
     {
         try {
             $service = app(Fail2banService::class);
@@ -60,9 +63,10 @@ class Iptables extends Component
         }
     }
 
-    public function getFilteredIptables()
+    /** @return array<int, mixed> */
+    public function getFilteredIptables(): array
     {
-        if (empty($this->iptables) || ! is_array($this->iptables)) {
+        if (empty($this->iptables)) {
             return [];
         }
 
@@ -79,7 +83,7 @@ class Iptables extends Component
         return $filtered;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.fail2ban.iptables');
     }
