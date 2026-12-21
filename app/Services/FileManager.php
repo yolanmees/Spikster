@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Exception;
 use FilesystemIterator;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
@@ -39,7 +40,8 @@ class FileManager
     /** Number of biggest files shown in the largest files panel. */
     public const MAX_LARGEST_FILES = 10;
 
-    public function fetchServerContents($params, $path, $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
+    /** @return array<string, mixed> */
+    public function fetchServerContents(mixed $params, string $path, string $queryPath, bool $showHidden = false, string $sort = 'name', string $search = '', bool $searchContents = false, bool $showSizes = false): array
     {
         $headers = explode('/', Str::after($queryPath, '/'));
 
@@ -149,7 +151,7 @@ class FileManager
             return false;
         }
 
-        return @chmod($real, octdec($mode));
+        return @chmod($real, (int) octdec($mode));
     }
 
     /**
@@ -502,12 +504,15 @@ class FileManager
             };
         };
 
-        $folders = collect($directories)->values()->sort($compare)->values();
-        $sortedFiles = collect($files)->values()->sort($compare)->values();
+        /** @var Collection<int, mixed> $folders */
+        $folders = collect(iterator_to_array($directories))->values()->sort($compare)->values();
+        /** @var Collection<int, mixed> $sortedFiles */
+        $sortedFiles = collect(iterator_to_array($files))->values()->sort($compare)->values();
 
         return $folders->concat($sortedFiles)->values();
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function storeFile(array $validatedFileData): bool
     {
         $content = json_decode($validatedFileData['content'], true);
@@ -523,6 +528,7 @@ class FileManager
         }
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function createDirectory(array $validatedFileData): bool
     {
         $path = $validatedFileData['path'];
@@ -540,6 +546,7 @@ class FileManager
         }
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function createFile(array $validatedFileData): bool
     {
         $path = $validatedFileData['path'];
@@ -557,6 +564,7 @@ class FileManager
         }
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function renameFile(array $validatedFileData): bool
     {
         $fullPath = json_decode($validatedFileData['content'])->pathName;
@@ -576,6 +584,7 @@ class FileManager
         }
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function copyFile(array $validatedFileData): bool
     {
         $decodedData = json_decode($validatedFileData['content']);
@@ -601,6 +610,7 @@ class FileManager
         }
     }
 
+    /** @param array<string, mixed> $validatedFileData */
     public function moveFile(array $validatedFileData): bool
     {
         $decodedData = json_decode($validatedFileData['content']);
