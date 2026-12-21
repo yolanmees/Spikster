@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PermissionAuditLog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
@@ -13,7 +14,7 @@ class RoleController extends Controller
     /**
      * List all roles.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('role.view');
 
@@ -38,7 +39,7 @@ class RoleController extends Controller
     /**
      * Create a new role.
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $this->authorize('role.create');
 
@@ -68,7 +69,7 @@ class RoleController extends Controller
                 $request->user()->id,
                 'role_created',
                 null,
-                $role->id,
+                (int) $role->id,
                 null,
                 ['role_name' => $role->name, 'permissions_count' => $role->permissions->count()]
             );
@@ -90,11 +91,12 @@ class RoleController extends Controller
     /**
      * Show role details.
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, int $id): JsonResponse
     {
         $this->authorize('role.view');
 
         try {
+            /** @var Role $role */
             $role = Role::with('permissions')
                 ->withCount('users')
                 ->findOrFail($id);
@@ -114,7 +116,7 @@ class RoleController extends Controller
     /**
      * Update role.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): JsonResponse
     {
         $this->authorize('role.edit');
 
@@ -133,6 +135,7 @@ class RoleController extends Controller
         }
 
         try {
+            /** @var Role $role */
             $role = Role::findOrFail($id);
             $oldName = $role->name;
 
@@ -147,7 +150,7 @@ class RoleController extends Controller
                 $request->user()->id,
                 'role_updated',
                 null,
-                $role->id,
+                (int) $role->id,
                 null,
                 [
                     'old_name' => $oldName,
@@ -173,11 +176,12 @@ class RoleController extends Controller
     /**
      * Delete role.
      */
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, int $id): JsonResponse
     {
         $this->authorize('role.delete');
 
         try {
+            /** @var Role $role */
             $role = Role::findOrFail($id);
 
             // Prevent deletion of core roles
@@ -217,7 +221,7 @@ class RoleController extends Controller
     /**
      * Get role permissions.
      */
-    public function getPermissions($id)
+    public function getPermissions(int $id): JsonResponse
     {
         $this->authorize('role.view');
 
@@ -239,7 +243,7 @@ class RoleController extends Controller
     /**
      * Assign permissions to role.
      */
-    public function assignPermissions(Request $request, $id)
+    public function assignPermissions(Request $request, int $id): JsonResponse
     {
         $this->authorize('permission.assign');
 
@@ -257,6 +261,7 @@ class RoleController extends Controller
         }
 
         try {
+            /** @var Role $role */
             $role = Role::findOrFail($id);
             $role->syncPermissions($request->permissions);
 
@@ -265,7 +270,7 @@ class RoleController extends Controller
                 $request->user()->id,
                 'role_permissions_updated',
                 null,
-                $role->id,
+                (int) $role->id,
                 null,
                 [
                     'role_name' => $role->name,
