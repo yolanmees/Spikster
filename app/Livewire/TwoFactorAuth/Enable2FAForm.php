@@ -3,25 +3,30 @@
 namespace App\Livewire\TwoFactorAuth;
 
 use App\Services\TwoFactorAuthService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Livewire\Component;
 use PragmaRX\Google2FA\Google2FA;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Enable2FAForm extends Component
 {
-    public $step = 1; // 1: Generate QR, 2: Verify and Enable
+    public int $step = 1; // 1: Generate QR, 2: Verify and Enable
 
-    public $secret;
+    public ?string $secret = null;
 
-    public $qrCode;
+    public ?string $qrCode = null;
 
-    public $verificationCode;
+    public string $verificationCode = '';
 
-    public $recoveryEmail;
+    public ?string $recoveryEmail = null;
 
+    /** @var array<int, string> */
     public $backupCodes = [];
 
-    public $showBackupCodes = false;
+    public bool $showBackupCodes = false;
 
+    /** @var array<string, string> */
     protected $rules = [
         'verificationCode' => 'required|string|size:6',
         'recoveryEmail' => 'nullable|email',
@@ -29,12 +34,12 @@ class Enable2FAForm extends Component
 
     protected TwoFactorAuthService $twoFactorService;
 
-    public function boot(TwoFactorAuthService $twoFactorService)
+    public function boot(TwoFactorAuthService $twoFactorService): void
     {
         $this->twoFactorService = $twoFactorService;
     }
 
-    public function mount()
+    public function mount(): ?RedirectResponse
     {
         // Check if 2FA is already enabled
         if ($this->twoFactorService->has2FAEnabled(auth()->user())) {
@@ -42,9 +47,11 @@ class Enable2FAForm extends Component
 
             return redirect()->route('settings.profile');
         }
+
+        return null;
     }
 
-    public function generateSecret()
+    public function generateSecret(): void
     {
         try {
             $user = auth()->user();
@@ -58,7 +65,7 @@ class Enable2FAForm extends Component
         }
     }
 
-    public function enable2FA()
+    public function enable2FA(): void
     {
         $this->validate();
 
@@ -86,7 +93,7 @@ class Enable2FAForm extends Component
         }
     }
 
-    public function downloadBackupCodes()
+    public function downloadBackupCodes(): StreamedResponse
     {
         $content = "Spikster 2FA Backup Codes\n";
         $content .= 'Generated: '.now()->format('Y-m-d H:i:s')."\n";
@@ -103,14 +110,14 @@ class Enable2FAForm extends Component
         }, 'spikster-2fa-backup-codes-'.now()->format('Y-m-d').'.txt');
     }
 
-    public function finish()
+    public function finish(): RedirectResponse
     {
         session()->flash('success', '2FA has been successfully configured.');
 
         return redirect()->route('settings.profile');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.two-factor-auth.enable2-f-a-form');
     }
