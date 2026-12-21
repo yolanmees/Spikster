@@ -4,22 +4,25 @@ namespace App\Livewire\Server\Fail2ban;
 
 use App\Models\Server;
 use App\Services\Fail2banService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Jails extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
-    public $server;
+    public ?Server $server = null;
 
+    /** @var array<int, mixed> */
     public $jails = [];
 
+    /** @var array<string, mixed> */
     public $statistics = [];
 
-    public $isLoading = true;
+    public bool $isLoading = true;
 
-    public function mount($server_id)
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
         $this->server = Server::where('server_id', $server_id)->first();
@@ -27,7 +30,7 @@ class Jails extends Component
         $this->loadStatistics();
     }
 
-    public function loadJails()
+    public function loadJails(): void
     {
         try {
             $service = app(Fail2banService::class);
@@ -39,7 +42,7 @@ class Jails extends Component
         }
     }
 
-    public function loadStatistics()
+    public function loadStatistics(): void
     {
         try {
             $service = app(Fail2banService::class);
@@ -50,19 +53,19 @@ class Jails extends Component
     }
 
     #[On('refreshJails')]
-    public function refresh()
+    public function refresh(): void
     {
         $this->isLoading = true;
         $this->loadJails();
         $this->loadStatistics();
     }
 
-    public function viewJailDetails($jailName)
+    public function viewJailDetails(string $jailName): void
     {
         $this->dispatch('showJailDetails', jailName: $jailName);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.fail2ban.jails');
     }
