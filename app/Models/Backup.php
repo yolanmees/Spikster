@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Backup extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
@@ -87,7 +90,11 @@ class Backup extends Model
     /**
      * Scope for completed backups.
      */
-    public function scopeCompleted($query)
+    /**
+     * @param  Builder<Backup>  $query
+     * @return Builder<Backup>
+     */
+    public function scopeCompleted($query): Builder
     {
         return $query->where('status', 'completed');
     }
@@ -95,7 +102,11 @@ class Backup extends Model
     /**
      * Scope for failed backups.
      */
-    public function scopeFailed($query)
+    /**
+     * @param  Builder<Backup>  $query
+     * @return Builder<Backup>
+     */
+    public function scopeFailed($query): Builder
     {
         return $query->where('status', 'failed');
     }
@@ -103,7 +114,11 @@ class Backup extends Model
     /**
      * Scope for in-progress backups.
      */
-    public function scopeInProgress($query)
+    /**
+     * @param  Builder<Backup>  $query
+     * @return Builder<Backup>
+     */
+    public function scopeInProgress($query): Builder
     {
         return $query->where('status', 'in_progress');
     }
@@ -111,7 +126,11 @@ class Backup extends Model
     /**
      * Scope for specific backup type.
      */
-    public function scopeOfType($query, string $type)
+    /**
+     * @param  Builder<Backup>  $query
+     * @return Builder<Backup>
+     */
+    public function scopeOfType($query, string $type): Builder
     {
         return $query->where('type', $type);
     }
@@ -119,7 +138,11 @@ class Backup extends Model
     /**
      * Scope for encrypted backups.
      */
-    public function scopeEncrypted($query)
+    /**
+     * @param  Builder<Backup>  $query
+     * @return Builder<Backup>
+     */
+    public function scopeEncrypted($query): Builder
     {
         return $query->where('is_encrypted', true);
     }
@@ -223,6 +246,7 @@ class Backup extends Model
     /**
      * Mark backup as completed.
      */
+    /** @param array<string, mixed> $data */
     public function markAsCompleted(array $data = []): void
     {
         $this->update(array_merge([
