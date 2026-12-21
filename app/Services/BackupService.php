@@ -16,6 +16,7 @@ class BackupService
     /**
      * Create a full backup of a site
      */
+    /** @param array<string, mixed> $options */
     public function createFullBackup(Site $site, array $options = []): Backup
     {
         $backup = Backup::create([
@@ -88,6 +89,7 @@ class BackupService
     /**
      * Create an incremental backup of a site
      */
+    /** @param array<string, mixed> $options */
     public function createIncrementalBackup(Site $site, array $options = []): Backup
     {
         // Find the last full or incremental backup
@@ -141,6 +143,7 @@ class BackupService
     /**
      * Create a database-only backup
      */
+    /** @param array<string, mixed> $options */
     public function createDatabaseBackup(Site $site, array $options = []): Backup
     {
         $backup = Backup::create([
@@ -175,6 +178,7 @@ class BackupService
     /**
      * Create a files-only backup
      */
+    /** @param array<string, mixed> $options */
     public function createFilesBackup(Site $site, array $options = []): Backup
     {
         $backup = Backup::create([
@@ -211,6 +215,7 @@ class BackupService
      * The password is never kept in the panel and is passed to the daemon
      * only for this single action.
      */
+    /** @param array<string, mixed> $options */
     private function encryptBackup(Backup $backup, array $options): void
     {
         if (empty($options['encrypt']) || empty($options['password'])) {
@@ -241,6 +246,7 @@ class BackupService
     /**
      * Restore a backup
      */
+    /** @param array<string, mixed> $options */
     public function restoreBackup(Backup $backup, array $options = []): bool
     {
         $restoreDatabase = $this->restoreFlag($options, 'restore_database');
@@ -360,6 +366,7 @@ class BackupService
         return true;
     }
 
+    /** @param array<string, mixed> $options */
     private function restoreFlag(array $options, string $key, bool $default = true): bool
     {
         if (! array_key_exists($key, $options)) {
@@ -520,6 +527,7 @@ class BackupService
     /**
      * Create a backup schedule
      */
+    /** @param array<string, mixed> $data */
     public function createSchedule(Site $site, array $data): BackupSchedule
     {
         $schedule = BackupSchedule::create([
@@ -553,6 +561,7 @@ class BackupService
     /**
      * Update a backup schedule
      */
+    /** @param array<string, mixed> $data */
     public function updateSchedule(BackupSchedule $schedule, array $data): BackupSchedule
     {
         $schedule->update($data);
@@ -616,6 +625,7 @@ class BackupService
     /**
      * Create a storage location
      */
+    /** @param array<string, mixed> $data */
     public function createStorageLocation(array $data): BackupStorageLocation
     {
         $location = BackupStorageLocation::create([
@@ -644,6 +654,7 @@ class BackupService
     /**
      * Update a storage location
      */
+    /** @param array<string, mixed> $data */
     public function updateStorageLocation(BackupStorageLocation $location, array $data): BackupStorageLocation
     {
         $location->update($data);
@@ -686,6 +697,7 @@ class BackupService
     /**
      * Get backup statistics for a site
      */
+    /** @return array<string, mixed> */
     public function getBackupStats(Site $site): array
     {
         $backups = Backup::where('site_id', $site->site_id)->get();
