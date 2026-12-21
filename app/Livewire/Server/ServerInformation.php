@@ -4,22 +4,24 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\ServerService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class ServerInformation extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
-    public $serverName = '';
+    public string $serverName = '';
 
-    public $serverIp = '';
+    public string $serverIp = '';
 
-    public $serverProvider = '';
+    public string $serverProvider = '';
 
-    public $serverLocation = '';
+    public string $serverLocation = '';
 
-    public $isSubmitting = false;
+    public bool $isSubmitting = false;
 
+    /** @var array<string, string> */
     protected $rules = [
         'serverName' => 'required|string|min:3|max:255',
         'serverIp' => 'required|ip',
@@ -27,13 +29,13 @@ class ServerInformation extends Component
         'serverLocation' => 'nullable|string|max:255',
     ];
 
-    public function mount($server_id)
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
         $this->loadServerData();
     }
 
-    public function loadServerData()
+    public function loadServerData(): void
     {
         $server = Server::where('server_id', $this->server_id)->first();
 
@@ -48,7 +50,7 @@ class ServerInformation extends Component
         }
     }
 
-    public function submit(ServerService $serverService)
+    public function submit(ServerService $serverService): void
     {
         $this->validate();
 
@@ -93,7 +95,7 @@ class ServerInformation extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.server-information');
     }
