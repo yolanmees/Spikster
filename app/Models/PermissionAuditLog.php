@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +46,8 @@ class PermissionAuditLog extends Model
 
     /**
      * Get the user who performed the action.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -53,6 +56,8 @@ class PermissionAuditLog extends Model
 
     /**
      * Get the target user (who was affected).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function targetUser(): BelongsTo
     {
@@ -61,6 +66,8 @@ class PermissionAuditLog extends Model
 
     /**
      * Get the role.
+     *
+     * @return BelongsTo<Role, $this>
      */
     public function role(): BelongsTo
     {
@@ -69,6 +76,8 @@ class PermissionAuditLog extends Model
 
     /**
      * Get the permission.
+     *
+     * @return BelongsTo<Permission, $this>
      */
     public function permission(): BelongsTo
     {
@@ -78,6 +87,7 @@ class PermissionAuditLog extends Model
     /**
      * Log a permission event.
      */
+    /** @param array<string, mixed>|null $metadata */
     public static function logEvent(
         int $userId,
         string $action,
@@ -101,7 +111,11 @@ class PermissionAuditLog extends Model
     /**
      * Scope to specific action.
      */
-    public function scopeAction($query, string $action)
+    /**
+     * @param  Builder<PermissionAuditLog>  $query
+     * @return Builder<PermissionAuditLog>
+     */
+    public function scopeAction($query, string $action): Builder
     {
         return $query->where('action', $action);
     }
@@ -109,7 +123,11 @@ class PermissionAuditLog extends Model
     /**
      * Scope to recent logs.
      */
-    public function scopeRecent($query, int $days = 90)
+    /**
+     * @param  Builder<PermissionAuditLog>  $query
+     * @return Builder<PermissionAuditLog>
+     */
+    public function scopeRecent($query, int $days = 90): Builder
     {
         return $query->where('created_at', '>=', now()->subDays($days));
     }
@@ -117,7 +135,11 @@ class PermissionAuditLog extends Model
     /**
      * Scope to specific user (performer).
      */
-    public function scopeByUser($query, int $userId)
+    /**
+     * @param  Builder<PermissionAuditLog>  $query
+     * @return Builder<PermissionAuditLog>
+     */
+    public function scopeByUser($query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
     }
@@ -125,7 +147,11 @@ class PermissionAuditLog extends Model
     /**
      * Scope to specific target user.
      */
-    public function scopeForUser($query, int $userId)
+    /**
+     * @param  Builder<PermissionAuditLog>  $query
+     * @return Builder<PermissionAuditLog>
+     */
+    public function scopeForUser($query, int $userId): Builder
     {
         return $query->where('target_user_id', $userId);
     }
