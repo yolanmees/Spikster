@@ -2,30 +2,33 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailAccount;
 use App\Models\User;
 use App\Services\EmailAccountShareService;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class EditEmailAccount extends Component
 {
-    public $accountId;
+    public string $accountId = '';
 
-    public $account;
+    public ?EmailAccount $account = null;
 
-    public $password = '';
+    public string $password = '';
 
-    public $password_confirmation = '';
+    public string $password_confirmation = '';
 
-    public $quota_mb;
+    public int $quota_mb = 0;
 
-    public $enable_spam_filter;
+    public bool $enable_spam_filter = false;
 
-    public $enable_virus_scan;
+    public bool $enable_virus_scan = false;
 
-    public $is_active;
+    public bool $is_active = false;
 
-    protected function rules()
+    /** @return array<string, mixed> */
+    protected function rules(): array
     {
         return [
             'password' => 'nullable|string|min:8|confirmed',
@@ -36,6 +39,7 @@ class EditEmailAccount extends Component
         ];
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'password.min' => 'Password must be at least 8 characters.',
         'password.confirmed' => 'Password confirmation does not match.',
@@ -79,7 +83,7 @@ class EditEmailAccount extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.edit-email-account');
     }
