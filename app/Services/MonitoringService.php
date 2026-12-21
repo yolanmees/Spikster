@@ -65,7 +65,7 @@ class MonitoringService
     /**
      * Get aggregated metrics for charts.
      */
-    /** @return array<int, array<string, mixed>> */
+    /** @return array<string, mixed> */
     public function getChartData(Server $server, int $hours = 24): array
     {
         return ServerMetric::getTimeSeriesData($server->id, $hours);

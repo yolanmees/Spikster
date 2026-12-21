@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class ServerMetric extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     protected $fillable = [
@@ -65,6 +68,8 @@ class ServerMetric extends Model
 
     /**
      * Get the server that owns this metric.
+     *
+     * @return BelongsTo<Server, $this>
      */
     public function server(): BelongsTo
     {
@@ -74,7 +79,11 @@ class ServerMetric extends Model
     /**
      * Scope to get metrics for a specific server.
      */
-    public function scopeForServer($query, int $serverId)
+    /**
+     * @param  Builder<ServerMetric>  $query
+     * @return Builder<ServerMetric>
+     */
+    public function scopeForServer($query, int $serverId): Builder
     {
         return $query->where('server_id', $serverId);
     }
@@ -82,7 +91,11 @@ class ServerMetric extends Model
     /**
      * Scope to get the latest metric for a server.
      */
-    public function scopeLatest($query)
+    /**
+     * @param  Builder<ServerMetric>  $query
+     * @return Builder<ServerMetric>
+     */
+    public function scopeLatest($query): Builder
     {
         return $query->orderBy('measured_at', 'desc');
     }
@@ -90,7 +103,11 @@ class ServerMetric extends Model
     /**
      * Scope to get metrics within a time range.
      */
-    public function scopeInTimeRange($query, Carbon $start, Carbon $end)
+    /**
+     * @param  Builder<ServerMetric>  $query
+     * @return Builder<ServerMetric>
+     */
+    public function scopeInTimeRange($query, Carbon $start, Carbon $end): Builder
     {
         return $query->whereBetween('measured_at', [$start, $end]);
     }
@@ -98,7 +115,11 @@ class ServerMetric extends Model
     /**
      * Scope to get metrics from the last N hours.
      */
-    public function scopeLastHours($query, int $hours = 24)
+    /**
+     * @param  Builder<ServerMetric>  $query
+     * @return Builder<ServerMetric>
+     */
+    public function scopeLastHours($query, int $hours = 24): Builder
     {
         return $query->where('measured_at', '>=', now()->subHours($hours));
     }
@@ -106,7 +127,11 @@ class ServerMetric extends Model
     /**
      * Scope to get metrics from the last N days.
      */
-    public function scopeLastDays($query, int $days = 7)
+    /**
+     * @param  Builder<ServerMetric>  $query
+     * @return Builder<ServerMetric>
+     */
+    public function scopeLastDays($query, int $days = 7): Builder
     {
         return $query->where('measured_at', '>=', now()->subDays($days));
     }
@@ -124,6 +149,7 @@ class ServerMetric extends Model
     /**
      * Get aggregated metrics for a server over a time period.
      */
+    /** @return array<string, mixed> */
     public static function getAggregatedMetrics(int $serverId, int $hours = 24): array
     {
         $metrics = static::forServer($serverId)
@@ -187,6 +213,7 @@ class ServerMetric extends Model
      * - 6 hours: Group by 5 minutes - ~72 points
      * - 12+ hours: Group by hour - varies by range
      */
+    /** @return array<string, mixed> */
     public static function getTimeSeriesData(int $serverId, int $hours = 24): array
     {
         // Determine grouping strategy based on time range
@@ -280,6 +307,7 @@ class ServerMetric extends Model
     /**
      * Get formatted memory values.
      */
+    /** @return array<string, mixed> */
     public function getFormattedMemoryAttribute(): array
     {
         return [
@@ -294,6 +322,7 @@ class ServerMetric extends Model
     /**
      * Get formatted disk values.
      */
+    /** @return array<string, mixed> */
     public function getFormattedDiskAttribute(): array
     {
         return [
