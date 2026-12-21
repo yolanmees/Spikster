@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,12 +29,13 @@ class ModuleHook extends Model
         'is_active' => 'boolean',
     ];
 
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class);
     }
 
-    public function execute(...$args)
+    public function execute(mixed ...$args): mixed
     {
         if (! $this->is_active) {
             return $this->hook_type === 'filter' ? ($args[0] ?? null) : null;
@@ -52,27 +54,47 @@ class ModuleHook extends Model
         return $result;
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<ModuleHook>  $query
+     * @return Builder<ModuleHook>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopeByHook($query, string $hookName)
+    /**
+     * @param  Builder<ModuleHook>  $query
+     * @return Builder<ModuleHook>
+     */
+    public function scopeByHook($query, string $hookName): Builder
     {
         return $query->where('hook_name', $hookName);
     }
 
-    public function scopeActions($query)
+    /**
+     * @param  Builder<ModuleHook>  $query
+     * @return Builder<ModuleHook>
+     */
+    public function scopeActions($query): Builder
     {
         return $query->where('hook_type', 'action');
     }
 
-    public function scopeFilters($query)
+    /**
+     * @param  Builder<ModuleHook>  $query
+     * @return Builder<ModuleHook>
+     */
+    public function scopeFilters($query): Builder
     {
         return $query->where('hook_type', 'filter');
     }
 
-    public function scopeOrdered($query)
+    /**
+     * @param  Builder<ModuleHook>  $query
+     * @return Builder<ModuleHook>
+     */
+    public function scopeOrdered($query): Builder
     {
         return $query->orderBy('priority')->orderBy('id');
     }
