@@ -2,30 +2,34 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailAccount;
+use App\Models\EmailAutoresponder;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class EmailAutoresponderManager extends Component
 {
-    public $accountId;
+    public string $accountId = '';
 
-    public $account;
+    public ?EmailAccount $account = null;
 
-    public $autoresponder;
+    public ?EmailAutoresponder $autoresponder = null;
 
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
-    public $subject = '';
+    public string $subject = '';
 
-    public $message = '';
+    public string $message = '';
 
-    public $start_date = '';
+    public string $start_date = '';
 
-    public $end_date = '';
+    public string $end_date = '';
 
-    public $is_active = true;
+    public bool $is_active = true;
 
-    protected function rules()
+    /** @return array<string, mixed> */
+    protected function rules(): array
     {
         return [
             'subject' => 'required|string|max:255',
@@ -36,6 +40,7 @@ class EmailAutoresponderManager extends Component
         ];
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'subject.required' => 'Subject is required.',
         'message.required' => 'Message is required.',
@@ -79,7 +84,7 @@ class EmailAutoresponderManager extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.email-autoresponder-manager');
     }
