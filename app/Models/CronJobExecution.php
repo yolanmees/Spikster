@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  */
 class CronJobExecution extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -120,7 +123,11 @@ class CronJobExecution extends Model
     /**
      * Scope a query to only include successful executions.
      */
-    public function scopeSuccessful($query)
+    /**
+     * @param  Builder<CronJobExecution>  $query
+     * @return Builder<CronJobExecution>
+     */
+    public function scopeSuccessful($query): Builder
     {
         return $query->where('status', 'success');
     }
@@ -128,7 +135,11 @@ class CronJobExecution extends Model
     /**
      * Scope a query to only include failed executions.
      */
-    public function scopeFailed($query)
+    /**
+     * @param  Builder<CronJobExecution>  $query
+     * @return Builder<CronJobExecution>
+     */
+    public function scopeFailed($query): Builder
     {
         return $query->where('status', 'failed');
     }
@@ -136,7 +147,11 @@ class CronJobExecution extends Model
     /**
      * Scope a query to only include running executions.
      */
-    public function scopeRunning($query)
+    /**
+     * @param  Builder<CronJobExecution>  $query
+     * @return Builder<CronJobExecution>
+     */
+    public function scopeRunning($query): Builder
     {
         return $query->where('status', 'running');
     }
@@ -144,7 +159,11 @@ class CronJobExecution extends Model
     /**
      * Scope a query to only include recent executions.
      */
-    public function scopeRecent($query, int $days = 7)
+    /**
+     * @param  Builder<CronJobExecution>  $query
+     * @return Builder<CronJobExecution>
+     */
+    public function scopeRecent($query, int $days = 7): Builder
     {
         return $query->where('started_at', '>=', now()->subDays($days));
     }
