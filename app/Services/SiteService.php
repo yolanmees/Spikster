@@ -106,8 +106,8 @@ class SiteService
         ]);
 
         // Get server instance - lookup by UUID string server_id
-        $server = Server::where('server_id', $data['server_id'])->first();
-        if (! $server) {
+        $server = Server::find($data['server_id']);
+        if (! $server instanceof Server) {
             Log::error('SiteService: server not found', [
                 'server_id' => $data['server_id'],
             ]);
