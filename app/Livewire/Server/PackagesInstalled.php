@@ -4,24 +4,27 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use Http;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PackagesInstalled extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
-    public $server;
+    public ?Server $server = null;
 
-    public $packages;
+    /** @var array<int, mixed> */
+    public $packages = [];
 
-    public $installable_packages;
+    /** @var array<int, string> */
+    public $installable_packages = [];
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.packages-installed');
     }
 
-    public function mount($server_id)
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
         $this->server = Server::where(['server_id' => $server_id])->first();
@@ -30,7 +33,8 @@ class PackagesInstalled extends Component
         // dd($this->packages);
     }
 
-    public function getInstalledPackages()
+    /** @return array<int, mixed> */
+    public function getInstalledPackages(): array
     {
         $url = $this->server->ip.'/api/servers/'.$this->server->server_id.'/packages';
         $response = Http::get($url);
@@ -44,7 +48,8 @@ class PackagesInstalled extends Component
         return $response;
     }
 
-    public function getPackages()
+    /** @return array<int, mixed> */
+    public function getPackages(): array
     {
         $installed_packages = $this->getInstalledPackages();
         $installed = [];
@@ -66,7 +71,7 @@ class PackagesInstalled extends Component
         return $packages;
     }
 
-    public function install($package)
+    public function install(string $package): void
     {
         $url = $this->server->ip.'/api/servers/'.$this->server->server_id.'/packages/install/';
         $data = [
@@ -78,7 +83,7 @@ class PackagesInstalled extends Component
         $this->packages = $this->getPackages();
     }
 
-    public function uninstall($package)
+    public function uninstall(string $package): void
     {
         $url = $this->server->ip.'/api/servers/'.$this->server->server_id.'/packages/uninstall/';
         $data = [
@@ -89,7 +94,7 @@ class PackagesInstalled extends Component
         $this->packages = $this->getPackages();
     }
 
-    public function installablePackages()
+    public function installablePackages(): void
     {
         $this->installable_packages = [
             'composer',
