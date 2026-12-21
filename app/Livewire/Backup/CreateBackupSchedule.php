@@ -4,38 +4,41 @@ namespace App\Livewire\Backup;
 
 use App\Models\Site;
 use App\Services\BackupService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CreateBackupSchedule extends Component
 {
     public Site $site;
 
-    public $name = '';
+    public string $name = '';
 
-    public $type = 'full';
+    public string $type = 'full';
 
-    public $frequency = 'daily';
+    public string $frequency = 'daily';
 
-    public $time = '02:00';
+    public string $time = '02:00';
 
-    public $day_of_week = null;
+    public ?int $day_of_week = null;
 
-    public $day_of_month = null;
+    public ?int $day_of_month = null;
 
-    public $cron_expression = '';
+    public string $cron_expression = '';
 
+    /** @var list<string> */
     public $storage_locations = ['local'];
 
-    public $is_encrypted = false;
+    public bool $is_encrypted = false;
 
-    public $retention_count = 10;
+    public int $retention_count = 10;
 
-    public $retention_days = 30;
+    public int $retention_days = 30;
 
-    public $is_active = true;
+    public bool $is_active = true;
 
-    public $isSubmitting = false;
+    public bool $isSubmitting = false;
 
+    /** @var array<string, mixed> */
     protected $rules = [
         'name' => 'required|string|max:255',
         'type' => 'required|in:full,incremental,database,files',
@@ -51,17 +54,17 @@ class CreateBackupSchedule extends Component
         'is_active' => 'boolean',
     ];
 
-    public function mount(Site $site)
+    public function mount(Site $site): void
     {
         $this->site = $site;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.create-schedule');
     }
 
-    public function submit()
+    public function submit(): void
     {
         if ($this->isSubmitting) {
             return;
