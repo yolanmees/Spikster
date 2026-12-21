@@ -24,6 +24,10 @@ class CloudflareService
         return ! empty($this->apiToken);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function request(string $method, string $path, array $data = []): array
     {
         $url = $this->baseUrl.$path;
@@ -36,6 +40,7 @@ class CloudflareService
 
     // ─── Zones ───────────────────────────────────────
 
+    /** @return array<int, mixed> */
     public function listZones(): array
     {
         return Cache::remember('cloudflare.zones', 300, function () {
@@ -43,11 +48,13 @@ class CloudflareService
         });
     }
 
+    /** @return array<string, mixed>|null */
     public function getZone(string $zoneId): ?array
     {
         return $this->request('get', "/zones/{$zoneId}")['result'] ?? null;
     }
 
+    /** @return array<string, mixed>|null */
     public function findZone(string $domain): ?array
     {
         $zones = $this->listZones();
@@ -68,6 +75,7 @@ class CloudflareService
         return null;
     }
 
+    /** @return array<string, mixed>|null */
     public function createZone(string $domain): ?array
     {
         $result = $this->request('post', '/zones', [
@@ -87,6 +95,7 @@ class CloudflareService
 
     // ─── DNS Records ─────────────────────────────────
 
+    /** @return array<int, mixed> */
     public function listDnsRecords(string $zoneId, ?string $type = null): array
     {
         $params = '?per_page=100';
@@ -97,6 +106,7 @@ class CloudflareService
         return $this->request('get', "/zones/{$zoneId}/dns_records{$params}")['result'] ?? [];
     }
 
+    /** @return array<string, mixed>|null */
     public function createDnsRecord(
         string $zoneId,
         string $type,
@@ -126,6 +136,10 @@ class CloudflareService
         return ! empty($result['success']) ? $result['result'] : null;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>|null
+     */
     public function updateDnsRecord(string $zoneId, string $recordId, array $data): ?array
     {
         $result = $this->request('put', "/zones/{$zoneId}/dns_records/{$recordId}", $data);
@@ -178,6 +192,7 @@ class CloudflareService
 
     // ─── Helpers ─────────────────────────────────────
 
+    /** @return array<string, mixed>|null */
     public function ensureZoneAndARecord(string $domain, string $ip): ?array
     {
         $zone = $this->findZone($domain);
@@ -219,6 +234,7 @@ class CloudflareService
         return $zone;
     }
 
+    /** @param array<int, string> $nameservers */
     public function updateNameServers(array $nameservers): string
     {
         return implode(', ', $nameservers);
