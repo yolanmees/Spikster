@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Deployment extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     protected $fillable = [
@@ -40,6 +43,7 @@ class Deployment extends Model
         return $this->belongsTo(Site::class, 'site_id', 'site_id');
     }
 
+    /** @return BelongsTo<Server, $this> */
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class);
@@ -51,17 +55,29 @@ class Deployment extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeSuccessful($query)
+    /**
+     * @param  Builder<Deployment>  $query
+     * @return Builder<Deployment>
+     */
+    public function scopeSuccessful($query): Builder
     {
         return $query->where('status', 'success');
     }
 
-    public function scopeFailed($query)
+    /**
+     * @param  Builder<Deployment>  $query
+     * @return Builder<Deployment>
+     */
+    public function scopeFailed($query): Builder
     {
         return $query->where('status', 'failed');
     }
 
-    public function scopeRunning($query)
+    /**
+     * @param  Builder<Deployment>  $query
+     * @return Builder<Deployment>
+     */
+    public function scopeRunning($query): Builder
     {
         return $query->where('status', 'running');
     }
@@ -89,6 +105,7 @@ class Deployment extends Model
         ]);
     }
 
+    /** @param array<string, mixed> $data */
     public function markAsCompleted(array $data = []): void
     {
         $this->update(array_merge([
