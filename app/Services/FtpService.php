@@ -13,6 +13,7 @@ class FtpService
     /**
      * Create a new FTP user
      */
+    /** @param array<string, mixed> $data */
     public function createUser(Site $site, array $data): FtpUser
     {
         // Generate username if not provided
@@ -57,6 +58,7 @@ class FtpService
     /**
      * Update FTP user
      */
+    /** @param array<string, mixed> $data */
     public function updateUser(FtpUser $ftpUser, array $data): FtpUser
     {
         $needsServerUpdate = $this->determineServerUpdate($data);
@@ -134,6 +136,7 @@ class FtpService
     /**
      * Get FTP user usage statistics
      */
+    /** @return array<string, mixed> */
     public function getUsageStats(FtpUser $ftpUser): array
     {
         // Update disk usage first
@@ -145,6 +148,7 @@ class FtpService
     /**
      * Test FTP connection
      */
+    /** @return array<string, mixed> */
     public function testConnection(FtpUser $ftpUser, string $password): array
     {
         $result = TestFtpConnectionSSH::dispatchSync($ftpUser, $password);
@@ -158,6 +162,7 @@ class FtpService
     /**
      * Get FTP connection info for user
      */
+    /** @return array<string, mixed> */
     public function getConnectionInfo(FtpUser $ftpUser): array
     {
         $baseInfo = $ftpUser->getConnectionInfo();
@@ -172,6 +177,7 @@ class FtpService
     /**
      * Get all FTP users for a site
      */
+    /** @return \Illuminate\Database\Eloquent\Collection<int, FtpUser> */
     public function getUsersForSite(Site $site): Collection
     {
         return FtpUser::forSite($site->site_id)
@@ -182,6 +188,7 @@ class FtpService
     /**
      * Get FTP statistics for a site
      */
+    /** @return array<string, mixed> */
     public function getSiteStatistics(Site $site): array
     {
         $ftpUsers = $this->getUsersForSite($site);
@@ -238,6 +245,7 @@ class FtpService
     /**
      * Update FTP user permissions
      */
+    /** @param array<string, mixed> $permissions */
     public function updatePermissions(FtpUser $ftpUser, array $permissions): FtpUser
     {
         $ftpUser->setPermissions($permissions);
@@ -283,6 +291,7 @@ class FtpService
     /**
      * Determine if server configuration needs update
      */
+    /** @param array<string, mixed> $data */
     protected function determineServerUpdate(array $data): bool
     {
         $serverFields = [
@@ -309,6 +318,7 @@ class FtpService
     /**
      * Get FileZilla configuration example
      */
+    /** @return array<string, mixed> */
     protected function getFileZillaConfig(FtpUser $ftpUser): array
     {
         return [
@@ -326,6 +336,7 @@ class FtpService
     /**
      * Get WinSCP configuration example
      */
+    /** @return array<string, mixed> */
     protected function getWinSCPConfig(FtpUser $ftpUser): array
     {
         return [
@@ -341,6 +352,7 @@ class FtpService
     /**
      * Get terminal FTP commands
      */
+    /** @return array<string, mixed> */
     protected function getTerminalCommands(FtpUser $ftpUser): array
     {
         return [
