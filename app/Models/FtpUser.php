@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class FtpUser extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
@@ -66,6 +69,8 @@ class FtpUser extends Model
 
     /**
      * Relationships
+     *
+     * @return BelongsTo<Site, $this>
      */
     public function site(): BelongsTo
     {
@@ -81,7 +86,11 @@ class FtpUser extends Model
     /**
      * Scopes
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<FtpUser>  $query
+     * @return Builder<FtpUser>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true)
             ->where(function ($q) {
@@ -90,17 +99,29 @@ class FtpUser extends Model
             });
     }
 
-    public function scopeForSite($query, $siteId)
+    /**
+     * @param  Builder<FtpUser>  $query
+     * @return Builder<FtpUser>
+     */
+    public function scopeForSite($query, string $siteId): Builder
     {
         return $query->where('site_id', $siteId);
     }
 
-    public function scopeInactive($query)
+    /**
+     * @param  Builder<FtpUser>  $query
+     * @return Builder<FtpUser>
+     */
+    public function scopeInactive($query): Builder
     {
         return $query->where('is_active', false);
     }
 
-    public function scopeLocked($query)
+    /**
+     * @param  Builder<FtpUser>  $query
+     * @return Builder<FtpUser>
+     */
+    public function scopeLocked($query): Builder
     {
         return $query->whereNotNull('locked_until')
             ->where('locked_until', '>', now());
@@ -109,7 +130,8 @@ class FtpUser extends Model
     /**
      * Password Management
      */
-    public function setPasswordAttribute($value)
+    /** @param string $value */
+    public function setPasswordAttribute($value): void
     {
         // Only hash if it's not already hashed
         if (! str_starts_with($value, '$2y$')) {
@@ -239,6 +261,7 @@ class FtpUser extends Model
         return $this->hasPermission('create_directory') && $this->is_active && ! $this->isLocked();
     }
 
+    /** @param array<string, mixed> $permissions */
     public function setPermissions(array $permissions): void
     {
         $this->update(['permissions' => array_merge($this->permissions, $permissions)]);
@@ -338,6 +361,7 @@ class FtpUser extends Model
     /**
      * Helpers - Connection Info
      */
+    /** @return array<string, mixed> */
     public function getConnectionInfo(): array
     {
         return [
@@ -356,6 +380,7 @@ class FtpUser extends Model
     /**
      * Helpers - Statistics
      */
+    /** @return array<string, mixed> */
     public function getStatistics(): array
     {
         return [
