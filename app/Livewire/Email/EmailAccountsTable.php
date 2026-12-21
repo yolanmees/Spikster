@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\EmailAccountShareService;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -18,23 +19,23 @@ class EmailAccountsTable extends Component
 
     public Site $site;
 
-    public $search = '';
+    public string $search = '';
 
-    public $sortField = 'created_at';
+    public string $sortField = 'created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
-    public $filterActive = '';
+    public string $filterActive = '';
 
-    public $confirmingDeletion = false;
+    public bool $confirmingDeletion = false;
 
-    public $accountToDelete = null;
+    public ?string $accountToDelete = null;
 
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
-    public $showEditModal = false;
+    public bool $showEditModal = false;
 
-    public $editingAccount = null;
+    public ?string $editingAccount = null;
 
     /**
      * Mount the component.
@@ -47,7 +48,7 @@ class EmailAccountsTable extends Component
     /**
      * Render the component.
      */
-    public function render(EmailService $emailService, EmailAccountShareService $shares)
+    public function render(EmailService $emailService, EmailAccountShareService $shares): View
     {
         $user = auth()->user();
         $canManage = $user instanceof User && Gate::forUser($user)->allows('manageEmail', $this->site);
@@ -183,8 +184,13 @@ class EmailAccountsTable extends Component
             return;
         }
 
+        $account = EmailAccount::find($this->accountToDelete);
+        if (! $account) {
+            return;
+        }
+
         try {
-            $emailService->deleteEmailAccount($this->accountToDelete);
+            $emailService->deleteEmailAccount($account);
 
             session()->flash('success', 'Email account deleted successfully.');
 
