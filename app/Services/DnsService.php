@@ -6,6 +6,8 @@ class DnsService
 {
     public function __construct(private readonly string $zoneDirectory = '/etc/bind/zones') {}
 
+    /** @param list<string> $nameservers
+     * @param array<string, mixed> $soa */
     public function addZone(
         string $zone,
         string $email,
@@ -23,7 +25,7 @@ class DnsService
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $email = str_replace('@', '.', $email);
         } else {
-            return json_encode(['code' => 1, 'message' => 'Error: Invalid email address.']);
+            return (string) json_encode(['code' => 1, 'message' => 'Error: Invalid email address.']);
         }
         foreach ($nameservers as $key => $value) {
             $nameservers[$key] = htmlspecialchars($value, ENT_QUOTES, 'utf-8');
@@ -46,7 +48,7 @@ class DnsService
         }
 
         if (count($validNameservers) < 2 || count($validNameservers) > 13) {
-            return json_encode(['code' => 1, 'message' => 'Error: At least 2 and at most 13 valid nameservers are required.']);
+            return (string) json_encode(['code' => 1, 'message' => 'Error: At least 2 and at most 13 valid nameservers are required.']);
         }
 
         foreach ($validNameservers as $i => $nameserver) {
@@ -58,7 +60,7 @@ class DnsService
             }
         }
         if (file_exists($zoneFile)) {
-            return json_encode(['code' => 1, 'message' => "Error: Zone $zone already exists."]);
+            return (string) json_encode(['code' => 1, 'message' => "Error: Zone $zone already exists."]);
         }
 
         try {
@@ -68,7 +70,7 @@ class DnsService
             $template = strip_tags($template);
             file_put_contents($zoneFile, $template);
         } catch (\Exception $e) {
-            return json_encode(['code' => 1, 'message' => $e->getMessage()]);
+            return (string) json_encode(['code' => 1, 'message' => $e->getMessage()]);
         }
 
         $zoneConfig = 'zone "'.$zone.'" {
@@ -78,11 +80,11 @@ class DnsService
         ';
         exec('rndc addzone '.escapeshellarg($zone).' '.escapeshellarg($zoneConfig), $output, $return_var);
         if ($return_var != 0) {
-            return json_encode(['code' => 1, 'message' => "Error: Failed to add zone $zone. Error: ".implode("\n", $output)]);
+            return (string) json_encode(['code' => 1, 'message' => "Error: Failed to add zone $zone. Error: ".implode("\n", $output)]);
         }
         exec('rndc reload');
 
-        return json_encode(['code' => 0, 'message' => "Zone $zone created successfully."]);
+        return (string) json_encode(['code' => 0, 'message' => "Zone $zone created successfully."]);
     }
 
     public function deleteZone(string $zone): string
@@ -100,12 +102,12 @@ class DnsService
 
         exec('rndc delzone '.escapeshellarg($zone), $output, $return_var);
         if ($return_var != 0) {
-            return json_encode(['code' => 1, 'message' => "Error: Failed to delete zone $zone. Error: ".implode("\n", $output)]);
+            return (string) json_encode(['code' => 1, 'message' => "Error: Failed to delete zone $zone. Error: ".implode("\n", $output)]);
         }
 
         exec('rndc reload');
 
-        return json_encode(['code' => 0, 'message' => "Zone $zone deleted successfully."]);
+        return (string) json_encode(['code' => 0, 'message' => "Zone $zone deleted successfully."]);
     }
 
     public const ALLOWED_RECORD_TYPES = [
@@ -139,7 +141,7 @@ class DnsService
             throw new \Exception('Zone file not found.');
         }
 
-        $zoneContents = file_get_contents($zoneFile);
+        $zoneContents = (string) file_get_contents($zoneFile);
         if (strpos($zoneContents, "$record\tIN\t$type\t$value") !== false) {
             throw new \Exception('Record already exists.');
         }
@@ -151,7 +153,7 @@ class DnsService
 
         exec('rndc reload');
 
-        return json_encode(['code' => 0, 'message' => "Record $record for $zone created successfully."]);
+        return (string) json_encode(['code' => 0, 'message' => "Record $record for $zone created successfully."]);
     }
 
     public function deleteRecord(
@@ -178,7 +180,7 @@ class DnsService
             throw new \Exception('Zone file not found.');
         }
 
-        $zoneContents = file_get_contents($zoneFile);
+        $zoneContents = (string) file_get_contents($zoneFile);
 
         // Match record lines regardless of optional TTL field
         $pattern = '/^'.preg_quote($record, '/').'\s+\S*\s*IN\s+'.preg_quote($type, '/').'\s+'.preg_quote($value, '/').'\s*$/m';
@@ -192,7 +194,7 @@ class DnsService
 
         exec('rndc reload');
 
-        return json_encode(['code' => 0, 'message' => "Record $record for $zone deleted successfully."]);
+        return (string) json_encode(['code' => 0, 'message' => "Record $record for $zone deleted successfully."]);
     }
 
     /**
@@ -237,7 +239,7 @@ class DnsService
         }
 
         // Update named.conf to use signed zone
-        $conf = file_get_contents('/etc/bind/named.conf.local');
+        $conf = (string) file_get_contents('/etc/bind/named.conf.local');
         $conf = str_replace(
             "file \"/etc/bind/zones/{$zone}\";",
             "file \"/etc/bind/zones/{$zone}.signed\";\n\tdnssec-enable yes;\n\tdnssec-validation yes;",
@@ -247,12 +249,13 @@ class DnsService
 
         exec('rndc reload 2>&1', $reloadOut, $reloadCode);
 
-        return json_encode(['code' => 0, 'message' => "DNSSEC enabled for zone {$zone}. DS records must be added to the parent zone."]);
+        return (string) json_encode(['code' => 0, 'message' => "DNSSEC enabled for zone {$zone}. DS records must be added to the parent zone."]);
     }
 
     /**
      * Get DNSSEC DS records for a zone.
      */
+    /** @return list<array<string, mixed>> */
     public function getDsRecords(string $zone): array
     {
         $keyDir = '/etc/bind/keys';
@@ -268,7 +271,7 @@ class DnsService
             exec("dnssec-dsfromkey {$keyFile} 2>/dev/null", $output);
             foreach ($output as $line) {
                 $parts = preg_split('/\s+/', $line);
-                if (count($parts) >= 4) {
+                if (count((array) $parts) >= 4) {
                     $dsRecords[] = [
                         'key_tag' => $parts[1] ?? '',
                         'algorithm' => $parts[2] ?? '',
@@ -287,6 +290,7 @@ class DnsService
      * Check DNS propagation by querying multiple public resolvers.
      * Returns the records found and which resolvers returned them.
      */
+    /** @return array<string, mixed> */
     public function checkPropagation(string $domain, string $type = 'A'): array
     {
         $resolvers = ['8.8.8.8', '1.1.1.1', '9.9.9.9'];
@@ -810,7 +814,7 @@ class DnsService
         file_put_contents($zoneFile, $contents);
         exec('rndc reload');
 
-        return json_encode(['code' => 0, 'message' => "SOA for {$zone} updated successfully."]);
+        return (string) json_encode(['code' => 0, 'message' => "SOA for {$zone} updated successfully."]);
     }
 
     private function zonePath(string $zone): string
