@@ -35,8 +35,8 @@ class ResellerController extends Controller
             'customer_id' => 'required|integer|exists:users,id',
         ]);
 
-        $reseller = User::findOrFail($data['reseller_id']);
-        $customer = User::findOrFail($data['customer_id']);
+        $reseller = User::where('id', $data['reseller_id'])->firstOrFail();
+        $customer = User::where('id', $data['customer_id'])->firstOrFail();
 
         try {
             $this->delegation->assignCustomerToReseller($reseller, $customer);
@@ -62,8 +62,8 @@ class ResellerController extends Controller
             'customer_id' => 'required|integer|exists:users,id',
         ]);
 
-        $reseller = User::findOrFail($data['reseller_id']);
-        $customer = User::findOrFail($data['customer_id']);
+        $reseller = User::where('id', $data['reseller_id'])->firstOrFail();
+        $customer = User::where('id', $data['customer_id'])->firstOrFail();
         $this->delegation->removeCustomerFromReseller($reseller, $customer);
 
         AuditService::log(
