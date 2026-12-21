@@ -18,6 +18,8 @@ use App\Services\SiteService;
 use App\Services\SiteWafService;
 use App\Services\SuspensionService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -27,19 +29,19 @@ class SiteTable extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $sortField = 'created_at';
+    public string $sortField = 'created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
-    public $filterPhp = '';
+    public string $filterPhp = '';
 
-    public $filterServer = '';
+    public string $filterServer = '';
 
-    public $confirmingDeletion = false;
+    public bool $confirmingDeletion = false;
 
-    public $siteToDelete = null;
+    public ?string $siteToDelete = null;
 
     public bool $showCloneModal = false;
 
@@ -76,12 +78,12 @@ class SiteTable extends Component
 
     public string $bulkWafIps = '';
 
-    public $polling = false;
+    public bool $polling = false;
 
     /**
      * Render the component.
      */
-    public function render(SiteService $siteService)
+    public function render(SiteService $siteService): View
     {
         $sites = $this->sitesQuery($siteService)
             ->orderBy($this->sortField, $this->sortDirection)
@@ -95,7 +97,8 @@ class SiteTable extends Component
     /**
      * Shared query for the table and the page wide selection toggle.
      */
-    private function sitesQuery(SiteService $siteService)
+    /** @return Builder<Site> */
+    private function sitesQuery(SiteService $siteService): Builder
     {
         return $siteService->getAllSitesQuery()
             ->when($this->search, function ($query) {
@@ -1325,6 +1328,6 @@ class SiteTable extends Component
 
     public function getUserIdProperty(): int
     {
-        return auth()->id() ?? 0;
+        return (int) (auth()->id() ?? 0);
     }
 }
