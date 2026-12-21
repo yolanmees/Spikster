@@ -4,44 +4,50 @@ namespace App\Livewire\Server;
 
 use App\Models\CronJob;
 use App\Models\Server;
+use App\Models\Site;
 use App\Services\CronService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
 class CronManager extends Component
 {
     public Server $server;
 
-    public $cronJobs = [];
+    /** @var Collection<int, CronJob>|null */
+    public $cronJobs = null;
 
-    public $sites = [];
+    /** @var Collection<int, Site>|null */
+    public $sites = null;
 
     // Form fields
-    public $editingId = null;
+    public ?int $editingId = null;
 
-    public $scope = 'server';
+    public string $scope = 'server';
 
-    public $site_id = null;
+    public ?int $site_id = null;
 
-    public $command = '';
+    public string $command = '';
 
-    public $schedule = '';
+    public string $schedule = '';
 
-    public $description = '';
+    public string $description = '';
 
-    public $enabled = true;
+    public bool $enabled = true;
 
-    public $output_file = '';
+    public string $output_file = '';
 
-    public $notify_on_error = false;
+    public bool $notify_on_error = false;
 
     // UI state
-    public $showForm = false;
+    public bool $showForm = false;
 
-    public $showPreview = false;
+    public bool $showPreview = false;
 
-    public $showTemplates = false;
+    public bool $showTemplates = false;
 
     // Predefined schedules
+    /** @var array<string, string> */
     public $presetSchedules = [
         '* * * * *' => 'Every minute',
         '*/5 * * * *' => 'Every 5 minutes',
@@ -58,6 +64,7 @@ class CronManager extends Component
     ];
 
     // Cron job templates
+    /** @var array<string, array<string, mixed>> */
     public $templates = [
         'laravel_scheduler' => [
             'name' => 'Laravel Task Scheduler',
@@ -103,6 +110,7 @@ class CronManager extends Component
         ],
     ];
 
+    /** @var array<string, mixed> */
     protected $rules = [
         'scope' => 'required|in:server,site',
         'site_id' => 'nullable|required_if:scope,site|exists:sites,id',
@@ -114,25 +122,25 @@ class CronManager extends Component
         'notify_on_error' => 'boolean',
     ];
 
-    public function mount(Server $server)
+    public function mount(Server $server): void
     {
         $this->server = $server;
         $this->sites = $server->sites;
         $this->loadCronJobs();
     }
 
-    public function loadCronJobs()
+    public function loadCronJobs(): void
     {
         $this->cronJobs = $this->server->cronJobs()->orderBy('created_at', 'desc')->get();
     }
 
-    public function create()
+    public function create(): void
     {
         $this->resetForm();
         $this->showForm = true;
     }
 
-    public function edit($id)
+    public function edit(int $id): void
     {
         $cronJob = CronJob::where('id', $id)->where('server_id', $this->server->id)->firstOrFail();
 
@@ -149,7 +157,7 @@ class CronManager extends Component
         $this->showForm = true;
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate();
 
@@ -190,7 +198,7 @@ class CronManager extends Component
         $this->loadCronJobs();
     }
 
-    public function delete($id)
+    public function delete(int $id): void
     {
         $cronJob = CronJob::where('id', $id)->where('server_id', $this->server->id)->firstOrFail();
         $cronJob->delete();
@@ -203,7 +211,7 @@ class CronManager extends Component
         $this->loadCronJobs();
     }
 
-    public function toggle($id)
+    public function toggle(int $id): void
     {
         $cronJob = CronJob::where('id', $id)->where('server_id', $this->server->id)->firstOrFail();
         $cronJob->update(['enabled' => ! $cronJob->enabled]);
@@ -216,7 +224,7 @@ class CronManager extends Component
         $this->loadCronJobs();
     }
 
-    public function syncToServer()
+    public function syncToServer(): void
     {
         try {
             $cronService = app(CronService::class);
@@ -226,7 +234,7 @@ class CronManager extends Component
         }
     }
 
-    public function importFromServer()
+    public function importFromServer(): void
     {
         try {
             $cronService = app(CronService::class);
@@ -239,7 +247,7 @@ class CronManager extends Component
         }
     }
 
-    public function resetForm()
+    public function resetForm(): void
     {
         $this->editingId = null;
         $this->scope = 'server';
@@ -253,7 +261,7 @@ class CronManager extends Component
         $this->showForm = false;
     }
 
-    public function useTemplate($templateKey)
+    public function useTemplate(string $templateKey): void
     {
         if (! isset($this->templates[$templateKey])) {
             return;
@@ -272,7 +280,7 @@ class CronManager extends Component
         session()->flash('message', 'Template loaded. Please customize placeholders as needed.');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.cron-manager');
     }
