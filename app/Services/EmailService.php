@@ -36,6 +36,7 @@ class EmailService
      *
      * @throws ValidationException
      */
+    /** @param array<string, mixed> $data */
     public function createEmailAccount(Site $site, array $data): EmailAccount
     {
         // Validate input
@@ -87,6 +88,7 @@ class EmailService
      *
      * @throws ValidationException
      */
+    /** @param array<string, mixed> $data */
     public function updateEmailAccount(EmailAccount $account, array $data): EmailAccount
     {
         $validator = Validator::make($data, [
@@ -156,6 +158,7 @@ class EmailService
      *
      * @throws ValidationException
      */
+    /** @param array<string, mixed> $data */
     public function createForwarder(Site $site, array $data): EmailForwarder
     {
         $validator = Validator::make($data, [
@@ -281,6 +284,7 @@ class EmailService
     /**
      * Generate SPF record for domain.
      */
+    /** @param array<string, mixed> $config */
     public function generateSPFRecord(Site $site, array $config = []): string
     {
         $ipAddresses = $config['ip_addresses'] ?? array_filter([$site->server()->first()?->ip]);
@@ -312,6 +316,7 @@ class EmailService
     /**
      * Generate DMARC record for domain.
      */
+    /** @param array<string, mixed> $config */
     public function generateDMARCRecord(Site $site, array $config = []): string
     {
         $policy = $config['policy'] ?? 'quarantine';
@@ -333,6 +338,7 @@ class EmailService
      *
      * @throws ValidationException
      */
+    /** @param array<string, mixed> $data */
     public function setAutoresponder(EmailAccount $account, array $data): EmailAutoresponder
     {
         $validator = Validator::make($data, [
@@ -362,6 +368,7 @@ class EmailService
     /**
      * Get quota usage for email account.
      */
+    /** @return array<string, mixed> */
     public function getQuotaUsage(EmailAccount $account): array
     {
         $usage = $account->quotaUsage;
@@ -420,7 +427,8 @@ class EmailService
      *
      * @return Collection<int, EmailAccount>
      */
-    public function getAccountsBySite(Site $site)
+    /** @return Collection<int, EmailAccount> */
+    public function getAccountsBySite(Site $site): Collection
     {
         return EmailAccount::where('site_id', $site->id)
             ->with(['aliases', 'autoresponder', 'quotaUsage'])
@@ -430,10 +438,9 @@ class EmailService
 
     /**
      * Get all forwarders for a site.
-     *
-     * @return Collection
      */
-    public function getForwardersBySite(Site $site)
+    /** @return Collection<int, EmailForwarder> */
+    public function getForwardersBySite(Site $site): Collection
     {
         return EmailForwarder::where('site_id', $site->id)
             ->orderBy('source')
@@ -442,10 +449,9 @@ class EmailService
 
     /**
      * Search email accounts.
-     *
-     * @return Collection
      */
-    public function searchAccounts(Site $site, string $query)
+    /** @return Collection<int, EmailAccount> */
+    public function searchAccounts(Site $site, string $query): Collection
     {
         return EmailAccount::where('site_id', $site->id)
             ->where('email', 'like', "%{$query}%")
@@ -456,6 +462,7 @@ class EmailService
     /**
      * Get email statistics for site.
      */
+    /** @return array<string, mixed> */
     public function getSiteStatistics(Site $site): array
     {
         $accounts = EmailAccount::where('site_id', $site->id);
@@ -535,7 +542,7 @@ class EmailService
             ->all();
 
         if ($usernames !== []) {
-            ProvisionDavSSH::dispatch($server, $site->domain, $usernames);
+            ProvisionDavSSH::dispatch($server, $site->domain, array_values($usernames));
         }
     }
 
@@ -550,7 +557,7 @@ class EmailService
             'timestamp' => now()->timestamp,
         ];
 
-        $token = base64_encode(json_encode($data));
+        $token = base64_encode((string) json_encode($data));
 
         // Encrypt token for security
         return encrypt($token);
