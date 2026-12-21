@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class AliasController extends Controller
 {
-    public function index(string $site_id)
+    public function index(string $site_id): mixed
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -36,7 +36,7 @@ class AliasController extends Controller
         return response()->json($response);
     }
 
-    public function store(Request $request, string $site_id)
+    public function store(Request $request, string $site_id): mixed
     {
         $site = Site::where('site_id', $site_id)->first();
 
@@ -111,7 +111,7 @@ class AliasController extends Controller
         ]);
     }
 
-    public function destroy(string $site_id, string $alias_id)
+    public function destroy(string $site_id, string $alias_id): mixed
     {
         $site = Site::where('site_id', $site_id)->first();
 

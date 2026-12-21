@@ -179,4 +179,572 @@ class StoreBrowserTest extends TestCase
             ->set('search', 'nonexistent')
             ->assertSee('No packages match your search');
     }
+
+    public function test_sorts_by_name_ascending(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'zebra', 'display_name' => 'Zebra', 'summary' => 'Z', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'alpha', 'display_name' => 'Alpha', 'summary' => 'A', 'category' => 'CMS', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'name_asc');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Alpha', $packages[0]['display_name']);
+        $this->assertEquals('Zebra', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_name_descending(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'alpha', 'display_name' => 'Alpha', 'summary' => 'A', 'category' => 'CMS', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'zebra', 'display_name' => 'Zebra', 'summary' => 'Z', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'name_desc');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Zebra', $packages[0]['display_name']);
+        $this->assertEquals('Alpha', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_newest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'old', 'display_name' => 'Old Package', 'summary' => 'Old', 'category' => 'CMS', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'new', 'display_name' => 'New Package', 'summary' => 'New', 'category' => 'Tool', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'newest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('New Package', $packages[0]['display_name']);
+        $this->assertEquals('Old Package', $packages[1]['display_name']);
+    }
+
+    public function test_sorts_by_oldest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'new', 'display_name' => 'New Package', 'summary' => 'New', 'category' => 'Tool', 'version' => '2.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'old', 'display_name' => 'Old Package', 'summary' => 'Old', 'category' => 'CMS', 'version' => '1.0.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'oldest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertEquals('Old Package', $packages[0]['display_name']);
+        $this->assertEquals('New Package', $packages[1]['display_name']);
+    }
+
+    public function test_sort_combines_with_search_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'published_at' => '2026-12-01T00:00:00Z'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'published_at' => '2026-12-15T00:00:00Z'],
+                    ['key' => 'php-tool', 'display_name' => 'PHP Tool', 'summary' => 'Tool', 'category' => 'Tool', 'version' => '1.0.0', 'published_at' => '2026-12-10T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->set('search', 'PHP')
+            ->set('sortBy', 'newest');
+
+        $packages = $component->get('filteredPackages');
+        $this->assertCount(2, $packages);
+        $this->assertEquals('Static PHP', $packages[0]['display_name']);
+        $this->assertEquals('PHP Tool', $packages[1]['display_name']);
+    }
+
+    public function test_compatible_package_can_install(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test', 'store.public_key' => '']);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '1.0.0', 'max_panel_version' => null]);
+
+        $this->assertTrue($compatible);
+    }
+
+    public function test_incompatible_min_version_blocks_install(): void
+    {
+        config(['store.panel_version' => '1.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '2.0.0', 'max_panel_version' => null]);
+
+        $this->assertFalse($compatible);
+        $warning = $component->instance()->compatibilityWarning(['min_panel_version' => '2.0.0', 'max_panel_version' => null]);
+        $this->assertStringContainsString('Requires panel version 2.0.0', $warning);
+    }
+
+    public function test_incompatible_max_version_blocks_install(): void
+    {
+        config(['store.panel_version' => '3.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class);
+        $compatible = $component->instance()->isCompatible(['min_panel_version' => '1.0.0', 'max_panel_version' => '2.0.0']);
+
+        $this->assertFalse($compatible);
+        $warning = $component->instance()->compatibilityWarning(['min_panel_version' => '1.0.0', 'max_panel_version' => '2.0.0']);
+        $this->assertStringContainsString('Compatible up to panel version 2.0.0', $warning);
+    }
+
+    public function test_install_blocked_on_incompatible_version(): void
+    {
+        config(['store.panel_version' => '1.0.0']);
+
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('install', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', '2.0.0', null)
+            ->assertDispatched('notify');
+    }
+
+    public function test_author_filter_filters_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('author', 'Alice')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_author_filter_combines_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Alice'],
+                    ['key' => 'php-tool', 'display_name' => 'PHP Tool', 'summary' => 'Tool', 'category' => 'Tool', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'PHP')
+            ->set('author', 'Alice')
+            ->assertSee('Static PHP')
+            ->assertDontSee('PHP Tool')
+            ->assertDontSee('WordPress');
+    }
+
+    public function test_clearing_author_shows_all_packages(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('author', 'Alice')
+            ->set('author', '')
+            ->assertSee('WordPress')
+            ->assertSee('Static PHP');
+    }
+
+    public function test_search_filters_packages_by_tag(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'tags' => ['blog', 'cms']],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['starter']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'blog')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_search_by_tag_no_match(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'tags' => ['blog', 'cms']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'nonexistent')
+            ->assertSee('No packages match your search');
+    }
+
+    public function test_search_by_tag_combines_with_author_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'author_name' => 'Alice', 'tags' => ['blog']],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0', 'author_name' => 'Bob', 'tags' => ['blog']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('search', 'blog')
+            ->set('author', 'Alice')
+            ->assertSee('WordPress')
+            ->assertDontSee('Static PHP');
+    }
+
+    public function test_detail_shows_dependencies(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'dependencies' => ['php', 'mysql'],
+                'versions' => [],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('Dependencies')
+            ->assertSee('php')
+            ->assertSee('mysql');
+    }
+
+    public function test_detail_versions_sorted_newest_first(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '1.0.0', 'published_at' => '2026-01-01T00:00:00Z'],
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $html = $component->html();
+        $posNew = strpos($html, '2.0.0');
+        $posOld = strpos($html, '1.0.0');
+        $this->assertTrue($posNew < $posOld, 'newest should appear first');
+    }
+
+    public function test_detail_missing_data_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('No version history available');
+    }
+
+    public function test_detail_shows_release_notes_for_version_with_notes(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z', 'notes' => 'Fixed a bug.'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('Fixed a bug.');
+    }
+
+    public function test_detail_shows_empty_state_for_version_without_notes(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'version' => '2.0.0',
+                'versions' => [
+                    ['version' => '2.0.0', 'published_at' => '2026-06-01T00:00:00Z'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No release notes.');
+    }
+
+    public function test_detail_renders_screenshots_with_alt(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'screenshots' => ['https://example.com/shot1.png'],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('https://example.com/shot1.png')
+            ->assertSee('WordPress');
+    }
+
+    public function test_detail_no_screenshots_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No screenshots available.');
+    }
+
+    public function test_detail_ignores_non_https_screenshots(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'screenshots' => ['http://example.com/shot1.png'],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $component->assertSee('No screenshots available.')
+            ->assertDontSee('http://example.com/shot1.png');
+    }
+
+    public function test_detail_shows_license_author_and_links(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'license' => 'MIT',
+                'author_name' => 'Alice',
+                'documentation_url' => 'https://docs.example.com',
+                'source_url' => 'https://github.com/example/wp',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('MIT')
+            ->assertSee('Alice')
+            ->assertSee('https://docs.example.com')
+            ->assertSee('https://github.com/example/wp');
+    }
+
+    public function test_detail_missing_meta_shows_empty_state(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress')
+            ->assertSee('No license or author info.')
+            ->assertSee('No links available.');
+    }
+
+    public function test_detail_http_links_not_rendered_as_link(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'key' => 'wordpress',
+                'display_name' => 'WordPress',
+                'documentation_url' => 'http://docs.example.com',
+            ], 200),
+        ]);
+
+        $component = Livewire::test(StoreBrowser::class)
+            ->call('showDetail', 'wordpress');
+
+        $html = $component->html();
+        $this->assertStringNotContainsString('href="http://docs.example.com"', $html);
+    }
+
+    public function test_select_for_compare_shows_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->assertSee('Comparison')
+            ->assertSee('WordPress');
+    }
+
+    public function test_select_second_package_adds_to_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                    ['key' => 'static-php', 'display_name' => 'Static PHP', 'summary' => 'Starter', 'category' => 'Starter', 'version' => '1.0.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->call('selectForCompare', 'static-php')
+            ->assertSee('WordPress')
+            ->assertSee('Static PHP');
+    }
+
+    public function test_clear_compare_empties_comparison(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('selectForCompare', 'wordpress')
+            ->call('clearCompare')
+            ->assertSee('No packages selected for comparison.');
+    }
+
+    public function test_install_confirmation_screen_shows(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0', 'license' => 'MIT'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'sig', null, null)
+            ->assertSee('Confirm install')
+            ->assertSee('WordPress')
+            ->assertSee('6.7.0');
+    }
+
+    public function test_cancel_install_does_not_install(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'wordpress', 'display_name' => 'WordPress', 'summary' => 'CMS', 'category' => 'CMS', 'version' => '6.7.0'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'sig', null, null)
+            ->call('cancelInstall')
+            ->assertDontSee('Confirm install');
+    }
+
+    public function test_confirm_install_dispatches_notify(): void
+    {
+        Http::fake([
+            '*' => Http::response(null, 500),
+        ]);
+
+        config(['store.url' => 'http://nonexistent.test']);
+
+        Livewire::test(StoreBrowser::class)
+            ->call('requestInstall', 'wordpress', '6.7.0', str_repeat('a', 64), 'invalid-sig', null, null)
+            ->call('confirmInstall')
+            ->assertDispatched('notify');
+    }
 }

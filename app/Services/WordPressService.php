@@ -9,9 +9,9 @@ use Illuminate\Support\Str;
 
 class WordPressService
 {
-    protected $databaseService;
+    protected DatabaseService $databaseService;
 
-    protected $daemon;
+    protected DaemonService $daemon;
 
     public function __construct(DatabaseService $databaseService, DaemonService $daemon)
     {
@@ -19,7 +19,8 @@ class WordPressService
         $this->daemon = $daemon;
     }
 
-    public function deployWordPress($path, $username, $password, $site_id)
+    /** @return array<string, mixed> */
+    public function deployWordPress(string $path, string $username, string $password, string $site_id): array
     {
         try {
             $site = Site::where('site_id', $site_id)->first();

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,8 @@ class TwoFactorAuditLog extends Model
 
     /**
      * Get the user that owns the audit log.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -48,6 +51,7 @@ class TwoFactorAuditLog extends Model
     /**
      * Log a 2FA event.
      */
+    /** @param array<string, mixed>|null $metadata */
     public static function logEvent(
         int $userId,
         string $action,
@@ -67,7 +71,11 @@ class TwoFactorAuditLog extends Model
     /**
      * Scope to specific action types.
      */
-    public function scopeAction($query, string $action)
+    /**
+     * @param  Builder<TwoFactorAuditLog>  $query
+     * @return Builder<TwoFactorAuditLog>
+     */
+    public function scopeAction($query, string $action): Builder
     {
         return $query->where('action', $action);
     }
@@ -75,7 +83,11 @@ class TwoFactorAuditLog extends Model
     /**
      * Scope to recent logs.
      */
-    public function scopeRecent($query, int $days = 30)
+    /**
+     * @param  Builder<TwoFactorAuditLog>  $query
+     * @return Builder<TwoFactorAuditLog>
+     */
+    public function scopeRecent($query, int $days = 30): Builder
     {
         return $query->where('created_at', '>=', now()->subDays($days));
     }
@@ -83,7 +95,11 @@ class TwoFactorAuditLog extends Model
     /**
      * Scope to failed attempts.
      */
-    public function scopeFailedAttempts($query)
+    /**
+     * @param  Builder<TwoFactorAuditLog>  $query
+     * @return Builder<TwoFactorAuditLog>
+     */
+    public function scopeFailedAttempts($query): Builder
     {
         return $query->where('action', self::ACTION_FAILED);
     }
@@ -91,7 +107,11 @@ class TwoFactorAuditLog extends Model
     /**
      * Scope to successful verifications.
      */
-    public function scopeSuccessful($query)
+    /**
+     * @param  Builder<TwoFactorAuditLog>  $query
+     * @return Builder<TwoFactorAuditLog>
+     */
+    public function scopeSuccessful($query): Builder
     {
         return $query->whereIn('action', [self::ACTION_VERIFIED, self::ACTION_BACKUP_CODE_USED]);
     }

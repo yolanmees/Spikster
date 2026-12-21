@@ -4,6 +4,7 @@ namespace App\Services\Providers;
 
 class ProviderManager
 {
+    /** @var array<string, CloudProviderInterface> */
     protected array $providers = [];
 
     public function __construct()
@@ -34,11 +35,13 @@ class ProviderManager
         return isset($this->providers[$name]);
     }
 
+    /** @return array<string, CloudProviderInterface> */
     public function all(): array
     {
         return $this->providers;
     }
 
+    /** @return array<string, string> */
     public function getAvailableProviders(): array
     {
         return array_map(fn ($p) => $p->getName(), $this->providers);

@@ -48,6 +48,7 @@ class User2FASetting extends Model
     /**
      * Get the user that owns the 2FA settings.
      */
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

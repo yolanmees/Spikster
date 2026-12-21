@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Bandwidth extends Component
@@ -12,6 +13,7 @@ class Bandwidth extends Component
 
     public int $days = 30;
 
+    /** @var array<string, mixed> */
     public array $stats = [
         'bytes_sent' => 0,
         'requests' => 0,
@@ -78,7 +80,7 @@ class Bandwidth extends Component
             : number_format($value, 1).' '.$units[$unit];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.bandwidth');
     }

@@ -4,6 +4,7 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class MountManager extends Component
@@ -17,6 +18,7 @@ class MountManager extends Component
 
     public string $serverId;
 
+    /** @var array<int, mixed> */
     public array $mounts = [];
 
     public bool $backupAvailable = false;
@@ -375,7 +377,7 @@ class MountManager extends Component
         return ! in_array('.', $parts, true) && ! in_array('..', $parts, true);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.mount-manager');
     }

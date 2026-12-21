@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -40,7 +41,7 @@ class WebmailManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.webmail-manager');
     }

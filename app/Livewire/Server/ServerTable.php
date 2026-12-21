@@ -3,6 +3,7 @@
 namespace App\Livewire\Server;
 
 use App\Services\ServerService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,20 +12,20 @@ class ServerTable extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $sortField = 'created_at';
+    public string $sortField = 'created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
-    public $confirmingDeletion = false;
+    public bool $confirmingDeletion = false;
 
-    public $serverToDelete = null;
+    public ?string $serverToDelete = null;
 
     /**
      * Render the component.
      */
-    public function render(ServerService $serverService)
+    public function render(ServerService $serverService): View
     {
         $servers = $serverService->getAllServersQuery()
             ->when($this->search, function ($query) {

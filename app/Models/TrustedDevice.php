@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class TrustedDevice extends Model
@@ -30,6 +32,8 @@ class TrustedDevice extends Model
 
     /**
      * Get the user that owns the trusted device.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -55,7 +59,11 @@ class TrustedDevice extends Model
     /**
      * Update the last used timestamp and extend expiration.
      */
-    public function touch($attribute = null): bool
+    /**
+     * @param  string|null  $attribute
+     * @return bool
+     */
+    public function touch($attribute = null)
     {
         $this->update([
             'last_used_at' => now(),
@@ -72,7 +80,11 @@ class TrustedDevice extends Model
     /**
      * Scope to only active (non-expired) devices.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<TrustedDevice>  $query
+     * @return Builder<TrustedDevice>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('expires_at', '>', now());
     }
@@ -80,17 +92,24 @@ class TrustedDevice extends Model
     /**
      * Scope to only expired devices.
      */
-    public function scopeExpired($query)
+    /**
+     * @param  Builder<TrustedDevice>  $query
+     * @return Builder<TrustedDevice>
+     */
+    public function scopeExpired($query): Builder
     {
         return $query->where('expires_at', '<=', now());
     }
 
     /**
      * Parse device information from request.
+     *
+     * @param  Request  $request
+     * @return array<string, string>
      */
     public static function parseFromRequest($request): array
     {
-        $userAgent = $request->userAgent();
+        $userAgent = (string) $request->userAgent();
 
         // Basic parsing - can be enhanced with a library if needed
         $deviceType = 'Desktop';

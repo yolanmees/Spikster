@@ -16,9 +16,9 @@ class SetupDKIMSSH implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 300;
+    public int $timeout = 300;
 
-    public $tries = 3;
+    public int $tries = 3;
 
     public function __construct(
         public Server $server,

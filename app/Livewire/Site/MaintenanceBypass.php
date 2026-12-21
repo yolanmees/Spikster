@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\MaintenanceModeService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class MaintenanceBypass extends Component
@@ -61,7 +62,7 @@ class MaintenanceBypass extends Component
         $this->applyIps($service, $ips, 'IP removed from the bypass list.');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.maintenance-bypass');
     }

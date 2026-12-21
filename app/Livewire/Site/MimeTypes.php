@@ -4,13 +4,14 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\MimeTypesService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class MimeTypes extends Component
 {
     public Site $site;
 
-    /** @var list<array{extension: string, type: string}> */
+    /** @var array<int, array{extension: string, type: string}> */
     public array $types = [];
 
     public string $newExtension = '';
@@ -115,7 +116,7 @@ class MimeTypes extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.mime-types');
     }

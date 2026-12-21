@@ -73,6 +73,13 @@
 
         @error('appKey') <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
 
+        @if($appKey !== '' && $source !== '')
+            <p class="text-xs text-zinc-500">Source: {{ $source }}</p>
+        @endif
+        @if($source === 'unknown')
+            <p class="text-sm text-red-600 dark:text-red-400">Unknown package.</p>
+        @endif
+
         <button type="submit" @disabled($isSubmitting)
             class="inline-flex items-center rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-purple-800 disabled:opacity-50">
             Install {{ $selected['name'] ?? 'app' }}

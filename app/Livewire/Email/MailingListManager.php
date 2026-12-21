@@ -5,6 +5,7 @@ namespace App\Livewire\Email;
 use App\Models\EmailMailingList;
 use App\Models\Site;
 use App\Services\EmailMailingListService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
@@ -18,6 +19,7 @@ class MailingListManager extends Component
 
     public string $description = '';
 
+    /** @var array<int, mixed> */
     public array $lists = [];
 
     public string $message = '';
@@ -80,7 +82,7 @@ class MailingListManager extends Component
             ->all();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.mailing-list-manager');
     }

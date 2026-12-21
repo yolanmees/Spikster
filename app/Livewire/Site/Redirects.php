@@ -4,13 +4,14 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\RedirectsService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Redirects extends Component
 {
     public Site $site;
 
-    /** @var list<array{source: string, target: string, type: int}> */
+    /** @var array<int, array{source: string, target: string, type: int}> */
     public array $redirects = [];
 
     public string $newSource = '';
@@ -118,7 +119,7 @@ class Redirects extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.redirects');
     }

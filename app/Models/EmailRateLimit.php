@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  */
 class EmailRateLimit extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -60,6 +62,7 @@ class EmailRateLimit extends Model
     /**
      * Get the site that owns the limit.
      */
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
@@ -68,6 +71,7 @@ class EmailRateLimit extends Model
     /**
      * Get the recorded sends for the limit.
      */
+    /** @return HasMany<EmailRateLimitEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(EmailRateLimitEvent::class);

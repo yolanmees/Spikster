@@ -146,6 +146,9 @@ class SsoService
 
             $keySet = JWK::parseKeySet(['keys' => $keys], 'RS256');
             $key = $keySet[$config['kid'] ?? ''] ?? reset($keySet);
+            if ($key === false) {
+                throw new RuntimeException('SSO signing key not found');
+            }
         }
 
         try {

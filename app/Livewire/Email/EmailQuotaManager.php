@@ -2,28 +2,33 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailAccount;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class EmailQuotaManager extends Component
 {
-    public $accountId;
+    public string $accountId = '';
 
-    public $account;
+    public ?EmailAccount $account = null;
 
-    public $quotaUsage;
+    /** @var array<string, mixed>|null */
+    public $quotaUsage = null;
 
-    public $showUpdateModal = false;
+    public bool $showUpdateModal = false;
 
-    public $newQuota;
+    public int $newQuota = 0;
 
-    protected function rules()
+    /** @return array<string, mixed> */
+    protected function rules(): array
     {
         return [
             'newQuota' => 'required|integer|min:100|max:10240',
         ];
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'newQuota.required' => 'Quota is required.',
         'newQuota.min' => 'Quota must be at least 100 MB.',
@@ -57,7 +62,7 @@ class EmailQuotaManager extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.email-quota-manager');
     }

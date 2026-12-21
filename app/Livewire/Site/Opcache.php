@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\OpcacheService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Opcache extends Component
@@ -46,7 +47,7 @@ class Opcache extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.opcache', [
             'enabled' => (bool) $this->site()->opcache_enabled,

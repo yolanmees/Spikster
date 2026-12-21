@@ -22,15 +22,16 @@ class TestFtpConnectionSSH implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 60;
+    public int $timeout = 60;
 
-    public $tries = 1;
+    public int $tries = 1;
 
     public function __construct(
         public FtpUser $ftpUser,
         public string $password
     ) {}
 
+    /** @return array<string, mixed> */
     public function handle(RemoteDaemonService $daemon): array
     {
         try {

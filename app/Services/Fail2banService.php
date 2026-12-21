@@ -17,6 +17,7 @@ class Fail2banService
     /**
      * Get all banned IPs via daemon.
      */
+    /** @return array<int, mixed> */
     public function getBannedIps(Server $server): array
     {
         try {
@@ -36,6 +37,7 @@ class Fail2banService
     /**
      * Get all available Fail2ban jails with full stats.
      */
+    /** @return array<int, mixed> */
     public function getJails(Server $server): array
     {
         try {
@@ -63,6 +65,7 @@ class Fail2banService
     /**
      * Get jail status with full stats via fail2ban-client.
      */
+    /** @return array<string, mixed> */
     public function getJailStatus(Server $server, string $jail): array
     {
         try {
@@ -125,6 +128,7 @@ class Fail2banService
     /**
      * Check if an IP is banned.
      */
+    /** @return array<int, mixed> */
     public function isIpBanned(Server $server, string $ip): array
     {
         return array_values(array_filter(
@@ -154,6 +158,7 @@ class Fail2banService
     /**
      * Get whitelisted IPs (from daemon config if available).
      */
+    /** @return array<int, mixed> */
     public function getWhitelistedIps(Server $server): array
     {
         return [];
@@ -162,6 +167,7 @@ class Fail2banService
     /**
      * Get fail2ban service status.
      */
+    /** @return array<string, mixed> */
     public function getServiceStatus(Server $server): array
     {
         try {
@@ -179,6 +185,7 @@ class Fail2banService
     /**
      * Get aggregate statistics for the stat cards.
      */
+    /** @return array<string, mixed> */
     public function getStatistics(Server $server): array
     {
         try {
@@ -204,6 +211,7 @@ class Fail2banService
     /**
      * Get fail2ban logs.
      */
+    /** @return array<int, mixed> */
     public function getLogs(Server $server, int $lines = 100): array
     {
         try {
@@ -239,6 +247,7 @@ class Fail2banService
      *   - sqlite: "ip jail\n..." format
      *   - fail2ban-client: "[{'sshd': ['ip1', 'ip2']}, ...]" Python-dict format
      */
+    /** @return array<int, mixed> */
     private function parseFailbanOutput(string $output): array
     {
         $output = trim($output);

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +28,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class EmailAccount extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -165,7 +168,11 @@ class EmailAccount extends Model
     /**
      * Scope a query to only include active accounts.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<EmailAccount>  $query
+     * @return Builder<EmailAccount>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('active', true);
     }
@@ -173,7 +180,11 @@ class EmailAccount extends Model
     /**
      * Scope a query to filter by domain.
      */
-    public function scopeByDomain($query, string $domain)
+    /**
+     * @param  Builder<EmailAccount>  $query
+     * @return Builder<EmailAccount>
+     */
+    public function scopeByDomain($query, string $domain): Builder
     {
         return $query->where('email', 'like', "%@{$domain}");
     }

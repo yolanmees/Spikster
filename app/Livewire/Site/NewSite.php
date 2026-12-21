@@ -3,11 +3,14 @@
 namespace App\Livewire\Site;
 
 use App\Jobs\CreateSiteJob;
+use App\Models\Server;
 use App\Services\CustomSiteTemplateService;
 use App\Services\LongTaskService;
 use App\Services\ServerService;
 use App\Services\SiteService;
 use App\Services\SiteTemplateService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -17,26 +20,27 @@ use Livewire\Component;
 class NewSite extends Component
 {
     #[Validate('required|string|regex:/^[a-zA-Z0-9\-\.]+$/|max:255')]
-    public $domain = '';
+    public string $domain = '';
 
     #[Validate('required|exists:servers,id')]
-    public $serverId = '';
+    public string $serverId = '';
 
     #[Validate('required|string|in:7.4,8.0,8.1,8.2,8.3,8.4')]
-    public $php = '8.3';
+    public string $php = '8.3';
 
     #[Validate('nullable|string|max:255')]
-    public $basepath = '/public';
+    public string $basepath = '/public';
 
     #[Validate('nullable|url|max:500')]
-    public $repository = '';
+    public string $repository = '';
 
     #[Validate('nullable|required_with:repository|string|max:255')]
-    public $branch = 'main';
+    public string $branch = 'main';
 
-    public $isSubmitting = false;
+    public bool $isSubmitting = false;
 
-    public $servers = [];
+    /** @var Collection<int, Server>|null */
+    public $servers = null;
 
     /** @var array<string, array{name: string, description: string, settings: array<string, string>}> */
     public array $templates = [];
@@ -69,7 +73,7 @@ class NewSite extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.new-site');
     }
@@ -199,7 +203,7 @@ class NewSite extends Component
                 auth()->user()
             );
 
-            CreateSiteJob::dispatch($creationData, auth()->id(), $task->id);
+            CreateSiteJob::dispatch($creationData, (int) auth()->id(), $task->id);
 
             session()->flash('success', 'Site creation has been queued successfully.');
 

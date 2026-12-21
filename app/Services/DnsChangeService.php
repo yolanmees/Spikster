@@ -46,6 +46,7 @@ class DnsChangeService
     /**
      * Latest change per record, with a flag telling the UI if it can be undone.
      */
+    /** @return Collection<int, mixed> */
     public function recentChanges(Domain $domain, int $limit = 10): Collection
     {
         $latestIds = DnsChange::query()

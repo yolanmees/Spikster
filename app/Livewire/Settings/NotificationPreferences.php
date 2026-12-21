@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use App\Models\User;
 use App\Services\UserNotificationPreferenceService;
 use App\Services\UserNotificationTemplateService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -79,7 +80,7 @@ class NotificationPreferences extends Component
         session()->flash('message', 'Email notification settings saved.');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.notification-preferences');
     }

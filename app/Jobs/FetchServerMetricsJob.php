@@ -125,6 +125,7 @@ class FetchServerMetricsJob implements ShouldBeUnique, ShouldQueue
     /**
      * Fetch metrics from the spikster-agent on the server.
      */
+    /** @return array<string, mixed>|null */
     private function fetchMetricsFromAgent(): ?array
     {
         $agentUrl = $this->getAgentUrl();
@@ -184,6 +185,7 @@ class FetchServerMetricsJob implements ShouldBeUnique, ShouldQueue
     /**
      * Validate the metrics data structure.
      */
+    /** @param array<string, mixed> $data */
     private function validateMetricsData(array $data): bool
     {
         $required = ['cpu_percent', 'memory', 'disk', 'load', 'network', 'uptime_seconds', 'timestamp'];
@@ -202,6 +204,7 @@ class FetchServerMetricsJob implements ShouldBeUnique, ShouldQueue
     /**
      * Store the metrics in the database.
      */
+    /** @param array<string, mixed> $data */
     private function storeMetrics(array $data): void
     {
         $memory = $data['memory'];

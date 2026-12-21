@@ -11,7 +11,7 @@ class IdempotencyKey
     // TTL in seconds — long enough to cover async provisioning
     private const TTL = 86400;
 
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): mixed
     {
         $key = $request->header('Idempotency-Key');
 

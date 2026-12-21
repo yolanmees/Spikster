@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\RestoreToSiteService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -99,7 +100,7 @@ class RestoreToSite extends Component
         $this->dispatch('backup-restored-to-site');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.restore-to-site');
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,7 @@ class BackupCode extends Model
     /**
      * Get the user that owns the backup code.
      */
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -77,7 +79,11 @@ class BackupCode extends Model
     /**
      * Scope to only unused codes.
      */
-    public function scopeUnused($query)
+    /**
+     * @param  Builder<BackupCode>  $query
+     * @return Builder<BackupCode>
+     */
+    public function scopeUnused($query): Builder
     {
         return $query->where('is_used', false);
     }
@@ -85,7 +91,11 @@ class BackupCode extends Model
     /**
      * Scope to only used codes.
      */
-    public function scopeUsed($query)
+    /**
+     * @param  Builder<BackupCode>  $query
+     * @return Builder<BackupCode>
+     */
+    public function scopeUsed($query): Builder
     {
         return $query->where('is_used', true);
     }

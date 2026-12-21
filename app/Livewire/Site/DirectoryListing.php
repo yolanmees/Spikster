@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\DirectoryListingService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class DirectoryListing extends Component
@@ -40,7 +41,7 @@ class DirectoryListing extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.directory-listing');
     }

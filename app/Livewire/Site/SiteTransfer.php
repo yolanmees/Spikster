@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\SiteTransferService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SiteTransfer extends Component
@@ -48,7 +49,7 @@ class SiteTransfer extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.site-transfer', [
             'customers' => User::role('Customer', 'web')->orderBy('name')->get(),

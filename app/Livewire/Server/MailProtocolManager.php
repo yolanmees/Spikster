@@ -4,6 +4,7 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\MailProtocolService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -23,7 +24,7 @@ class MailProtocolManager extends Component
 
     public bool $error = false;
 
-    public function mount($server_id, MailProtocolService $protocols): void
+    public function mount(string $server_id, MailProtocolService $protocols): void
     {
         $this->server_id = (string) $server_id;
         $this->server = Server::where('server_id', $this->server_id)->firstOrFail();
@@ -56,7 +57,7 @@ class MailProtocolManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.mail-protocol-manager');
     }

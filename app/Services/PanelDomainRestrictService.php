@@ -32,6 +32,7 @@ class PanelDomainRestrictService
         }
     }
 
+    /** @return array<string, mixed> */
     public function enable(string $domain): array
     {
         if (! $this->verifyDomain($domain)) {

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\GlobalSearchService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class GlobalSearch extends Component
@@ -10,6 +11,7 @@ class GlobalSearch extends Component
     public string $query = '';
 
     /** @var array{sites: list<array{label: string, detail: string, url: string}>, domains: list<array{label: string, detail: string, url: string}>, mailboxes: list<array{label: string, detail: string, url: string}>, servers: list<array{label: string, detail: string, url: string}>} */
+    /** @var array<string, mixed> */
     public array $results = [
         'sites' => [],
         'domains' => [],
@@ -43,7 +45,7 @@ class GlobalSearch extends Component
         $this->searched = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.global-search');
     }

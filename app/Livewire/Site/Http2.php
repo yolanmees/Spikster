@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\Http2Service;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Http2 extends Component
@@ -40,7 +41,7 @@ class Http2 extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.http2');
     }

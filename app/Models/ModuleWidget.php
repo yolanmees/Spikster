@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,7 @@ class ModuleWidget extends Model
         'config' => 'array',
     ];
 
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class);
@@ -75,12 +77,20 @@ class ModuleWidget extends Model
         };
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<ModuleWidget>  $query
+     * @return Builder<ModuleWidget>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopeOrdered($query)
+    /**
+     * @param  Builder<ModuleWidget>  $query
+     * @return Builder<ModuleWidget>
+     */
+    public function scopeOrdered($query): Builder
     {
         return $query->orderBy('order_index')->orderBy('title');
     }

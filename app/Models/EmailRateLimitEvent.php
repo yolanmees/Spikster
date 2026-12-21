@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ use Illuminate\Support\Carbon;
  */
 class EmailRateLimitEvent extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -46,6 +48,7 @@ class EmailRateLimitEvent extends Model
     /**
      * Get the limit that recorded this send.
      */
+    /** @return BelongsTo<EmailRateLimit, $this> */
     public function rateLimit(): BelongsTo
     {
         return $this->belongsTo(EmailRateLimit::class, 'email_rate_limit_id');

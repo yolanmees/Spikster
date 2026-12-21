@@ -47,7 +47,7 @@ class ArtifactCleanupCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function cleanDeployments($cutoff, bool $dryRun): void
+    private function cleanDeployments(Carbon $cutoff, bool $dryRun): void
     {
         $old = ArtifactDeployment::where('created_at', '<', $cutoff);
         $count = $old->count();
@@ -70,7 +70,7 @@ class ArtifactCleanupCommand extends Command
         $this->line("  ✓ Deleted {$count} old deployment(s)");
     }
 
-    private function cleanFailedJobs($cutoff, bool $dryRun): void
+    private function cleanFailedJobs(Carbon $cutoff, bool $dryRun): void
     {
         $count = DB::table('failed_jobs')
             ->where('failed_at', '<', $cutoff)
@@ -97,7 +97,7 @@ class ArtifactCleanupCommand extends Command
         $this->line("  ✓ Deleted {$count} old failed job(s)");
     }
 
-    private function cleanOldLogs($cutoff, bool $dryRun): void
+    private function cleanOldLogs(Carbon $cutoff, bool $dryRun): void
     {
         $logDir = storage_path('logs');
         if (! is_dir($logDir)) {
@@ -129,7 +129,7 @@ class ArtifactCleanupCommand extends Command
         $this->line(($dryRun ? '  → Would delete' : '  ✓ Deleted')." {$deleted} old log file(s)");
     }
 
-    private function cleanStorageTemp($cutoff, bool $dryRun): void
+    private function cleanStorageTemp(Carbon $cutoff, bool $dryRun): void
     {
         $paths = [
             storage_path('framework/cache/data'),
@@ -174,7 +174,7 @@ class ArtifactCleanupCommand extends Command
         $this->line(($dryRun ? '  → Would delete' : '  ✓ Deleted')." {$deleted} old temp file(s)");
     }
 
-    private function cleanBackupRecords($cutoff, bool $dryRun): void
+    private function cleanBackupRecords(Carbon $cutoff, bool $dryRun): void
     {
         $count = DB::table('backups')
             ->where('status', 'failed')

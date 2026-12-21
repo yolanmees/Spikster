@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -84,7 +85,7 @@ class ModuleDependency extends Model
             return false;
         }
 
-        $composerLock = json_decode(file_get_contents(base_path('composer.lock')), true);
+        $composerLock = json_decode((string) file_get_contents(base_path('composer.lock')), true);
 
         foreach ($composerLock['packages'] ?? [] as $package) {
             if ($package['name'] === $this->required_package) {
@@ -121,12 +122,20 @@ class ModuleDependency extends Model
         return extension_loaded($this->required_package);
     }
 
-    public function scopeUnsatisfied($query)
+    /**
+     * @param  Builder<ModuleDependency>  $query
+     * @return Builder<ModuleDependency>
+     */
+    public function scopeUnsatisfied($query): Builder
     {
         return $query->where('is_satisfied', false);
     }
 
-    public function scopeByType($query, string $type)
+    /**
+     * @param  Builder<ModuleDependency>  $query
+     * @return Builder<ModuleDependency>
+     */
+    public function scopeByType($query, string $type): Builder
     {
         return $query->where('dependency_type', $type);
     }

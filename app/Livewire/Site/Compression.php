@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\CompressionService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Compression extends Component
@@ -46,7 +47,7 @@ class Compression extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.compression');
     }

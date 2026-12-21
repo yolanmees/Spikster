@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\IndexOrderService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class IndexOrder extends Component
@@ -61,7 +62,7 @@ class IndexOrder extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.index-order');
     }

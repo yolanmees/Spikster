@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailDeliveryTestService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -54,7 +55,7 @@ class EmailDeliveryTest extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.email-delivery-test');
     }

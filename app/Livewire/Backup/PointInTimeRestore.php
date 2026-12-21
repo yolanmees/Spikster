@@ -6,6 +6,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\PointInTimeRestoreService;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
@@ -103,7 +104,7 @@ class PointInTimeRestore extends Component
         $this->dispatch('site-database-point-in-time-restore');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.point-in-time-restore');
     }

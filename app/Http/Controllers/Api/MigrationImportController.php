@@ -523,6 +523,7 @@ class MigrationImportController extends Controller
             'path' => ['required', 'string', 'max:255'],
         ]);
 
+        /** @var Server $server */
         $server = Server::findOrFail($validated['server_id']);
         $report = $this->remotePreview->preview($server, $validated['path'], $validated['source']);
 
@@ -582,6 +583,7 @@ class MigrationImportController extends Controller
             'path' => ['required', 'string', 'max:255'],
         ]);
 
+        /** @var Server $server */
         $server = Server::findOrFail($validated['server_id']);
 
         return response()->json(

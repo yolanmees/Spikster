@@ -3,6 +3,7 @@
 namespace App\Livewire\Backup;
 
 use App\Models\BackupStorageLocation;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class StorageLocationManager extends Component
@@ -37,7 +38,7 @@ class StorageLocationManager extends Component
 
     public bool $isDefault = false;
 
-    public function render()
+    public function render(): View
     {
         $locations = BackupStorageLocation::where('user_id', auth()->id())
             ->orderBy('created_at', 'desc')

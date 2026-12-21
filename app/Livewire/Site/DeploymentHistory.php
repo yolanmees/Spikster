@@ -7,6 +7,7 @@ use App\Models\Deployment;
 use App\Models\Site;
 use App\Services\DeploymentService;
 use App\Services\ZeroDowntimeReleaseService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class DeploymentHistory extends Component
@@ -96,7 +97,7 @@ class DeploymentHistory extends Component
         $this->dispatch('notify', message: $result['message'], type: $result['success'] ? 'success' : 'error');
     }
 
-    public function render()
+    public function render(): View
     {
         $site = Site::where('site_id', $this->siteId)->first();
         $this->hasRepo = $site && $site->hasRepository();

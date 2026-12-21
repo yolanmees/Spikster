@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Services\PanelDomainRestrictService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class PanelDomainRestrict extends Component
@@ -13,12 +14,12 @@ class PanelDomainRestrict extends Component
 
     public string $error = '';
 
-    public function mount()
+    public function mount(): void
     {
         $this->domain = app(PanelDomainRestrictService::class)->current();
     }
 
-    public function enable()
+    public function enable(): void
     {
         $this->error = '';
         $this->message = '';
@@ -33,7 +34,7 @@ class PanelDomainRestrict extends Component
         $this->message = 'Panel locked to this domain.';
     }
 
-    public function disable()
+    public function disable(): void
     {
         app(PanelDomainRestrictService::class)->disable();
         $this->domain = null;
@@ -41,7 +42,7 @@ class PanelDomainRestrict extends Component
         $this->error = '';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.panel-domain-restrict');
     }

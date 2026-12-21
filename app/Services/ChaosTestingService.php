@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 
 class ChaosTestingService
 {
+    /** @var array<string, string> */
     protected array $scenarios = [];
 
     public function __construct()
@@ -21,11 +22,13 @@ class ChaosTestingService
         ];
     }
 
+    /** @return array<string, string> */
     public function getScenarios(): array
     {
         return $this->scenarios;
     }
 
+    /** @return array<string, string> */
     public function run(string $scenario, ?Server $server = null): array
     {
         Log::warning("Chaos test running: {$scenario}", ['server' => $server?->server_id]);
@@ -39,6 +42,7 @@ class ChaosTestingService
         };
     }
 
+    /** @return array<string, string> */
     protected function simulateAgentUnreachable(?Server $server): array
     {
         if ($server) {
@@ -55,6 +59,7 @@ class ChaosTestingService
         ];
     }
 
+    /** @return array<string, string> */
     protected function simulateQueueFailure(): array
     {
         Cache::put('chaos_queue_failure', true, 60);
@@ -68,6 +73,7 @@ class ChaosTestingService
         ];
     }
 
+    /** @return array<string, string> */
     protected function simulateDatabaseTimeout(): array
     {
         Cache::put('chaos_db_timeout', true, 30);
@@ -81,6 +87,7 @@ class ChaosTestingService
         ];
     }
 
+    /** @return array<string, string> */
     protected function simulateHighCpuLoad(?Server $server): array
     {
         if ($server) {

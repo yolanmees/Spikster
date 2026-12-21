@@ -4,6 +4,7 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailRateLimitService;
+use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -23,6 +24,7 @@ class RateLimitManager extends Component
 
     public bool $enabled = true;
 
+    /** @var array<int, mixed> */
     public array $rules = [];
 
     public string $message = '';
@@ -80,7 +82,7 @@ class RateLimitManager extends Component
         $this->message = 'Rate limit deleted.';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.rate-limit-manager');
     }

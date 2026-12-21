@@ -4,6 +4,7 @@ namespace App\Livewire\Database;
 
 use App\Models\Site;
 use App\Services\DatabaseService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -40,7 +41,7 @@ class PhpmyadminManager extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.database.phpmyadmin-manager');
     }

@@ -4,12 +4,14 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class DiskManager extends Component
 {
     public string $serverId;
 
+    /** @var array<int, mixed> */
     public array $disks = [];
 
     public bool $loading = true;
@@ -55,7 +57,7 @@ class DiskManager extends Component
         $this->loading = false;
     }
 
-    public function formatBytes($bytes): string
+    public function formatBytes(mixed $bytes): string
     {
         $value = (float) $bytes;
 
@@ -70,7 +72,7 @@ class DiskManager extends Component
         return '0 B';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.disk-manager');
     }

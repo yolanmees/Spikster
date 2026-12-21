@@ -33,6 +33,7 @@ class DeploymentService
         return $url;
     }
 
+    /** @return array<string, mixed> */
     public function deploySite(Site $site, bool $dryRun = false): array
     {
         if (! $site->hasRepository()) {
@@ -130,6 +131,7 @@ class DeploymentService
         return $result['output'] ?? '';
     }
 
+    /** @return array<int, mixed> */
     public function getDeploymentHistory(Site $site): array
     {
         $server = $site->server;

@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\MaintenanceModeService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class MaintenanceMode extends Component
@@ -40,7 +41,7 @@ class MaintenanceMode extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.maintenance-mode');
     }

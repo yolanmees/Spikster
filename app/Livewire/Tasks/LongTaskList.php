@@ -4,6 +4,7 @@ namespace App\Livewire\Tasks;
 
 use App\Models\LongTask;
 use App\Services\LongTaskService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class LongTaskList extends Component
@@ -21,7 +22,7 @@ class LongTaskList extends Component
         session()->flash('success', 'Task cancelled.');
     }
 
-    public function render(LongTaskService $service)
+    public function render(LongTaskService $service): View
     {
         return view('livewire.tasks.long-task-list', [
             'tasks' => $service->forUser(auth()->user()),

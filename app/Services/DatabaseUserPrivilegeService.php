@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Database;
+use App\Models\DatabaseUser;
 use App\Models\DatabaseUserLink;
 use App\Models\ExternalDatabaseServer;
 use Illuminate\Process\PendingProcess;
@@ -166,6 +168,11 @@ class DatabaseUserPrivilegeService
     }
 
     /** @return array{0: ?ExternalDatabaseServer, 1: ?array{success: bool, message: string}} */
+    /**
+     * @param  Database  $database
+     * @param  DatabaseUser  $user
+     * @return array<int, mixed>
+     */
     private function externalServer($database, $user): array
     {
         $id = $database->external_database_server_id ?? null;

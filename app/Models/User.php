@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,6 +21,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable
 {
+    /** @use HasFactory<Factory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
@@ -85,7 +88,8 @@ class User extends Authenticatable
     /**
      * Get the user's backup codes.
      */
-    public function backupCodes()
+    /** @return HasMany<BackupCode, $this> */
+    public function backupCodes(): HasMany
     {
         return $this->hasMany(BackupCode::class);
     }
@@ -93,7 +97,8 @@ class User extends Authenticatable
     /**
      * Get the user's trusted devices.
      */
-    public function trustedDevices()
+    /** @return HasMany<TrustedDevice, $this> */
+    public function trustedDevices(): HasMany
     {
         return $this->hasMany(TrustedDevice::class);
     }
@@ -101,7 +106,8 @@ class User extends Authenticatable
     /**
      * Get the user's 2FA audit logs.
      */
-    public function twoFactorAuditLogs()
+    /** @return HasMany<TwoFactorAuditLog, $this> */
+    public function twoFactorAuditLogs(): HasMany
     {
         return $this->hasMany(TwoFactorAuditLog::class);
     }
@@ -111,7 +117,8 @@ class User extends Authenticatable
      *
      * @return HasMany<UserPasskey, $this>
      */
-    public function passkeys()
+    /** @return HasMany<UserPasskey, $this> */
+    public function passkeys(): HasMany
     {
         return $this->hasMany(UserPasskey::class);
     }
@@ -119,7 +126,8 @@ class User extends Authenticatable
     /**
      * Get the user's site access grants.
      */
-    public function siteAccess()
+    /** @return HasMany<UserSiteAccess, $this> */
+    public function siteAccess(): HasMany
     {
         return $this->hasMany(UserSiteAccess::class);
     }
@@ -127,7 +135,8 @@ class User extends Authenticatable
     /**
      * Get sites the user has access to.
      */
-    public function accessibleSites()
+    /** @return BelongsToMany<Site, $this> */
+    public function accessibleSites(): BelongsToMany
     {
         return $this->belongsToMany(Site::class, 'user_site_access')
             ->withPivot('access_level', 'granted_by', 'granted_at', 'expires_at')
@@ -140,7 +149,8 @@ class User extends Authenticatable
     /**
      * Get permission audit logs for this user.
      */
-    public function permissionAuditLogs()
+    /** @return HasMany<PermissionAuditLog, $this> */
+    public function permissionAuditLogs(): HasMany
     {
         return $this->hasMany(PermissionAuditLog::class);
     }

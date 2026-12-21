@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\RestoreToOtherServerService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -99,7 +100,7 @@ class RestoreToOtherServer extends Component
         $this->dispatch('backup-restored-to-other-server');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.restore-to-other-server');
     }

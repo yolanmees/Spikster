@@ -4,12 +4,14 @@ namespace App\Livewire\Server;
 
 use App\Models\Server;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SystemServices extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
+    /** @var array<string, array{name: string, status: string}> */
     public $services = [
         'nginx' => ['name' => 'nginx',      'status' => 'unknown'],
         'php' => ['name' => 'PHP-FPM',     'status' => 'unknown'],
@@ -18,8 +20,10 @@ class SystemServices extends Component
         'supervisor' => ['name' => 'Supervisor',  'status' => 'unknown'],
     ];
 
+    /** @var array<string, bool> */
     public $restarting = [];
 
+    /** @var array<string, string|array<int, string>> */
     private array $serviceMap = [
         'nginx' => 'nginx',
         'php' => ['php8.4-fpm', 'php8.3-fpm', 'php8.2-fpm'],
@@ -28,7 +32,7 @@ class SystemServices extends Component
         'supervisor' => 'supervisor',
     ];
 
-    public function mount($server_id): void
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
     }
@@ -66,7 +70,7 @@ class SystemServices extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.system-services');
     }

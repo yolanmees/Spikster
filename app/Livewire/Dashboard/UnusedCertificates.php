@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard;
 
 use App\Services\UnusedCertificateService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class UnusedCertificates extends Component
@@ -25,7 +26,7 @@ class UnusedCertificates extends Component
         $this->certificates = (array) $result;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.unused-certificates');
     }

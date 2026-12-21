@@ -74,7 +74,7 @@ class ImportWordPress extends Command
 
         // Step 3: Get DB info from wp-config
         $this->info('Step 3: Getting database info...');
-        $wpConfig = file_get_contents("/home/{$username}/web/wp-config.php");
+        $wpConfig = (string) file_get_contents("/home/{$username}/web/wp-config.php");
         preg_match("/define\s*\(\s*'DB_NAME'\s*,\s*'([^']+)'\s*\)/", $wpConfig, $dbNameMatch);
         preg_match("/define\s*\(\s*'DB_USER'\s*,\s*'([^']+)'\s*\)/", $wpConfig, $dbUserMatch);
         preg_match("/define\s*\(\s*'DB_PASSWORD'\s*,\s*'([^']+)'\s*\)/", $wpConfig, $dbPassMatch);
@@ -105,8 +105,8 @@ class ImportWordPress extends Command
 
         // Step 6: Fix wp-config
         $this->info('Step 6: Fixing wp-config.php...');
-        $wpConfig = str_replace($oldDbName, $dbName, $wpConfig);
-        $wpConfig = str_replace($oldDbUser, $username, $wpConfig);
+        $wpConfig = str_replace($oldDbName, $dbName, (string) $wpConfig);
+        $wpConfig = str_replace($oldDbUser, $username, (string) $wpConfig);
         file_put_contents("/home/{$username}/web/wp-config.php", $wpConfig);
 
         // Step 7: Fix site URLs

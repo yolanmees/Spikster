@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\ComposerService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Throwable;
 
@@ -47,7 +48,7 @@ class Composer extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.composer', [
             'site' => $this->site(),

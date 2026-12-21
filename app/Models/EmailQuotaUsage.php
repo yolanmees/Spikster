@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class EmailQuotaUsage extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -54,6 +56,7 @@ class EmailQuotaUsage extends Model
     /**
      * Get the email account that owns the quota usage.
      */
+    /** @return BelongsTo<EmailAccount, $this> */
     public function emailAccount(): BelongsTo
     {
         return $this->belongsTo(EmailAccount::class);

@@ -5,6 +5,7 @@ namespace App\Livewire\WordPress;
 use App\Models\Site;
 use App\Models\Wordpress;
 use App\Services\WpDomainReplaceService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class WpDomainReplace extends Component
@@ -54,7 +55,7 @@ class WpDomainReplace extends Component
         $this->applied = $result['success'];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.wordpress.wp-domain-replace');
     }

@@ -13,7 +13,7 @@ class ServerObserver
     public function creating(Server $server): void
     {
         if ($server->user_id === null && Auth::check()) {
-            $server->user_id = Auth::id();
+            $server->user_id = Auth::id() === null ? null : (int) Auth::id();
         }
     }
 }

@@ -4,21 +4,23 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CreateEmailForwarder extends Component
 {
     public Site $site;
 
-    public $source = '';
+    public string $source = '';
 
-    public $destination = '';
+    public string $destination = '';
 
-    public $is_catch_all = false;
+    public bool $is_catch_all = false;
 
-    public $keep_copy = false;
+    public bool $keep_copy = false;
 
-    protected function rules()
+    /** @return array<string, mixed> */
+    protected function rules(): array
     {
         return [
             'source' => [
@@ -38,6 +40,7 @@ class CreateEmailForwarder extends Component
         ];
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'source.required_if' => 'Source is required for non-catch-all forwarders.',
         'source.regex' => 'Source can only contain letters, numbers, dots, underscores and hyphens.',
@@ -55,7 +58,7 @@ class CreateEmailForwarder extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.create-email-forwarder');
     }

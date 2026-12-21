@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Services\DomainNameService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Domain extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -73,7 +76,11 @@ class Domain extends Model
     /**
      * Scope to get only primary domains.
      */
-    public function scopePrimary($query)
+    /**
+     * @param  Builder<Domain>  $query
+     * @return Builder<Domain>
+     */
+    public function scopePrimary($query): Builder
     {
         return $query->where('is_primary', true);
     }
@@ -81,7 +88,11 @@ class Domain extends Model
     /**
      * Scope to get only alias domains.
      */
-    public function scopeAliases($query)
+    /**
+     * @param  Builder<Domain>  $query
+     * @return Builder<Domain>
+     */
+    public function scopeAliases($query): Builder
     {
         return $query->where('is_primary', false);
     }

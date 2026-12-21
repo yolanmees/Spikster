@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Services\AlertThresholdService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class AlertThresholds extends Component
@@ -72,7 +73,7 @@ class AlertThresholds extends Component
         session()->flash('message', 'Alert thresholds saved.');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.alert-thresholds');
     }

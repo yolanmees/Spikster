@@ -4,6 +4,7 @@ namespace App\Livewire\Backup;
 
 use App\Models\User;
 use App\Services\RestoreAllSitesService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
@@ -73,7 +74,7 @@ class RestoreAllSites extends Component
         $this->dispatch('sites-restore-all');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.backup.restore-all-sites');
     }

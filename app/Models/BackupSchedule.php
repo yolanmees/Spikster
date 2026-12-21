@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class BackupSchedule extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
@@ -60,6 +63,8 @@ class BackupSchedule extends Model
 
     /**
      * Get the backups created by this schedule.
+     *
+     * @return HasMany<Backup, $this>
      */
     public function backups(): HasMany
     {
@@ -69,7 +74,11 @@ class BackupSchedule extends Model
     /**
      * Scope for active schedules.
      */
-    public function scopeActive($query)
+    /**
+     * @param  Builder<BackupSchedule>  $query
+     * @return Builder<BackupSchedule>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true);
     }
@@ -77,7 +86,11 @@ class BackupSchedule extends Model
     /**
      * Scope for schedules that need to run.
      */
-    public function scopeDue($query)
+    /**
+     * @param  Builder<BackupSchedule>  $query
+     * @return Builder<BackupSchedule>
+     */
+    public function scopeDue($query): Builder
     {
         return $query->where('is_active', true)
             ->where('next_run_at', '<=', now());

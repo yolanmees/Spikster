@@ -23,6 +23,7 @@ class SelfCheckCommand extends Command
 
     private int $failures = 0;
 
+    /** @var array<int, mixed> */
     private array $results = [];
 
     public function handle(DaemonService $daemon): int
@@ -252,7 +253,7 @@ class SelfCheckCommand extends Command
     private function renderResults(): void
     {
         if ($this->option('json')) {
-            $this->output->writeln(json_encode([
+            $this->output->writeln((string) json_encode([
                 'summary' => [
                     'passed' => $this->passed,
                     'warnings' => $this->warnings,

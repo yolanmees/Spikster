@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Models\Site;
 use App\Services\WildcardCertificateService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
@@ -50,7 +51,7 @@ class WildcardCertificate extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.wildcard-certificate');
     }

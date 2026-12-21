@@ -15,6 +15,7 @@ class SiteDeployKey extends Model
         'fingerprint',
     ];
 
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class, 'site_id', 'site_id');

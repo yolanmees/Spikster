@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SslCertificateService
 {
+    /** @return array<string, mixed> */
     public function getCertificateInfo(Site $site): array
     {
         $cacheKey = "ssl_cert_{$site->domain}";
@@ -30,6 +31,7 @@ class SslCertificateService
         });
     }
 
+    /** @return array<string, mixed> */
     public function getDashboardStats(): array
     {
         $sites = Site::nonPanel()->get();
@@ -118,6 +120,7 @@ class SslCertificateService
         return true;
     }
 
+    /** @return array<string, mixed> */
     protected function fetchCertInfo(string $domain): array
     {
         $cert = @stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false]]);

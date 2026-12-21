@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Models\Webhook;
 use App\Services\WebhookService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class WebhookManager extends Component
@@ -18,9 +19,10 @@ class WebhookManager extends Component
 
     public string $secret = '';
 
+    /** @var array<int, mixed> */
     public array $selectedEvents = [];
 
-    public function render(WebhookService $webhookService)
+    public function render(WebhookService $webhookService): View
     {
         $webhooks = Webhook::where('user_id', auth()->id())
             ->withCount('deliveries')

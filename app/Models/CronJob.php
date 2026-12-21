@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  */
 class CronJob extends Model
 {
+    /** @use HasFactory<Factory> */
     use HasFactory;
 
     /**
@@ -151,7 +154,11 @@ class CronJob extends Model
     /**
      * Scope a query to only include enabled cron jobs.
      */
-    public function scopeEnabled($query)
+    /**
+     * @param  Builder<CronJob>  $query
+     * @return Builder<CronJob>
+     */
+    public function scopeEnabled($query): Builder
     {
         return $query->where('enabled', true);
     }
@@ -159,7 +166,11 @@ class CronJob extends Model
     /**
      * Scope a query to only include disabled cron jobs.
      */
-    public function scopeDisabled($query)
+    /**
+     * @param  Builder<CronJob>  $query
+     * @return Builder<CronJob>
+     */
+    public function scopeDisabled($query): Builder
     {
         return $query->where('enabled', false);
     }
@@ -167,7 +178,11 @@ class CronJob extends Model
     /**
      * Scope a query to only include server-level cron jobs.
      */
-    public function scopeServerScope($query)
+    /**
+     * @param  Builder<CronJob>  $query
+     * @return Builder<CronJob>
+     */
+    public function scopeServerScope($query): Builder
     {
         return $query->where('scope', 'server');
     }
@@ -175,7 +190,11 @@ class CronJob extends Model
     /**
      * Scope a query to only include site-level cron jobs.
      */
-    public function scopeSiteScope($query)
+    /**
+     * @param  Builder<CronJob>  $query
+     * @return Builder<CronJob>
+     */
+    public function scopeSiteScope($query): Builder
     {
         return $query->where('scope', 'site');
     }

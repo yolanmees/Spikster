@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 class SetupWizardService
 {
+    /** @return array<string, mixed> */
     public function getSetupState(string $token): array
     {
         $setupToken = SetupToken::where('token', $token)->first();
@@ -42,6 +43,10 @@ class SetupWizardService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public function completeStep(string $token, string $step, array $data): array
     {
         $setupToken = SetupToken::where('token', $token)->firstOrFail();
@@ -58,6 +63,10 @@ class SetupWizardService
         };
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function createAdminUser(SetupToken $token, array $data): array
     {
         $user = User::create([
@@ -70,6 +79,10 @@ class SetupWizardService
         return ['step' => 'admin_user', 'completed' => true, 'user_id' => $user->id];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function createInitialServer(SetupToken $token, array $data): array
     {
         $server = Server::create([
@@ -101,6 +114,10 @@ class SetupWizardService
         return $admin->id;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function enablePanelSsl(SetupToken $token, array $data): array
     {
         $server = Server::where('default', true)->first();

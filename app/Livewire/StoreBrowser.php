@@ -9,6 +9,7 @@ use Livewire\Component;
 
 class StoreBrowser extends Component
 {
+    /** @var array<int, array<string, mixed>> */
     public array $packages = [];
 
     public bool $offline = false;
@@ -18,6 +19,16 @@ class StoreBrowser extends Component
     public string $search = '';
 
     public string $category = '';
+
+    public string $author = '';
+
+    public string $sortBy = 'name_asc';
+
+    /** @var list<string> */
+    public array $compare = [];
+
+    /** @var array<string, mixed>|null */
+    public ?array $pendingInstall = null;
 
     /** @var array<string, mixed>|null */
     public ?array $detail = null;
@@ -31,8 +42,19 @@ class StoreBrowser extends Component
         $this->snapshot = $result['snapshot'];
     }
 
-    public function install(string $key, string $version, string $expectedSha256, string $signature): void
+    public function install(string $key, string $version, string $expectedSha256, string $signature, ?string $minPanelVersion = null, ?string $maxPanelVersion = null): void
     {
+        $package = ['min_panel_version' => $minPanelVersion, 'max_panel_version' => $maxPanelVersion];
+
+        if (! $this->isCompatible($package)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => $this->compatibilityWarning($package) ?? 'Incompatible panel version.',
+            ]);
+
+            return;
+        }
+
         $installer = app(StorePackageInstallService::class);
 
         $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
@@ -47,7 +69,7 @@ class StoreBrowser extends Component
         }
 
         $manifest = json_encode(['key' => $key, 'version' => $version]);
-        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+        $verified = $installer->verifyManifest((string) $manifest, $signature, config('store.public_key'));
 
         if (! $verified) {
             $this->dispatch('notify', [
@@ -64,8 +86,19 @@ class StoreBrowser extends Component
         ]);
     }
 
-    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion): void
+    public function update(string $key, string $version, string $expectedSha256, string $signature, string $previousVersion, ?string $minPanelVersion = null, ?string $maxPanelVersion = null): void
     {
+        $package = ['min_panel_version' => $minPanelVersion, 'max_panel_version' => $maxPanelVersion];
+
+        if (! $this->isCompatible($package)) {
+            $this->dispatch('notify', [
+                'type' => 'error',
+                'message' => $this->compatibilityWarning($package) ?? 'Incompatible panel version.',
+            ]);
+
+            return;
+        }
+
         $installer = app(StorePackageInstallService::class);
 
         $result = $installer->downloadAndVerify($key, $version, $expectedSha256);
@@ -80,7 +113,7 @@ class StoreBrowser extends Component
         }
 
         $manifest = json_encode(['key' => $key, 'version' => $version]);
-        $verified = $installer->verifyManifest($manifest, $signature, config('store.public_key'));
+        $verified = $installer->verifyManifest((string) $manifest, $signature, config('store.public_key'));
 
         if (! $verified) {
             $this->dispatch('notify', [
@@ -111,8 +144,19 @@ class StoreBrowser extends Component
             $packages = array_values(array_filter($packages, function (array $pkg) use ($term): bool {
                 $name = strtolower($pkg['display_name'] ?? $pkg['key'] ?? '');
                 $summary = strtolower($pkg['summary'] ?? '');
+                $tags = array_map('strtolower', (array) ($pkg['tags'] ?? []));
 
-                return str_contains($name, $term) || str_contains($summary, $term);
+                if (str_contains($name, $term) || str_contains($summary, $term)) {
+                    return true;
+                }
+
+                foreach ($tags as $tag) {
+                    if (str_contains($tag, $term)) {
+                        return true;
+                    }
+                }
+
+                return false;
             }));
         }
 
@@ -121,6 +165,27 @@ class StoreBrowser extends Component
                 return ($pkg['category'] ?? '') === $this->category;
             }));
         }
+
+        if ($this->author !== '' && $this->author !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return ($pkg['author_name'] ?? '') === $this->author;
+            }));
+        }
+
+        // Sort
+        usort($packages, function (array $a, array $b): int {
+            $nameA = $a['display_name'] ?? $a['key'] ?? '';
+            $nameB = $b['display_name'] ?? $b['key'] ?? '';
+            $dateA = $a['published_at'] ?? '';
+            $dateB = $b['published_at'] ?? '';
+
+            return match ($this->sortBy) {
+                'name_desc' => strcasecmp($nameB, $nameA),
+                'newest' => strcmp($dateB, $dateA),
+                'oldest' => strcmp($dateA, $dateB),
+                default => strcasecmp($nameA, $nameB),
+            };
+        });
 
         return $packages;
     }
@@ -145,6 +210,135 @@ class StoreBrowser extends Component
     public function closeDetail(): void
     {
         $this->detail = null;
+    }
+
+    /**
+     * Check if a package version is compatible with the current panel version.
+     */
+    /** @param array<string, mixed> $package */
+    public function isCompatible(array $package): bool
+    {
+        $panelVersion = config('store.panel_version', '2.0.0');
+        $minVersion = $package['min_panel_version'] ?? null;
+        $maxVersion = $package['max_panel_version'] ?? null;
+
+        if ($minVersion && version_compare($panelVersion, $minVersion, '<')) {
+            return false;
+        }
+
+        if ($maxVersion && version_compare($panelVersion, $maxVersion, '>')) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get a compatibility warning message for a package.
+     */
+    /** @param array<string, mixed> $package */
+    public function compatibilityWarning(array $package): ?string
+    {
+        $panelVersion = config('store.panel_version', '2.0.0');
+        $minVersion = $package['min_panel_version'] ?? null;
+        $maxVersion = $package['max_panel_version'] ?? null;
+
+        if ($minVersion && version_compare($panelVersion, $minVersion, '<')) {
+            return "Requires panel version {$minVersion} or higher. Your panel is {$panelVersion}.";
+        }
+
+        if ($maxVersion && version_compare($panelVersion, $maxVersion, '>')) {
+            return "Compatible up to panel version {$maxVersion}. Your panel is {$panelVersion}.";
+        }
+
+        return null;
+    }
+
+    public function selectForCompare(string $key): void
+    {
+        if (in_array($key, $this->compare, true)) {
+            return;
+        }
+
+        if (count($this->compare) >= 2) {
+            array_shift($this->compare);
+        }
+
+        $this->compare[] = $key;
+    }
+
+    public function clearCompare(): void
+    {
+        $this->compare = [];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getComparisonPackagesProperty(): array
+    {
+        $result = [];
+
+        foreach ($this->compare as $key) {
+            foreach ($this->packages as $pkg) {
+                if (($pkg['key'] ?? '') === $key) {
+                    $result[] = $pkg;
+                    break;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    public function requestInstall(string $key, string $version, string $expectedSha256, string $signature, ?string $minPanelVersion = null, ?string $maxPanelVersion = null, bool $isUpdate = false, ?string $previousVersion = null): void
+    {
+        $this->pendingInstall = [
+            'key' => $key,
+            'version' => $version,
+            'expectedSha256' => $expectedSha256,
+            'signature' => $signature,
+            'minPanelVersion' => $minPanelVersion,
+            'maxPanelVersion' => $maxPanelVersion,
+            'isUpdate' => $isUpdate,
+            'previousVersion' => $previousVersion,
+        ];
+    }
+
+    public function cancelInstall(): void
+    {
+        $this->pendingInstall = null;
+    }
+
+    public function confirmInstall(): void
+    {
+        if ($this->pendingInstall === null) {
+            return;
+        }
+
+        $p = $this->pendingInstall;
+        $this->pendingInstall = null;
+
+        if ($p['isUpdate']) {
+            $this->update(
+                $p['key'],
+                $p['version'],
+                $p['expectedSha256'],
+                $p['signature'],
+                $p['previousVersion'] ?? '',
+                $p['minPanelVersion'],
+                $p['maxPanelVersion']
+            );
+        } else {
+            $this->install(
+                $p['key'],
+                $p['version'],
+                $p['expectedSha256'],
+                $p['signature'],
+                $p['minPanelVersion'],
+                $p['maxPanelVersion']
+            );
+        }
     }
 
     public function render(): View

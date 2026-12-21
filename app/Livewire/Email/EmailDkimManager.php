@@ -2,23 +2,25 @@
 
 namespace App\Livewire\Email;
 
+use App\Models\EmailDkimKey;
 use App\Models\Site;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class EmailDkimManager extends Component
 {
     public Site $site;
 
-    public $dkimKey;
+    public ?EmailDkimKey $dkimKey = null;
 
-    public $spfRecord;
+    public ?string $spfRecord = null;
 
-    public $dmarcRecord;
+    public ?string $dmarcRecord = null;
 
-    public $showSetupModal = false;
+    public bool $showSetupModal = false;
 
-    public $isSettingUpDkim = false;
+    public bool $isSettingUpDkim = false;
 
     /**
      * Mount the component.
@@ -35,7 +37,8 @@ class EmailDkimManager extends Component
     public function loadDnsRecords(EmailService $emailService): void
     {
         // Get DKIM key if exists
-        $this->dkimKey = $this->site->emailDkimKeys()->first();
+        $key = $this->site->emailDkimKeys()->first();
+        $this->dkimKey = $key instanceof EmailDkimKey ? $key : null;
 
         // Generate SPF record
         $this->spfRecord = $emailService->generateSPFRecord($this->site);
@@ -47,7 +50,7 @@ class EmailDkimManager extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.email-dkim-manager');
     }

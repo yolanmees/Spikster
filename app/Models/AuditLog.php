@@ -42,6 +42,7 @@ class AuditLog extends Model
     /**
      * Get the user that owns the audit log.
      */
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -50,6 +51,7 @@ class AuditLog extends Model
     /**
      * Get the owning auditable model.
      */
+    /** @return MorphTo<Model, $this> */
     public function auditable(): MorphTo
     {
         return $this->morphTo();
