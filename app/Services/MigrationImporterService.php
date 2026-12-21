@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 
 class MigrationImporterService
 {
+    /** @var list<array<string, mixed>> */
     protected array $importLog = [];
 
     protected int $successCount = 0;
@@ -30,6 +31,10 @@ class MigrationImporterService
 
     public function __construct(protected DnsConflictService $dnsConflictService) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public function import(array $data, string $source = 'plesk'): array
     {
         $this->importLog = [];
@@ -60,6 +65,10 @@ class MigrationImporterService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public function preflight(array $data): array
     {
         $checks = [];
@@ -122,6 +131,7 @@ class MigrationImporterService
         ];
     }
 
+    /** @param array<int, array<string, mixed>> $sites */
     protected function importSites(array $sites, string $source): void
     {
         $defaultServer = Server::where('default', true)->first();
@@ -166,6 +176,7 @@ class MigrationImporterService
         }
     }
 
+    /** @param array<int, array<string, mixed>> $databases */
     protected function importDatabases(array $databases, string $source): void
     {
         foreach ($databases as $dbData) {
@@ -202,6 +213,7 @@ class MigrationImporterService
         }
     }
 
+    /** @param array<int, array<string, mixed>> $records */
     protected function importDns(array $records, string $source): void
     {
         $batchRecords = [];
@@ -323,6 +335,7 @@ class MigrationImporterService
         return $this->dnsRecordsCache[$domain] = $records;
     }
 
+    /** @param array<int, array<string, mixed>> $mailboxes */
     protected function importMailboxes(array $mailboxes, string $source): void
     {
         foreach ($mailboxes as $mbData) {
@@ -365,6 +378,10 @@ class MigrationImporterService
         Log::info("[MigrationImporter] {$message}");
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public function getDryRunReport(array $data): array
     {
         $this->dnsRecordsCache = [];
