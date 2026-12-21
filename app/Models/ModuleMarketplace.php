@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -83,6 +84,7 @@ class ModuleMarketplace extends Model
         'last_updated' => 'datetime',
     ];
 
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class, 'package_name', 'alias');
@@ -112,42 +114,58 @@ class ModuleMarketplace extends Model
         return version_compare($coreVersion, $this->minimum_core_version, '>=');
     }
 
-    public function scopeActive($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopeFeatured($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
     }
 
-    public function scopeVerified($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeVerified(Builder $query): Builder
     {
         return $query->where('is_verified', true);
     }
 
-    public function scopeFree($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeFree(Builder $query): Builder
     {
         return $query->where('price', 0)->orWhere('license_type', 'free')->orWhere('license_type', 'open-source');
     }
 
-    public function scopePaid($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopePaid(Builder $query): Builder
     {
         return $query->where('price', '>', 0)->where('license_type', 'paid');
     }
 
-    public function scopePopular($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopePopular(Builder $query): Builder
     {
         return $query->orderBy('downloads', 'desc');
     }
 
-    public function scopeTopRated($query)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeTopRated(Builder $query): Builder
     {
         return $query->orderBy('rating', 'desc');
     }
 
-    public function scopeByTag($query, string $tag)
+    /** @param Builder<ModuleMarketplace> $query
+     * @return Builder<ModuleMarketplace> */
+    public function scopeByTag(Builder $query, string $tag): Builder
     {
         return $query->whereJsonContains('tags', $tag);
     }
