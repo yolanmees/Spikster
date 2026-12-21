@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -155,7 +156,10 @@ class Module extends Model
         })->exists();
     }
 
-    public function getSetting(string $key, $default = null)
+    /**
+     * @param  mixed  $default
+     */
+    public function getSetting(string $key, $default = null): mixed
     {
         $setting = $this->settings()->where('setting_key', $key)->first();
 
@@ -172,6 +176,9 @@ class Module extends Model
         };
     }
 
+    /**
+     * @param  mixed  $value
+     */
     public function setSetting(string $key, $value, string $type = 'string', bool $isEncrypted = false): void
     {
         $settingValue = match ($type) {
@@ -194,22 +201,38 @@ class Module extends Model
         );
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<Module>  $query
+     * @return Builder<Module>
+     */
+    public function scopeActive($query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopeInstalled($query)
+    /**
+     * @param  Builder<Module>  $query
+     * @return Builder<Module>
+     */
+    public function scopeInstalled($query): Builder
     {
         return $query->where('is_installed', true);
     }
 
-    public function scopeByCategory($query, string $category)
+    /**
+     * @param  Builder<Module>  $query
+     * @return Builder<Module>
+     */
+    public function scopeByCategory($query, string $category): Builder
     {
         return $query->where('category', $category);
     }
 
-    public function scopeOrdered($query)
+    /**
+     * @param  Builder<Module>  $query
+     * @return Builder<Module>
+     */
+    public function scopeOrdered($query): Builder
     {
         return $query->orderBy('priority')->orderBy('name');
     }
@@ -236,7 +259,11 @@ class Module extends Model
     /**
      * Scope to modules compatible with a given panel version.
      */
-    public function scopeCompatibleWith($query, string $panelVersion)
+    /**
+     * @param  Builder<Module>  $query
+     * @return Builder<Module>
+     */
+    public function scopeCompatibleWith($query, string $panelVersion): Builder
     {
         return $query->where(function ($q) {
             // Modules without a constraint are assumed compatible
