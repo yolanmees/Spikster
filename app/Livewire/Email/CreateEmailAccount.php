@@ -4,27 +4,29 @@ namespace App\Livewire\Email;
 
 use App\Models\Site;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CreateEmailAccount extends Component
 {
     public Site $site;
 
-    public $username = '';
+    public string $username = '';
 
-    public $password = '';
+    public string $password = '';
 
-    public $password_confirmation = '';
+    public string $password_confirmation = '';
 
-    public $quota_mb = 1024; // 1GB default
+    public int $quota_mb = 1024; // 1GB default
 
-    public $enable_spam_filter = true;
+    public bool $enable_spam_filter = true;
 
-    public $enable_virus_scan = true;
+    public bool $enable_virus_scan = true;
 
-    public $is_active = true;
+    public bool $is_active = true;
 
-    protected function rules()
+    /** @return array<string, mixed> */
+    protected function rules(): array
     {
         return [
             'username' => [
@@ -42,6 +44,7 @@ class CreateEmailAccount extends Component
         ];
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'username.required' => 'Username is required.',
         'username.regex' => 'Username can only contain letters, numbers, dots, underscores and hyphens.',
@@ -65,7 +68,7 @@ class CreateEmailAccount extends Component
     /**
      * Render the component.
      */
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.create-email-account');
     }
