@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Site;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -15,6 +16,7 @@ class DaemonService
 {
     protected string $socketPath = '/var/run/spikster.sock';
 
+    /** @var list<string> */
     protected array $allowedServices = [
         'nginx', 'mysql', 'redis-server',
         'fail2ban', 'php8.2-fpm', 'php8.3-fpm', 'php8.4-fpm',
@@ -23,6 +25,8 @@ class DaemonService
     /**
      * Send a request to the daemon.
      */
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function send(string $action, array $params = []): array
     {
         $startTime = microtime(true);
@@ -63,7 +67,7 @@ class DaemonService
         fwrite($socket, "TOKEN {$token}\n");
 
         $payload = json_encode(['action' => $action, 'params' => empty($params) ? (object) [] : $params]);
-        fwrite($socket, $payload);
+        fwrite($socket, (string) $payload);
         stream_socket_shutdown($socket, STREAM_SHUT_WR);
 
         $response = '';
@@ -213,6 +217,7 @@ class DaemonService
 
     // ─── Site management ──────────────────────────────────────────────────────
 
+    /** @param array<string, mixed> $params */
     public function createSite(array $params): bool
     {
         return $this->send('site.create', $params)['success'] ?? false;
@@ -221,11 +226,13 @@ class DaemonService
     /**
      * Copy web files and the database of an existing site into a new site.
      */
+    /** @param array<string, mixed> $params */
     public function cloneSite(array $params): bool
     {
         return $this->send('site.clone', $params)['success'] ?? false;
     }
 
+    /** @param array<string, mixed> $params */
     public function deleteSite(array $params): bool
     {
         return $this->send('site.delete', $params)['success'] ?? false;
@@ -239,7 +246,7 @@ class DaemonService
     /**
      * @param  array<string, mixed>|null  $values
      */
-    public function updateSitePHPSettings($site, ?array $values = null): bool
+    public function updateSitePHPSettings(Site $site, ?array $values = null): bool
     {
         $values ??= [
             'php_memory_limit' => $site->php_memory_limit ?? '',
@@ -267,7 +274,7 @@ class DaemonService
         ])['success'] ?? false;
     }
 
-    public function updateSiteNginxConfig($site): bool
+    public function updateSiteNginxConfig(Site $site): bool
     {
         return $this->send('site.nginx-config', [
             'id' => $site->site_id,
@@ -313,6 +320,7 @@ class DaemonService
      * Run a fixed Composer action in the site root. The daemon allowlists
      * the action before it builds the command.
      */
+    /** @return array<string, mixed> */
     public function runComposer(string $username, string $action): array
     {
         return $this->send('site.composer', [
@@ -325,6 +333,7 @@ class DaemonService
      * Start or stop a Node.js app for one site. The daemon allowlists both
      * actions and validates the script name before it builds a shell command.
      */
+    /** @return array<string, mixed> */
     public function runNodeApp(string $username, string $action, string $script = '', int $port = 3000): array
     {
         return $this->send('site.node-app', [
@@ -339,6 +348,7 @@ class DaemonService
      * Start or stop a Python app for one site. The daemon allowlists both
      * actions and validates the script name before it builds a shell command.
      */
+    /** @return array<string, mixed> */
     public function runPythonApp(string $username, string $action, string $script = '', int $port = 8000): array
     {
         return $this->send('site.python-app', [
@@ -354,6 +364,7 @@ class DaemonService
      * actions and validates the rackup file name before it builds a shell
      * command.
      */
+    /** @return array<string, mixed> */
     public function runRubyApp(string $username, string $action, string $script = '', int $port = 9292): array
     {
         return $this->send('site.ruby-app', [
@@ -368,6 +379,7 @@ class DaemonService
      * Start or stop a .NET app for one site. The daemon allowlists both
      * actions and validates the dll name before it builds a shell command.
      */
+    /** @return array<string, mixed> */
     public function runDotNetApp(string $username, string $action, string $script = '', int $port = 5080): array
     {
         return $this->send('site.dotnet-app', [
@@ -383,6 +395,7 @@ class DaemonService
      * actions and validates the queue name and process count before it writes
      * a supervisor program.
      */
+    /** @return array<string, mixed> */
     public function runQueueWorker(string $username, string $action, string $queue = '', int $processes = 1): array
     {
         return $this->send('site.queue-worker', [
@@ -673,11 +686,12 @@ class DaemonService
     /**
      * Set the per site request filter. An empty list removes the deny rules.
      */
+    /** @param list<string> $ips */
     public function setSiteWafFilter(string $username, array $ips): bool
     {
         return $this->send('site.waf-filter', [
             'username' => $username,
-            'ips' => json_encode(array_values($ips), JSON_THROW_ON_ERROR),
+            'ips' => json_encode($ips, JSON_THROW_ON_ERROR),
         ])['success'] ?? false;
     }
 
@@ -893,6 +907,7 @@ class DaemonService
     /**
      * Setup DKIM. Returns ['private_key' => ..., 'public_key' => ...] or empty array on failure.
      */
+    /** @return array<string, mixed> */
     public function setupDKIM(string $domain, string $selector): array
     {
         $result = $this->send('email.dkim-setup', compact('domain', 'selector'));
@@ -957,6 +972,7 @@ class DaemonService
         return $this->send('email.dav-setup', $params)['success'] ?? false;
     }
 
+    /** @param list<string> $usernames */
     public function provisionDav(string $domain, array $usernames): bool
     {
         return $this->send('email.dav-provision', [
@@ -996,11 +1012,13 @@ class DaemonService
         return $this->send('fail2ban.whitelist', ['ip' => $ip])['success'] ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function supervisorCtl(string $action, string $process = ''): array
     {
         return $this->send('server.supervisorctl', compact('action', 'process'));
     }
 
+    /** @return array<string, mixed> */
     public function setSupervisorAutoRestart(string $username, string $script, bool $autoRestart): array
     {
         return $this->send('site.supervisor-auto-restart', [
@@ -1013,6 +1031,7 @@ class DaemonService
     /**
      * Get the SHA-256 checksum of a backup file from the daemon.
      */
+    /** @return array<string, mixed> */
     public function checkBackupChecksum(string $filepath): array
     {
         return $this->send('backup.checksum', ['filepath' => $filepath]);
