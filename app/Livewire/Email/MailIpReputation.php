@@ -37,6 +37,11 @@ class MailIpReputation extends Component
             return;
         }
 
+        if (! $this->site->server) {
+            $this->message = 'No server linked.';
+
+            return;
+        }
         try {
             $result = $daemon->send($this->site->server, 'email.ip-reputation', ['ip' => $ip]);
         } catch (Throwable) {

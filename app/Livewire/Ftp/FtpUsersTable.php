@@ -149,7 +149,7 @@ class FtpUsersTable extends Component
         $this->bandwidth_limit_kbps = $ftpUser->bandwidth_limit_kbps;
         $this->require_ssl = $ftpUser->require_ssl;
         $this->allowed_ip = $ftpUser->allowed_ip;
-        $this->notes = $ftpUser->notes;
+        $this->notes = $ftpUser->notes ?? '';
         $this->is_active = $ftpUser->is_active;
 
         $this->showEditModal = true;
