@@ -84,7 +84,7 @@ class SupervisorManager extends Component
     {
         $result = $service->set($this->getSite(), ! $this->autoRestart);
         $this->message = $result['message'];
-        $this->autoRestart = (bool) $this->getSite()->fresh()->supervisor_auto_restart;
+        $this->autoRestart = (bool) ($this->getSite()->fresh()->supervisor_auto_restart ?? $this->autoRestart);
     }
 
     public function restart(DaemonService $daemon, string $process): void
