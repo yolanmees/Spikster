@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\UserInviteService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -17,28 +18,30 @@ class UserManagement extends Component
 
     private const SUPER_ADMIN_ROLE = 'Super Admin';
 
-    public $search = '';
+    public string $search = '';
 
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
-    public $showEditModal = false;
+    public bool $showEditModal = false;
 
-    public $showDeleteModal = false;
+    public bool $showDeleteModal = false;
 
-    public $userId;
+    public ?int $userId = null;
 
-    public $name;
+    public string $name = '';
 
-    public $email;
+    public string $email = '';
 
-    public $password;
+    public string $password = '';
 
-    public $password_confirmation;
+    public string $password_confirmation = '';
 
     public ?string $inviteLink = null;
 
+    /** @var list<int|string> */
     public $selectedRoles = [];
 
+    /** @var array<int, string> */
     protected $queryString = ['search'];
 
     private function ensureCan(string $permission): void
@@ -51,7 +54,7 @@ class UserManagement extends Component
         return (bool) ($user && $user->hasRole(self::SUPER_ADMIN_ROLE));
     }
 
-    public function render()
+    public function render(): View
     {
         $this->ensureCan('user.view');
 
@@ -72,7 +75,7 @@ class UserManagement extends Component
         ]);
     }
 
-    public function openCreateModal()
+    public function openCreateModal(): void
     {
         $this->ensureCan('user.create');
 
@@ -80,27 +83,29 @@ class UserManagement extends Component
         $this->showCreateModal = true;
     }
 
-    public function openEditModal($userId)
+    public function openEditModal(int $userId): void
     {
         $this->ensureCan('user.edit');
 
+        /** @var User $user */
         $user = User::findOrFail($userId);
 
         if ($this->isSuperAdmin($user) && ! $this->isSuperAdmin(Auth::user())) {
             abort(403);
         }
 
-        $this->userId = $user->id;
+        $this->userId = (int) $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
-        $this->selectedRoles = $user->roles->pluck('id')->toArray();
+        $this->selectedRoles = array_values($user->roles->pluck('id')->toArray());
         $this->showEditModal = true;
     }
 
-    public function openDeleteModal($userId)
+    public function openDeleteModal(int $userId): void
     {
         $this->ensureCan('user.delete');
 
+        /** @var User $user */
         $user = User::findOrFail($userId);
         if ($this->isSuperAdmin($user) && ! $this->isSuperAdmin(Auth::user())) {
             abort(403);
@@ -110,7 +115,7 @@ class UserManagement extends Component
         $this->showDeleteModal = true;
     }
 
-    public function createUser()
+    public function createUser(): void
     {
         $this->ensureCan('user.create');
 
@@ -121,6 +126,7 @@ class UserManagement extends Component
             'selectedRoles' => 'array',
         ]);
 
+        /** @var User $user */
         $user = User::create([
             'name' => $this->name,
             'email' => $this->email,
@@ -143,7 +149,7 @@ class UserManagement extends Component
         $this->resetForm();
     }
 
-    public function inviteUser(UserInviteService $invites)
+    public function inviteUser(UserInviteService $invites): void
     {
         $this->ensureCan('user.create');
 
@@ -159,6 +165,7 @@ class UserManagement extends Component
             abort(403);
         }
 
+        /** @var User $user */
         $user = User::create([
             'name' => $this->name,
             'email' => $this->email,
@@ -178,7 +185,7 @@ class UserManagement extends Component
         $this->inviteLink = $link;
     }
 
-    public function updateUser()
+    public function updateUser(): void
     {
         $this->ensureCan('user.edit');
 
@@ -189,6 +196,7 @@ class UserManagement extends Component
             'selectedRoles' => 'array',
         ]);
 
+        /** @var User $user */
         $user = User::findOrFail($this->userId);
         $actor = Auth::user();
 
@@ -225,7 +233,7 @@ class UserManagement extends Component
         $this->resetForm();
     }
 
-    public function deleteUser()
+    public function deleteUser(): void
     {
         $this->ensureCan('user.delete');
 
@@ -251,7 +259,7 @@ class UserManagement extends Component
         $this->resetForm();
     }
 
-    public function resetForm()
+    public function resetForm(): void
     {
         $this->userId = null;
         $this->name = '';
@@ -265,7 +273,7 @@ class UserManagement extends Component
         $this->resetValidation();
     }
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
