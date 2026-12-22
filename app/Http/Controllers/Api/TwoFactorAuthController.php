@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Services\TwoFactorAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PragmaRX\Google2FA\Google2FA;
+use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 class TwoFactorAuthController extends Controller
 {
@@ -24,7 +26,11 @@ class TwoFactorAuthController extends Controller
     public function status(Request $request): JsonResponse
     {
         try {
-            $stats = $this->twoFactorService->get2FAStats($request->user());
+            $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
+            $stats = $this->twoFactorService->get2FAStats($user);
 
             return response()->json([
                 'success' => true,
@@ -46,6 +52,9 @@ class TwoFactorAuthController extends Controller
     {
         try {
             $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
             $secret = $this->twoFactorService->generateSecret();
             $qrCode = $this->twoFactorService->getQRCode($user, $secret);
 
@@ -86,6 +95,9 @@ class TwoFactorAuthController extends Controller
 
         try {
             $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
 
             // Create a temporary Google2FA instance to verify the code
             $google2fa = new Google2FA;
@@ -143,6 +155,9 @@ class TwoFactorAuthController extends Controller
 
         try {
             $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
 
             // Verify the code before disabling
             if (! $this->twoFactorService->verify2FA($user, $request->code)) {
@@ -187,6 +202,9 @@ class TwoFactorAuthController extends Controller
 
         try {
             $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
 
             if (! $this->twoFactorService->verify2FA($user, $request->code)) {
                 return response()->json([
@@ -240,6 +258,9 @@ class TwoFactorAuthController extends Controller
 
         try {
             $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
 
             // Verify code before regenerating
             if (! $this->twoFactorService->verify2FA($user, $request->code)) {
@@ -273,7 +294,11 @@ class TwoFactorAuthController extends Controller
     public function getTrustedDevices(Request $request): JsonResponse
     {
         try {
-            $devices = $request->user()
+            $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
+            $devices = $user
                 ->trustedDevices()
                 ->active()
                 ->orderBy('last_used_at', 'desc')
@@ -298,7 +323,11 @@ class TwoFactorAuthController extends Controller
     public function removeTrustedDevice(Request $request, string $deviceId): JsonResponse
     {
         try {
-            $this->twoFactorService->removeTrustedDevice($request->user(), $deviceId);
+            $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
+            $this->twoFactorService->removeTrustedDevice($user, $deviceId);
 
             return response()->json([
                 'success' => true,
@@ -319,7 +348,11 @@ class TwoFactorAuthController extends Controller
     public function getAuditLogs(Request $request): JsonResponse
     {
         try {
-            $logs = $request->user()
+            $user = $request->user();
+            if (! $user instanceof User) {
+                throw new UnauthorizedHttpException('');
+            }
+            $logs = $user
                 ->twoFactorAuditLogs()
                 ->recent(30)
                 ->orderBy('created_at', 'desc')
