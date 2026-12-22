@@ -287,7 +287,7 @@ class SiteService
         unset($data['allow_panel_update']);
         $site->update($data);
 
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -305,7 +305,7 @@ class SiteService
             'username' => $site->username,
             'php' => $site->php,
             'db_name' => $site->username,
-            'db_root' => $site->server->database,
+            'db_root' => $site->server->database ?? '',
         ]);
 
         // Delete all aliases then the site record
@@ -318,7 +318,7 @@ class SiteService
             'server_id' => $site->server_id,
         ]);
 
-        return $site->delete();
+        return $site->delete() ?? false;
     }
 
     /**
@@ -333,8 +333,8 @@ class SiteService
             'is_panel' => $site->isPanel(),
             'php_version' => $site->php,
             'server' => [
-                'name' => $site->server->name,
-                'ip' => $site->server->ip,
+                'name' => $site->server->name ?? '',
+                'ip' => $site->server->ip ?? '',
             ],
         ];
     }
@@ -373,7 +373,7 @@ class SiteService
      */
     public function deleteAlias(Alias $alias): bool
     {
-        return $alias->delete();
+        return $alias->delete() ?? false;
     }
 
     /**
@@ -415,7 +415,7 @@ class SiteService
         $site->update(['password' => $newPassword]);
 
         // This would dispatch an SSH password reset job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -426,7 +426,7 @@ class SiteService
         $site->update(['database' => $newPassword]);
 
         // This would dispatch a database password reset job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -437,7 +437,7 @@ class SiteService
         $site->update(['php' => $phpVersion]);
 
         // This would dispatch a PHP version update job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -450,7 +450,7 @@ class SiteService
             'branch' => $branch ?? 'main',
         ]);
 
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
