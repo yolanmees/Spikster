@@ -74,6 +74,9 @@ class EditEmailAccount extends Component
      */
     private function syncFromAccount(): void
     {
+        if (! $this->account) {
+            return;
+        }
         $this->quota_mb = $this->account->quota_mb;
         $this->enable_spam_filter = $this->account->spam_filter;
         $this->enable_virus_scan = $this->account->antivirus;
@@ -113,6 +116,9 @@ class EditEmailAccount extends Component
                 $data['password'] = $this->password;
             }
 
+            if (! $this->account) {
+                return;
+            }
             $emailService->updateEmailAccount($this->account, $data);
             $this->syncFromAccount();
 

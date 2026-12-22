@@ -162,27 +162,27 @@ class ServerMetric extends Model
 
         return [
             'cpu' => [
-                'avg' => round($metrics->avg('cpu_percent'), 2),
-                'max' => round($metrics->max('cpu_percent'), 2),
-                'min' => round($metrics->min('cpu_percent'), 2),
+                'avg' => round((float) ($metrics->avg('cpu_percent') ?? 0), 2),
+                'max' => round((float) ($metrics->max('cpu_percent') ?? 0), 2),
+                'min' => round((float) ($metrics->min('cpu_percent') ?? 0), 2),
             ],
             'memory' => [
-                'avg' => round($metrics->avg('memory_percent'), 2),
-                'max' => round($metrics->max('memory_percent'), 2),
-                'min' => round($metrics->min('memory_percent'), 2),
+                'avg' => round((float) ($metrics->avg('memory_percent') ?? 0), 2),
+                'max' => round((float) ($metrics->max('memory_percent') ?? 0), 2),
+                'min' => round((float) ($metrics->min('memory_percent') ?? 0), 2),
             ],
             'disk' => [
-                'avg' => round($metrics->avg('disk_percent'), 2),
-                'max' => round($metrics->max('disk_percent'), 2),
-                'min' => round($metrics->min('disk_percent'), 2),
+                'avg' => round((float) ($metrics->avg('disk_percent') ?? 0), 2),
+                'max' => round((float) ($metrics->max('disk_percent') ?? 0), 2),
+                'min' => round((float) ($metrics->min('disk_percent') ?? 0), 2),
             ],
             'load' => [
-                'avg_1' => round($metrics->avg('load_1'), 2),
-                'avg_5' => round($metrics->avg('load_5'), 2),
-                'avg_15' => round($metrics->avg('load_15'), 2),
-                'max_1' => round($metrics->max('load_1'), 2),
-                'max_5' => round($metrics->max('load_5'), 2),
-                'max_15' => round($metrics->max('load_15'), 2),
+                'avg_1' => round((float) ($metrics->avg('load_1') ?? 0), 2),
+                'avg_5' => round((float) ($metrics->avg('load_5') ?? 0), 2),
+                'avg_15' => round((float) ($metrics->avg('load_15') ?? 0), 2),
+                'max_1' => round((float) ($metrics->max('load_1') ?? 0), 2),
+                'max_5' => round((float) ($metrics->max('load_5') ?? 0), 2),
+                'max_15' => round((float) ($metrics->max('load_15') ?? 0), 2),
             ],
         ];
     }
