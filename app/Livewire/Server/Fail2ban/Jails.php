@@ -33,6 +33,9 @@ class Jails extends Component
     public function loadJails(): void
     {
         try {
+            if (! $this->server) {
+                return;
+            }
             $service = app(Fail2banService::class);
             $this->jails = $service->getJails($this->server);
         } catch (\Throwable $e) {
@@ -45,6 +48,9 @@ class Jails extends Component
     public function loadStatistics(): void
     {
         try {
+            if (! $this->server) {
+                return;
+            }
             $service = app(Fail2banService::class);
             $this->statistics = $service->getStatistics($this->server);
         } catch (\Throwable) {

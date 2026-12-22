@@ -32,6 +32,9 @@ class Iptables extends Component
     public function getIptables(): array
     {
         try {
+            if (! $this->server) {
+                return [];
+            }
             $service = app(Fail2banService::class);
 
             return $service->getBannedIps($this->server);
@@ -49,6 +52,9 @@ class Iptables extends Component
     public function unbanIp(string $ip, ?string $jail = null): void
     {
         try {
+            if (! $this->server) {
+                return;
+            }
             $service = app(Fail2banService::class);
             $result = $service->unbanIp($this->server, $ip, $jail);
 
