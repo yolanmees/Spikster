@@ -23,6 +23,8 @@ class RemoteDaemonService
     /**
      * Send a request to a remote server's daemon.
      */
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function send(Server $server, string $action, array $params = []): array
     {
         // Open SSH tunnel to forward remote daemon port locally
@@ -44,11 +46,11 @@ class RemoteDaemonService
             $token = config('spikster.daemon_token');
             fwrite($socket, "TOKEN {$token}\n");
 
-            fwrite($socket, json_encode(['action' => $action, 'params' => $params]));
+            fwrite($socket, (string) json_encode(['action' => $action, 'params' => $params]));
 
             $response = '';
             while (! feof($socket)) {
-                $response .= fread($socket, 4096);
+                $response .= (string) fread($socket, 4096);
             }
             fclose($socket);
 
@@ -132,9 +134,11 @@ class RemoteDaemonService
     protected function getFreePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
-        $name = stream_socket_get_name($socket, false);
-        fclose($socket);
-        [, $port] = explode(':', $name);
+        if (! $socket) {
+            throw new \RuntimeException('Unable to open socket');
+        }
+        $name = (string) stream_socket_get_name($socket, false);
+        [, $port] = explode(':', (string) $name);
 
         return (int) $port;
     }
@@ -142,11 +146,13 @@ class RemoteDaemonService
     /**
      * Convenience: run a site action on a remote server.
      */
+    /** @param array<string, mixed> $params */
     public function createSite(Server $server, array $params): bool
     {
         return $this->send($server, 'site.create', $params)['success'] ?? false;
     }
 
+    /** @param array<string, mixed> $params */
     public function deleteSite(Server $server, array $params): bool
     {
         return $this->send($server, 'site.delete', $params)['success'] ?? false;
@@ -157,6 +163,7 @@ class RemoteDaemonService
         return $this->send($server, 'restart', ['service' => $service])['success'] ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function doctor(Server $server): array
     {
         $result = $this->send($server, 'server.package-list', []);
@@ -180,31 +187,41 @@ class RemoteDaemonService
         $output = $ssh->exec($script);
         $ssh->exec('exit');
 
-        return str_contains($output, 'SETUP COMPLETE');
+        return str_contains((string) $output, 'SETUP COMPLETE');
     }
 
     // ─── Backup management ────────────────────────────────────────────────────
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function createBackup(Server $server, array $params): array
     {
         return $this->send($server, 'backup.create', $params);
     }
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function restoreBackup(Server $server, array $params): array
     {
         return $this->send($server, 'backup.restore', $params);
     }
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function encryptBackup(Server $server, array $params): array
     {
         return $this->send($server, 'backup.encrypt', $params);
     }
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function uploadBackupToFtp(Server $server, array $params): array
     {
         return $this->send($server, 'backup.upload-ftp', $params);
     }
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function uploadBackupToS3(Server $server, array $params): array
     {
         return $this->send($server, 'backup.upload-s3', $params);
@@ -212,6 +229,7 @@ class RemoteDaemonService
 
     // ─── FTP management ───────────────────────────────────────────────────────
 
+    /** @param array<string, mixed> $params */
     public function createFtpUser(Server $server, array $params): bool
     {
         return $this->send($server, 'ftp.create', $params)['success'] ?? false;
@@ -222,6 +240,7 @@ class RemoteDaemonService
         return $this->send($server, 'ftp.delete', ['username' => $username])['success'] ?? false;
     }
 
+    /** @param array<string, mixed> $params */
     public function updateFtpUser(Server $server, array $params): bool
     {
         return $this->send($server, 'ftp.update-password', $params)['success'] ?? false;
@@ -242,6 +261,7 @@ class RemoteDaemonService
         return $this->send($server, 'ftp.update-quota', compact('username', 'homeDirectory', 'quotaMb'))['success'] ?? false;
     }
 
+    /** @return array<string, mixed> */
     public function testFtpConnection(Server $server, string $username, string $password): array
     {
         return $this->send($server, 'ftp.test', [
@@ -285,7 +305,7 @@ class RemoteDaemonService
         float $spamScore,
         bool $antivirus
     ): bool {
-        $domain = substr(strrchr($email, '@'), 1) ?: '';
+        $domain = (string) substr((string) strrchr($email, '@'), 1) ?: '';
 
         return $this->send($server, 'email.set-filters', [
             'domain' => $domain,
@@ -315,6 +335,7 @@ class RemoteDaemonService
         return $this->send($server, 'email.alias-delete', ['alias' => $alias])['success'] ?? false;
     }
 
+    /** @param list<string> $members */
     public function createEmailMailingList(Server $server, string $address, array $members): bool
     {
         return $this->send($server, 'email.mailing-list-create', [
@@ -331,6 +352,7 @@ class RemoteDaemonService
     /**
      * @return array{PrivateKey: string, PublicKey: string}|array{}
      */
+    /** @return array<string, mixed> */
     public function setupDKIM(Server $server, string $domain, string $selector): array
     {
         $result = $this->send($server, 'email.dkim-setup', compact('domain', 'selector'));
@@ -398,6 +420,7 @@ class RemoteDaemonService
     /**
      * Create default calendars and address books for site mailboxes.
      */
+    /** @param list<string> $usernames */
     public function provisionDav(Server $server, string $domain, array $usernames): bool
     {
         return $this->send($server, 'email.dav-provision', [
@@ -439,11 +462,14 @@ class RemoteDaemonService
 
     // ─── Deployment ───────────────────────────────────────────────────────────
 
+    /** @param array<string, mixed> $params
+     * @return array<string, mixed> */
     public function deploySite(Server $server, array $params): array
     {
         return $this->send($server, 'site.deploy', $params);
     }
 
+    /** @return array<string, mixed> */
     public function rollbackDeploy(Server $server, string $username, string $commitHash): array
     {
         return $this->send($server, 'site.deploy-rollback', [
@@ -452,6 +478,7 @@ class RemoteDaemonService
         ]);
     }
 
+    /** @return array<string, mixed> */
     public function deployHistory(Server $server, string $username, int $count = 10): array
     {
         return $this->send($server, 'site.deploy-history', [
@@ -486,6 +513,7 @@ class RemoteDaemonService
 
     // ─── Log rotation ─────────────────────────────────────────────────────────
 
+    /** @return array<string, mixed> */
     public function rotateLogs(Server $server, string $day = ''): array
     {
         return $this->send($server, 'log.rotate', ['day' => $day]);
@@ -493,6 +521,7 @@ class RemoteDaemonService
 
     // ─── Malware scan ─────────────────────────────────────────────────────────
 
+    /** @return array<string, mixed> */
     public function malwareScan(Server $server): array
     {
         return $this->send($server, 'server.malware-scan', []);
@@ -505,6 +534,7 @@ class RemoteDaemonService
      *
      * @return array{queue: list<array{id: string, sender: string, recipient: string, size: int, arrival: string, reason: string}>}
      */
+    /** @return array<string, mixed> */
     public function mailQueueList(Server $server, string $domain = ''): array
     {
         return $this->send($server, 'email.queue-list', ['domain' => $domain]);
@@ -531,6 +561,7 @@ class RemoteDaemonService
      *
      * @return array{lines: list<string>}
      */
+    /** @return array<string, mixed> */
     public function mailLogTail(Server $server, string $domain = '', int $lines = 100, string $filter = ''): array
     {
         return $this->send($server, 'email.log-tail', [
