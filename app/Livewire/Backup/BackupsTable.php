@@ -111,7 +111,7 @@ class BackupsTable extends Component
         session()->flash('message', 'Database backup queued successfully!');
     }
 
-    public function openRestoreModal(int $backupId): void
+    public function openRestoreModal(int|string $backupId): void
     {
         $this->authorize('manageBackups', $this->site);
 
@@ -133,7 +133,7 @@ class BackupsTable extends Component
         $this->selectedBackup = null;
     }
 
-    public function openDeleteModal(int $backupId): void
+    public function openDeleteModal(int|string $backupId): void
     {
         /** @var Backup|null $backup */
         $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
@@ -204,7 +204,7 @@ class BackupsTable extends Component
         session()->flash('message', 'Backup deleted successfully!');
     }
 
-    public function downloadBackup(int $backupId): mixed
+    public function downloadBackup(int|string $backupId): mixed
     {
         /** @var Backup|null $backup */
         $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
@@ -219,7 +219,7 @@ class BackupsTable extends Component
         return redirect()->route('backups.download', ['backup' => $backupId]);
     }
 
-    public function checkIntegrity(int $backupId): void
+    public function checkIntegrity(int|string $backupId): void
     {
         $this->authorize('manageBackups', $this->site);
 
