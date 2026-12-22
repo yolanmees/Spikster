@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PermissionAuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
@@ -66,7 +67,7 @@ class RoleController extends Controller
 
             // Log the event
             PermissionAuditLog::logEvent(
-                $request->user()->id,
+                (int) (Auth::id() ?? 0),
                 'role_created',
                 null,
                 (int) $role->id,
@@ -147,7 +148,7 @@ class RoleController extends Controller
 
             // Log the event
             PermissionAuditLog::logEvent(
-                $request->user()->id,
+                (int) (Auth::id() ?? 0),
                 'role_updated',
                 null,
                 (int) $role->id,
@@ -197,7 +198,7 @@ class RoleController extends Controller
 
             // Log the event
             PermissionAuditLog::logEvent(
-                $request->user()->id,
+                (int) (Auth::id() ?? 0),
                 'role_deleted',
                 null,
                 null,
@@ -267,7 +268,7 @@ class RoleController extends Controller
 
             // Log the event
             PermissionAuditLog::logEvent(
-                $request->user()->id,
+                (int) (Auth::id() ?? 0),
                 'role_permissions_updated',
                 null,
                 (int) $role->id,
