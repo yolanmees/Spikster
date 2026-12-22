@@ -17,9 +17,14 @@ class PasskeyController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+
         return response()->json([
             'success' => true,
-            'data' => $request->user()->passkeys()->get()->map(fn ($passkey) => [
+            'data' => $user->passkeys()->get()->map(fn ($passkey) => [
                 'id' => $passkey->id,
                 'name' => $passkey->name,
                 'last_used_at' => $passkey->last_used_at?->toIso8601String(),
@@ -33,9 +38,14 @@ class PasskeyController extends Controller
      */
     public function registerOptions(Request $request, PasskeyService $service): JsonResponse
     {
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+
         return response()->json([
             'success' => true,
-            'data' => $service->registrationOptions($request->user(), app('session.store')),
+            'data' => $service->registrationOptions($user, app('session.store')),
         ]);
     }
 
@@ -49,10 +59,15 @@ class PasskeyController extends Controller
             'name' => 'nullable|string|max:80',
         ]);
 
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+
         try {
             $passkey = $service->register(
                 $data['response'],
-                $request->user(),
+                $user,
                 app('session.store'),
                 (string) ($data['name'] ?? 'Passkey')
             );
@@ -72,7 +87,11 @@ class PasskeyController extends Controller
      */
     public function destroy(Request $request, int $passkeyId): JsonResponse
     {
-        $passkey = $request->user()->passkeys()->findOrFail($passkeyId);
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+        $passkey = $user->passkeys()->findOrFail($passkeyId);
         AuditService::log('passkey.removed', $passkey, 'Passkey removed: '.$passkey->name);
         $passkey->delete();
 

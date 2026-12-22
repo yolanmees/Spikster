@@ -149,13 +149,13 @@ class HttpProtocolController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Could not update the HTTP protocol. Check the daemon and nginx config.',
-                    'http2' => (bool) $site->fresh()->http2,
-                    'http3' => (bool) $site->fresh()->http3,
+                    'http2' => (bool) ($site->fresh() ?? $site)->http2,
+                    'http3' => (bool) ($site->fresh() ?? $site)->http3,
                 ], 500);
             }
         }
 
-        $fresh = $site->fresh();
+        $fresh = $site->fresh() ?? $site;
 
         return response()->json([
             'success' => true,
