@@ -69,7 +69,8 @@ class HostingPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'User is not a customer'], 422);
         }
 
-        if (! $this->canManageCustomer($request->user(), $customer)) {
+        $caller = $request->user();
+        if (! $caller || ! $this->canManageCustomer($caller, $customer)) {
             return response()->json(['success' => false, 'message' => 'Customer is not linked to this reseller'], 422);
         }
 
@@ -142,7 +143,8 @@ class HostingPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'User is not a customer'], 422);
         }
 
-        if (! $this->canManageCustomer($request->user(), $customer)) {
+        $caller = $request->user();
+        if (! $caller || ! $this->canManageCustomer($caller, $customer)) {
             return response()->json(['success' => false, 'message' => 'Customer is not linked to this reseller'], 422);
         }
 
