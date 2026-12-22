@@ -31,7 +31,7 @@ class CloudflareService
     protected function request(string $method, string $path, array $data = []): array
     {
         $url = $this->baseUrl.$path;
-        $response = Http::withToken($this->apiToken)
+        $response = Http::withToken((string) $this->apiToken)
             ->withHeaders(['Content-Type' => 'application/json'])
             ->$method($url, $data);
 

@@ -114,6 +114,10 @@ class ResellerDelegationService
 
     public function canResellerManageSite(User $reseller, Site $site): bool
     {
+        if (! $site->server) {
+            return false;
+        }
+
         return $this->canResellerManageServer($reseller, $site->server);
     }
 }
