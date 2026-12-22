@@ -32,6 +32,10 @@ class MailIpReputationController extends Controller
         $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
         $this->authorize('manageEmail', $site);
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server is linked to this site.'], 422);
+        }
+
         $ip = (string) ($site->server->ip ?? '');
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
             return response()->json(['message' => 'No IPv4 address is set for this server.'], 422);
