@@ -143,7 +143,7 @@ class DiagnoseModuleMenu extends Command
                     $this->line('  Permission exists: '.($permission ? '✅ Yes' : '❌ No'));
 
                     if ($permission && auth()->check()) {
-                        $hasPermission = auth()->user()->can($item->permission);
+                        $hasPermission = auth()->user()?->can($item->permission) ?? false;
                         $this->line('  User has permission: '.($hasPermission ? '✅ Yes' : '❌ No'));
                     }
                 }
@@ -210,8 +210,8 @@ class DiagnoseModuleMenu extends Command
                             $this->info("  ✓ Created permission: {$item->permission}");
                         }
 
-                        if (auth()->check() && ! auth()->user()->can($item->permission)) {
-                            auth()->user()->givePermissionTo($item->permission);
+                        if (auth()->check() && ! (auth()->user()?->can($item->permission) ?? false)) {
+                            auth()->user()?->givePermissionTo($item->permission);
                             $this->info("  ✓ Granted permission to current user: {$item->permission}");
                         }
                     }
