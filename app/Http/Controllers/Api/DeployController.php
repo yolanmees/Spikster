@@ -143,7 +143,7 @@ class DeployController extends Controller
                 'triggered_by' => $d->triggered_by,
                 'started_at' => $d->started_at?->diffForHumans(),
                 'completed_at' => $d->completed_at?->diffForHumans(),
-                'created_at' => $d->created_at->diffForHumans(),
+                'created_at' => $d->created_at?->diffForHumans(),
             ]);
 
         return response()->json([
@@ -369,8 +369,8 @@ class DeployController extends Controller
             'message' => $result['message'],
             'release_dir' => $result['release_dir'],
             'deployment' => [
-                'id' => $result['deployment']->id,
-                'status' => $result['deployment']->status,
+                'id' => $result['deployment']?->id,
+                'status' => $result['deployment']?->status,
             ],
         ]);
     }
@@ -449,8 +449,8 @@ class DeployController extends Controller
             'message' => $result['message'],
             'release_dir' => $result['release_dir'],
             'deployment' => [
-                'id' => $result['deployment']->id,
-                'status' => $result['deployment']->status,
+                'id' => $result['deployment']?->id,
+                'status' => $result['deployment']?->status,
             ],
         ]);
     }
