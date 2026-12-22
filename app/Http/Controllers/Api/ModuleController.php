@@ -211,7 +211,7 @@ class ModuleController extends Controller
             return response()->json([
                 'success' => true,
                 'health' => $health,
-                'module' => $module->fresh()->only(['health_status', 'health_data', 'last_checked_at']),
+                'module' => ($module->fresh() ?? $module)->only(['health_status', 'health_data', 'last_checked_at']),
             ]);
         } catch (\Exception $e) {
             return response()->json([

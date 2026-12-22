@@ -40,7 +40,7 @@ class InviteController extends Controller
         }
 
         $invite = UserInvite::where('token', $token)->firstOrFail();
-        $invite->user->update(['name' => $validated['name']]);
+        $invite->user?->update(['name' => $validated['name']]);
 
         return redirect()->route('login')->with('status', 'Your account is ready. Sign in with your new password.');
     }
