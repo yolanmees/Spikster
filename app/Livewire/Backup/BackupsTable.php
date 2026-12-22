@@ -163,14 +163,14 @@ class BackupsTable extends Component
         if (! $this->restoreDatabase && ! $this->restoreFiles) {
             $this->restoreMessage = 'Pick files or the database to restore.';
 
-            return;
+            return null;
         }
 
         if (($this->restoreDatabase && ! $this->selectedBackup->includes_database)
             || ($this->restoreFiles && ! $this->selectedBackup->includes_files)) {
             $this->restoreMessage = 'This backup does not contain the chosen parts.';
 
-            return;
+            return null;
         }
 
         $backupService = app(BackupService::class);
@@ -180,7 +180,7 @@ class BackupsTable extends Component
         ])) {
             $this->restoreMessage = 'Backup restore could not be queued.';
 
-            return;
+            return null;
         }
 
         $this->closeRestoreModal();
