@@ -52,7 +52,7 @@ class FtpService
         // Dispatch SSH job to configure vsftpd
         app(DaemonService::class)->send('ftp.create', ['username' => $ftpUser->username, 'password' => $ftpUser->password, 'home_dir' => $ftpUser->home_dir ?? '/home/'.$ftpUser->username]);
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -70,7 +70,7 @@ class FtpService
             app(DaemonService::class)->send('ftp.update-password', ['username' => $ftpUser->username, 'password' => $ftpUser->password]);
         }
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -81,7 +81,7 @@ class FtpService
         // Dispatch SSH job to remove from vsftpd before deleting
         app(DaemonService::class)->send('ftp.delete', ['username' => $ftpUser->username]);
 
-        return $ftpUser->delete();
+        return (bool) $ftpUser->delete();
     }
 
     /**
@@ -94,7 +94,7 @@ class FtpService
         // Update vsftpd configuration with new password
         app(DaemonService::class)->send('ftp.update-password', ['username' => $ftpUser->username, 'password' => $ftpUser->password]);
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -107,7 +107,7 @@ class FtpService
         // Update disk quota on server
         // quota managed via per-user vsftpd config
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -118,7 +118,7 @@ class FtpService
         // Dispatch job to check actual disk usage
         // disk usage updated async
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -142,7 +142,7 @@ class FtpService
         // Update disk usage first
         $this->updateDiskUsage($ftpUser);
 
-        return $ftpUser->fresh()->getStatistics();
+        return ($ftpUser->fresh() ?? $ftpUser)->getStatistics();
     }
 
     /**
@@ -217,7 +217,7 @@ class FtpService
 
         app(DaemonService::class)->send('ftp.update-password', ['username' => $ftpUser->username, 'password' => $ftpUser->password]);
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -229,7 +229,7 @@ class FtpService
 
         app(DaemonService::class)->send('ftp.update-password', ['username' => $ftpUser->username, 'password' => $ftpUser->password]);
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -239,7 +239,7 @@ class FtpService
     {
         $ftpUser->unlock();
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -252,7 +252,7 @@ class FtpService
 
         app(DaemonService::class)->send('ftp.update-password', ['username' => $ftpUser->username, 'password' => $ftpUser->password]);
 
-        return $ftpUser->fresh();
+        return $ftpUser->fresh() ?? $ftpUser;
     }
 
     /**
@@ -323,7 +323,7 @@ class FtpService
     {
         return [
             'protocol' => $ftpUser->require_ssl ? 'FTP - FTP over explicit TLS' : 'FTP - File Transfer Protocol',
-            'host' => $ftpUser->server->ip,
+            'host' => $ftpUser->server?->ip,
             'port' => $ftpUser->require_ssl ? 21 : 21,
             'encryption' => $ftpUser->require_ssl ? 'Require explicit FTP over TLS' : 'Use plain FTP (insecure)',
             'logon_type' => 'Normal',
@@ -341,7 +341,7 @@ class FtpService
     {
         return [
             'protocol' => $ftpUser->require_ssl ? 'FTP with TLS' : 'FTP',
-            'host' => $ftpUser->server->ip,
+            'host' => $ftpUser->server?->ip,
             'port' => 21,
             'username' => $ftpUser->username,
             'passive_mode' => 'On',
@@ -356,10 +356,10 @@ class FtpService
     protected function getTerminalCommands(FtpUser $ftpUser): array
     {
         return [
-            'connect' => "ftp {$ftpUser->server->ip}",
-            'connect_ftps' => "lftp -u {$ftpUser->username} -e 'set ftp:ssl-force true; set ftp:ssl-protect-data true' {$ftpUser->server->ip}",
-            'curl_upload' => "curl -T file.txt ftp://{$ftpUser->username}@{$ftpUser->server->ip}/file.txt",
-            'curl_upload_ftps' => "curl --ssl -T file.txt ftp://{$ftpUser->username}@{$ftpUser->server->ip}/file.txt",
+            'connect' => "ftp {$ftpUser->server?->ip}",
+            'connect_ftps' => "lftp -u {$ftpUser->username} -e 'set ftp:ssl-force true; set ftp:ssl-protect-data true' {$ftpUser->server?->ip}",
+            'curl_upload' => "curl -T file.txt ftp://{$ftpUser->username}@{$ftpUser->server?->ip}/file.txt",
+            'curl_upload_ftps' => "curl --ssl -T file.txt ftp://{$ftpUser->username}@{$ftpUser->server?->ip}/file.txt",
         ];
     }
 
