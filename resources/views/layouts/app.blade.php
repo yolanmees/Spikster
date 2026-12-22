@@ -75,7 +75,7 @@
                 @livewire('global-search')
 
                 {{-- Dark mode toggle --}}
-                <button type="button" onclick="(function(){var d=document.documentElement.classList.toggle('dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');localStorage.setItem('theme',d?'dark':'light');document.cookie='theme='+(d?'dark':'light')+'; path=/; max-age=31536000; SameSite=Lax';})();"
+                <button type="button" onclick="(function(){var d=document.documentElement.classList.toggle('dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');localStorage.setItem('theme',d?'dark':'light');document.cookie='theme='+(d?'dark':'light')+'; path=/; max-age=31536000; expires='+(new Date(Date.now()+31536000000)).toUTCString()+'; SameSite=Lax';})();"
                     class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
                     aria-label="Toggle theme">
                     <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
