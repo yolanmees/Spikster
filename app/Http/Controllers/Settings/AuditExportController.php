@@ -19,7 +19,7 @@ class AuditExportController extends Controller
      */
     public function __invoke(Request $request): Response
     {
-        abort_unless($request->user()?->can('audit.export'), 403);
+        abort_unless($request->user()?->can('audit.export') ?? false, 403);
 
         $filters = $request->validate([
             'search' => 'nullable|string|max:200',
