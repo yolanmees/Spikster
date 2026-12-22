@@ -41,6 +41,9 @@ class DeploymentService
         }
 
         $server = $site->server;
+        if (! $server) {
+            return ['success' => false, 'message' => 'No server linked.'];
+        }
 
         if ($dryRun) {
             return [
@@ -62,7 +65,7 @@ class DeploymentService
         try {
             $result = $this->daemon->deploySite($server, [
                 'username' => $site->username,
-                'repo_url' => $this->validateRepositoryUrl($site->repository),
+                'repo_url' => $this->validateRepositoryUrl((string) $site->repository),
                 'branch' => $this->validateBranch($site->branch ?? 'main'),
                 'php' => $site->php ?? '8.3',
                 'deploy_key' => $site->deployKey()->exists() ? 'true' : 'false',
@@ -95,13 +98,16 @@ class DeploymentService
         }
 
         $server = $site->server;
+        if (! $server) {
+            return false;
+        }
         $sitePath = "/home/{$site->username}/git";
 
         $this->daemon->deleteDirectory($server, $sitePath);
 
         $result = $this->daemon->deploySite($server, [
             'username' => $site->username,
-            'repo_url' => $this->validateRepositoryUrl($site->repository),
+            'repo_url' => $this->validateRepositoryUrl((string) $site->repository),
             'branch' => $this->validateBranch($site->branch ?? 'main'),
             'php' => $site->php ?? '8.3',
             'deploy_key' => $site->deployKey()->exists() ? 'true' : 'false',
@@ -119,6 +125,9 @@ class DeploymentService
     public function runCustomScript(Site $site, string $script): string
     {
         $server = $site->server;
+        if (! $server) {
+            return '';
+        }
         $scriptPath = "/tmp/deploy_{$site->site_id}.sh";
 
         $this->daemon->uploadFile($server, $scriptPath, $script);
@@ -135,6 +144,9 @@ class DeploymentService
     public function getDeploymentHistory(Site $site): array
     {
         $server = $site->server;
+        if (! $server) {
+            return [];
+        }
 
         $result = $this->daemon->deployHistory($server, $site->username, 10);
 
@@ -168,6 +180,9 @@ class DeploymentService
         }
 
         $server = $site->server;
+        if (! $server) {
+            return false;
+        }
 
         $result = $this->daemon->rollbackDeploy($server, $site->username, $commitHash);
 
