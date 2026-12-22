@@ -171,7 +171,7 @@ class Module extends Model
             'boolean' => (bool) $setting->setting_value,
             'integer' => (int) $setting->setting_value,
             'float' => (float) $setting->setting_value,
-            'json', 'array' => json_decode($setting->setting_value, true),
+            'json', 'array' => json_decode((string) $setting->setting_value, true),
             default => $setting->setting_value,
         };
     }

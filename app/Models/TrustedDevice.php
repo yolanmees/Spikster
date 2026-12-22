@@ -150,7 +150,7 @@ class TrustedDevice extends Model
             'device_type' => $deviceType,
             'browser' => $browser,
             'platform' => $platform,
-            'ip_address' => $request->ip(),
+            'ip_address' => (string) $request->ip(),
         ];
     }
 }
