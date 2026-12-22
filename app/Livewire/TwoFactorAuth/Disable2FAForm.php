@@ -28,7 +28,8 @@ class Disable2FAForm extends Component
     public function mount(): ?RedirectResponse
     {
         // Check if 2FA is enabled
-        if (! $this->twoFactorService->has2FAEnabled(auth()->user())) {
+        $user = auth()->user();
+        if (! $user || ! $this->twoFactorService->has2FAEnabled($user)) {
             session()->flash('error', '2FA is not enabled for your account.');
 
             return redirect()->route('settings.profile');
@@ -43,6 +44,9 @@ class Disable2FAForm extends Component
 
         try {
             $user = auth()->user();
+            if (! $user) {
+                return null;
+            }
 
             // Verify the code before disabling
             if (! $this->twoFactorService->verify2FA($user, $this->verificationCode)) {

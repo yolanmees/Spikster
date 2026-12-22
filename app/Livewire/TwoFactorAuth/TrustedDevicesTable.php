@@ -25,7 +25,11 @@ class TrustedDevicesTable extends Component
 
     public function loadDevices(): void
     {
-        $this->devices = auth()->user()
+        $user = auth()->user();
+        if (! $user) {
+            return;
+        }
+        $this->devices = $user
             ->trustedDevices()
             ->active()
             ->orderBy('last_used_at', 'desc')
@@ -36,7 +40,11 @@ class TrustedDevicesTable extends Component
     public function removeDevice(string $deviceId): void
     {
         try {
-            $this->twoFactorService->removeTrustedDevice(auth()->user(), $deviceId);
+            $user = auth()->user();
+            if (! $user) {
+                return;
+            }
+            $this->twoFactorService->removeTrustedDevice($user, $deviceId);
             $this->loadDevices();
             session()->flash('message', 'Device removed successfully.');
         } catch (\Exception $e) {
@@ -47,7 +55,11 @@ class TrustedDevicesTable extends Component
     public function cleanupExpired(): void
     {
         try {
-            $count = $this->twoFactorService->cleanupExpiredDevices(auth()->user());
+            $user = auth()->user();
+            if (! $user) {
+                return;
+            }
+            $count = $this->twoFactorService->cleanupExpiredDevices($user);
             $this->loadDevices();
             session()->flash('message', "Removed $count expired device(s).");
         } catch (\Exception $e) {
