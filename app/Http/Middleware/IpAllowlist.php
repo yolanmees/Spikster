@@ -21,7 +21,7 @@ class IpAllowlist
         }
 
         $allowedIps = array_map('trim', explode(',', $whitelist));
-        $requestIp = $request->ip();
+        $requestIp = (string) $request->ip();
 
         if (in_array($requestIp, $allowedIps, true)) {
             return $next($request);
