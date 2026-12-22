@@ -104,12 +104,12 @@ class BackupSchedule extends Model
         $frequency = (string) $this->frequency;
 
         if ($frequency === 'daily') {
-            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)->addDay();
+            $nextRun = now()->setHour((int) $this->hour)->setMinute(0)->setSecond(0)->addDay();
         } elseif ($frequency === 'weekly') {
-            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)
+            $nextRun = now()->setHour((int) $this->hour)->setMinute(0)->setSecond(0)
                 ->next($this->day_of_week ?? 0);
         } elseif ($frequency === 'monthly') {
-            $nextRun = now()->setHour($this->hour)->setMinute(0)->setSecond(0)
+            $nextRun = now()->setHour((int) $this->hour)->setMinute(0)->setSecond(0)
                 ->setDay($this->day_of_month ?? 1)->addMonth();
         } elseif ($frequency === 'custom') {
             $nextRun = $this->calculateFromCron();

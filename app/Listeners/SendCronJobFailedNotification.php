@@ -16,6 +16,9 @@ class SendCronJobFailedNotification
     {
         $execution = $event->execution;
         $cronJob = $execution->cronJob;
+        if (! $cronJob) {
+            return;
+        }
         $server = $cronJob->server;
 
         // Log the failure
