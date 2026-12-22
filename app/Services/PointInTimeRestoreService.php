@@ -40,6 +40,9 @@ class PointInTimeRestoreService
         }
 
         $moment = $backup->completed_at ?? $backup->created_at;
+        if (! $moment) {
+            return $this->result('', '', '', 'none', 'No timestamp.');
+        }
         $backupAt = $moment->toIso8601String();
         if ($replayLogs && ! $target->greaterThan($moment)) {
             return $this->result('', $backupAt, '', 'blocked', 'The chosen time must be later than the backup for log replay.');
@@ -70,6 +73,9 @@ class PointInTimeRestoreService
         }
 
         $moment = $backup->completed_at ?? $backup->created_at;
+        if (! $moment) {
+            return false;
+        }
         if ($replayLogs && ! $target->greaterThan($moment)) {
             return false;
         }

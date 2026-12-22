@@ -31,7 +31,11 @@ class PasskeyManager extends Component
 
     public function startRegistration(): void
     {
-        $this->options = $this->passkeyService->registrationOptions(auth()->user(), app('session.store'));
+        $user = auth()->user();
+        if (! $user) {
+            return;
+        }
+        $this->options = $this->passkeyService->registrationOptions($user, app('session.store'));
     }
 
     public function finishRegistration(string $response): void
@@ -44,7 +48,11 @@ class PasskeyManager extends Component
         }
 
         try {
-            $passkey = $this->passkeyService->register($decoded, auth()->user(), app('session.store'), $this->name);
+            $user = auth()->user();
+            if (! $user) {
+                return;
+            }
+            $passkey = $this->passkeyService->register($decoded, $user, app('session.store'), $this->name);
             AuditService::log('passkey.registered', $passkey, 'Passkey registered: '.$passkey->name);
             $this->options = null;
             $this->name = '';
@@ -57,7 +65,11 @@ class PasskeyManager extends Component
 
     public function remove(int $passkeyId): void
     {
-        $passkey = auth()->user()->passkeys()->findOrFail($passkeyId);
+        $user = auth()->user();
+        if (! $user) {
+            return;
+        }
+        $passkey = $user->passkeys()->findOrFail($passkeyId);
         AuditService::log('passkey.removed', $passkey, 'Passkey removed: '.$passkey->name);
         $passkey->delete();
         $this->loadPasskeys();
@@ -71,7 +83,11 @@ class PasskeyManager extends Component
 
     private function loadPasskeys(): void
     {
-        $this->passkeys = auth()->user()->passkeys()
+        $user = auth()->user();
+        if (! $user) {
+            return;
+        }
+        $this->passkeys = $user->passkeys()
             ->get(['id', 'name', 'last_used_at', 'created_at'])
             ->map(fn ($passkey) => [
                 'id' => $passkey->id,
