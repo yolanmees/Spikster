@@ -44,6 +44,9 @@ class BanIpForm extends Component
 
     public function loadJails(): void
     {
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $this->jails = $service->getJails($this->server);
@@ -56,6 +59,9 @@ class BanIpForm extends Component
     {
         $this->validate();
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $result = $service->banIp($this->server, $this->ip, $this->jail);
@@ -76,6 +82,9 @@ class BanIpForm extends Component
     {
         $this->validate(['ip' => 'required|ip']);
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $result = $service->whitelistIp($this->server, $this->ip);
@@ -107,6 +116,9 @@ class BanIpForm extends Component
             return;
         }
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $banned = $service->isIpBanned($this->server, $this->ip);
