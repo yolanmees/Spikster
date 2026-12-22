@@ -34,7 +34,7 @@ class ApiKey extends Component
 
     public function generateApiKey(): void
     {
-        abort_unless(Auth::user()?->can('api.access'), 403);
+        abort_unless(Auth::user()?->can('api.access') ?? false, 403);
 
         // Delete existing dashboard token before creating new one
         Auth::user()->tokens()->where('name', 'API Token')->delete();

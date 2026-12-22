@@ -38,7 +38,7 @@ class RoleManagement extends Component
 
     private function ensureCan(string $permission): void
     {
-        abort_unless(Auth::user()?->can($permission), 403);
+        abort_unless(Auth::user()?->can($permission) ?? false, 403);
     }
 
     private function isSuperAdmin(): bool
