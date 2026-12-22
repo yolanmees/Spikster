@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Services\ErrorPagesService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ErrorPagesController extends Controller
 {
@@ -144,7 +145,7 @@ class ErrorPagesController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Custom error pages saved.',
-            'pages' => ErrorPagesService::pages($site->fresh()),
+            'pages' => ErrorPagesService::pages($site->fresh() ?? $site),
         ]);
     }
 
@@ -153,7 +154,7 @@ class ErrorPagesController extends Controller
         $site = Site::where('site_id', $site_id)->first();
 
         if (! $site) {
-            abort(404, 'Site not found');
+            throw new NotFoundHttpException('Site not found');
         }
 
         return $site;
