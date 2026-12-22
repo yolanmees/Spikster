@@ -42,7 +42,8 @@ class Enable2FAForm extends Component
     public function mount(): ?RedirectResponse
     {
         // Check if 2FA is already enabled
-        if ($this->twoFactorService->has2FAEnabled(auth()->user())) {
+        $user = auth()->user();
+        if ($user && $this->twoFactorService->has2FAEnabled($user)) {
             session()->flash('error', '2FA is already enabled for your account.');
 
             return redirect()->route('settings.profile');
@@ -55,6 +56,9 @@ class Enable2FAForm extends Component
     {
         try {
             $user = auth()->user();
+            if (! $user) {
+                return;
+            }
             $this->secret = $this->twoFactorService->generateSecret();
             $this->qrCode = $this->twoFactorService->getQRCode($user, $this->secret);
             $this->step = 2;
@@ -72,7 +76,7 @@ class Enable2FAForm extends Component
         try {
             // Verify the code before enabling
             $google2fa = new Google2FA;
-            $valid = $google2fa->verifyKey($this->secret, $this->verificationCode);
+            $valid = $google2fa->verifyKey((string) $this->secret, $this->verificationCode);
 
             if (! $valid) {
                 session()->flash('error', 'Invalid verification code. Please try again.');
@@ -81,7 +85,10 @@ class Enable2FAForm extends Component
             }
 
             $user = auth()->user();
-            $this->twoFactorService->enable2FA($user, $this->secret, $this->recoveryEmail);
+            if (! $user) {
+                return;
+            }
+            $this->twoFactorService->enable2FA($user, (string) $this->secret, $this->recoveryEmail);
             $this->backupCodes = $this->twoFactorService->generateBackupCodes($user);
 
             $this->showBackupCodes = true;
@@ -97,7 +104,8 @@ class Enable2FAForm extends Component
     {
         $content = "Spikster 2FA Backup Codes\n";
         $content .= 'Generated: '.now()->format('Y-m-d H:i:s')."\n";
-        $content .= 'User: '.auth()->user()->email."\n\n";
+        $user = auth()->user();
+        $content .= 'User: '.($user->email ?? '')."\n\n";
         $content .= "IMPORTANT: Keep these codes in a safe place.\n";
         $content .= "Each code can only be used once.\n\n";
 
