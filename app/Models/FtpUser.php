@@ -264,7 +264,7 @@ class FtpUser extends Model
     /** @param array<string, mixed> $permissions */
     public function setPermissions(array $permissions): void
     {
-        $this->update(['permissions' => array_merge($this->permissions, $permissions)]);
+        $this->update(['permissions' => array_merge($this->permissions ?? [], $permissions)]);
     }
 
     /**
@@ -365,7 +365,7 @@ class FtpUser extends Model
     public function getConnectionInfo(): array
     {
         return [
-            'host' => $this->server->ip,
+            'host' => $this->server->ip ?? '',
             'username' => $this->username,
             'port_ftp' => 21,
             'port_ftps_explicit' => 21,

@@ -46,6 +46,9 @@ class DeployKeyService
         }
 
         try {
+            if (! $site->server) {
+                return $this->failed('No server linked.');
+            }
             $result = $this->daemon->send($site->server, 'site.deploy-key-generate', [
                 'username' => $site->username,
             ]);
@@ -90,6 +93,9 @@ class DeployKeyService
         }
 
         try {
+            if (! $site->server) {
+                return $this->failed('No server linked.');
+            }
             $result = $this->daemon->send($site->server, 'site.deploy-key-remove', [
                 'username' => $site->username,
             ]);
