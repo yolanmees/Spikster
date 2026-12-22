@@ -43,6 +43,9 @@ class ZeroDowntimeReleaseService
         ]);
 
         try {
+            if (! $site->server) {
+                return $this->failed($deployment, 'No server linked.');
+            }
             $result = $this->daemon->send($site->server, 'site.release-activate', [
                 'username' => $site->username,
                 'repo_url' => $this->validateRepository($site->repository),
@@ -121,6 +124,9 @@ class ZeroDowntimeReleaseService
         ]);
 
         try {
+            if (! $site->server) {
+                return $this->failed($deployment, 'No server linked.');
+            }
             $result = $this->daemon->send($site->server, 'site.release-rollback', [
                 'username' => $site->username,
                 'release_dir' => $target,

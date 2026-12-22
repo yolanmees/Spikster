@@ -82,7 +82,7 @@ class ServerService
     {
         $server->update($data);
 
-        return $server->fresh();
+        return $server->fresh() ?? $server;
     }
 
     /**
@@ -102,7 +102,7 @@ class ServerService
             'ip' => $server->ip,
         ]);
 
-        return $server->delete();
+        return $server->delete() ?? false;
     }
 
     /**
@@ -158,7 +158,7 @@ class ServerService
         // Set this server as default
         $server->update(['default' => true]);
 
-        return $server->fresh();
+        return $server->fresh() ?? $server;
     }
 
     /**
