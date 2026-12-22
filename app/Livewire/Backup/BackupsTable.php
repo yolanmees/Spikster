@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\Site;
 use App\Services\BackupService;
 use App\Services\DaemonService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Throwable;
@@ -16,13 +17,13 @@ class BackupsTable extends Component
 
     public Site $site;
 
-    public $selectedBackup = null;
+    public ?Backup $selectedBackup = null;
 
-    public $showRestoreModal = false;
+    public bool $showRestoreModal = false;
 
-    public $showDeleteModal = false;
+    public bool $showDeleteModal = false;
 
-    public $deleteFile = false;
+    public bool $deleteFile = false;
 
     public string $integrityMessage = '';
 
@@ -35,24 +36,25 @@ class BackupsTable extends Component
     public string $restoreMessage = '';
 
     // Filters
-    public $filterType = '';
+    public string $filterType = '';
 
-    public $filterStatus = '';
+    public string $filterStatus = '';
 
-    public $search = '';
+    public string $search = '';
 
+    /** @var array<string, mixed> */
     protected $queryString = [
         'filterType' => ['except' => ''],
         'filterStatus' => ['except' => ''],
         'search' => ['except' => ''],
     ];
 
-    public function mount(Site $site)
+    public function mount(Site $site): void
     {
         $this->site = $site;
     }
 
-    public function render()
+    public function render(): View
     {
         $backups = Backup::where('site_id', $this->site->site_id)
             ->with(['backupSchedule', 'server'])
@@ -79,14 +81,15 @@ class BackupsTable extends Component
         ]);
     }
 
-    public function getBackupStats()
+    /** @return array<string, mixed> */
+    public function getBackupStats(): array
     {
         $backupService = app(BackupService::class);
 
         return $backupService->getBackupStats($this->site);
     }
 
-    public function createFullBackup()
+    public function createFullBackup(): void
     {
         $backupService = app(BackupService::class);
         $backupService->createFullBackup($this->site, [
@@ -99,7 +102,7 @@ class BackupsTable extends Component
         session()->flash('message', 'Full backup queued successfully!');
     }
 
-    public function createDatabaseBackup()
+    public function createDatabaseBackup(): void
     {
         $backupService = app(BackupService::class);
         $backupService->createDatabaseBackup($this->site);
@@ -108,11 +111,13 @@ class BackupsTable extends Component
         session()->flash('message', 'Database backup queued successfully!');
     }
 
-    public function openRestoreModal($backupId)
+    public function openRestoreModal(int $backupId): void
     {
         $this->authorize('manageBackups', $this->site);
 
-        $this->selectedBackup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+        /** @var Backup|null $backup */
+        $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+        $this->selectedBackup = $backup;
         $this->reset('restoreMessage');
         $this->restoreDatabase = (bool) $this->selectedBackup?->includes_database;
         $this->restoreFiles = (bool) $this->selectedBackup?->includes_files;
@@ -122,27 +127,29 @@ class BackupsTable extends Component
         $this->showRestoreModal = true;
     }
 
-    public function closeRestoreModal()
+    public function closeRestoreModal(): void
     {
         $this->showRestoreModal = false;
         $this->selectedBackup = null;
     }
 
-    public function openDeleteModal($backupId)
+    public function openDeleteModal(int $backupId): void
     {
-        $this->selectedBackup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+        /** @var Backup|null $backup */
+        $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
+        $this->selectedBackup = $backup;
         $this->showDeleteModal = true;
         $this->deleteFile = false;
     }
 
-    public function closeDeleteModal()
+    public function closeDeleteModal(): void
     {
         $this->showDeleteModal = false;
         $this->selectedBackup = null;
         $this->deleteFile = false;
     }
 
-    public function confirmRestore()
+    public function confirmRestore(): mixed
     {
         $this->authorize('manageBackups', $this->site);
 
@@ -150,20 +157,20 @@ class BackupsTable extends Component
             || $this->selectedBackup->site_id !== $this->site->site_id) {
             $this->restoreMessage = 'Only a finished backup from this site can be restored.';
 
-            return;
+            return redirect()->back();
         }
 
         if (! $this->restoreDatabase && ! $this->restoreFiles) {
             $this->restoreMessage = 'Pick files or the database to restore.';
 
-            return;
+            return null;
         }
 
         if (($this->restoreDatabase && ! $this->selectedBackup->includes_database)
             || ($this->restoreFiles && ! $this->selectedBackup->includes_files)) {
             $this->restoreMessage = 'This backup does not contain the chosen parts.';
 
-            return;
+            return null;
         }
 
         $backupService = app(BackupService::class);
@@ -173,15 +180,17 @@ class BackupsTable extends Component
         ])) {
             $this->restoreMessage = 'Backup restore could not be queued.';
 
-            return;
+            return null;
         }
 
         $this->closeRestoreModal();
         $this->dispatch('backup-restored');
         session()->flash('message', 'Backup restore queued successfully!');
+
+        return null;
     }
 
-    public function confirmDelete()
+    public function confirmDelete(): void
     {
         if (! $this->selectedBackup) {
             return;
@@ -195,26 +204,28 @@ class BackupsTable extends Component
         session()->flash('message', 'Backup deleted successfully!');
     }
 
-    public function downloadBackup($backupId)
+    public function downloadBackup(int $backupId): mixed
     {
+        /** @var Backup|null $backup */
         $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
 
         if (! $backup || ! $backup->isComplete()) {
             session()->flash('error', 'Backup file not available for download');
 
-            return;
+            return null;
         }
 
         // Redirect to download route
         return redirect()->route('backups.download', ['backup' => $backupId]);
     }
 
-    public function checkIntegrity($backupId): void
+    public function checkIntegrity(int $backupId): void
     {
         $this->authorize('manageBackups', $this->site);
 
         $this->reset('integrityMessage', 'integrityOk');
 
+        /** @var Backup|null */
         $backup = Backup::where('site_id', $this->site->site_id)->find($backupId);
 
         if (! $backup || ! $backup->isComplete()) {
@@ -252,7 +263,7 @@ class BackupsTable extends Component
         }
     }
 
-    public function resetFilters()
+    public function resetFilters(): void
     {
         $this->filterType = '';
         $this->filterStatus = '';
@@ -260,17 +271,17 @@ class BackupsTable extends Component
         $this->resetPage();
     }
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
-    public function updatingFilterType()
+    public function updatingFilterType(): void
     {
         $this->resetPage();
     }
 
-    public function updatingFilterStatus()
+    public function updatingFilterStatus(): void
     {
         $this->resetPage();
     }
