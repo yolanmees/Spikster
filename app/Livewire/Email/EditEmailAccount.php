@@ -62,7 +62,8 @@ class EditEmailAccount extends Component
 
         $user = auth()->user();
 
-        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($this->account, $user)) {
+        $account = $this->account;
+        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($account, $user)) {
             abort(403);
         }
 
@@ -74,13 +75,14 @@ class EditEmailAccount extends Component
      */
     private function syncFromAccount(): void
     {
-        if (! $this->account) {
+        $account = $this->account;
+        if (! $account) {
             return;
         }
-        $this->quota_mb = $this->account->quota_mb;
-        $this->enable_spam_filter = $this->account->spam_filter;
-        $this->enable_virus_scan = $this->account->antivirus;
-        $this->is_active = $this->account->active;
+        $this->quota_mb = $account->quota_mb;
+        $this->enable_spam_filter = $account->spam_filter;
+        $this->enable_virus_scan = $account->antivirus;
+        $this->is_active = $account->active;
     }
 
     /**
@@ -98,7 +100,11 @@ class EditEmailAccount extends Component
     {
         $user = auth()->user();
 
-        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($this->account, $user)) {
+        $account = $this->account;
+        if (! $account) {
+            abort(404);
+        }
+        if ($user instanceof User && ! app(EmailAccountShareService::class)->canManage($account, $user)) {
             abort(403);
         }
 
@@ -116,9 +122,6 @@ class EditEmailAccount extends Component
                 $data['password'] = $this->password;
             }
 
-            if (! $this->account) {
-                return;
-            }
             $emailService->updateEmailAccount($this->account, $data);
             $this->syncFromAccount();
 
