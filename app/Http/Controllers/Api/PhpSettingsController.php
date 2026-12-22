@@ -166,7 +166,7 @@ class PhpSettingsController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'PHP settings saved.',
-            'values' => $this->currentValues($site->fresh()),
+            'values' => $this->currentValues($site->fresh() ?? $site),
         ]);
     }
 

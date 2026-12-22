@@ -137,7 +137,7 @@ class RewriteRulesController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Rewrite rules saved.',
-            'rules' => RewriteRulesService::rules($site->fresh()),
+            'rules' => RewriteRulesService::rules($site->fresh() ?? $site),
         ]);
     }
 

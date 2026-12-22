@@ -58,7 +58,7 @@ class CronExecutionController extends Controller
         $execution->update($validated);
 
         // Check if we need to send notifications
-        if ($execution->isFailed() && $execution->cronJob->notify_on_error) {
+        if ($execution->isFailed() && $execution->cronJob?->notify_on_error) {
             // TODO: Send notification
             event(new CronJobFailed($execution));
         }
