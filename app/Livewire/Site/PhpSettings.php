@@ -60,7 +60,7 @@ class PhpSettings extends Component
             $this->error = true;
         } finally {
             $this->busy = false;
-            $this->values = $this->currentValues($site->fresh());
+            $this->values = $this->currentValues($site->fresh() ?? $site);
         }
     }
 

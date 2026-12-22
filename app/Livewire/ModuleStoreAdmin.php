@@ -41,6 +41,7 @@ class ModuleStoreAdmin extends Component
     /**
      * @var array<string, string>
      */
+    /** @var array<string, mixed> */
     public array $editPackage = [];
 
     public ?string $editingId = null;
