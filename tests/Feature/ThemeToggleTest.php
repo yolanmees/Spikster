@@ -47,4 +47,15 @@ class ThemeToggleTest extends TestCase
         $this->assertStringContainsString("localStorage.getItem('theme')", $content);
         $this->assertStringContainsString('prefers-color-scheme: dark', $content);
     }
+
+    public function test_toggle_button_cookie_includes_expires_for_persistence(): void
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $content = $response->getContent();
+        $this->assertStringContainsString('expires=', $content);
+        $this->assertStringContainsString('max-age=31536000', $content);
+    }
 }
