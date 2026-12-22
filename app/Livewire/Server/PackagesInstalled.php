@@ -11,7 +11,7 @@ class PackagesInstalled extends Component
 {
     public string $server_id = '';
 
-    public ?Server $server = null;
+    public Server $server;
 
     /** @var array<int, mixed> */
     public $packages = [];
@@ -27,7 +27,7 @@ class PackagesInstalled extends Component
     public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
-        $this->server = Server::where(['server_id' => $server_id])->first();
+        $this->server = Server::where(['server_id' => $server_id])->firstOrFail();
         $this->installablePackages();
         $this->packages = $this->getPackages();
         // dd($this->packages);
