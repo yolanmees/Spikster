@@ -212,7 +212,7 @@ class BackupsTable extends Component
         if (! $backup || ! $backup->isComplete()) {
             session()->flash('error', 'Backup file not available for download');
 
-            return;
+            return null;
         }
 
         // Redirect to download route
