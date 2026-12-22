@@ -17,6 +17,7 @@ trait ApiQueryHelper
         return $query;
     }
 
+    /** @param list<string> $allowedFields */
     protected function applySorting(Builder $query, Request $request, array $allowedFields, string $defaultField = 'created_at', string $defaultDir = 'desc'): Builder
     {
         $field = $request->input('sort_by', $defaultField);
@@ -33,6 +34,7 @@ trait ApiQueryHelper
         return $query->orderBy($field, $dir);
     }
 
+    /** @param array<string, mixed> $filterMap */
     protected function applyFilters(Builder $query, Request $request, array $filterMap): Builder
     {
         $filters = $request->input('filter');
@@ -75,6 +77,7 @@ trait ApiQueryHelper
         return $query;
     }
 
+    /** @return array<string, mixed> */
     protected function paginatedResponse(Builder $query, Request $request, ?callable $mapper = null): array
     {
         $totalQuery = clone $query;

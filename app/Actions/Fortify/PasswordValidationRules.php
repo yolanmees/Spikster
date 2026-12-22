@@ -2,7 +2,6 @@
 
 namespace App\Actions\Fortify;
 
-use Illuminate\Contracts\Validation\Rule;
 use Laravel\Fortify\Rules\Password;
 
 trait PasswordValidationRules
@@ -10,7 +9,7 @@ trait PasswordValidationRules
     /**
      * Get the validation rules used to validate passwords.
      *
-     * @return array<int, Rule|array|string>
+     * @return array<int, mixed>
      */
     protected function passwordRules(): array
     {
