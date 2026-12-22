@@ -883,7 +883,7 @@ class DnsService
     {
         $today = date('Ymd');
 
-        return preg_replace_callback(
+        return (string) preg_replace_callback(
             '/(\d{10})\s*(;\s*serial)/i',
             function (array $matches) use ($today): string {
                 $current = $matches[1];
