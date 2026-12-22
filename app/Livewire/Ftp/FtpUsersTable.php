@@ -5,6 +5,7 @@ namespace App\Livewire\Ftp;
 use App\Models\FtpUser;
 use App\Models\Site;
 use App\Services\FtpService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -14,56 +15,58 @@ class FtpUsersTable extends Component
 
     public Site $site;
 
-    public $search = '';
+    public string $search = '';
 
-    public $statusFilter = 'all'; // all, active, inactive, locked
+    public string $statusFilter = 'all'; // all, active, inactive, locked
 
-    public $perPage = 10;
+    public int $perPage = 10;
 
     // Modal states
-    public $showCreateModal = false;
+    public bool $showCreateModal = false;
 
-    public $showEditModal = false;
+    public bool $showEditModal = false;
 
-    public $showDeleteModal = false;
+    public bool $showDeleteModal = false;
 
-    public $showPasswordModal = false;
+    public bool $showPasswordModal = false;
 
-    public $showQuotaModal = false;
+    public bool $showQuotaModal = false;
 
-    public $showConnectionInfoModal = false;
+    public bool $showConnectionInfoModal = false;
 
     // Form data
-    public $selectedUserId;
+    public ?int $selectedUserId = null;
 
-    public $username;
+    public string $username = '';
 
-    public $password;
+    public string $password = '';
 
-    public $password_confirmation;
+    public string $password_confirmation = '';
 
-    public $home_directory;
+    public string $home_directory = '';
 
-    public $quota_mb = 1024;
+    public int $quota_mb = 1024;
 
-    public $max_connections = 5;
+    public int $max_connections = 5;
 
-    public $bandwidth_limit_kbps;
+    public ?int $bandwidth_limit_kbps = null;
 
-    public $require_ssl = true;
+    public bool $require_ssl = true;
 
-    public $allowed_ip;
+    public ?string $allowed_ip = null;
 
-    public $notes;
+    public string $notes = '';
 
-    public $is_active = true;
+    public bool $is_active = true;
 
+    /** @var array<string, mixed> */
     protected $queryString = [
         'search' => ['except' => ''],
         'statusFilter' => ['except' => 'all'],
         'perPage' => ['except' => 10],
     ];
 
+    /** @var array<string, string> */
     protected $listeners = [
         'ftpUserCreated' => '$refresh',
         'ftpUserUpdated' => '$refresh',
@@ -71,13 +74,13 @@ class FtpUsersTable extends Component
         'refreshTable' => '$refresh',
     ];
 
-    public function mount(Site $site)
+    public function mount(Site $site): void
     {
         $this->site = $site;
         $this->home_directory = "/var/www/vhosts/{$site->domain}/httpdocs";
     }
 
-    public function render(FtpService $ftpService)
+    public function render(FtpService $ftpService): View
     {
         $ftpUsersQuery = FtpUser::where('site_id', $this->site->site_id)
             ->with(['site', 'server']);
@@ -117,24 +120,25 @@ class FtpUsersTable extends Component
         ]);
     }
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
-    public function updatingStatusFilter()
+    public function updatingStatusFilter(): void
     {
         $this->resetPage();
     }
 
-    public function openCreateModal()
+    public function openCreateModal(): void
     {
         $this->resetForm();
         $this->showCreateModal = true;
     }
 
-    public function openEditModal($userId)
+    public function openEditModal(int $userId): void
     {
+        /** @var FtpUser $ftpUser */
         $ftpUser = FtpUser::findOrFail($userId);
 
         $this->selectedUserId = $ftpUser->ftp_user_id;
@@ -151,13 +155,13 @@ class FtpUsersTable extends Component
         $this->showEditModal = true;
     }
 
-    public function openDeleteModal($userId)
+    public function openDeleteModal(int $userId): void
     {
         $this->selectedUserId = $userId;
         $this->showDeleteModal = true;
     }
 
-    public function openPasswordModal($userId)
+    public function openPasswordModal(int $userId): void
     {
         $this->selectedUserId = $userId;
         $this->password = '';
@@ -165,21 +169,22 @@ class FtpUsersTable extends Component
         $this->showPasswordModal = true;
     }
 
-    public function openQuotaModal($userId)
+    public function openQuotaModal(int $userId): void
     {
+        /** @var FtpUser $ftpUser */
         $ftpUser = FtpUser::findOrFail($userId);
         $this->selectedUserId = $ftpUser->ftp_user_id;
         $this->quota_mb = $ftpUser->quota_mb;
         $this->showQuotaModal = true;
     }
 
-    public function openConnectionInfoModal($userId)
+    public function openConnectionInfoModal(int $userId): void
     {
         $this->selectedUserId = $userId;
         $this->showConnectionInfoModal = true;
     }
 
-    public function createUser(FtpService $ftpService)
+    public function createUser(FtpService $ftpService): void
     {
         $this->validate([
             'username' => 'nullable|string|unique:ftp_users|max:255',
@@ -222,7 +227,7 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function updateUser(FtpService $ftpService)
+    public function updateUser(FtpService $ftpService): void
     {
         $this->validate([
             'home_directory' => 'required|string',
@@ -260,7 +265,7 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function deleteUser(FtpService $ftpService)
+    public function deleteUser(FtpService $ftpService): void
     {
         try {
             $ftpUser = FtpUser::findOrFail($this->selectedUserId);
@@ -277,7 +282,7 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function resetPassword(FtpService $ftpService)
+    public function resetPassword(FtpService $ftpService): void
     {
         $this->validate([
             'password' => 'required|string|min:8|confirmed',
@@ -301,7 +306,7 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function updateQuota(FtpService $ftpService)
+    public function updateQuota(FtpService $ftpService): void
     {
         $this->validate([
             'quota_mb' => 'required|integer|min:100|max:100000',
@@ -324,9 +329,10 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function toggleStatus($userId, FtpService $ftpService)
+    public function toggleStatus(int $userId, FtpService $ftpService): void
     {
         try {
+            /** @var FtpUser $ftpUser */
             $ftpUser = FtpUser::findOrFail($userId);
 
             if ($ftpUser->is_active) {
@@ -342,9 +348,10 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function unlockUser($userId, FtpService $ftpService)
+    public function unlockUser(int $userId, FtpService $ftpService): void
     {
         try {
+            /** @var FtpUser $ftpUser */
             $ftpUser = FtpUser::findOrFail($userId);
             $ftpService->unlockUser($ftpUser);
 
@@ -355,9 +362,10 @@ class FtpUsersTable extends Component
         }
     }
 
-    public function updateDiskUsage($userId, FtpService $ftpService)
+    public function updateDiskUsage(int $userId, FtpService $ftpService): void
     {
         try {
+            /** @var FtpUser $ftpUser */
             $ftpUser = FtpUser::findOrFail($userId);
             $ftpService->updateDiskUsage($ftpUser);
 
@@ -368,7 +376,7 @@ class FtpUsersTable extends Component
         }
     }
 
-    private function resetForm()
+    private function resetForm(): void
     {
         $this->selectedUserId = null;
         $this->username = '';
@@ -386,7 +394,7 @@ class FtpUsersTable extends Component
         $this->resetErrorBag();
     }
 
-    public function closeModal()
+    public function closeModal(): void
     {
         $this->showCreateModal = false;
         $this->showEditModal = false;
