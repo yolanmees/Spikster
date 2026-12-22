@@ -1042,9 +1042,9 @@ class DaemonService
      */
     private function redactSensitive(string $text): string
     {
-        $text = preg_replace('/"password"\s*:\s*"[^"]*"/', '"password":"***REDACTED***"', $text);
-        $text = preg_replace('/"db_pass"\s*:\s*"[^"]*"/', '"db_pass":"***REDACTED***"', $text);
-        $text = preg_replace('/"db_root"\s*:\s*"[^"]*"/', '"db_root":"***REDACTED***"', $text);
+        $text = (string) preg_replace('/"password"\s*:\s*"[^"]*"/', '"password":"***REDACTED***"', $text);
+        $text = (string) preg_replace('/"db_pass"\s*:\s*"[^"]*"/', '"db_pass":"***REDACTED***"', $text);
+        $text = (string) preg_replace('/"db_root"\s*:\s*"[^"]*"/', '"db_root":"***REDACTED***"', $text);
 
         return $text;
     }
