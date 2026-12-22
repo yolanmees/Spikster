@@ -39,8 +39,11 @@ class MailQueueController extends Controller
     {
         $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
 
-        $filter = mb_substr(preg_replace('/[^\w@.\-]/', '', (string) $request->query('filter', '')), 0, 128);
+        $filter = mb_substr((string) preg_replace('/[^\w@.\-]/', '', (string) $request->query('filter', '')), 0, 128);
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.queue-list', [
             'domain' => $site->domain,
             'filter' => $filter,
@@ -105,6 +108,9 @@ class MailQueueController extends Controller
             return response()->json(['message' => 'Invalid queue ID format.'], 422);
         }
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, $action, [
             'queue_id' => $queue_id,
         ]);
@@ -129,6 +135,9 @@ class MailQueueController extends Controller
             return response()->json(['message' => 'Invalid queue ID format.'], 422);
         }
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.queue-retry', [
             'queue_id' => $queue_id,
         ]);
@@ -152,6 +161,9 @@ class MailQueueController extends Controller
             return response()->json(['message' => 'Invalid queue ID format.'], 422);
         }
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.queue-delete', [
             'queue_id' => $queue_id,
         ]);
@@ -179,8 +191,11 @@ class MailQueueController extends Controller
         $filter = $request->query('filter', '');
 
         // Sanitize filter to prevent log-injection artefacts being echoed back
-        $filter = mb_substr(preg_replace('/[^\w\s@.\-]/', '', (string) $filter), 0, 128);
+        $filter = mb_substr((string) preg_replace('/[^\w\s@.\-]/', '', (string) $filter), 0, 128);
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.log-tail', [
             'domain' => $site->domain,
             'lines' => $lines,
@@ -221,6 +236,9 @@ class MailQueueController extends Controller
         }
 
         try {
+            if (! $site->server) {
+                return response()->json(['message' => 'No server linked.'], 422);
+            }
             $result = $this->daemon->send($site->server, 'email.queue-trace', [
                 'queue_id' => $queue_id,
             ]);
