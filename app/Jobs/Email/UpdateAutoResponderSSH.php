@@ -29,6 +29,9 @@ class UpdateAutoResponderSSH implements ShouldQueue
     {
         try {
             $account = $this->autoresponder->emailAccount;
+            if ($account === null) {
+                throw new \RuntimeException('Missing email account.');
+            }
             $enabled = $this->autoresponder->enabled && $this->autoresponder->isActive();
 
             $success = $daemon->updateAutoresponder(
@@ -48,7 +51,7 @@ class UpdateAutoResponderSSH implements ShouldQueue
 
             Log::info("Autoresponder updated via daemon for: {$account->email}");
         } catch (\Exception $e) {
-            Log::error("Failed to update autoresponder: {$this->autoresponder->emailAccount->email}", ['error' => $e->getMessage()]);
+            Log::error('Failed to update autoresponder.', ['error' => $e->getMessage()]);
             throw $e;
         }
     }
