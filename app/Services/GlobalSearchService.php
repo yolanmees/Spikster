@@ -71,8 +71,8 @@ class GlobalSearchService
             ->get(['id', 'site_id', 'email'])
             ->map(fn (EmailAccount $account): array => [
                 'label' => $account->email,
-                'detail' => $account->site->domain,
-                'url' => route('email.index', $account->site->site_id),
+                'detail' => $account->site->domain ?? '',
+                'url' => route('email.index', $account->site->site_id ?? ''),
             ])->all();
 
         $servers = Server::query()
