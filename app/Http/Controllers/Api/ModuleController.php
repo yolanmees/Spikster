@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Module;
+use App\Models\ModuleMarketplace;
+use App\Services\CompatibilityService;
 use App\Services\ModuleRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +13,8 @@ use Illuminate\Http\Request;
 class ModuleController extends Controller
 {
     public function __construct(
-        protected ModuleRegistry $registry
+        protected ModuleRegistry $registry,
+        protected CompatibilityService $compatibility
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -238,5 +241,64 @@ class ModuleController extends Controller
                 'message' => 'Failed to check dependencies: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Check whether a catalog package is compatible with this panel.
+     *
+     * @OA\Get(
+     *     path="/modules/compatibility/{package}",
+     *     summary="Check package compatibility",
+     *     description="Runs the public compatibility checks for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Compatibility result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="package", type="string", example="demo"),
+     *             @OA\Property(property="compatible", type="boolean", example=true),
+     *             @OA\Property(property="checks", type="object")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function compatibility(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        $result = $this->compatibility->check($marketplace);
+
+        return response()->json([
+            'success' => true,
+            'package' => $marketplace->package_name,
+            'compatible' => $result['compatible'],
+            'checks' => $result['checks'],
+        ]);
     }
 }
