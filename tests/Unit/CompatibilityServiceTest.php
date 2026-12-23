@@ -60,4 +60,46 @@ class CompatibilityServiceTest extends TestCase
         $this->assertFalse($result['compatible']);
         $this->assertFalse($result['checks']['conflicts']['ok']);
     }
+
+    public function test_unsupported_operating_system_is_incompatible(): void
+    {
+        $package = new ModuleMarketplace([
+            'package_name' => 'demo-os',
+            'display_name' => 'Demo OS',
+            'compatibility' => ['os' => 'DefinitelyNotThisOs'],
+        ]);
+
+        $result = app(CompatibilityService::class)->check($package);
+
+        $this->assertFalse($result['compatible']);
+        $this->assertFalse($result['checks']['operating_system']['ok']);
+    }
+
+    public function test_missing_extension_is_incompatible(): void
+    {
+        $package = new ModuleMarketplace([
+            'package_name' => 'demo-ext',
+            'display_name' => 'Demo Ext',
+            'compatibility' => ['extensions' => ['definitely_missing_extension']],
+        ]);
+
+        $result = app(CompatibilityService::class)->check($package);
+
+        $this->assertFalse($result['compatible']);
+        $this->assertFalse($result['checks']['extensions']['ok']);
+    }
+
+    public function test_impossible_disk_requirement_is_incompatible(): void
+    {
+        $package = new ModuleMarketplace([
+            'package_name' => 'demo-disk',
+            'display_name' => 'Demo Disk',
+            'compatibility' => ['disk' => '999999TB'],
+        ]);
+
+        $result = app(CompatibilityService::class)->check($package);
+
+        $this->assertFalse($result['compatible']);
+        $this->assertFalse($result['checks']['disk_space']['ok']);
+    }
 }
