@@ -500,6 +500,7 @@ Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
     Route::post('/{module}/enable', [ModuleController::class, 'enable']);
     Route::post('/{module}/disable', [ModuleController::class, 'disable']);
     Route::get('/{module}/health', [ModuleController::class, 'checkHealth']);
+    Route::get('/compatibility/{package}', [ModuleController::class, 'compatibility']);
     Route::get('/{module}/dependencies', [ModuleController::class, 'checkDependencies']);
 });
 
