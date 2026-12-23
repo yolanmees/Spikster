@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\CompatibilityService;
+use App\Services\ModuleManifestValidator;
 use App\Services\ModuleRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,8 @@ class ModuleController extends Controller
 {
     public function __construct(
         protected ModuleRegistry $registry,
-        protected CompatibilityService $compatibility
+        protected CompatibilityService $compatibility,
+        protected ModuleManifestValidator $manifestValidator
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -299,6 +301,53 @@ class ModuleController extends Controller
             'package' => $marketplace->package_name,
             'compatible' => $result['compatible'],
             'checks' => $result['checks'],
+        ]);
+    }
+
+    /**
+     * Validate a module manifest.
+     *
+     * @OA\Post(
+     *     path="/modules/validate-manifest",
+     *     summary="Validate a module manifest",
+     *     description="Checks the required fields and shape of a module manifest.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="manifest", type="object", required={"package_name","display_name","version","author"})
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Validation result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="valid", type="boolean", example=true),
+     *             @OA\Property(property="errors", type="array", @OA\Items(type="string"))
+     *         )
+     *     )
+     * )
+     */
+    public function validateManifest(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'manifest' => ['present', 'array'],
+        ]);
+
+        $result = $this->manifestValidator->validate($validated['manifest']);
+
+        return response()->json([
+            'success' => true,
+            'valid' => $result['valid'],
+            'errors' => $result['errors'],
         ]);
     }
 }

@@ -495,6 +495,7 @@ Route::middleware(['api.unified-auth'])->prefix('webhooks')->group(function () {
 Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
     Route::get('/', [ModuleController::class, 'index']);
     Route::get('/discover', [ModuleController::class, 'discover']);
+    Route::post('/validate-manifest', [ModuleController::class, 'validateManifest']);
     Route::post('/install', [ModuleController::class, 'install']);
     Route::get('/{module}', [ModuleController::class, 'show']);
     Route::post('/{module}/enable', [ModuleController::class, 'enable']);
