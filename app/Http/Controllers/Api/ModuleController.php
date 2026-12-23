@@ -7,6 +7,7 @@ use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\CompatibilityService;
 use App\Services\ModuleCatalogStatsService;
+use App\Services\ModuleConflictService;
 use App\Services\ModuleManifestValidator;
 use App\Services\ModuleRegistry;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,8 @@ class ModuleController extends Controller
         protected ModuleRegistry $registry,
         protected CompatibilityService $compatibility,
         protected ModuleManifestValidator $manifestValidator,
-        protected ModuleCatalogStatsService $catalogStats
+        protected ModuleCatalogStatsService $catalogStats,
+        protected ModuleConflictService $conflicts
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -380,6 +382,63 @@ class ModuleController extends Controller
         return response()->json([
             'success' => true,
             'stats' => $this->catalogStats->summary(),
+        ]);
+    }
+
+    /**
+     * Check conflicts for a catalog package.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/conflicts",
+     *     summary="Check package conflicts",
+     *     description="Checks installed module and dependency conflicts for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Conflict result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="has_conflicts", type="boolean", example=false),
+     *             @OA\Property(property="conflicts", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function conflicts(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        $result = $this->conflicts->check($marketplace);
+
+        return response()->json([
+            'success' => true,
+            'has_conflicts' => $result['has_conflicts'],
+            'conflicts' => $result['conflicts'],
         ]);
     }
 }
