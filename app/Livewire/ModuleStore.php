@@ -9,6 +9,7 @@ use App\Models\StoreSearchHistory;
 use App\Models\StoreSearchSynonym;
 use App\Models\StoreUserPreference;
 use App\Services\CompatibilityService;
+use App\Services\ModuleConflictService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -37,6 +38,11 @@ class ModuleStore extends Component
     public ?array $compatibilityResult = null;
 
     public string $compatibilityPackage = '';
+
+    /** @var array{has_conflicts: bool, conflicts: list<array{type: string, message: string}>}|null */
+    public ?array $conflictResult = null;
+
+    public string $conflictPackage = '';
 
     public bool $hostingPackageOnly = false;
 
@@ -652,6 +658,30 @@ class ModuleStore extends Component
     {
         $this->compatibilityResult = null;
         $this->compatibilityPackage = '';
+    }
+
+    public function checkConflicts(string $packageName): void
+    {
+        $package = ModuleMarketplace::query()->where('package_name', $packageName)->first();
+
+        if (! $package) {
+            $this->conflictPackage = $packageName;
+            $this->conflictResult = [
+                'has_conflicts' => true,
+                'conflicts' => [['type' => 'package', 'message' => 'Package not found.']],
+            ];
+
+            return;
+        }
+
+        $this->conflictPackage = $packageName;
+        $this->conflictResult = app(ModuleConflictService::class)->check($package);
+    }
+
+    public function clearConflicts(): void
+    {
+        $this->conflictResult = null;
+        $this->conflictPackage = '';
     }
 
     protected function isCompatibleWithServer(ModuleMarketplace $item): bool

@@ -96,4 +96,24 @@
         @endif
     </div>
 
+
+    <div class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+        <button type="button" wire:click="checkConflicts('{{ $package->package_name }}')" class="text-xs font-medium text-purple-700 hover:underline dark:text-purple-300">Check conflicts</button>
+        @if(($conflictPackage ?? '') === $package->package_name && is_array($conflictResult ?? null))
+            <div class="mt-2 rounded-md bg-zinc-50 p-2 text-xs dark:bg-zinc-800/60">
+                <p class="font-medium {{ ($conflictResult['has_conflicts'] ?? false) ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300' }}">
+                    {{ ($conflictResult['has_conflicts'] ?? false) ? 'Conflicts found' : 'No conflicts' }}
+                </p>
+                @if(!empty($conflictResult['conflicts']))
+                    <ul class="mt-1 space-y-1">
+                        @foreach($conflictResult['conflicts'] as $conflict)
+                            <li class="text-red-700 dark:text-red-300">{{ $conflict['message'] ?? '' }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                <button type="button" wire:click="clearConflicts" class="mt-2 text-xs text-zinc-500 hover:underline">Hide</button>
+            </div>
+        @endif
+    </div>
+
 </article>
