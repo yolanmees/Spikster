@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\CompatibilityService;
+use App\Services\ModuleCatalogStatsService;
 use App\Services\ModuleManifestValidator;
 use App\Services\ModuleRegistry;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,8 @@ class ModuleController extends Controller
     public function __construct(
         protected ModuleRegistry $registry,
         protected CompatibilityService $compatibility,
-        protected ModuleManifestValidator $manifestValidator
+        protected ModuleManifestValidator $manifestValidator,
+        protected ModuleCatalogStatsService $catalogStats
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -348,6 +350,36 @@ class ModuleController extends Controller
             'success' => true,
             'valid' => $result['valid'],
             'errors' => $result['errors'],
+        ]);
+    }
+
+    /**
+     * Get public catalog statistics.
+     *
+     * @OA\Get(
+     *     path="/modules/stats",
+     *     summary="Get catalog statistics",
+     *     description="Returns public catalog totals, downloads, ratings and category counts.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Catalog statistics",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="stats", type="object")
+     *         )
+     *     )
+     * )
+     */
+    public function stats(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'stats' => $this->catalogStats->summary(),
         ]);
     }
 }
