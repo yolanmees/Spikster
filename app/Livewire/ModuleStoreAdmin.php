@@ -214,8 +214,13 @@ class ModuleStoreAdmin extends Component
             return;
         }
 
+        $package = ModuleMarketplace::query()->findOrFail($this->editingId);
+
         $this->manifestErrors = [];
-        $validation = app(ModuleManifestValidator::class)->validate($this->editPackage);
+        $validation = app(ModuleManifestValidator::class)->validate(array_merge(
+            ['package_name' => $package->package_name],
+            $this->editPackage
+        ));
 
         if (! $validation['valid']) {
             $this->manifestErrors = $validation['errors'];

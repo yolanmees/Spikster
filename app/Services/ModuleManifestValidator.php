@@ -14,7 +14,7 @@ class ModuleManifestValidator
     {
         $errors = [];
 
-        $required = ['package_name', 'display_name', 'version', 'author', 'category'];
+        $required = ['package_name', 'display_name', 'version', 'author'];
 
         foreach ($required as $field) {
             if (! isset($manifest[$field]) || (is_string($manifest[$field]) && trim($manifest[$field]) === '')) {
