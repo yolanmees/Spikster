@@ -8,6 +8,7 @@ use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
 use App\Models\StoreSearchSynonym;
 use App\Models\StoreUserPreference;
+use App\Services\CompatibilityService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +32,11 @@ class ModuleStore extends Component
     public bool $installedOnly = false;
 
     public bool $compatibleOnly = false;
+
+    /** @var array<string, mixed>|null */
+    public ?array $compatibilityResult = null;
+
+    public string $compatibilityPackage = '';
 
     public bool $hostingPackageOnly = false;
 
@@ -620,6 +626,32 @@ class ModuleStore extends Component
         }
 
         return strtolower($requiredDatabase) === strtolower((string) config('database.default', ''));
+    }
+
+    public function checkCompatibility(string $packageName): void
+    {
+        $package = ModuleMarketplace::query()->where('package_name', $packageName)->first();
+
+        if (! $package) {
+            $this->compatibilityPackage = $packageName;
+            $this->compatibilityResult = [
+                'compatible' => false,
+                'checks' => [
+                    'package' => ['ok' => false, 'message' => 'Package not found.'],
+                ],
+            ];
+
+            return;
+        }
+
+        $this->compatibilityPackage = $packageName;
+        $this->compatibilityResult = app(CompatibilityService::class)->check($package);
+    }
+
+    public function clearCompatibility(): void
+    {
+        $this->compatibilityResult = null;
+        $this->compatibilityPackage = '';
     }
 
     protected function isCompatibleWithServer(ModuleMarketplace $item): bool
