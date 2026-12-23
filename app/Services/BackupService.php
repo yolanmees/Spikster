@@ -19,9 +19,14 @@ class BackupService
     /** @param array<string, mixed> $options */
     public function createFullBackup(Site $site, array $options = []): Backup
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         $backup = Backup::create([
             'site_id' => $site->site_id,
-            'server_id' => $site->server->server_id,
+            'server_id' => $server->server_id,
             'backup_schedule_id' => $options['schedule_id'] ?? null,
             'type' => 'full',
             'status' => 'pending',
@@ -36,12 +41,12 @@ class BackupService
 
         $daemon = app(DaemonService::class);
         $result = $daemon->send('backup.create', [
-            'site_id' => $backup->site->site_id,
-            'username' => $backup->site->username,
-            'db_name' => $backup->site->username,
-            'db_pass' => $backup->site->database,
-            'db_root' => $backup->site->server->database,
-            'site_root' => '/home/'.$backup->site->username.'/web',
+            'site_id' => $site->site_id,
+            'username' => $site->username,
+            'db_name' => $site->username,
+            'db_pass' => $site->database,
+            'db_root' => $server->database,
+            'site_root' => '/home/'.$site->username.'/web',
         ]);
 
         $backup->update([
@@ -64,7 +69,7 @@ class BackupService
                     'error_message' => 'Backup encryption failed.',
                 ]);
 
-                return $backup->fresh();
+                return $backup->fresh() ?? $backup;
             }
 
             try {
@@ -83,7 +88,7 @@ class BackupService
             'backup_id' => $backup->id,
         ]);
 
-        return $backup->fresh();
+        return $backup->fresh() ?? $backup;
     }
 
     /**
@@ -92,6 +97,11 @@ class BackupService
     /** @param array<string, mixed> $options */
     public function createIncrementalBackup(Site $site, array $options = []): Backup
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         // Find the last full or incremental backup
         $lastBackup = Backup::where('site_id', $site->site_id)
             ->whereIn('type', ['full', 'incremental'])
@@ -108,7 +118,7 @@ class BackupService
 
         $backup = Backup::create([
             'site_id' => $site->site_id,
-            'server_id' => $site->server->server_id,
+            'server_id' => $server->server_id,
             'backup_schedule_id' => $options['schedule_id'] ?? null,
             'type' => 'incremental',
             'status' => 'pending',
@@ -119,17 +129,17 @@ class BackupService
             'storage_location' => $options['storage_location'] ?? 'local',
             'metadata' => [
                 'base_backup_id' => $lastBackup->id,
-                'base_backup_date' => $lastBackup->created_at->toIso8601String(),
+                'base_backup_date' => $lastBackup->created_at?->toIso8601String() ?? '',
             ],
         ]);
 
         // Dispatch SSH job to create the incremental backup
         app(DaemonService::class)->send('backup.create', [
-            'site_id' => $backup->site->site_id,
-            'username' => $backup->site->username,
-            'db_name' => $backup->site->username,
-            'db_root' => $backup->site->server->database,
-            'site_root' => '/home/'.$backup->site->username.'/web',
+            'site_id' => $site->site_id,
+            'username' => $site->username,
+            'db_name' => $site->username,
+            'db_root' => $server->database,
+            'site_root' => '/home/'.$site->username.'/web',
         ]);
 
         Log::info("Incremental backup queued for site {$site->domain}", [
@@ -146,9 +156,14 @@ class BackupService
     /** @param array<string, mixed> $options */
     public function createDatabaseBackup(Site $site, array $options = []): Backup
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         $backup = Backup::create([
             'site_id' => $site->site_id,
-            'server_id' => $site->server->server_id,
+            'server_id' => $server->server_id,
             'backup_schedule_id' => $options['schedule_id'] ?? null,
             'type' => 'database',
             'status' => 'pending',
@@ -161,11 +176,11 @@ class BackupService
 
         // For database-only backups, we use the full backup job but it will only backup DB
         app(DaemonService::class)->send('backup.create', [
-            'site_id' => $backup->site->site_id,
-            'username' => $backup->site->username,
-            'db_name' => $backup->site->username,
-            'db_root' => $backup->site->server->database,
-            'site_root' => '/home/'.$backup->site->username.'/web',
+            'site_id' => $site->site_id,
+            'username' => $site->username,
+            'db_name' => $site->username,
+            'db_root' => $server->database,
+            'site_root' => '/home/'.$site->username.'/web',
         ]);
 
         Log::info("Database backup queued for site {$site->domain}", [
@@ -181,9 +196,14 @@ class BackupService
     /** @param array<string, mixed> $options */
     public function createFilesBackup(Site $site, array $options = []): Backup
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         $backup = Backup::create([
             'site_id' => $site->site_id,
-            'server_id' => $site->server->server_id,
+            'server_id' => $server->server_id,
             'backup_schedule_id' => $options['schedule_id'] ?? null,
             'type' => 'files',
             'status' => 'pending',
@@ -196,11 +216,11 @@ class BackupService
 
         // For files-only backups, we use the full backup job but it will only backup files
         app(DaemonService::class)->send('backup.create', [
-            'site_id' => $backup->site->site_id,
-            'username' => $backup->site->username,
-            'db_name' => $backup->site->username,
-            'db_root' => $backup->site->server->database,
-            'site_root' => '/home/'.$backup->site->username.'/web',
+            'site_id' => $site->site_id,
+            'username' => $site->username,
+            'db_name' => $site->username,
+            'db_root' => $server->database,
+            'site_root' => '/home/'.$site->username.'/web',
         ]);
 
         Log::info("Files backup queued for site {$site->domain}", [
@@ -317,8 +337,8 @@ class BackupService
 
         // Dispatch SSH job to restore the chosen parts
         $target = $options['target_site'] ?? $backup->site;
-        if (! $target instanceof Site
-            || (string) $target->server_id !== (string) $backup->site->server_id
+
+        if ((string) $target->server_id !== (string) ($backup->site?->server_id)
             || $target->isPanel()) {
             Log::error('Unsafe restore target', [
                 'backup_id' => $backup->id,
@@ -328,11 +348,21 @@ class BackupService
             return false;
         }
 
+        $targetServer = $target->server;
+        if (! $targetServer) {
+            Log::error('Unsafe restore target', [
+                'backup_id' => $backup->id,
+                'target_site_id' => $target->site_id,
+            ]);
+
+            return false;
+        }
+
         $params = [
             'archive' => $archive,
             'username' => $target->username,
             'db_name' => $target->username,
-            'db_root' => $target->server->database,
+            'db_root' => $targetServer->database,
             'site_root' => '/home/'.$target->username.'/web',
             'restore_database' => $restoreDatabase ? 'true' : 'false',
             'restore_files' => $restoreFiles ? 'true' : 'false',
@@ -743,11 +773,16 @@ class BackupService
             ->get();
 
         foreach ($schedules as $schedule) {
+            $site = $schedule->site;
+            if (! $site) {
+                continue;
+            }
+
             try {
                 // Create backup based on schedule type
                 switch ($schedule->type) {
                     case 'full':
-                        $this->createFullBackup($schedule->site, [
+                        $this->createFullBackup($site, [
                             'schedule_id' => $schedule->id,
                             'encrypt' => $schedule->is_encrypted,
                             'storage_location' => $schedule->storage_locations[0] ?? 'local',
@@ -755,7 +790,7 @@ class BackupService
                         break;
 
                     case 'incremental':
-                        $this->createIncrementalBackup($schedule->site, [
+                        $this->createIncrementalBackup($site, [
                             'schedule_id' => $schedule->id,
                             'encrypt' => $schedule->is_encrypted,
                             'storage_location' => $schedule->storage_locations[0] ?? 'local',
@@ -763,7 +798,7 @@ class BackupService
                         break;
 
                     case 'database':
-                        $this->createDatabaseBackup($schedule->site, [
+                        $this->createDatabaseBackup($site, [
                             'schedule_id' => $schedule->id,
                             'encrypt' => $schedule->is_encrypted,
                             'storage_location' => $schedule->storage_locations[0] ?? 'local',
@@ -771,7 +806,7 @@ class BackupService
                         break;
 
                     case 'files':
-                        $this->createFilesBackup($schedule->site, [
+                        $this->createFilesBackup($site, [
                             'schedule_id' => $schedule->id,
                             'encrypt' => $schedule->is_encrypted,
                             'storage_location' => $schedule->storage_locations[0] ?? 'local',
@@ -783,7 +818,7 @@ class BackupService
                 $schedule->markAsRun();
 
                 // Run backup rotation
-                $this->rotateBackups($schedule->site, $schedule);
+                $this->rotateBackups($site, $schedule);
 
                 $created++;
 
