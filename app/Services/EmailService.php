@@ -39,6 +39,11 @@ class EmailService
     /** @param array<string, mixed> $data */
     public function createEmailAccount(Site $site, array $data): EmailAccount
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         // Validate input
         $validator = Validator::make($data, [
             'email' => 'required|email|unique:email_accounts,email',
@@ -73,12 +78,10 @@ class EmailService
         ]);
 
         // Dispatch SSH job to create mailbox
-        CreateEmailAccountSSH::dispatch($site->server, $account);
+        CreateEmailAccountSSH::dispatch($server, $account);
 
         // Give the new mailbox a calendar and an address book
-        if ($site->server) {
-            ProvisionDavSSH::dispatch($site->server, $site->domain, [$account->username]);
-        }
+        ProvisionDavSSH::dispatch($server, $site->domain, [$account->username]);
 
         return $account;
     }
@@ -104,16 +107,22 @@ class EmailService
             throw new ValidationException($validator);
         }
 
+        $site = $account->site;
+
         // Update password if provided
         if (isset($data['password'])) {
             $account->password = $data['password'];
-            UpdateEmailPasswordSSH::dispatch($account->site->server, $account);
+            if ($site && $site->server) {
+                UpdateEmailPasswordSSH::dispatch($site->server, $account);
+            }
         }
 
         // Update quota if changed
         if (isset($data['quota_mb']) && $data['quota_mb'] !== $account->quota_mb) {
             $account->quota_mb = $data['quota_mb'];
-            UpdateEmailQuotaSSH::dispatch($account->site->server, $account);
+            if ($site && $site->server) {
+                UpdateEmailQuotaSSH::dispatch($site->server, $account);
+            }
         }
 
         // Propagate antispam/antivirus changes to the server
@@ -126,8 +135,8 @@ class EmailService
         $account->fill($data);
         $account->save();
 
-        if ($filterChanged) {
-            UpdateEmailFiltersSSH::dispatch($account->site->server, $account);
+        if ($filterChanged && $site && $site->server) {
+            UpdateEmailFiltersSSH::dispatch($site->server, $account);
         }
 
         return $account;
@@ -146,11 +155,15 @@ class EmailService
      */
     public function deleteEmailAccount(EmailAccount $account): bool
     {
+        $site = $account->site;
+
         // Dispatch SSH job to remove mailbox
-        DeleteEmailAccountSSH::dispatch($account->site->server, $account);
+        if ($site && $site->server) {
+            DeleteEmailAccountSSH::dispatch($site->server, $account);
+        }
 
         // Delete related records (cascade will handle this)
-        return $account->delete();
+        return (bool) $account->delete();
     }
 
     /**
@@ -161,6 +174,11 @@ class EmailService
     /** @param array<string, mixed> $data */
     public function createForwarder(Site $site, array $data): EmailForwarder
     {
+        $server = $site->server;
+        if (! $server) {
+            throw new \RuntimeException('Site has no server.');
+        }
+
         $validator = Validator::make($data, [
             'source' => 'required|string',
             'destination' => 'required|string',
@@ -191,7 +209,7 @@ class EmailService
         ]);
 
         // Dispatch SSH job
-        CreateForwarderSSH::dispatch($site->server, $forwarder);
+        CreateForwarderSSH::dispatch($server, $forwarder);
 
         return $forwarder;
     }
@@ -201,9 +219,13 @@ class EmailService
      */
     public function deleteForwarder(EmailForwarder $forwarder): bool
     {
-        DeleteForwarderSSH::dispatch($forwarder->site->server, $forwarder);
+        $site = $forwarder->site;
 
-        return $forwarder->delete();
+        if ($site && $site->server) {
+            DeleteForwarderSSH::dispatch($site->server, $forwarder);
+        }
+
+        return (bool) $forwarder->delete();
     }
 
     /**
@@ -221,8 +243,10 @@ class EmailService
             throw new ValidationException($validator);
         }
 
+        $site = $account->site;
+
         // Validate alias domain belongs to site
-        if (! $this->validateEmailDomain($alias, $account->site)) {
+        if (! $site || ! $this->validateEmailDomain($alias, $site)) {
             throw ValidationException::withMessages([
                 'alias' => ['Alias domain does not belong to this site.'],
             ]);
@@ -235,7 +259,9 @@ class EmailService
         ]);
 
         // Dispatch SSH job
-        CreateAliasSSH::dispatch($account->site->server, $emailAlias);
+        if ($site->server) {
+            CreateAliasSSH::dispatch($site->server, $emailAlias);
+        }
 
         return $emailAlias;
     }
@@ -245,9 +271,14 @@ class EmailService
      */
     public function deleteAlias(EmailAlias $alias): bool
     {
-        DeleteAliasSSH::dispatch($alias->emailAccount->site->server, $alias);
+        $account = $alias->emailAccount;
+        $site = $account?->site;
 
-        return $alias->delete();
+        if ($site && $site->server) {
+            DeleteAliasSSH::dispatch($site->server, $alias);
+        }
+
+        return (bool) $alias->delete();
     }
 
     /**
@@ -276,7 +307,9 @@ class EmailService
         ]);
 
         // Dispatch SSH job to generate keys
-        SetupDKIMSSH::dispatch($site->server, $dkimKey);
+        if ($site->server) {
+            SetupDKIMSSH::dispatch($site->server, $dkimKey);
+        }
 
         return $dkimKey;
     }
@@ -360,7 +393,10 @@ class EmailService
         );
 
         // Dispatch SSH job to update Sieve script
-        UpdateAutoResponderSSH::dispatch($account->site->server, $autoresponder);
+        $site = $account->site;
+        if ($site && $site->server) {
+            UpdateAutoResponderSSH::dispatch($site->server, $autoresponder);
+        }
 
         return $autoresponder;
     }
@@ -569,7 +605,8 @@ class EmailService
     public function getWebmailUrl(EmailAccount $account, string $password): string
     {
         $token = $this->generateWebmailToken($account, $password);
-        $domain = $account->site->domain;
+        $site = $account->site;
+        $domain = $site ? $site->domain : '';
 
         return "https://{$domain}/webmail?autologin={$token}";
     }
@@ -587,7 +624,8 @@ class EmailService
             $user->getAuthPassword() ?: $account->email,
             $this->shares->webmailLogin($account, $user)
         );
-        $domain = $account->site->domain;
+        $site = $account->site;
+        $domain = $site ? $site->domain : '';
 
         return "https://{$domain}/webmail?autologin={$token}";
     }
