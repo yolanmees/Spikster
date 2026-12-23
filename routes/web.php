@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     Route::get('/apps', fn () => view('app-catalog.index'))->name('apps.index');
     Route::get('/help', fn () => view('help.index'))->name('help.index');
+    Route::get('/help/sdk', fn () => view('help.sdk'))->name('help.sdk');
 
     Route::get('/tasks', fn () => view('tasks.index'))->name('tasks.index');
 
