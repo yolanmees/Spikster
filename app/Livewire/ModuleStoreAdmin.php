@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\ModuleMarketplace;
 use App\Models\StoreSearchSynonym;
+use App\Services\ModuleCatalogStatsService;
 use App\Services\ModuleManifestValidator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
@@ -322,6 +323,7 @@ class ModuleStoreAdmin extends Component
     {
         return view('livewire.module-store-admin', [
             'packages' => ModuleMarketplace::query()->orderBy('display_name')->get(),
+            'catalogStats' => app(ModuleCatalogStatsService::class)->summary(),
             'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
             'categoryCounts' => $this->categoryCounts(),
             'licenseCounts' => $this->licenseCounts(),
