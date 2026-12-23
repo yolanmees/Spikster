@@ -1,4 +1,31 @@
 <div>
+
+    @if(!empty($catalogStats))
+        <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Catalog stats</h3>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Packages: {{ $catalogStats['total_packages'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Active: {{ $catalogStats['active_packages'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Downloads: {{ $catalogStats['total_downloads'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Average rating: {{ $catalogStats['average_rating'] }}</span>
+            </div>
+            @if(!empty($catalogStats['by_category']))
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($catalogStats['by_category'] as $category => $count)
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $category }} ({{ $count }})</span>
+                    @endforeach
+                </div>
+            @endif
+            @if(!empty($catalogStats['top_downloads']))
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($catalogStats['top_downloads'] as $row)
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $row['package_name'] }} ({{ $row['downloads'] }})</span>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
+
     @if(!empty($topDownloads))
         <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Top downloads</h3>
