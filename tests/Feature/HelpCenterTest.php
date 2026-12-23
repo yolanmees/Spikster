@@ -15,6 +15,7 @@ class HelpCenterTest extends TestCase
             ->get('/help')
             ->assertOk()
             ->assertSee('Help center')
-            ->assertSee('Compatibility checks');
+            ->assertSee('Compatibility checks')
+            ->assertSee('Frequently asked questions');
     }
 }
