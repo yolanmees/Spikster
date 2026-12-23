@@ -32,6 +32,8 @@ class ModuleStore extends Component
 
     public bool $installedOnly = false;
 
+    public bool $verifiedOnly = false;
+
     public bool $compatibleOnly = false;
 
     /** @var array<string, mixed>|null */
@@ -107,6 +109,7 @@ class ModuleStore extends Component
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'installedOnly' => ['except' => false],
+        'verifiedOnly' => ['except' => false],
         'compatibleOnly' => ['except' => false],
         'hostingPackageOnly' => ['except' => false],
         'autoUpdatesOnly' => ['except' => false],
@@ -389,6 +392,7 @@ class ModuleStore extends Component
         $this->minRating = 0.0;
         $this->installedOnly = false;
         $this->compatibleOnly = false;
+        $this->verifiedOnly = false;
         $this->hostingPackageOnly = false;
         $this->autoUpdatesOnly = false;
         $this->autoBackupsOnly = false;
@@ -429,6 +433,10 @@ class ModuleStore extends Component
 
         if ($this->compatibleOnly) {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->isCompatibleWithServer($item))->values();
+        }
+
+        if ($this->verifiedOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->is_verified)->values();
         }
 
         if ($this->hostingPackageOnly) {
