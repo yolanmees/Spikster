@@ -76,4 +76,24 @@
             <a href="{{ $package->documentation_url }}" target="_blank" rel="noopener" class="font-medium text-purple-700 hover:underline dark:text-purple-300">Docs</a>
         @endif
     </div>
+
+    <div class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+        <button type="button" wire:click="checkCompatibility('{{ $package->package_name }}')" class="text-xs font-medium text-purple-700 hover:underline dark:text-purple-300">Check compatibility</button>
+        @if(($compatibilityPackage ?? '') === $package->package_name && is_array($compatibilityResult ?? null))
+            <div class="mt-2 rounded-md bg-zinc-50 p-2 text-xs dark:bg-zinc-800/60">
+                <p class="font-medium {{ ($compatibilityResult['compatible'] ?? false) ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300' }}">
+                    {{ ($compatibilityResult['compatible'] ?? false) ? 'Compatible' : 'Not compatible' }}
+                </p>
+                <ul class="mt-1 space-y-1">
+                    @foreach(($compatibilityResult['checks'] ?? []) as $name => $check)
+                        <li class="{{ ($check['ok'] ?? false) ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300' }}">
+                            {{ ucfirst(str_replace('_', ' ', $name)) }}: {{ $check['message'] ?? '' }}
+                        </li>
+                    @endforeach
+                </ul>
+                <button type="button" wire:click="clearCompatibility" class="mt-2 text-xs text-zinc-500 hover:underline">Hide</button>
+            </div>
+        @endif
+    </div>
+
 </article>
