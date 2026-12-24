@@ -117,6 +117,10 @@
                 Free only
             </label>
             <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="openSourceOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Open source only
+            </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                 <input type="checkbox" wire:model.live="hostingPackageOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
                 Fits this hosting package
             </label>
