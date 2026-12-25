@@ -38,6 +38,8 @@ class ModuleStore extends Component
 
     public bool $openSourceOnly = false;
 
+    public bool $paidOnly = false;
+
     public bool $compatibleOnly = false;
 
     /** @var array<string, mixed>|null */
@@ -116,6 +118,7 @@ class ModuleStore extends Component
         'verifiedOnly' => ['except' => false],
         'freeOnly' => ['except' => false],
         'openSourceOnly' => ['except' => false],
+        'paidOnly' => ['except' => false],
         'compatibleOnly' => ['except' => false],
         'hostingPackageOnly' => ['except' => false],
         'autoUpdatesOnly' => ['except' => false],
@@ -401,6 +404,7 @@ class ModuleStore extends Component
         $this->verifiedOnly = false;
         $this->freeOnly = false;
         $this->openSourceOnly = false;
+        $this->paidOnly = false;
         $this->hostingPackageOnly = false;
         $this->autoUpdatesOnly = false;
         $this->autoBackupsOnly = false;
@@ -453,6 +457,10 @@ class ModuleStore extends Component
 
         if ($this->openSourceOnly) {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->license_type === 'open-source')->values();
+        }
+
+        if ($this->paidOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->isPaid())->values();
         }
 
         if ($this->hostingPackageOnly) {
