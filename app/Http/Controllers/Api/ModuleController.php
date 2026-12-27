@@ -599,6 +599,47 @@ class ModuleController extends Controller
     }
 
     /**
+     * List installed modules with version and status.
+     *
+     * @OA\Get(
+     *     path="/modules/installed",
+     *     summary="List installed modules",
+     *     description="Returns installed modules with version and status.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Installed modules",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="modules", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function installed(): JsonResponse
+    {
+        $modules = Module::query()
+            ->where('is_installed', true)
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'modules' => $modules->map(fn (Module $module): array => [
+                'name' => $module->name,
+                'alias' => $module->alias,
+                'version' => $module->version,
+                'is_active' => $module->is_active,
+                'health_status' => $module->health_status,
+            ]),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
