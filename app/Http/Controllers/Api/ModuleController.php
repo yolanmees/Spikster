@@ -542,6 +542,62 @@ class ModuleController extends Controller
     }
 
     /**
+     * List installed modules that are outdated compared to the catalog.
+     *
+     * @OA\Get(
+     *     path="/modules/outdated",
+     *     summary="List outdated installed modules",
+     *     description="Returns installed modules whose catalog version is newer.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Outdated modules",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="outdated", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function outdated(): JsonResponse
+    {
+        $installed = Module::query()
+            ->where('is_installed', true)
+            ->get();
+
+        $outdated = [];
+
+        foreach ($installed as $module) {
+            $package = ModuleMarketplace::query()
+                ->where('slug', $module->alias)
+                ->orWhere('package_name', $module->alias)
+                ->first();
+
+            if (! $package || ! $package->version || ! $module->version) {
+                continue;
+            }
+
+            if (version_compare($package->version, (string) $module->version, '>')) {
+                $outdated[] = [
+                    'module' => $module->name,
+                    'alias' => $module->alias,
+                    'installed' => (string) $module->version,
+                    'latest' => (string) $package->version,
+                ];
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'outdated' => $outdated,
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
