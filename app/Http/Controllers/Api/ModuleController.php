@@ -472,6 +472,7 @@ class ModuleController extends Controller
                 'module:scaffold',
                 'module:validate-manifest',
                 'module:doctor',
+                'module:compare',
                 'module:check-conflicts',
                 'module:compatibility',
                 'module:catalog-stats',
