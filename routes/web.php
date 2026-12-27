@@ -54,6 +54,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/help/filtering', fn () => view('help.filtering'))->name('help.filtering');
     Route::get('/help/install-wizard', fn () => view('help.install-wizard'))->name('help.install-wizard');
     Route::get('/help/auto-config', fn () => view('help.auto-config'))->name('help.auto-config');
+    Route::get('/help/app-management', fn () => view('help.app-management'))->name('help.app-management');
     Route::get('/help/shortcuts', fn () => view('help.shortcuts'))->name('help.shortcuts');
 
     Route::get('/tasks', fn () => view('tasks.index'))->name('tasks.index');
