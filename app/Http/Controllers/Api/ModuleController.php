@@ -441,4 +441,41 @@ class ModuleController extends Controller
             'conflicts' => $result['conflicts'],
         ]);
     }
+
+    /**
+     * List public developer tools for app store packages.
+     *
+     * @OA\Get(
+     *     path="/modules/developer-tools",
+     *     summary="List developer tools",
+     *     description="Returns the public CLI and API tools available for app store developers.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Developer tools",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="tools", type="array", @OA\Items(type="string"))
+     *         )
+     *     )
+     * )
+     */
+    public function developerTools(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'tools' => [
+                'module:scaffold',
+                'module:validate-manifest',
+                'module:doctor',
+                'module:check-conflicts',
+                'module:compatibility',
+                'module:catalog-stats',
+            ],
+        ]);
+    }
 }
