@@ -49,6 +49,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/help/install', fn () => view('help.install'))->name('help.install');
     Route::get('/help/compatibility', fn () => view('help.compatibility'))->name('help.compatibility');
     Route::get('/help/troubleshooting', fn () => view('help.troubleshooting'))->name('help.troubleshooting');
+    Route::get('/help/conflicts', fn () => view('help.conflicts'))->name('help.conflicts');
 
     Route::get('/tasks', fn () => view('tasks.index'))->name('tasks.index');
 
