@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Module;
 use App\Models\ModuleMarketplace;
 use App\Services\CompatibilityService;
 use App\Services\ModuleCatalogStatsService;
@@ -24,7 +25,7 @@ class ModuleController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = \App\Models\Module::query()
+        $query = Module::query()
             ->with(['settings', 'dependencies', 'menuItems', 'widgets', 'hooks', 'permissions'])
             ->ordered();
 
@@ -564,7 +565,7 @@ class ModuleController extends Controller
      */
     public function outdated(): JsonResponse
     {
-        $installed = \App\Models\Module::query()
+        $installed = Module::query()
             ->where('is_installed', true)
             ->get();
 
