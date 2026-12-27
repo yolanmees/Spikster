@@ -710,6 +710,60 @@ class ModuleController extends Controller
     }
 
     /**
+     * Show the license of one catalog package.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/license",
+     *     summary="Show package license",
+     *     description="Returns the public license type for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Package license",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="license", type="string", example="free")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function license(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'package' => $marketplace->package_name,
+            'license' => $marketplace->license_type ?? '-',
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
