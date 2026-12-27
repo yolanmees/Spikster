@@ -477,6 +477,7 @@ class ModuleController extends Controller
                 'module:installed',
                 'module:details',
                 'module:license',
+                'module:compatibility-check',
                 'module:check-conflicts',
                 'module:compatibility',
                 'module:catalog-stats',
