@@ -481,6 +481,67 @@ class ModuleController extends Controller
     }
 
     /**
+     * Run compatibility and conflict checks for one catalog package.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/doctor",
+     *     summary="Run package doctor checks",
+     *     description="Runs compatibility and conflict checks for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Doctor result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="compatible", type="boolean", example=true),
+     *             @OA\Property(property="has_conflicts", type="boolean", example=false)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function doctor(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        $compatibilityResult = $this->compatibility->check($marketplace);
+        $conflictResult = $this->conflicts->check($marketplace);
+
+        return response()->json([
+            'success' => true,
+            'package' => $marketplace->package_name,
+            'compatible' => $compatibilityResult['compatible'],
+            'checks' => $compatibilityResult['checks'],
+            'has_conflicts' => $conflictResult['has_conflicts'],
+            'conflicts' => $conflictResult['conflicts'],
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
