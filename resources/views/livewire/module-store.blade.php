@@ -1,4 +1,4 @@
-<div>
+<div x-data="{ focusSearch() { document.getElementById('store-search')?.focus(); } }" x-on:keydown.window.prevent="if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) { focusSearch(); }">
     @if(!empty($activeFilterChips))
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ count($activeFilterChips) }} active {{ count($activeFilterChips) === 1 ? 'filter' : 'filters' }}:</span>
@@ -66,7 +66,7 @@
     <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative">
             <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"></i>
-            <input wire:model.live.debounce.300ms="search"
+            <input id="store-search" wire:model.live.debounce.300ms="search"
                    class="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 sm:w-64"
                    placeholder="Search the store...">
         </div>
