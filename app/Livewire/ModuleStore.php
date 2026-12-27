@@ -99,7 +99,7 @@ class ModuleStore extends Component
     /**
      * @var list<string>
      */
-    public array $sorts = ['name', 'downloads', 'rating', 'newest', 'updated'];
+    public array $sorts = ['name', 'downloads', 'rating', 'newest', 'updated', 'trending'];
 
     /**
      * @var list<string>
@@ -1048,6 +1048,7 @@ class ModuleStore extends Component
         return match ($this->sort) {
             'downloads' => $query->orderByDesc('downloads'),
             'rating' => $query->orderByDesc('rating'),
+            'trending' => $query->orderByDesc('downloads')->orderByDesc('rating')->orderByDesc('last_updated'),
             'newest' => $query->latest(),
             'updated' => $query->orderByDesc('last_updated')->orderByDesc('updated_at'),
             default => $query->orderBy('display_name'),
