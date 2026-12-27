@@ -78,6 +78,8 @@ class ModuleStore extends Component
 
     public string $disk = '';
 
+    public string $maxPrice = '';
+
     public string $memory = '';
 
     public string $language = '';
@@ -133,6 +135,7 @@ class ModuleStore extends Component
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
+        'maxPrice' => ['except' => ''],
         'memory' => ['except' => ''],
         'language' => ['except' => ''],
         'programmingLanguage' => ['except' => ''],
@@ -416,6 +419,7 @@ class ModuleStore extends Component
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
+        $this->maxPrice = '';
         $this->memory = '';
         $this->language = '';
         $this->programmingLanguage = '';
@@ -1015,6 +1019,10 @@ class ModuleStore extends Component
 
         if ($this->disk !== '') {
             $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"disk":"'.$this->disk.'"%')->orWhere('compatibility', 'like', '%"storage":"'.$this->disk.'"%'));
+        }
+
+        if ($this->maxPrice !== '' && is_numeric($this->maxPrice)) {
+            $query->where('price', '<=', (float) $this->maxPrice);
         }
 
         if ($this->memory !== '') {
