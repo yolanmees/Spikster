@@ -765,6 +765,63 @@ class ModuleController extends Controller
     }
 
     /**
+     * Run compatibility checks for one catalog package via API.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/compatibility-check",
+     *     summary="Run compatibility checks",
+     *     description="Runs public compatibility checks for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Compatibility result",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="compatible", type="boolean", example=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function compatibilityCheck(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        $result = $this->compatibility->check($marketplace);
+
+        return response()->json([
+            'success' => true,
+            'package' => $marketplace->package_name,
+            'compatible' => $result['compatible'],
+            'checks' => $result['checks'],
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
