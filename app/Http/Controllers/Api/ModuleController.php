@@ -475,6 +475,7 @@ class ModuleController extends Controller
                 'module:compare',
                 'module:outdated',
                 'module:installed',
+                'module:details',
                 'module:check-conflicts',
                 'module:compatibility',
                 'module:catalog-stats',
