@@ -478,4 +478,72 @@ class ModuleController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Compare up to four catalog packages.
+     *
+     * @OA\Get(
+     *     path="/modules/compare",
+     *     summary="Compare catalog packages",
+     *     description="Returns public catalog data for up to four packages.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="packages",
+     *         in="query",
+     *         required=true,
+     *         description="Comma separated package names or slugs",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Package comparison",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="packages", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function compare(Request $request): JsonResponse
+    {
+        $raw = $request->query('packages', '');
+        $parts = is_array($raw) ? $raw : explode(',', (string) $raw);
+        $keys = array_values(array_filter(array_map('trim', $parts)));
+
+        $packages = ModuleMarketplace::query()
+            ->active()
+            ->where(fn ($query) => $query->whereIn('slug', $keys)->orWhereIn('package_name', $keys))
+            ->get()
+            ->sortBy(function (ModuleMarketplace $item) use ($keys): int {
+                $slugPos = array_search($item->slug, $keys, true);
+                $namePos = array_search($item->package_name, $keys, true);
+
+                return min($slugPos === false ? PHP_INT_MAX : $slugPos, $namePos === false ? PHP_INT_MAX : $namePos);
+            })
+            ->take(4)
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'packages' => $packages->map(fn (ModuleMarketplace $package) => [
+                'package_name' => $package->package_name,
+                'display_name' => $package->display_name,
+                'version' => $package->version,
+                'author' => $package->author,
+                'license_type' => $package->license_type,
+                'rating' => $package->rating,
+                'rating_count' => $package->rating_count,
+                'downloads' => $package->downloads,
+                'is_verified' => $package->is_verified,
+                'is_free' => $package->isFree(),
+                'compatibility' => $package->compatibility,
+            ]),
+        ]);
+    }
 }
