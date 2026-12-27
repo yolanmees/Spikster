@@ -162,7 +162,8 @@
         </div>
 
         {{-- Page content --}}
-        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-zinc-900 focus:shadow dark:focus:bg-zinc-900 dark:focus:text-white">Skip to content</a>
+        <main id="main-content" class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
             @yield('content')
         </main>
 
