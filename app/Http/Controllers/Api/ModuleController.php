@@ -474,6 +474,7 @@ class ModuleController extends Controller
                 'module:doctor',
                 'module:compare',
                 'module:outdated',
+                'module:installed',
                 'module:check-conflicts',
                 'module:compatibility',
                 'module:catalog-stats',
