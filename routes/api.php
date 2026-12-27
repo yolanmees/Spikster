@@ -496,6 +496,7 @@ Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
     Route::get('/', [ModuleController::class, 'index']);
     Route::get('/discover', [ModuleController::class, 'discover']);
     Route::get('/compare', [ModuleController::class, 'compare']);
+    Route::get('/license/{package}', [ModuleController::class, 'license']);
     Route::get('/details/{package}', [ModuleController::class, 'details']);
     Route::get('/installed', [ModuleController::class, 'installed']);
     Route::get('/outdated', [ModuleController::class, 'outdated']);
