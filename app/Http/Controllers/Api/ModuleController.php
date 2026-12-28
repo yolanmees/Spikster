@@ -952,6 +952,75 @@ class ModuleController extends Controller
     }
 
     /**
+     * Show version history details for one catalog package.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/history",
+     *     summary="Show package history",
+     *     description="Returns public history details for one catalog package.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Package history",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="package", type="object")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function history(string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'package' => [
+                'package_name' => $marketplace->package_name,
+                'slug' => $marketplace->slug,
+                'display_name' => $marketplace->display_name,
+                'description' => $marketplace->description,
+                'author' => $marketplace->author,
+                'version' => $marketplace->version,
+                'license_type' => $marketplace->license_type,
+                'category' => $marketplace->category,
+                'rating' => $marketplace->rating,
+                'rating_count' => $marketplace->rating_count,
+                'downloads' => $marketplace->downloads,
+                'is_verified' => $marketplace->is_verified,
+                'is_active' => $marketplace->is_active,
+                'created_at' => (string) $marketplace->created_at,
+                'updated_at' => (string) $marketplace->updated_at,
+            ],
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
