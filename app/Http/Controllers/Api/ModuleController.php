@@ -480,6 +480,7 @@ class ModuleController extends Controller
                 'module:search',
                 'module:export',
                 'module:history',
+                'module:categories',
                 'module:compatibility-check',
                 'module:check-conflicts',
                 'module:compatibility',
