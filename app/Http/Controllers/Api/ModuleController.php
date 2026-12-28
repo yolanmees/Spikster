@@ -1251,6 +1251,52 @@ class ModuleController extends Controller
     }
 
     /**
+     * List catalog authors with package counts.
+     *
+     * @OA\Get(
+     *     path="/modules/authors",
+     *     summary="List catalog authors",
+     *     description="Returns active catalog authors with package counts.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Authors",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="authors", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function authors(): JsonResponse
+    {
+        $counts = [];
+
+        foreach (ModuleMarketplace::query()->active()->get() as $package) {
+            $author = trim((string) ($package->author ?? ''));
+            if ($author === '') {
+                continue;
+            }
+
+            $counts[$author] = ($counts[$author] ?? 0) + 1;
+        }
+
+        ksort($counts);
+
+        return response()->json([
+            'success' => true,
+            'authors' => array_map(fn (string $author, int $total): array => [
+                'author' => $author,
+                'total' => $total,
+            ], array_keys($counts), array_values($counts)),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
