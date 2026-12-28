@@ -45,7 +45,7 @@ class ModuleExport extends Command
             return self::SUCCESS;
         }
 
-        $this->line($json);
+        $this->line((string) $json);
 
         return self::SUCCESS;
     }
