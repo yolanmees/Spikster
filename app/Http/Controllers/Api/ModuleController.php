@@ -481,6 +481,7 @@ class ModuleController extends Controller
                 'module:export',
                 'module:history',
                 'module:categories',
+                'module:changelog',
                 'module:compatibility-check',
                 'module:check-conflicts',
                 'module:compatibility',
