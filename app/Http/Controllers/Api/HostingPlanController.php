@@ -63,12 +63,14 @@ class HostingPlanController extends Controller
             'plan_id' => 'nullable|integer|exists:hosting_plans,id',
         ]);
 
+        /** @var User $customer */
         $customer = User::query()->findOrFail($data['customer_id']);
         if (! $customer->hasRole('Customer')) {
             return response()->json(['success' => false, 'message' => 'User is not a customer'], 422);
         }
 
-        if (! $this->canManageCustomer($request->user(), $customer)) {
+        $caller = $request->user();
+        if (! $caller || ! $this->canManageCustomer($caller, $customer)) {
             return response()->json(['success' => false, 'message' => 'Customer is not linked to this reseller'], 422);
         }
 
@@ -135,15 +137,18 @@ class HostingPlanController extends Controller
             'plan_id' => 'nullable|integer|exists:hosting_plans,id',
         ]);
 
+        /** @var User $customer */
         $customer = User::query()->findOrFail($data['customer_id']);
         if (! $customer->hasRole('Customer')) {
             return response()->json(['success' => false, 'message' => 'User is not a customer'], 422);
         }
 
-        if (! $this->canManageCustomer($request->user(), $customer)) {
+        $caller = $request->user();
+        if (! $caller || ! $this->canManageCustomer($caller, $customer)) {
             return response()->json(['success' => false, 'message' => 'Customer is not linked to this reseller'], 422);
         }
 
+        /** @var HostingPlan|null $plan */
         $plan = $data['plan_id'] === null ? null : HostingPlan::query()->findOrFail($data['plan_id']);
         if ($plan !== null && ! $plan->active) {
             return response()->json(['success' => false, 'message' => 'Plan is not active'], 422);

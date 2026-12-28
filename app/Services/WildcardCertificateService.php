@@ -77,7 +77,7 @@ class WildcardCertificateService
             $allowed[] = strtolower((string) $alias->domain);
         }
 
-        foreach ($site->server->domains as $domainRecord) {
+        foreach ($site->server->domains ?? [] as $domainRecord) {
             $allowed[] = strtolower((string) $domainRecord->domain);
         }
 

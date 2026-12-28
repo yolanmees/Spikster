@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\CronJobExecution;
+use App\Models\Server;
 use App\Models\User;
 use App\Services\UserNotificationPreferenceService;
 use App\Services\UserNotificationTemplateService;
@@ -47,7 +48,13 @@ class CronJobFailedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $cronJob = $this->execution->cronJob;
+        if (! $cronJob) {
+            return new MailMessage;
+        }
         $server = $cronJob->server;
+        if (! $server) {
+            $server = new Server;
+        }
         $text = app(UserNotificationTemplateService::class)->render(
             UserNotificationTemplateService::CRON_FAILED,
             ['description' => $cronJob->description ?: $cronJob->command],
@@ -67,7 +74,7 @@ class CronJobFailedNotification extends Notification
             ->when($this->execution->error_output, function ($mail) {
                 return $mail->line('**Error Output:**')
                     ->line('```')
-                    ->line(substr($this->execution->error_output, 0, 500))
+                    ->line(substr((string) $this->execution->error_output, 0, 500))
                     ->line('```');
             })
             ->action('View Execution Details', url('/servers/'.$server->server_id.'/cron'));
@@ -82,8 +89,8 @@ class CronJobFailedNotification extends Notification
         return [
             'execution_id' => $this->execution->id,
             'cron_job_id' => $this->execution->cron_job_id,
-            'server_id' => $this->execution->cronJob->server_id,
-            'command' => $this->execution->cronJob->command,
+            'server_id' => $this->execution->cronJob?->server_id,
+            'command' => $this->execution->cronJob?->command,
             'exit_code' => $this->execution->exit_code,
             'started_at' => $this->execution->started_at,
         ];

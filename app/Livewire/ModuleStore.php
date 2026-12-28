@@ -8,6 +8,8 @@ use App\Models\StoreSavedFilter;
 use App\Models\StoreSearchHistory;
 use App\Models\StoreSearchSynonym;
 use App\Models\StoreUserPreference;
+use App\Services\CompatibilityService;
+use App\Services\ModuleConflictService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,7 +32,25 @@ class ModuleStore extends Component
 
     public bool $installedOnly = false;
 
+    public bool $verifiedOnly = false;
+
+    public bool $freeOnly = false;
+
+    public bool $openSourceOnly = false;
+
+    public bool $paidOnly = false;
+
     public bool $compatibleOnly = false;
+
+    /** @var array<string, mixed>|null */
+    public ?array $compatibilityResult = null;
+
+    public string $compatibilityPackage = '';
+
+    /** @var array{has_conflicts: bool, conflicts: list<array{type: string, message: string}>}|null */
+    public ?array $conflictResult = null;
+
+    public string $conflictPackage = '';
 
     public bool $hostingPackageOnly = false;
 
@@ -58,6 +78,8 @@ class ModuleStore extends Component
 
     public string $disk = '';
 
+    public string $maxPrice = '';
+
     public string $memory = '';
 
     public string $language = '';
@@ -79,7 +101,7 @@ class ModuleStore extends Component
     /**
      * @var list<string>
      */
-    public array $sorts = ['name', 'downloads', 'rating', 'newest', 'updated'];
+    public array $sorts = ['name', 'downloads', 'rating', 'newest', 'updated', 'trending'];
 
     /**
      * @var list<string>
@@ -95,6 +117,10 @@ class ModuleStore extends Component
         'category' => ['except' => ''],
         'minRating' => ['except' => 0],
         'installedOnly' => ['except' => false],
+        'verifiedOnly' => ['except' => false],
+        'freeOnly' => ['except' => false],
+        'openSourceOnly' => ['except' => false],
+        'paidOnly' => ['except' => false],
         'compatibleOnly' => ['except' => false],
         'hostingPackageOnly' => ['except' => false],
         'autoUpdatesOnly' => ['except' => false],
@@ -109,6 +135,7 @@ class ModuleStore extends Component
         'phpVersion' => ['except' => ''],
         'database' => ['except' => ''],
         'disk' => ['except' => ''],
+        'maxPrice' => ['except' => ''],
         'memory' => ['except' => ''],
         'language' => ['except' => ''],
         'programmingLanguage' => ['except' => ''],
@@ -377,6 +404,10 @@ class ModuleStore extends Component
         $this->minRating = 0.0;
         $this->installedOnly = false;
         $this->compatibleOnly = false;
+        $this->verifiedOnly = false;
+        $this->freeOnly = false;
+        $this->openSourceOnly = false;
+        $this->paidOnly = false;
         $this->hostingPackageOnly = false;
         $this->autoUpdatesOnly = false;
         $this->autoBackupsOnly = false;
@@ -388,6 +419,7 @@ class ModuleStore extends Component
         $this->phpVersion = '';
         $this->database = '';
         $this->disk = '';
+        $this->maxPrice = '';
         $this->memory = '';
         $this->language = '';
         $this->programmingLanguage = '';
@@ -417,6 +449,22 @@ class ModuleStore extends Component
 
         if ($this->compatibleOnly) {
             $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $this->isCompatibleWithServer($item))->values();
+        }
+
+        if ($this->verifiedOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->is_verified)->values();
+        }
+
+        if ($this->freeOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->isFree())->values();
+        }
+
+        if ($this->openSourceOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->license_type === 'open-source')->values();
+        }
+
+        if ($this->paidOnly) {
+            $packages = $packages->filter(fn (ModuleMarketplace $item): bool => $item->isPaid())->values();
         }
 
         if ($this->hostingPackageOnly) {
@@ -620,6 +668,56 @@ class ModuleStore extends Component
         }
 
         return strtolower($requiredDatabase) === strtolower((string) config('database.default', ''));
+    }
+
+    public function checkCompatibility(string $packageName): void
+    {
+        $package = ModuleMarketplace::query()->where('package_name', $packageName)->first();
+
+        if (! $package) {
+            $this->compatibilityPackage = $packageName;
+            $this->compatibilityResult = [
+                'compatible' => false,
+                'checks' => [
+                    'package' => ['ok' => false, 'message' => 'Package not found.'],
+                ],
+            ];
+
+            return;
+        }
+
+        $this->compatibilityPackage = $packageName;
+        $this->compatibilityResult = app(CompatibilityService::class)->check($package);
+    }
+
+    public function clearCompatibility(): void
+    {
+        $this->compatibilityResult = null;
+        $this->compatibilityPackage = '';
+    }
+
+    public function checkConflicts(string $packageName): void
+    {
+        $package = ModuleMarketplace::query()->where('package_name', $packageName)->first();
+
+        if (! $package) {
+            $this->conflictPackage = $packageName;
+            $this->conflictResult = [
+                'has_conflicts' => true,
+                'conflicts' => [['type' => 'package', 'message' => 'Package not found.']],
+            ];
+
+            return;
+        }
+
+        $this->conflictPackage = $packageName;
+        $this->conflictResult = app(ModuleConflictService::class)->check($package);
+    }
+
+    public function clearConflicts(): void
+    {
+        $this->conflictResult = null;
+        $this->conflictPackage = '';
     }
 
     protected function isCompatibleWithServer(ModuleMarketplace $item): bool
@@ -923,6 +1021,10 @@ class ModuleStore extends Component
             $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"disk":"'.$this->disk.'"%')->orWhere('compatibility', 'like', '%"storage":"'.$this->disk.'"%'));
         }
 
+        if ($this->maxPrice !== '' && is_numeric($this->maxPrice)) {
+            $query->where('price', '<=', (float) $this->maxPrice);
+        }
+
         if ($this->memory !== '') {
             $query->where(fn (Builder $q) => $q->where('compatibility', 'like', '%"memory":"'.$this->memory.'"%')->orWhere('compatibility', 'like', '%"ram":"'.$this->memory.'"%'));
         }
@@ -954,6 +1056,7 @@ class ModuleStore extends Component
         return match ($this->sort) {
             'downloads' => $query->orderByDesc('downloads'),
             'rating' => $query->orderByDesc('rating'),
+            'trending' => $query->orderByDesc('downloads')->orderByDesc('rating')->orderByDesc('last_updated'),
             'newest' => $query->latest(),
             'updated' => $query->orderByDesc('last_updated')->orderByDesc('updated_at'),
             default => $query->orderBy('display_name'),

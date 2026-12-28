@@ -30,6 +30,9 @@ class SiteCloneService
         if ($source->isPanel()) {
             throw new \RuntimeException('A panel site cannot be cloned.');
         }
+        if (! $source->server) {
+            throw new \RuntimeException('Source site has no server.');
+        }
         if ($this->siteService->domainIsTaken($source->server, $data['domain'])) {
             throw new \RuntimeException('Site domain is already in use on this server.');
         }

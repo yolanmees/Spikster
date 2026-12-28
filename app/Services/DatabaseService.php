@@ -82,7 +82,8 @@ class DatabaseService
             : [null, ['success' => false, 'message' => 'External database server not found.']];
     }
 
-    public function createDatabase(string $databaseName, $siteId, ?int $externalServerId = null): array
+    /** @return array<string, mixed> */
+    public function createDatabase(string $databaseName, int|string $siteId, ?int $externalServerId = null): array
     {
         if (! $this->validateIdentifier($databaseName)) {
             return ['success' => false, 'message' => 'Invalid database name.'];
@@ -107,9 +108,9 @@ class DatabaseService
             }
 
             $database = new Database;
-            $database->user_id = Auth::id();
+            $database->user_id = max(0, (int) (Auth::id() ?? 0));
             $database->database_name = $databaseName;
-            $database->site_id = $siteId;
+            $database->site_id = (string) $siteId;
             $database->external_database_server_id = $server?->id;
             $database->save();
 
@@ -119,7 +120,8 @@ class DatabaseService
         }
     }
 
-    public function createUser(string $username, string $password, $siteId, ?int $externalServerId = null): array
+    /** @return array<string, mixed> */
+    public function createUser(string $username, string $password, int|string $siteId, ?int $externalServerId = null): array
     {
         if (! $this->validateIdentifier($username)) {
             return ['success' => false, 'message' => 'Invalid username.'];
@@ -154,10 +156,10 @@ class DatabaseService
             }
 
             $databaseUser = new DatabaseUser;
-            $databaseUser->user_id = Auth::id();
+            $databaseUser->user_id = max(0, (int) (Auth::id() ?? 0));
             $databaseUser->username = $username;
             $databaseUser->password = Hash::make($password);
-            $databaseUser->site_id = $siteId;
+            $databaseUser->site_id = (string) $siteId;
             $databaseUser->external_database_server_id = $server?->id;
             $databaseUser->save();
 
@@ -167,7 +169,8 @@ class DatabaseService
         }
     }
 
-    public function linkDatabaseUser($userId, $databaseId, $siteId, string $privileges = 'all'): array
+    /** @return array<string, mixed> */
+    public function linkDatabaseUser(int $userId, int $databaseId, int|string $siteId, string $privileges = 'all'): array
     {
         $databaseUser = DatabaseUser::where('id', $userId)->where('site_id', $siteId)->first();
         $database = Database::where('id', $databaseId)->where('site_id', $siteId)->first();
@@ -201,7 +204,8 @@ class DatabaseService
         return ['success' => true, 'message' => 'Linked.', 'link' => $link];
     }
 
-    public function deleteDatabase($databaseId, $siteId): array
+    /** @return array<string, mixed> */
+    public function deleteDatabase(int $databaseId, int|string $siteId): array
     {
         $database = Database::where('id', $databaseId)->where('site_id', $siteId)->first();
 
@@ -232,7 +236,8 @@ class DatabaseService
         }
     }
 
-    public function deleteUser($userId, $siteId): array
+    /** @return array<string, mixed> */
+    public function deleteUser(int $userId, int|string $siteId): array
     {
         $databaseUser = DatabaseUser::where('id', $userId)->where('site_id', $siteId)->first();
 
@@ -265,7 +270,8 @@ class DatabaseService
         }
     }
 
-    public function unlinkDatabaseUser($linkId, $siteId): array
+    /** @return array<string, mixed> */
+    public function unlinkDatabaseUser(int $linkId, int|string $siteId): array
     {
         $link = DatabaseUserLink::with(['database', 'databaseUser'])->whereKey($linkId)->first();
 

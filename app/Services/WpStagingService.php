@@ -75,6 +75,9 @@ class WpStagingService
         }
 
         try {
+            if (! $site->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             $result = $this->daemon->send($site->server, 'site.wp-staging-create', [
                 'username' => (string) $site->username,
                 'source_path' => (string) $source->path,
@@ -133,6 +136,9 @@ class WpStagingService
         }
 
         try {
+            if (! $site->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             $result = $this->daemon->send($site->server, 'site.wp-staging-push', [
                 'username' => (string) $site->username,
                 'path' => (string) $staging->stagingSource->path,
@@ -180,6 +186,9 @@ class WpStagingService
         }
 
         try {
+            if (! $site->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             $result = $this->daemon->send($site->server, 'site.wp-staging-delete', [
                 'username' => (string) $site->username,
                 'path' => (string) $staging->path,

@@ -32,7 +32,7 @@ class SecurityHelper
         $domain = strtolower(trim($domain));
         $domain = preg_replace('/[^a-z0-9\-\.]/', '', $domain);
 
-        return $domain;
+        return (string) $domain;
     }
 
     /**
@@ -88,7 +88,7 @@ class SecurityHelper
         $filename = preg_replace('/[^a-zA-Z0-9._-]/', '', $filename);
 
         // Prevent directory traversal
-        $filename = str_replace(['..', './'], '', $filename);
+        $filename = str_replace(['..', './'], '', (string) $filename);
 
         return $filename;
     }

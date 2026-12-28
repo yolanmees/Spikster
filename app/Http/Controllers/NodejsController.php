@@ -195,21 +195,26 @@ class NodejsController extends Controller
             'port' => '3000',
         ]);
 
+        $server = $site->server;
+        if (! $server) {
+            abort(404);
+        }
+
         return response()->json([
             'site_id' => $site->site_id,
             'domain' => $site->domain,
             'username' => $site->username,
             'database' => $site->username,
             'database_username' => $site->username,
-            'server_id' => $site->server->server_id,
-            'server_name' => $site->server->name,
-            'server_ip' => $site->server->ip,
+            'server_id' => $server->server_id,
+            'server_name' => $server->name,
+            'server_ip' => $server->ip,
             'php' => $site->php,
             'basepath' => $site->basepath,
             'repository' => $site->repository,
             'branch' => $site->branch,
             'deploy' => $site->deploy,
-            'deploy_key' => $site->server->github_key,
+            'deploy_key' => $server->github_key,
             'supervisor' => $site->supervisor,
             'node_script' => $site->node_script,
             'aliases' => count($site->aliases),
@@ -400,21 +405,26 @@ class NodejsController extends Controller
             'port' => '3000',
         ]);
 
+        $server = $site->server;
+        if (! $server) {
+            abort(404);
+        }
+
         return response()->json([
             'site_id' => $site->site_id,
             'domain' => $site->domain,
             'username' => $site->username,
             'database' => $site->username,
             'database_username' => $site->username,
-            'server_id' => $site->server->server_id,
-            'server_name' => $site->server->name,
-            'server_ip' => $site->server->ip,
+            'server_id' => $server->server_id,
+            'server_name' => $server->name,
+            'server_ip' => $server->ip,
             'php' => $site->php,
             'basepath' => $site->basepath,
             'repository' => $site->repository,
             'branch' => $site->branch,
             'deploy' => $site->deploy,
-            'deploy_key' => $site->server->github_key,
+            'deploy_key' => $server->github_key,
             'supervisor' => $site->supervisor,
             'node_script' => $site->node_script,
             'aliases' => count($site->aliases),

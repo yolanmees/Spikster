@@ -15,7 +15,7 @@ class GenerateOpenApiCommand extends Command
     {
         $this->info('Generating OpenAPI specification...');
 
-        $outputPath = $this->option('output');
+        $outputPath = $this->option('output') ?? 'openapi.json';
 
         // Use l5-swagger to generate
         $this->call('l5-swagger:generate');

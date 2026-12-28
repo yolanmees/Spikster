@@ -58,7 +58,7 @@ class TwoFactorAuthService
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_ENABLED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent(),
                 ['recovery_email' => $recoveryEmail]
             );
@@ -92,7 +92,7 @@ class TwoFactorAuthService
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_DISABLED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent()
             );
         });
@@ -127,7 +127,7 @@ class TwoFactorAuthService
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_VERIFIED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent(),
                 ['method' => 'totp']
             );
@@ -137,7 +137,7 @@ class TwoFactorAuthService
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_FAILED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent(),
                 [
                     'method' => 'totp',
@@ -174,13 +174,13 @@ class TwoFactorAuthService
             });
 
         if ($backupCode) {
-            $backupCode->markAsUsed(request()->ip());
+            $backupCode->markAsUsed((string) request()->ip());
             $settings->resetFailedAttempts();
 
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_BACKUP_CODE_USED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent(),
                 ['backup_code_id' => $backupCode->id]
             );
@@ -193,7 +193,7 @@ class TwoFactorAuthService
         TwoFactorAuditLog::logEvent(
             $user->id,
             TwoFactorAuditLog::ACTION_FAILED,
-            request()->ip(),
+            (string) request()->ip(),
             request()->userAgent(),
             [
                 'method' => 'backup_code',
@@ -284,7 +284,7 @@ class TwoFactorAuthService
         TwoFactorAuditLog::logEvent(
             $user->id,
             TwoFactorAuditLog::ACTION_DEVICE_TRUSTED,
-            $request->ip(),
+            (string) $request->ip(),
             $request->userAgent(),
             ['device_id' => $device->id]
         );
@@ -323,7 +323,7 @@ class TwoFactorAuthService
             TwoFactorAuditLog::logEvent(
                 $user->id,
                 TwoFactorAuditLog::ACTION_DEVICE_REMOVED,
-                request()->ip(),
+                (string) request()->ip(),
                 request()->userAgent(),
                 ['device_id' => $deviceId]
             );

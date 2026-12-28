@@ -4,42 +4,49 @@ namespace App\Livewire\Server\Fail2ban;
 
 use App\Models\Server;
 use App\Services\Fail2banService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class BanIpForm extends Component
 {
-    public $server_id;
+    public string $server_id = '';
 
-    public $server;
+    public ?Server $server = null;
 
-    public $ip = '';
+    public string $ip = '';
 
-    public $jail = 'sshd';
+    public string $jail = 'sshd';
 
+    /** @var array<int, mixed> */
     public $jails = [];
 
-    public $action = 'ban';
+    public string $action = 'ban';
 
+    /** @var array<string, string> */
     protected $rules = [
         'ip' => 'required|ip',
         'jail' => 'required|string',
     ];
 
+    /** @var array<string, string> */
     protected $messages = [
         'ip.required' => 'IP address is required',
         'ip.ip' => 'Please enter a valid IP address',
         'jail.required' => 'Please select a jail',
     ];
 
-    public function mount($server_id)
+    public function mount(string $server_id): void
     {
         $this->server_id = $server_id;
         $this->server = Server::where('server_id', $server_id)->first();
         $this->loadJails();
     }
 
-    public function loadJails()
+    public function loadJails(): void
     {
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $this->jails = $service->getJails($this->server);
@@ -48,10 +55,13 @@ class BanIpForm extends Component
         }
     }
 
-    public function banIp()
+    public function banIp(): void
     {
         $this->validate();
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $result = $service->banIp($this->server, $this->ip, $this->jail);
@@ -68,10 +78,13 @@ class BanIpForm extends Component
         }
     }
 
-    public function whitelistIp()
+    public function whitelistIp(): void
     {
         $this->validate(['ip' => 'required|ip']);
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $result = $service->whitelistIp($this->server, $this->ip);
@@ -88,7 +101,7 @@ class BanIpForm extends Component
         }
     }
 
-    public function submit()
+    public function submit(): void
     {
         if ($this->action === 'whitelist') {
             $this->whitelistIp();
@@ -97,12 +110,15 @@ class BanIpForm extends Component
         }
     }
 
-    public function checkIpStatus()
+    public function checkIpStatus(): void
     {
         if (empty($this->ip) || ! filter_var($this->ip, FILTER_VALIDATE_IP)) {
             return;
         }
 
+        if (! $this->server) {
+            return;
+        }
         try {
             $service = app(Fail2banService::class);
             $banned = $service->isIpBanned($this->server, $this->ip);
@@ -117,7 +133,7 @@ class BanIpForm extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.server.fail2ban.ban-ip-form');
     }

@@ -173,6 +173,10 @@ class PasskeyService
 
         $passkey->update(['sign_count' => $count, 'last_used_at' => now()]);
 
+        if (! $passkey->user) {
+            throw new \RuntimeException('Passkey has no user.');
+        }
+
         return $passkey->user;
     }
 

@@ -495,11 +495,28 @@ Route::middleware(['api.unified-auth'])->prefix('webhooks')->group(function () {
 Route::prefix('modules')->middleware(['api.unified-auth'])->group(function () {
     Route::get('/', [ModuleController::class, 'index']);
     Route::get('/discover', [ModuleController::class, 'discover']);
+    Route::get('/compare', [ModuleController::class, 'compare']);
+    Route::get('/changelog', [ModuleController::class, 'changelog']);
+    Route::get('/categories', [ModuleController::class, 'categories']);
+    Route::get('/history/{package}', [ModuleController::class, 'history']);
+    Route::get('/export', [ModuleController::class, 'export']);
+    Route::get('/search', [ModuleController::class, 'search']);
+    Route::get('/compatibility-check/{package}', [ModuleController::class, 'compatibilityCheck']);
+    Route::get('/license/{package}', [ModuleController::class, 'license']);
+    Route::get('/details/{package}', [ModuleController::class, 'details']);
+    Route::get('/installed', [ModuleController::class, 'installed']);
+    Route::get('/outdated', [ModuleController::class, 'outdated']);
+    Route::get('/doctor/{package}', [ModuleController::class, 'doctor']);
+    Route::get('/developer-tools', [ModuleController::class, 'developerTools']);
+    Route::get('/conflicts/{package}', [ModuleController::class, 'conflicts']);
+    Route::get('/stats', [ModuleController::class, 'stats']);
+    Route::post('/validate-manifest', [ModuleController::class, 'validateManifest']);
     Route::post('/install', [ModuleController::class, 'install']);
     Route::get('/{module}', [ModuleController::class, 'show']);
     Route::post('/{module}/enable', [ModuleController::class, 'enable']);
     Route::post('/{module}/disable', [ModuleController::class, 'disable']);
     Route::get('/{module}/health', [ModuleController::class, 'checkHealth']);
+    Route::get('/compatibility/{package}', [ModuleController::class, 'compatibility']);
     Route::get('/{module}/dependencies', [ModuleController::class, 'checkDependencies']);
 });
 

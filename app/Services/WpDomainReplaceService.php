@@ -39,6 +39,9 @@ class WpDomainReplaceService
         }
 
         try {
+            if (! $site->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             $result = $this->daemon->send($site->server, 'site.wp-domain-replace', [
                 'username' => (string) $site->username,
                 'path' => (string) $wordpress->path,

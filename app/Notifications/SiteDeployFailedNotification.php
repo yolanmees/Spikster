@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\UserNotificationPreferenceService;
@@ -37,6 +38,9 @@ class SiteDeployFailedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $server = $this->site->server;
+        if (! $server) {
+            $server = new Server;
+        }
         $text = app(UserNotificationTemplateService::class)->render(
             UserNotificationTemplateService::DEPLOY_FAILED,
             ['domain' => $this->site->domain],
@@ -53,7 +57,7 @@ class SiteDeployFailedNotification extends Notification
             ->when($this->errorOutput, function ($mail) {
                 return $mail->line('**Error Output:**')
                     ->line('```')
-                    ->line(substr($this->errorOutput, 0, 500))
+                    ->line(substr((string) $this->errorOutput, 0, 500))
                     ->line('```');
             })
             ->line('**Failed At:** '.now()->format('Y-m-d H:i:s'))

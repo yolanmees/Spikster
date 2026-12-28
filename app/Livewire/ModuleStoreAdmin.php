@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\ModuleMarketplace;
 use App\Models\StoreSearchSynonym;
+use App\Services\ModuleCatalogStatsService;
+use App\Services\ModuleManifestValidator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -41,7 +43,11 @@ class ModuleStoreAdmin extends Component
     /**
      * @var array<string, string>
      */
+    /** @var array<string, mixed> */
     public array $editPackage = [];
+
+    /** @var list<string> */
+    public array $manifestErrors = [];
 
     public ?string $editingId = null;
 
@@ -142,6 +148,15 @@ class ModuleStoreAdmin extends Component
     {
         $this->authorize('server.configure');
 
+        $this->manifestErrors = [];
+        $validation = app(ModuleManifestValidator::class)->validate($this->newPackage);
+
+        if (! $validation['valid']) {
+            $this->manifestErrors = $validation['errors'];
+
+            return;
+        }
+
         $validated = $this->validate($this->packageRules(true));
         $data = $validated['newPackage'] ?? $this->newPackage;
 
@@ -177,6 +192,7 @@ class ModuleStoreAdmin extends Component
         $package = ModuleMarketplace::query()->findOrFail($id);
 
         $this->editingId = $id;
+        $this->manifestErrors = [];
         $this->editPackage = [
             'display_name' => $package->display_name,
             'description' => $package->description,
@@ -196,6 +212,20 @@ class ModuleStoreAdmin extends Component
         $this->authorize('server.configure');
 
         if ($this->editingId === null) {
+            return;
+        }
+
+        $package = ModuleMarketplace::query()->findOrFail($this->editingId);
+
+        $this->manifestErrors = [];
+        $validation = app(ModuleManifestValidator::class)->validate(array_merge(
+            ['package_name' => $package->package_name],
+            $this->editPackage
+        ));
+
+        if (! $validation['valid']) {
+            $this->manifestErrors = $validation['errors'];
+
             return;
         }
 
@@ -293,6 +323,7 @@ class ModuleStoreAdmin extends Component
     {
         return view('livewire.module-store-admin', [
             'packages' => ModuleMarketplace::query()->orderBy('display_name')->get(),
+            'catalogStats' => app(ModuleCatalogStatsService::class)->summary(),
             'synonyms' => StoreSearchSynonym::query()->orderBy('term')->orderBy('synonym')->get(),
             'categoryCounts' => $this->categoryCounts(),
             'licenseCounts' => $this->licenseCounts(),

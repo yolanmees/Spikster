@@ -29,7 +29,7 @@ class CreateAliasSSH implements ShouldQueue
     {
         try {
             $aliasEmail = $this->alias->alias;
-            $targetEmail = $this->alias->emailAccount->email;
+            $targetEmail = $this->alias->emailAccount->email ?? '';
 
             $success = $daemon->createEmailAlias($this->server, $aliasEmail, $targetEmail);
 

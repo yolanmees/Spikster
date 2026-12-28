@@ -48,6 +48,9 @@ class EmailMailingListService
             'description' => $values['description'],
         ]);
 
+        if (! $site->server) {
+            throw new \RuntimeException('No server linked.');
+        }
         CreateMailingListSSH::dispatch($site->server, $list->address, array_values((array) $list->members));
 
         return $list;
@@ -78,9 +81,15 @@ class EmailMailingListService
         ]);
 
         if ($oldAddress !== $list->address) {
+            if (! $site->server) {
+                throw new \RuntimeException('No server linked.');
+            }
             DeleteMailingListSSH::dispatch($site->server, $oldAddress);
         }
 
+        if (! $site->server) {
+            throw new \RuntimeException('No server linked.');
+        }
         CreateMailingListSSH::dispatch($site->server, $list->address, array_values((array) $list->members));
 
         return $list;
@@ -91,6 +100,9 @@ class EmailMailingListService
      */
     public function deleteList(Site $site, EmailMailingList $list): bool
     {
+        if (! $site->server) {
+            throw new \RuntimeException('No server linked.');
+        }
         DeleteMailingListSSH::dispatch($site->server, $list->address);
 
         return (bool) $list->delete();

@@ -33,9 +33,12 @@ class MailQueueManager extends Component
     {
         $this->authorize('manageEmail', $this->site);
 
-        $filter = mb_substr(preg_replace('/[^\w@.\-]/', '', $this->filter), 0, 128);
+        $filter = mb_substr((string) preg_replace('/[^\w@.\-]/', '', $this->filter), 0, 128);
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, 'email.queue-list', [
                 'domain' => $this->site->domain,
                 'filter' => $filter,
@@ -73,6 +76,9 @@ class MailQueueManager extends Component
         }
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, 'email.queue-trace', ['queue_id' => $queueId]);
         } catch (Throwable) {
             $this->trace = [];
@@ -98,6 +104,9 @@ class MailQueueManager extends Component
         }
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, $action, ['queue_id' => $queueId]);
             $this->message = ($result['success'] ?? false) ? $success : 'Could not update the message.';
         } catch (Throwable) {

@@ -30,9 +30,12 @@ class QuarantineManager extends Component
     {
         $this->authorize('manageEmail', $this->site);
 
-        $filter = mb_substr(preg_replace('/[^\w@.\-]/', '', $this->filter), 0, 128);
+        $filter = mb_substr((string) preg_replace('/[^\w@.\-]/', '', $this->filter), 0, 128);
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, 'email.quarantine-list', [
                 'domain' => $this->site->domain,
                 'filter' => $filter,
@@ -60,6 +63,9 @@ class QuarantineManager extends Component
         }
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, 'email.quarantine-view', ['id' => $id]);
         } catch (Throwable) {
             $this->message = 'Could not view the message.';
@@ -99,6 +105,9 @@ class QuarantineManager extends Component
         }
 
         try {
+            if (! $this->site->server) {
+                return;
+            }
             $result = $daemon->send($this->site->server, $action, ['id' => $id]);
             $this->message = ($result['success'] ?? false) ? $success : 'Could not update the message.';
         } catch (Throwable) {

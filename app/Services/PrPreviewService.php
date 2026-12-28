@@ -28,6 +28,10 @@ class PrPreviewService
         $branch = $this->validateBranch($branch ?? "pr-{$pullRequest}");
         $port = self::PORT_BASE + $pullRequest;
 
+        if (! $site->server) {
+            return $this->failed('No server linked.');
+        }
+
         try {
             $result = $this->daemon->send($site->server, 'site.pr-preview-create', [
                 'username' => $site->username,
@@ -65,6 +69,10 @@ class PrPreviewService
     public function remove(Site $site, int $pullRequest): array
     {
         $this->validate($site, $pullRequest);
+
+        if (! $site->server) {
+            return $this->failed('No server linked.');
+        }
 
         try {
             $result = $this->daemon->send($site->server, 'site.pr-preview-remove', [

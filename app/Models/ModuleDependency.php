@@ -70,7 +70,7 @@ class ModuleDependency extends Model
 
         if ($this->required_version) {
             return version_compare(
-                $this->requiredModule->version,
+                (string) $this->requiredModule->version,
                 $this->required_version,
                 '>='
             );

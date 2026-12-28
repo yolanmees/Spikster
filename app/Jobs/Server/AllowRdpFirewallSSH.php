@@ -30,6 +30,9 @@ class AllowRdpFirewallSSH implements ShouldQueue
             'server_id' => $this->site->server_id,
         ]);
 
+        if (! $this->site->server) {
+            throw new RuntimeException('No server linked to site.');
+        }
         $result = $daemon->send($this->site->server, 'server.firewall-allow-rdp');
 
         if (! ($result['success'] ?? false)) {

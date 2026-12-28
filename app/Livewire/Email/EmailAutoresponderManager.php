@@ -74,10 +74,10 @@ class EmailAutoresponderManager extends Component
         $this->is_active = (bool) $this->autoresponder?->enabled;
 
         if ($this->autoresponder) {
-            $this->subject = $this->autoresponder->subject;
-            $this->message = $this->autoresponder->message;
-            $this->start_date = $this->autoresponder->start_date?->format('Y-m-d');
-            $this->end_date = $this->autoresponder->end_date?->format('Y-m-d');
+            $this->subject = (string) $this->autoresponder->subject;
+            $this->message = (string) $this->autoresponder->message;
+            $this->start_date = $this->autoresponder->start_date?->format('Y-m-d') ?? '';
+            $this->end_date = $this->autoresponder->end_date?->format('Y-m-d') ?? '';
         }
     }
 
@@ -95,10 +95,10 @@ class EmailAutoresponderManager extends Component
     public function showModal(): void
     {
         if ($this->autoresponder) {
-            $this->subject = $this->autoresponder->subject;
-            $this->message = $this->autoresponder->message;
-            $this->start_date = $this->autoresponder->start_date?->format('Y-m-d');
-            $this->end_date = $this->autoresponder->end_date?->format('Y-m-d');
+            $this->subject = (string) $this->autoresponder->subject;
+            $this->message = (string) $this->autoresponder->message;
+            $this->start_date = $this->autoresponder->start_date?->format('Y-m-d') ?? '';
+            $this->end_date = $this->autoresponder->end_date?->format('Y-m-d') ?? '';
             $this->is_active = (bool) $this->autoresponder->enabled;
         } else {
             // Set defaults for new autoresponder
@@ -128,6 +128,9 @@ class EmailAutoresponderManager extends Component
         $this->validate();
 
         try {
+            if (! $this->account) {
+                return;
+            }
             $emailService->setAutoresponder($this->account, [
                 'subject' => $this->subject,
                 'message' => $this->message,
@@ -157,6 +160,9 @@ class EmailAutoresponderManager extends Component
         }
 
         try {
+            if (! $this->account) {
+                return;
+            }
             $emailService->setAutoresponder($this->account, [
                 'subject' => $this->autoresponder->subject,
                 'message' => $this->autoresponder->message,

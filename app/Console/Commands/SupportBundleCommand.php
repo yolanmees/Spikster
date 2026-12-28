@@ -154,13 +154,13 @@ class SupportBundleCommand extends Command
         if (is_dir($logDir)) {
             foreach (File::files($logDir) as $file) {
                 if ($file->getExtension() === 'log' && $file->getSize() > 0) {
-                    $content = File::get($file->getPathname());
-                    $content = preg_replace('/password["\']?\s*[:=]\s*["\'][^"\']+["\']/i', 'password: ***REDACTED***', $content);
-                    $content = preg_replace('/token["\']?\s*[:=]\s*["\'][^"\']+["\']/i', 'token: ***REDACTED***', $content);
+                    $content = (string) File::get($file->getPathname());
+                    $content = (string) preg_replace('/password["\']?\s*[:=]\s*["\'][^"\']+["\']/i', 'password: ***REDACTED***', $content);
+                    $content = (string) preg_replace('/token["\']?\s*[:=]\s*["\'][^"\']+["\']/i', 'token: ***REDACTED***', $content);
 
                     $maxBytes = 500 * 1024;
-                    if (strlen($content) > $maxBytes) {
-                        $content = substr($content, -$maxBytes);
+                    if (strlen((string) $content) > $maxBytes) {
+                        $content = substr((string) $content, -$maxBytes);
                         $content = "[...truncated to last {$maxBytes} bytes...]\n".$content;
                     }
 
@@ -178,10 +178,10 @@ class SupportBundleCommand extends Command
             return;
         }
 
-        $content = File::get($envPath);
-        $content = preg_replace('/^(.+?_PASSWORD|SECRET|TOKEN|KEY)=.*$/m', '$1=***REDACTED***', $content);
-        $content = preg_replace('/^DAEMON_TOKEN=.*$/m', 'DAEMON_TOKEN=***REDACTED***', $content);
-        $content = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=***REDACTED***', $content);
+        $content = (string) File::get($envPath);
+        $content = (string) preg_replace('/^(.+?_PASSWORD|SECRET|TOKEN|KEY)=.*$/m', '$1=***REDACTED***', $content);
+        $content = (string) preg_replace('/^DAEMON_TOKEN=.*$/m', 'DAEMON_TOKEN=***REDACTED***', $content);
+        $content = (string) preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=***REDACTED***', $content);
 
         File::put($dir.'/env.txt', (string) $content);
         $this->line('  ✓ Environment (sanitized)');

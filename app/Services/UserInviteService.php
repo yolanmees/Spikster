@@ -40,10 +40,12 @@ class UserInviteService
             return false;
         }
 
-        $invite->user->update([
-            'password' => Hash::make($password),
-            'email_verified_at' => now(),
-        ]);
+        if ($invite->user) {
+            $invite->user->update([
+                'password' => Hash::make($password),
+                'email_verified_at' => now(),
+            ]);
+        }
 
         $invite->update(['used_at' => now()]);
 

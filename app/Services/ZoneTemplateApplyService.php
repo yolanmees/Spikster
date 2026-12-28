@@ -97,7 +97,7 @@ class ZoneTemplateApplyService
             foreach ($records as $record) {
                 $dnsRecord = new DnsRecord;
                 $dnsRecord->domain_id = $domain->domain_id;
-                $dnsRecord->site_id = $domain->site_id;
+                $dnsRecord->site_id = (string) $domain->site_id;
                 $dnsRecord->ttl = $this->domains->recordTtl($record['ttl'], $defaultTtl);
                 $dnsRecord->zone = $record['name'];
                 $dnsRecord->type = $record['type'];

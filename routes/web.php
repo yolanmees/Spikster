@@ -44,6 +44,21 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     })->name('dashboard');
 
     Route::get('/apps', fn () => view('app-catalog.index'))->name('apps.index');
+    Route::get('/help', fn () => view('help.index'))->name('help.index');
+    Route::get('/help/sdk', fn () => view('help.sdk'))->name('help.sdk');
+    Route::get('/help/install', fn () => view('help.install'))->name('help.install');
+    Route::get('/help/compatibility', fn () => view('help.compatibility'))->name('help.compatibility');
+    Route::get('/help/troubleshooting', fn () => view('help.troubleshooting'))->name('help.troubleshooting');
+    Route::get('/help/conflicts', fn () => view('help.conflicts'))->name('help.conflicts');
+    Route::get('/help/api', fn () => view('help.api'))->name('help.api');
+    Route::get('/help/filtering', fn () => view('help.filtering'))->name('help.filtering');
+    Route::get('/help/install-wizard', fn () => view('help.install-wizard'))->name('help.install-wizard');
+    Route::get('/help/auto-config', fn () => view('help.auto-config'))->name('help.auto-config');
+    Route::get('/help/app-management', fn () => view('help.app-management'))->name('help.app-management');
+    Route::get('/help/security', fn () => view('help.security'))->name('help.security');
+    Route::get('/help/reviews', fn () => view('help.reviews'))->name('help.reviews');
+    Route::get('/help/developer-portal', fn () => view('help.developer-portal'))->name('help.developer-portal');
+    Route::get('/help/shortcuts', fn () => view('help.shortcuts'))->name('help.shortcuts');
 
     Route::get('/tasks', fn () => view('tasks.index'))->name('tasks.index');
 

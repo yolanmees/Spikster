@@ -41,8 +41,8 @@ class EmailAccountShareService
         return $this->sharesFor($account)
             ->map(fn (EmailAccountShare $share) => [
                 'id' => $share->id,
-                'name' => $share->user->name,
-                'email' => $share->user->email,
+                'name' => $share->user instanceof User ? $share->user->name : '',
+                'email' => $share->user instanceof User ? $share->user->email : '',
                 'access' => $share->access,
             ])
             ->values()
@@ -81,7 +81,7 @@ class EmailAccountShareService
             ]);
         }
 
-        if ($user->id === $actor->id || $account->site->server->user_id === $user->id) {
+        if ($user->id === $actor->id || $account->site?->server?->user_id === $user->id) {
             throw ValidationException::withMessages([
                 'email' => ['This user already has full access to the mailbox.'],
             ]);
@@ -104,7 +104,9 @@ class EmailAccountShareService
         );
 
         $this->applyAcl($share);
-        $this->syncMasterPassword($account->site, $user);
+        if ($account->site) {
+            $this->syncMasterPassword($account->site, $user);
+        }
 
         return $share;
     }
@@ -122,11 +124,14 @@ class EmailAccountShareService
         $delegate = $share->user;
         $share->delete();
 
-        DeleteMailboxAclSSH::dispatch(
-            $account->site->server,
-            strtolower($account->email),
-            strtolower($delegate->email)
-        );
+        $site = $account->site;
+        if ($site && $site->server) {
+            DeleteMailboxAclSSH::dispatch(
+                $site->server,
+                strtolower($account->email),
+                strtolower($delegate instanceof User ? $delegate->email : '')
+            );
+        }
     }
 
     /**
@@ -250,15 +255,25 @@ class EmailAccountShareService
      */
     public function syncAccount(EmailAccount $account): void
     {
+        $site = $account->site;
+
+        if (! $site) {
+            return;
+        }
+
         foreach ($this->sharesFor($account) as $share) {
             $this->applyAcl($share);
-            $this->syncMasterPassword($account->site, $share->user);
+            $this->syncMasterPassword($site, $share->user);
         }
     }
 
     private function applyAcl(EmailAccountShare $share): void
     {
         $account = $share->account;
+
+        if (! $account || ! $account->site || ! $account->site->server || ! $share->user) {
+            return;
+        }
 
         SetMailboxAclSSH::dispatch(
             $account->site->server,
@@ -268,11 +283,19 @@ class EmailAccountShareService
         );
     }
 
-    private function syncMasterPassword(Site $site, User $user): void
+    private function syncMasterPassword(?Site $site, ?User $user): void
     {
+        if (! $site || ! $user) {
+            return;
+        }
+
         $hash = $user->getAuthPassword();
 
         if (! str_starts_with($hash, '$2')) {
+            return;
+        }
+
+        if (! $site->server) {
             return;
         }
 
@@ -283,8 +306,12 @@ class EmailAccountShareService
         );
     }
 
-    private function isManager(Site $site, User $user): bool
+    private function isManager(?Site $site, User $user): bool
     {
+        if (! $site) {
+            return false;
+        }
+
         return Gate::forUser($user)->allows('manageEmail', $site);
     }
 }

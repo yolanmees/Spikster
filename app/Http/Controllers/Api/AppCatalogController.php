@@ -117,7 +117,11 @@ class AppCatalogController extends Controller
 
         $data = $request->validate($rules);
 
-        InstallCatalogAppJob::dispatch($key, $data, (int) $request->user()->id);
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+        InstallCatalogAppJob::dispatch($key, $data, (int) $user->id);
 
         return response()->json([
             'success' => true,

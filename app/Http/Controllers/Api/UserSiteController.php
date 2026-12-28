@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UserSiteAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class UserSiteController extends Controller
 {
@@ -47,7 +48,7 @@ class UserSiteController extends Controller
     {
         $grants = UserSiteAccess::query()
             ->with('site')
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', Auth::id() ?? 0)
             ->whereHas('site', fn ($query) => $query->where('panel', false))
             ->active()
             ->orderBy('granted_at')
@@ -56,9 +57,9 @@ class UserSiteController extends Controller
         return response()->json([
             'success' => true,
             'sites' => $grants->map(fn (UserSiteAccess $grant) => [
-                'site_id' => $grant->site->site_id,
-                'domain' => $grant->site->domain,
-                'username' => $grant->site->username,
+                'site_id' => $grant->site?->site_id,
+                'domain' => $grant->site?->domain,
+                'username' => $grant->site?->username,
                 'access_level' => $grant->access_level,
                 'granted_at' => $grant->granted_at->toIso8601String(),
             ])->all(),

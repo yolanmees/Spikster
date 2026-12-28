@@ -18,15 +18,15 @@ class ConfController extends Controller
     {
         $server = Server::where('server_id', $server_id)->where('status', 1)->firstOrFail();
 
-        $script = Storage::get('cipi/cron.conf');
+        $script = (string) Storage::get('cipi/cron.conf');
         if ($server->cron) {
             $script = Str::replaceArray('???', [
                 $server->cron,
-            ], $script);
+            ], (string) $script);
         } else {
             $script = Str::replaceArray('???', [
                 ' ',
-            ], $script);
+            ], (string) $script);
         }
 
         return response($script)
@@ -41,10 +41,10 @@ class ConfController extends Controller
         $server = Server::where('default', 1)->firstOrFail();
 
         $site = Site::where('server_id', $server->id)->where('panel', 1)->firstOrFail();
-        $script = Storage::get('cipi/panel.conf');
+        $script = (string) Storage::get('cipi/panel.conf');
         $script = Str::replaceArray('???', [
             $site->domain,
-        ], $script);
+        ], (string) $script);
 
         return response($script)
             ->withHeaders(['Content-Type' => 'text/plain']);
@@ -63,11 +63,11 @@ class ConfController extends Controller
             $basepath = '/home/'.$site->username.'/web';
         }
 
-        $script = Storage::get('cipi/host.conf');
-        $script = str_replace('???USER???', $site->username, $script);
-        $script = str_replace('???BASE???', $basepath, $script);
-        $script = str_replace('???PHP???', $site->php, $script);
-        $script = str_replace('???DOMAIN???', $site->domain, $script);
+        $script = (string) Storage::get('cipi/host.conf');
+        $script = str_replace('???USER???', $site->username, (string) $script);
+        $script = str_replace('???BASE???', $basepath, (string) $script);
+        $script = str_replace('???PHP???', $site->php, (string) $script);
+        $script = str_replace('???DOMAIN???', $site->domain, (string) $script);
 
         return response($script)->withHeaders(['Content-Type' => 'text/plain']);
     }
@@ -79,10 +79,10 @@ class ConfController extends Controller
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
 
-        $script = Storage::get('cipi/host_nodejs.conf');
+        $script = (string) Storage::get('cipi/host_nodejs.conf');
         $script = str_replace('???USER???', $site->username, $script);
-        $script = str_replace('???PORT???', str_pad((string) $site->id, 4, '0', STR_PAD_RIGHT), $script);
-        $script = str_replace('???DOMAIN???', $site->domain, $script);
+        $script = str_replace('???PORT???', str_pad((string) $site->id, 4, '0', STR_PAD_RIGHT), (string) $script);
+        $script = str_replace('???DOMAIN???', $site->domain, (string) $script);
 
         return response($script)->withHeaders(['Content-Type' => 'text/plain']);
     }
@@ -100,7 +100,7 @@ class ConfController extends Controller
             $basepath = '/home/'.$alias->site->username.'/web';
         }
 
-        $script = Storage::get('cipi/host.conf');
+        $script = (string) Storage::get('cipi/host.conf');
         $script = str_replace('???USER???', $alias->site->username, $script);
         $script = str_replace('???BASE???', $basepath, $script);
         $script = str_replace('???PHP???', $alias->site->php, $script);
@@ -116,7 +116,7 @@ class ConfController extends Controller
     {
         $site = Site::where('site_id', $site_id)->firstOrFail();
 
-        $script = Storage::get('cipi/php.conf');
+        $script = (string) Storage::get('cipi/php.conf');
         $script = str_replace('???USER???', $site->username, $script);
         $script = str_replace('???PHP???', $site->php, $script);
 

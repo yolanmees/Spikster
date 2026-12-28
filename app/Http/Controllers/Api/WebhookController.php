@@ -9,6 +9,7 @@ use App\Services\WebhookService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class WebhookController extends Controller
 {
@@ -18,7 +19,7 @@ class WebhookController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $webhooks = Webhook::where('user_id', $request->user()->id)
+        $webhooks = Webhook::where('user_id', (int) (Auth::id() ?? 0))
             ->withCount('deliveries')
             ->orderBy('created_at', 'desc')
             ->get()
@@ -32,7 +33,7 @@ class WebhookController extends Controller
                 'last_response_code' => $w->last_response_code,
                 'failure_count' => $w->failure_count,
                 'deliveries_count' => $w->deliveries_count,
-                'created_at' => $w->created_at->diffForHumans(),
+                'created_at' => $w->created_at?->diffForHumans(),
             ]);
 
         return response()->json([
@@ -52,7 +53,7 @@ class WebhookController extends Controller
         ]);
 
         $webhook = Webhook::create([
-            'user_id' => $request->user()->id,
+            'user_id' => (int) (Auth::id() ?? 0),
             'name' => $validated['name'],
             'url' => $validated['url'],
             'secret' => $validated['secret'],
@@ -68,7 +69,7 @@ class WebhookController extends Controller
 
     public function show(Request $request, Webhook $webhook): JsonResponse
     {
-        if ($webhook->user_id !== $request->user()->id) {
+        if ($webhook->user_id !== (int) (Auth::id() ?? 0)) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
         }
 
@@ -105,7 +106,7 @@ class WebhookController extends Controller
 
     public function update(Request $request, Webhook $webhook): JsonResponse
     {
-        if ($webhook->user_id !== $request->user()->id) {
+        if ($webhook->user_id !== (int) (Auth::id() ?? 0)) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
         }
 
@@ -128,7 +129,7 @@ class WebhookController extends Controller
 
     public function destroy(Request $request, Webhook $webhook): JsonResponse
     {
-        if ($webhook->user_id !== $request->user()->id) {
+        if ($webhook->user_id !== (int) (Auth::id() ?? 0)) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
         }
 
@@ -142,7 +143,7 @@ class WebhookController extends Controller
 
     public function test(Request $request, Webhook $webhook): JsonResponse
     {
-        if ($webhook->user_id !== $request->user()->id) {
+        if ($webhook->user_id !== (int) (Auth::id() ?? 0)) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
         }
 

@@ -35,6 +35,9 @@ class TestFtpConnectionSSH implements ShouldQueue
     public function handle(RemoteDaemonService $daemon): array
     {
         try {
+            if (! $this->ftpUser->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             Log::info('Testing FTP connection via daemon', ['username' => $this->ftpUser->username]);
 
             $result = $daemon->send($this->ftpUser->server, 'ftp.test', [

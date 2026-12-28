@@ -53,7 +53,7 @@ class ModuleSetting extends Model
         $value = $this->setting_value;
 
         if ($this->is_encrypted) {
-            $value = decrypt($value);
+            $value = decrypt((string) $value);
         }
 
         return match ($this->setting_type) {

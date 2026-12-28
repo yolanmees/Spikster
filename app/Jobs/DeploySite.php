@@ -29,6 +29,11 @@ class DeploySite implements ShouldQueue
     public function handle(DeploymentService $deploymentService, ModuleHookManager $hooks): void
     {
         $site = $this->deployment->site;
+        if (! $site) {
+            $this->deployment->markAsFailed('Site not found.');
+
+            return;
+        }
 
         $this->deployment->markAsStarted();
 

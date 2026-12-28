@@ -78,8 +78,8 @@ class SiteToolsService
     /** @return array<string, mixed> */
     public function artisan(Site $site, string $command): array
     {
-        $root = dirname($site->basepath);
-        if (! str_ends_with($root, '/public')) {
+        $root = dirname((string) $site->basepath);
+        if (! str_ends_with((string) $root, '/public')) {
             $root = $site->basepath;
         }
 
@@ -95,7 +95,7 @@ class SiteToolsService
 
     public function readEnv(Site $site): ?string
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $result = $this->daemon->send('site.read-file', [
             'username' => $site->username,
             'path' => "{$root}/.env",
@@ -106,7 +106,7 @@ class SiteToolsService
 
     public function writeEnv(Site $site, string $content): bool
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $result = $this->daemon->send('site.write-file', [
             'username' => $site->username,
             'path' => "{$root}/.env",
@@ -119,7 +119,7 @@ class SiteToolsService
     /** @return array<string, mixed> */
     public function tailLog(Site $site, int $lines = 50): array
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $result = $this->daemon->send('site.exec', [
             'username' => $site->username,
             'command' => "tail -{$lines} {$root}/storage/logs/laravel.log 2>/dev/null || echo 'No log file found'",
@@ -134,7 +134,7 @@ class SiteToolsService
     /** @return array<string, mixed> */
     public function maintenanceMode(Site $site, bool $down, string $secret = ''): array
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $cmd = $down
             ? ($secret ? "cd {$root} && php artisan down --secret={$secret} 2>&1" : "cd {$root} && php artisan down 2>&1")
             : "cd {$root} && php artisan up 2>&1";
@@ -147,7 +147,7 @@ class SiteToolsService
 
     public function queueStatus(Site $site): string
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $result = $this->daemon->send('site.exec', [
             'username' => $site->username,
             'command' => "cd {$root} && php artisan queue:monitor 2>&1 | head -10",
@@ -158,7 +158,7 @@ class SiteToolsService
 
     public function scheduleList(Site $site): string
     {
-        $root = dirname($site->basepath);
+        $root = dirname((string) $site->basepath);
         $result = $this->daemon->send('site.exec', [
             'username' => $site->username,
             'command' => "cd {$root} && php artisan schedule:list 2>&1",
@@ -170,11 +170,11 @@ class SiteToolsService
     protected function getRoot(Site $site): string
     {
         $root = $site->basepath;
-        if (str_ends_with($root, '/public')) {
-            $root = dirname($root);
+        if (str_ends_with((string) $root, '/public')) {
+            $root = dirname((string) $root);
         }
 
-        return rtrim($root, '/');
+        return rtrim((string) $root, '/');
     }
 
     protected function fileExists(Site $site, string $path): bool

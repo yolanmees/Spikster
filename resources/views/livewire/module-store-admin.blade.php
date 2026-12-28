@@ -1,4 +1,31 @@
 <div>
+
+    @if(!empty($catalogStats))
+        <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Catalog stats</h3>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Packages: {{ $catalogStats['total_packages'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Active: {{ $catalogStats['active_packages'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Downloads: {{ $catalogStats['total_downloads'] }}</span>
+                <span class="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Average rating: {{ $catalogStats['average_rating'] }}</span>
+            </div>
+            @if(!empty($catalogStats['by_category']))
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($catalogStats['by_category'] as $category => $count)
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $category }} ({{ $count }})</span>
+                    @endforeach
+                </div>
+            @endif
+            @if(!empty($catalogStats['top_downloads']))
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($catalogStats['top_downloads'] as $row)
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $row['package_name'] }} ({{ $row['downloads'] }})</span>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
+
     @if(!empty($topDownloads))
         <section class="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Top downloads</h3>
@@ -74,6 +101,15 @@
         </div>
         @error('newPackage.package_name') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
         @error('newPackage.display_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+        @if(!empty($manifestErrors))
+            <div class="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                <ul class="list-disc pl-4">
+                    @foreach($manifestErrors as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <button type="button" wire:click="createPackage" class="mt-3 rounded-lg bg-purple-700 px-3 py-2 text-sm font-medium text-white hover:bg-purple-800">Add package</button>
     </section>
 
@@ -96,6 +132,15 @@
                 <textarea wire:model="editPackage.description" placeholder="Description" rows="2" class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950 sm:col-span-2"></textarea>
             </div>
             @error('editPackage.repository_url') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
+            @if(!empty($manifestErrors))
+                <div class="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                    <ul class="list-disc pl-4">
+                        @foreach($manifestErrors as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <div class="mt-4">
                 <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Screenshots</p>
                 @php $editingPackage = $packages->firstWhere('id', $editingId); @endphp

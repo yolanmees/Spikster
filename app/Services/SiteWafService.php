@@ -122,7 +122,7 @@ class SiteWafService
             throw new RuntimeException('Cannot change the request filter for the panel site');
         }
 
-        $ips = self::normalize($entries);
+        $ips = array_values(self::normalize($entries));
         $previous = $site->waf_blocked_ips ?? [];
 
         try {

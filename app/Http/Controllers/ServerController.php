@@ -1495,7 +1495,11 @@ class ServerController extends Controller
         ]);
 
         $database = new Userdatabase;
-        $database->user_id = Auth::user()->id;
+        $user = Auth::user();
+        if (! $user) {
+            abort(401);
+        }
+        $database->user_id = (int) $user->id;
         $database->database_name = $request->database_name;
 
         if ($database->save()) {

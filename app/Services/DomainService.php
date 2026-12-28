@@ -157,7 +157,7 @@ class DomainService
             'purpose' => $purpose,
         ]);
 
-        return $domain->fresh();
+        return $domain->fresh() ?? $domain;
     }
 
     /**
@@ -180,7 +180,7 @@ class DomainService
         $fresh = $domain->fresh();
         AuditService::logUpdate($domain, $previous, 'Domain purpose set to '.$normalized);
 
-        return $fresh;
+        return $fresh ?? $domain;
     }
 
     /**
@@ -199,7 +199,7 @@ class DomainService
         // Delete all DNS records for this domain
         DnsRecord::where('domain_id', $domain->domain_id)->delete();
 
-        return $domain->delete();
+        return $domain->delete() ?? false;
     }
 
     /**
@@ -246,7 +246,7 @@ class DomainService
     {
         $domain->update(['default_ttl' => $ttl]);
 
-        return $domain->fresh();
+        return $domain->fresh() ?? $domain;
     }
 
     public const SOA_REFRESH = 3600;
@@ -290,7 +290,7 @@ class DomainService
             'soa_minimum' => $settings['minimum'] ?: null,
         ]);
 
-        return $domain->fresh();
+        return $domain->fresh() ?? $domain;
     }
 
     /**
@@ -345,7 +345,7 @@ class DomainService
             ->orderBy('expires_at')
             ->limit(20)
             ->get()
-            ->map(fn (Domain $domain): array => $this->getExpiryStatus($domain))
+            ->map(fn (Domain $domain): ?array => $this->getExpiryStatus($domain))
             ->filter()
             ->values()
             ->all();

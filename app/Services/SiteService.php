@@ -21,6 +21,7 @@ class SiteService
     /**
      * Get all sites query builder.
      */
+    /** @return Builder<Site> */
     public function getAllSitesQuery(): Builder
     {
         return Site::query()->with('server');
@@ -29,6 +30,7 @@ class SiteService
     /**
      * Get all sites.
      */
+    /** @return Collection<int, Site> */
     public function getAllSites(): Collection
     {
         return Site::with('server')->get();
@@ -45,6 +47,7 @@ class SiteService
     /**
      * Get sites for a specific server.
      */
+    /** @return Collection<int, Site> */
     public function getSitesByServer(Server $server, bool $includePanelSites = false): Collection
     {
         return $includePanelSites
@@ -75,6 +78,7 @@ class SiteService
     /**
      * Create a new site.
      */
+    /** @param array<string, mixed> $data */
     public function createSite(array $data): Site
     {
         $previousTimeLimit = ini_get('max_execution_time');
@@ -90,6 +94,7 @@ class SiteService
     /**
      * Provision a site while the raised PHP time limit is active.
      */
+    /** @param array<string, mixed> $data */
     private function performSiteCreation(array $data): Site
     {
         $creationStart = microtime(true);
@@ -102,7 +107,7 @@ class SiteService
 
         // Get server instance - lookup by UUID string server_id
         $server = Server::find($data['server_id']);
-        if (! $server) {
+        if (! $server instanceof Server) {
             Log::error('SiteService: server not found', [
                 'server_id' => $data['server_id'],
             ]);
@@ -271,6 +276,7 @@ class SiteService
     /**
      * Update a site.
      */
+    /** @param array<string, mixed> $data */
     public function updateSite(Site $site, array $data): Site
     {
         // Prevent updating panel sites
@@ -281,7 +287,7 @@ class SiteService
         unset($data['allow_panel_update']);
         $site->update($data);
 
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -299,7 +305,7 @@ class SiteService
             'username' => $site->username,
             'php' => $site->php,
             'db_name' => $site->username,
-            'db_root' => $site->server->database,
+            'db_root' => $site->server->database ?? '',
         ]);
 
         // Delete all aliases then the site record
@@ -312,12 +318,13 @@ class SiteService
             'server_id' => $site->server_id,
         ]);
 
-        return $site->delete();
+        return $site->delete() ?? false;
     }
 
     /**
      * Get site statistics.
      */
+    /** @return array<string, mixed> */
     public function getSiteStats(Site $site): array
     {
         return [
@@ -326,8 +333,8 @@ class SiteService
             'is_panel' => $site->isPanel(),
             'php_version' => $site->php,
             'server' => [
-                'name' => $site->server->name,
-                'ip' => $site->server->ip,
+                'name' => $site->server->name ?? '',
+                'ip' => $site->server->ip ?? '',
             ],
         ];
     }
@@ -366,12 +373,13 @@ class SiteService
      */
     public function deleteAlias(Alias $alias): bool
     {
-        return $alias->delete();
+        return $alias->delete() ?? false;
     }
 
     /**
      * Get all aliases for a site.
      */
+    /** @return Collection<int, Alias> */
     public function getSiteAliases(Site $site): Collection
     {
         return $site->aliases;
@@ -407,7 +415,7 @@ class SiteService
         $site->update(['password' => $newPassword]);
 
         // This would dispatch an SSH password reset job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -418,7 +426,7 @@ class SiteService
         $site->update(['database' => $newPassword]);
 
         // This would dispatch a database password reset job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -429,7 +437,7 @@ class SiteService
         $site->update(['php' => $phpVersion]);
 
         // This would dispatch a PHP version update job
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**
@@ -442,7 +450,7 @@ class SiteService
             'branch' => $branch ?? 'main',
         ]);
 
-        return $site->fresh();
+        return $site->fresh() ?? $site;
     }
 
     /**

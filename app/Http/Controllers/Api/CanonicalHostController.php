@@ -146,7 +146,7 @@ class CanonicalHostController extends Controller
             ], 500);
         }
 
-        $fresh = $site->fresh();
+        $fresh = $site->fresh() ?? $site;
 
         return response()->json([
             'success' => true,

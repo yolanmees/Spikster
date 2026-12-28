@@ -7,6 +7,7 @@ use App\Services\CustomSiteTemplateService;
 use App\Services\SiteTemplateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
 class SiteTemplateController extends Controller
@@ -44,7 +45,7 @@ class SiteTemplateController extends Controller
     {
         $options = $this->templates->templates();
 
-        foreach ($this->custom->options((int) $request->user()->id) as $key => $option) {
+        foreach ($this->custom->options((int) (Auth::id() ?? 0)) as $key => $option) {
             $options[$key] = $option;
         }
 
@@ -109,7 +110,7 @@ class SiteTemplateController extends Controller
 
         try {
             $template = $this->custom->save(
-                (int) $request->user()->id,
+                (int) (Auth::id() ?? 0),
                 $validated['name'],
                 $validated['settings']
             );
@@ -166,7 +167,7 @@ class SiteTemplateController extends Controller
      */
     public function destroy(Request $request, int $id): JsonResponse
     {
-        if (! $this->custom->delete((int) $request->user()->id, $id)) {
+        if (! $this->custom->delete((int) (Auth::id() ?? 0), $id)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Template not found.',

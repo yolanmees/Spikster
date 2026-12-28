@@ -26,7 +26,7 @@ class ShellController extends Controller
     {
         $server = Server::where('server_id', $server_id)->where('status', 0)->firstOrFail();
 
-        $script = Storage::get('spikster/setup.sh');
+        $script = (string) Storage::get('spikster/setup.sh');
         $script = Str::replaceArray('???', [
             $server->password,
             $server->database,

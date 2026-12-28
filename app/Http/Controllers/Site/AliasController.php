@@ -64,6 +64,9 @@ class AliasController extends Controller
         }
 
         $conflict = false;
+        if (! $site->server) {
+            return response()->json(['message' => 'No server.'], 422);
+        }
         foreach ($site->server->allsites()->with('aliases')->get() as $checksite) {
             if ($checksite->domain === $domain) {
                 $conflict = true;

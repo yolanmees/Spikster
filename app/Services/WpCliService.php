@@ -39,6 +39,9 @@ class WpCliService
         }
 
         try {
+            if (! $site->server) {
+                return ['success' => false, 'message' => 'No server linked.'];
+            }
             $result = $this->daemon->send($site->server, 'site.wp-cli', [
                 'username' => (string) $site->username,
                 'path' => (string) $wordpress->path,

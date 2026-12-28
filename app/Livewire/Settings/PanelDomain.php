@@ -27,7 +27,11 @@ class PanelDomain extends Component
 
     public function updatePanelDomain(): void
     {
-        $token = Auth::user()->createToken('panel-domain')->plainTextToken;
+        $user = Auth::user();
+        if (! $user) {
+            return;
+        }
+        $token = $user->createToken('panel-domain')->plainTextToken;
 
         try {
             Http::withToken($token)->patch(config('app.url').'/api/servers/panel/domain', [
@@ -36,20 +40,24 @@ class PanelDomain extends Component
 
             session()->flash('message', 'Panel domain updated successfully.');
         } finally {
-            Auth::user()->tokens()->where('name', 'panel-domain')->delete();
+            $user->tokens()->where('name', 'panel-domain')->delete();
         }
     }
 
     public function sslPanelDomain(): void
     {
-        $token = Auth::user()->createToken('panel-ssl')->plainTextToken;
+        $user = Auth::user();
+        if (! $user) {
+            return;
+        }
+        $token = $user->createToken('panel-ssl')->plainTextToken;
 
         try {
             Http::withToken($token)->post(config('app.url').'/api/servers/panel/ssl');
 
             session()->flash('message', 'SSL configured for panel domain.');
         } finally {
-            Auth::user()->tokens()->where('name', 'panel-ssl')->delete();
+            $user->tokens()->where('name', 'panel-ssl')->delete();
         }
     }
 }

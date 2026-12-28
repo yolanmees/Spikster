@@ -20,6 +20,7 @@ use App\Services\SiteTemplateService;
 use App\Services\WildcardCertificateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class SiteController extends Controller
@@ -263,7 +264,7 @@ class SiteController extends Controller
         if (is_string($templateKey) && $templateKey !== '') {
             $options = array_merge(
                 $this->templates->templates(),
-                $this->customTemplates->options((int) $request->user()->id)
+                $this->customTemplates->options((int) (Auth::id() ?? 0))
             );
 
             if (! array_key_exists($templateKey, $options)) {
@@ -452,7 +453,7 @@ class SiteController extends Controller
                 'errors' => 'invalid_domain',
             ], 400);
         }
-        if ($this->siteService->domainIsTaken($source->server, $requestedDomain)) {
+        if ($source->server && $this->siteService->domainIsTaken($source->server, $requestedDomain)) {
             return response()->json([
                 'message' => __('spikster.site_domain_conflict_message'),
                 'errors' => __('spikster.site_domain_conflict'),
@@ -480,7 +481,7 @@ class SiteController extends Controller
             'database' => $site->username,
             'database_username' => $site->username,
             'database_password' => $site->database,
-            'server_id' => $source->server->server_id,
+            'server_id' => $source->server?->server_id,
             'php' => $site->php,
             'basepath' => $site->basepath,
             'cloned_from' => $source->site_id,
@@ -710,7 +711,7 @@ class SiteController extends Controller
             }
 
             if ($site->domain != strtolower($request->domain)) {
-                $sites = Site::where('server_id', $site->server->id)->get();
+                $sites = Site::where('server_id', $site->server?->id)->get();
 
                 foreach ($sites as $checksite) {
                     if (strtolower($request->domain) == $checksite->domain) {
@@ -866,7 +867,7 @@ class SiteController extends Controller
             if ($site->nginx != $request->nginx) {
                 $site->nginx = $request->nginx;
                 $site->save();
-                app(DaemonService::class)->updateSiteNginxConfig($site->fresh());
+                app(DaemonService::class)->updateSiteNginxConfig($site->fresh() ?? $site);
             }
         }
 
@@ -882,15 +883,15 @@ class SiteController extends Controller
             'username' => $site->username,
             'database' => $site->username,
             'database_username' => $site->username,
-            'server_id' => $site->server->server_id,
-            'server_name' => $site->server->name,
-            'server_ip' => $site->server->ip,
+            'server_id' => $site->server?->server_id,
+            'server_name' => $site->server?->name,
+            'server_ip' => $site->server?->ip,
             'php' => $site->php,
             'basepath' => $site->basepath,
             'repository' => $site->repository,
             'branch' => $site->branch,
             'deploy' => $site->deploy,
-            'deploy_key' => $site->server->github_key,
+            'deploy_key' => $site->server?->github_key,
             'site_deploy_key' => $site->deployKey?->public_key,
             'supervisor' => $site->supervisor,
             'build_command' => $site->build_command,
@@ -1069,9 +1070,9 @@ class SiteController extends Controller
             'username' => $site->username,
             'database' => $site->username,
             'database_username' => $site->username,
-            'server_id' => $site->server->server_id,
-            'server_name' => $site->server->name,
-            'server_ip' => $site->server->ip,
+            'server_id' => $site->server?->server_id,
+            'server_name' => $site->server?->name,
+            'server_ip' => $site->server?->ip,
             'php' => $site->php,
             'php_memory_limit' => $site->php_memory_limit ?? '256M',
             'php_upload_max_filesize' => $site->php_upload_max_filesize ?? '256M',
@@ -1084,7 +1085,7 @@ class SiteController extends Controller
             'repository' => $site->repository,
             'branch' => $site->branch,
             'deploy' => $site->deploy,
-            'deploy_key' => $site->server->github_key,
+            'deploy_key' => $site->server?->github_key,
             'site_deploy_key' => $site->deployKey?->public_key,
             'build_command' => $site->build_command,
             'publish_dir' => $site->publish_dir,
@@ -1164,7 +1165,7 @@ class SiteController extends Controller
             'username' => $site->username,
             'php' => $site->php,
             'db_name' => $site->username,
-            'db_root' => $site->server->database,
+            'db_root' => $site->server?->database,
         ]);
 
         // Delete aliases and the site record from DB

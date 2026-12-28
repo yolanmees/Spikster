@@ -59,6 +59,7 @@ class EmailAccountsTable extends Component
         $accounts = $this->site->emailAccounts()
             ->with(['quotaUsage', 'aliases'])
             ->when($user instanceof User && ! $canManage, function ($query) use ($shares, $user) {
+                /** @var User $user */
                 $query->whereIn('id', $shares->visibleAccountIds($this->site, $user));
             })
             ->when($this->search, function ($query) {

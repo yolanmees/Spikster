@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Models\Site;
 use App\Services\SiteTerminalService;
 use App\Services\SiteToolsService;
+use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -12,6 +13,7 @@ class Tools extends Component
 {
     public Site $site;
 
+    /** @var array<string, mixed> */
     public array $detection = [];
 
     public bool $detected = false;
@@ -21,6 +23,7 @@ class Tools extends Component
 
     public string $artisanOutput = '';
 
+    /** @var list<string> */
     public array $quickCommands = [
         'cache:clear',
         'config:clear',
@@ -65,6 +68,7 @@ class Tools extends Component
 
     public bool $terminalPty = false;
 
+    /** @var list<string> */
     public array $terminalQuickCommands = SiteTerminalService::QUICK_COMMANDS;
 
     public string $sessionId = '';
@@ -75,13 +79,13 @@ class Tools extends Component
 
     public bool $sessionActive = false;
 
-    public function mount(SiteToolsService $tools)
+    public function mount(SiteToolsService $tools): void
     {
         $this->detection = $tools->detect($this->site);
         $this->detected = $this->detection['type'] === 'laravel';
     }
 
-    public function runArtisan(SiteToolsService $tools)
+    public function runArtisan(SiteToolsService $tools): void
     {
         if (empty($this->artisanCommand)) {
             return;
@@ -92,7 +96,7 @@ class Tools extends Component
         $this->artisanOutput = $result['output'] ?? 'Command failed';
     }
 
-    public function quickArtisan(SiteToolsService $tools, string $command)
+    public function quickArtisan(SiteToolsService $tools, string $command): void
     {
         $this->artisanCommand = $command;
         $this->artisanOutput = '';
@@ -100,7 +104,7 @@ class Tools extends Component
         $this->artisanOutput = $result['output'] ?? 'Command failed';
     }
 
-    public function loadEnv(SiteToolsService $tools)
+    public function loadEnv(SiteToolsService $tools): void
     {
         $content = $tools->readEnv($this->site);
         if ($content !== null) {
@@ -109,7 +113,7 @@ class Tools extends Component
         }
     }
 
-    public function saveEnv(SiteToolsService $tools)
+    public function saveEnv(SiteToolsService $tools): void
     {
         if ($tools->writeEnv($this->site, $this->envContent)) {
             $this->editingEnv = false;
@@ -117,13 +121,13 @@ class Tools extends Component
         }
     }
 
-    public function loadLog(SiteToolsService $tools)
+    public function loadLog(SiteToolsService $tools): void
     {
         $result = $tools->tailLog($this->site, $this->logLines);
         $this->logContent = $result['content'];
     }
 
-    public function toggleMaintenance(SiteToolsService $tools)
+    public function toggleMaintenance(SiteToolsService $tools): void
     {
         $down = ! $this->maintenanceMode;
         $secret = $down ? $this->maintenanceSecret : '';
@@ -132,17 +136,17 @@ class Tools extends Component
         $this->dispatch('maintenance-toggled');
     }
 
-    public function loadQueueStatus(SiteToolsService $tools)
+    public function loadQueueStatus(SiteToolsService $tools): void
     {
         $this->queueStatus = $tools->queueStatus($this->site);
     }
 
-    public function loadSchedule(SiteToolsService $tools)
+    public function loadSchedule(SiteToolsService $tools): void
     {
         $this->scheduleList = $tools->scheduleList($this->site);
     }
 
-    public function runTerminal(SiteTerminalService $terminal)
+    public function runTerminal(SiteTerminalService $terminal): void
     {
         $command = trim($this->terminalCommand);
 
@@ -170,7 +174,7 @@ class Tools extends Component
         }
     }
 
-    public function quickTerminal(string $command, SiteTerminalService $terminal)
+    public function quickTerminal(string $command, SiteTerminalService $terminal): void
     {
         $this->terminalCommand = $command;
         $this->runTerminal($terminal);
@@ -245,7 +249,7 @@ class Tools extends Component
         $this->sessionActive = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.site.tools');
     }

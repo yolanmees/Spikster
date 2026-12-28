@@ -135,7 +135,7 @@ class StorageLocationManager extends Component
         if ($result) {
             $this->dispatch('notify', message: 'Connection test successful', type: 'success');
         } else {
-            $error = $location->fresh()->last_test_error;
+            $error = ($location->fresh() ?? $location)->last_test_error;
             $this->dispatch('notify', message: 'Connection failed: '.($error ?? 'Unknown error'), type: 'error');
         }
     }

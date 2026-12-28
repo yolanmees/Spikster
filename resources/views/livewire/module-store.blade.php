@@ -1,4 +1,4 @@
-<div>
+<div x-data="{ focusSearch() { document.getElementById('store-search')?.focus(); } }" x-on:keydown.window.prevent="if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) { focusSearch(); }">
     @if(!empty($activeFilterChips))
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ count($activeFilterChips) }} active {{ count($activeFilterChips) === 1 ? 'filter' : 'filters' }}:</span>
@@ -66,7 +66,7 @@
     <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative">
             <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"></i>
-            <input wire:model.live.debounce.300ms="search"
+            <input id="store-search" aria-label="Search app store" wire:model.live.debounce.300ms="search"
                    class="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-purple-700 focus:ring-2 focus:ring-purple-700/20 dark:border-zinc-800 dark:bg-zinc-950 sm:w-64"
                    placeholder="Search the store...">
         </div>
@@ -109,6 +109,22 @@
                 Compatible with this server
             </label>
             <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="verifiedOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Verified only
+            </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="freeOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Free only
+            </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="openSourceOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Open source only
+            </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <input type="checkbox" wire:model.live="paidOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
+                Paid only
+            </label>
+            <label class="flex h-9 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                 <input type="checkbox" wire:model.live="hostingPackageOnly" class="h-4 w-4 rounded border-zinc-300 text-purple-700 focus:ring-purple-700">
                 Fits this hosting package
             </label>
@@ -142,6 +158,7 @@
                     <option value="{{ $item }}">{{ $item }} disk</option>
                 @endforeach
             </select>
+            <input type="number" min="0" step="0.01" wire:model.live.debounce.300ms="maxPrice" placeholder="Max price" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
             <select wire:model.live="memory" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 <option value="">Any memory</option>
                 @foreach($memories as $item)
@@ -198,7 +215,7 @@
             </select>
             <select wire:model.live="sort" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
                 @foreach($sorts as $option)
-                    <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated'][$option] }}</option>
+                    <option value="{{ $option }}">{{ ['name' => 'Sort by name', 'downloads' => 'Sort by downloads', 'rating' => 'Sort by rating', 'newest' => 'Sort by newest', 'updated' => 'Sort by recently updated', 'trending' => 'Sort by trending'][$option] }}</option>
                 @endforeach
             </select>
         </div>

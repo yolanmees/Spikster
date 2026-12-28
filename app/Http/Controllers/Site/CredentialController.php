@@ -104,7 +104,7 @@ class CredentialController extends Controller
             'username' => $site->username,
             'password' => $site->password,
             'path' => $site->basepath,
-            'ip' => $site->server->ip,
+            'ip' => $site->server->ip ?? '',
             'domain' => $site->domain,
             'dbpass' => $site->database,
             'php' => $site->php,

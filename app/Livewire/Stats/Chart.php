@@ -83,6 +83,9 @@ class Chart extends Component
     /** @param array<string, mixed> $config */
     private function loadChartData(array $config): void
     {
+        if (! $this->server) {
+            return;
+        }
         try {
             $hours = $this->getHoursFromRange($this->timeRange);
             /** @var array<string, mixed> $chartData */

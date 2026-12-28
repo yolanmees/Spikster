@@ -7,37 +7,40 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\EmailAccountShareService;
 use App\Services\EmailService;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class SharedMailboxSettings extends Component
 {
     public Site $site;
 
-    public $accountId = null;
+    public ?int $accountId = null;
 
+    /** @var array<int, mixed> */
     public array $accounts = [];
 
+    /** @var array<string, mixed> */
     public array $quotaUsage = [];
 
-    public $quota_mb = 1024;
+    public int $quota_mb = 1024;
 
-    public $spam_filter = true;
+    public bool $spam_filter = true;
 
-    public $spam_score = 5.0;
+    public float $spam_score = 5.0;
 
-    public $antivirus = true;
+    public bool $antivirus = true;
 
-    public $is_active = true;
+    public bool $is_active = true;
 
-    public $subject = '';
+    public string $subject = '';
 
-    public $message = '';
+    public string $message = '';
 
-    public $start_date = '';
+    public string $start_date = '';
 
-    public $end_date = '';
+    public string $end_date = '';
 
-    public $auto_enabled = false;
+    public bool $auto_enabled = false;
 
     public bool $hasAutoresponder = false;
 
@@ -47,6 +50,7 @@ class SharedMailboxSettings extends Component
 
     public string $error = '';
 
+    /** @return array<string, mixed> */
     protected function filterRules(): array
     {
         return [
@@ -58,6 +62,7 @@ class SharedMailboxSettings extends Component
         ];
     }
 
+    /** @return array<string, mixed> */
     protected function autoRules(): array
     {
         return [
@@ -69,11 +74,13 @@ class SharedMailboxSettings extends Component
         ];
     }
 
+    /** @return array<string, mixed> */
     protected function rules(): array
     {
         return array_merge($this->filterRules(), $this->autoRules());
     }
 
+    /** @var array<string, string> */
     protected $messages = [
         'quota_mb.required' => 'Quota is required.',
         'quota_mb.min' => 'Quota must be at least 100 MB.',
@@ -279,7 +286,7 @@ class SharedMailboxSettings extends Component
         $this->auto_enabled = false;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.email.shared-mailbox-settings');
     }

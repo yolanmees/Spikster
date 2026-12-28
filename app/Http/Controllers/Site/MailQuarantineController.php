@@ -38,8 +38,11 @@ class MailQuarantineController extends Controller
     {
         $site = Site::where('site_id', $site_id)->with('server')->firstOrFail();
 
-        $filter = mb_substr(preg_replace('/[^\w@.\-]/', '', (string) $request->query('filter', '')), 0, 128);
+        $filter = mb_substr((string) preg_replace('/[^\w@.\-]/', '', (string) $request->query('filter', '')), 0, 128);
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.quarantine-list', [
             'domain' => $site->domain,
             'filter' => $filter,
@@ -81,6 +84,9 @@ class MailQuarantineController extends Controller
             return response()->json(['message' => 'Invalid quarantine ID format.'], 422);
         }
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, 'email.quarantine-view', ['id' => $id]);
 
         return response()->json([
@@ -135,6 +141,9 @@ class MailQuarantineController extends Controller
             return response()->json(['message' => 'Invalid quarantine ID format.'], 422);
         }
 
+        if (! $site->server) {
+            return response()->json(['message' => 'No server linked.'], 422);
+        }
         $result = $this->daemon->send($site->server, $action, ['id' => $id]);
 
         return response()->json([

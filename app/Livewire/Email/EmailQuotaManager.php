@@ -72,6 +72,9 @@ class EmailQuotaManager extends Component
      */
     public function showUpdate(): void
     {
+        if (! $this->account) {
+            return;
+        }
         $this->newQuota = $this->account->quota_mb;
         $this->showUpdateModal = true;
     }
@@ -92,6 +95,9 @@ class EmailQuotaManager extends Component
         $this->validate();
 
         try {
+            if (! $this->account) {
+                return;
+            }
             $emailService->updateEmailAccount($this->account, [
                 'quota_mb' => $this->newQuota,
             ]);

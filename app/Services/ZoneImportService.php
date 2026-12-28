@@ -68,7 +68,7 @@ class ZoneImportService
 
                 $dnsRecord = new DnsRecord;
                 $dnsRecord->domain_id = $domain->domain_id;
-                $dnsRecord->site_id = $domain->site_id;
+                $dnsRecord->site_id = (string) $domain->site_id;
                 $dnsRecord->ttl = $this->domains->recordTtl(
                     $record['ttl'],
                     $parsed['default_ttl'] ?? $domain->default_ttl
@@ -99,7 +99,7 @@ class ZoneImportService
                     'minimum' => (int) $parsed['soa']['minimum'],
                 ];
                 $this->domains->updateSoaSettings($domain, $settings);
-                $this->dns->updateSoa($domain->domain, $this->domains->soaSettings($domain->fresh()));
+                $this->dns->updateSoa($domain->domain, $this->domains->soaSettings($domain->fresh() ?? $domain));
             }
 
             if ($parsed['default_ttl'] !== null) {
@@ -117,7 +117,7 @@ class ZoneImportService
 
         return [
             'imported' => count($createdRecords),
-            'default_ttl' => $this->domains->getDefaultTtl($domain->fresh()),
+            'default_ttl' => $this->domains->getDefaultTtl($domain->fresh() ?? $domain),
             'soa_updated' => $parsed['soa'] !== null,
         ];
     }
