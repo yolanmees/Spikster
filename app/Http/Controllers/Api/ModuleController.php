@@ -1022,6 +1022,46 @@ class ModuleController extends Controller
     }
 
     /**
+     * List catalog categories with package counts.
+     *
+     * @OA\Get(
+     *     path="/modules/categories",
+     *     summary="List catalog categories",
+     *     description="Returns active catalog categories with package counts.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Categories",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="categories", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function categories(): JsonResponse
+    {
+        $counts = ModuleMarketplace::query()
+            ->active()
+            ->selectRaw('COALESCE(category, ?) as category, COUNT(*) as total', ['uncategorized'])
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'categories' => $counts->map(fn ($row): array => [
+                'category' => (string) $row->category,
+                'total' => (int) $row->getAttribute('total'),
+            ]),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
