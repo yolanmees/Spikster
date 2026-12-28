@@ -483,6 +483,7 @@ class ModuleController extends Controller
                 'module:categories',
                 'module:changelog',
                 'module:tags',
+                'module:authors',
                 'module:recommendations',
                 'module:compatibility-check',
                 'module:check-conflicts',
