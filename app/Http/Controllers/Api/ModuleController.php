@@ -1063,6 +1063,62 @@ class ModuleController extends Controller
     }
 
     /**
+     * List recent catalog releases.
+     *
+     * @OA\Get(
+     *     path="/modules/changelog",
+     *     summary="List recent catalog releases",
+     *     description="Returns recently updated catalog packages.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="limit",
+     *         in="query",
+     *         required=false,
+     *         description="Number of releases to return",
+     *
+     *         @OA\Schema(type="integer", example=10)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Recent releases",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="releases", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function changelog(Request $request): JsonResponse
+    {
+        $limit = (int) $request->query('limit', 10);
+        if ($limit < 1) {
+            $limit = 10;
+        }
+
+        $packages = ModuleMarketplace::query()
+            ->active()
+            ->orderByDesc('updated_at')
+            ->limit($limit)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'releases' => $packages->map(fn (ModuleMarketplace $package) => [
+                'package_name' => $package->package_name,
+                'slug' => $package->slug,
+                'display_name' => $package->display_name,
+                'version' => $package->version,
+                'updated_at' => (string) $package->updated_at,
+            ]),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
