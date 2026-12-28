@@ -482,6 +482,7 @@ class ModuleController extends Controller
                 'module:history',
                 'module:categories',
                 'module:changelog',
+                'module:tags',
                 'module:recommendations',
                 'module:compatibility-check',
                 'module:check-conflicts',
