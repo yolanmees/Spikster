@@ -1120,6 +1120,88 @@ class ModuleController extends Controller
     }
 
     /**
+     * List related catalog packages for one package.
+     *
+     * @OA\Get(
+     *     path="/modules/{package}/recommendations",
+     *     summary="List related packages",
+     *     description="Returns related catalog packages from the same category.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="package",
+     *         in="path",
+     *         required=true,
+     *         description="Package name or slug",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="limit",
+     *         in="query",
+     *         required=false,
+     *         description="Number of related packages to return",
+     *
+     *         @OA\Schema(type="integer", example=5)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Related packages",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="packages", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Package not found")
+     * )
+     */
+    public function recommendations(Request $request, string $package): JsonResponse
+    {
+        $marketplace = ModuleMarketplace::query()
+            ->where('package_name', $package)
+            ->orWhere('slug', $package)
+            ->first();
+
+        if (! $marketplace) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Package not found.',
+            ], 404);
+        }
+
+        $limit = (int) $request->query('limit', 5);
+        if ($limit < 1) {
+            $limit = 5;
+        }
+
+        $related = ModuleMarketplace::query()
+            ->active()
+            ->where('package_name', '!=', $marketplace->package_name)
+            ->where('slug', '!=', $marketplace->slug)
+            ->when($marketplace->category, fn ($query, $category) => $query->where('category', $category))
+            ->orderByDesc('rating')
+            ->limit($limit)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'packages' => $related->map(fn (ModuleMarketplace $item) => [
+                'package_name' => $item->package_name,
+                'display_name' => $item->display_name,
+                'slug' => $item->slug,
+                'version' => $item->version,
+                'rating' => $item->rating,
+            ]),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
