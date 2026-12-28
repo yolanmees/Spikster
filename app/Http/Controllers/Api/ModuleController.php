@@ -823,6 +823,82 @@ class ModuleController extends Controller
     }
 
     /**
+     * Search the catalog by term and optional category.
+     *
+     * @OA\Get(
+     *     path="/modules/search",
+     *     summary="Search catalog packages",
+     *     description="Searches active catalog packages by term and optional category.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="term",
+     *         in="query",
+     *         required=true,
+     *         description="Search term",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="category",
+     *         in="query",
+     *         required=false,
+     *         description="Filter by category",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Search results",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="packages", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $term = (string) $request->query('term', '');
+        $category = $request->query('category');
+
+        $query = ModuleMarketplace::query()->active();
+
+        if (is_string($category) && $category !== '') {
+            $query->where('category', $category);
+        }
+
+        $packages = $query->get()->filter(function (ModuleMarketplace $package) use ($term): bool {
+            $haystack = strtolower(implode(' ', [
+                $package->display_name,
+                $package->package_name,
+                $package->slug,
+                (string) $package->description,
+                (string) $package->author,
+            ]));
+
+            return $term === '' || str_contains($haystack, strtolower($term));
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'packages' => $packages->map(fn (ModuleMarketplace $package) => [
+                'package_name' => $package->package_name,
+                'display_name' => $package->display_name,
+                'slug' => $package->slug,
+                'version' => $package->version,
+                'category' => $package->category,
+                'rating' => $package->rating,
+            ]),
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
