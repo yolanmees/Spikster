@@ -479,6 +479,7 @@ class ModuleController extends Controller
                 'module:license',
                 'module:search',
                 'module:export',
+                'module:history',
                 'module:compatibility-check',
                 'module:check-conflicts',
                 'module:compatibility',
