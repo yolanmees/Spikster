@@ -900,6 +900,57 @@ class ModuleController extends Controller
     }
 
     /**
+     * Export the active catalog to JSON.
+     *
+     * @OA\Get(
+     *     path="/modules/export",
+     *     summary="Export catalog",
+     *     description="Returns the active catalog as JSON.",
+     *     tags={"Modules"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Catalog export",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="packages", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
+     */
+    public function export(): JsonResponse
+    {
+        $packages = ModuleMarketplace::query()
+            ->active()
+            ->orderBy('package_name')
+            ->get()
+            ->map(fn (ModuleMarketplace $package): array => [
+                'package_name' => $package->package_name,
+                'slug' => $package->slug,
+                'display_name' => $package->display_name,
+                'description' => $package->description,
+                'author' => $package->author,
+                'version' => $package->version,
+                'license_type' => $package->license_type,
+                'category' => $package->category,
+                'rating' => $package->rating,
+                'downloads' => $package->downloads,
+                'is_verified' => $package->is_verified,
+                'is_free' => $package->isFree(),
+            ])
+            ->values()
+            ->all();
+
+        return response()->json([
+            'success' => true,
+            'packages' => $packages,
+        ]);
+    }
+
+    /**
      * Compare up to four catalog packages.
      *
      * @OA\Get(
