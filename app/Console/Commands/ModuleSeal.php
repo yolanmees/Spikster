@@ -65,7 +65,7 @@ class ModuleSeal extends Command
             $out = $path.'.seal.json';
         }
 
-        File::put($out, json_encode($sidecar, JSON_PRETTY_PRINT));
+        File::put($out, (string) json_encode($sidecar, JSON_PRETTY_PRINT));
 
         $this->info('Sealed sidecar written to '.$out);
 
