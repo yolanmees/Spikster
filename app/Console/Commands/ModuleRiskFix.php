@@ -95,7 +95,7 @@ class ModuleRiskFix extends Command
 
                         File::put($sealPath, (string) json_encode($sidecar, JSON_PRETTY_PRINT));
                         $actions[] = 'seal renewed';
-                    } elseif ($write && ! $hasSigning) {
+                    } elseif ($write) {
                         $skipped++;
                         $actions[] = 'seal skipped (no signing config)';
                     } else {
