@@ -128,7 +128,10 @@ class ModuleResealAll extends Command
 
     private function resealFile(string $catalogFile, string $sealFile, string $content, string $hash, string $keyId, string $secretKeyBin): void
     {
-        // @phpstan-ignore-next-line
+        if ($secretKeyBin === '') {
+            return;
+        }
+
         $signature = sodium_crypto_sign_detached($content, $secretKeyBin);
         $signedAt = (new \DateTimeImmutable)->format(\DateTimeInterface::ATOM);
 
