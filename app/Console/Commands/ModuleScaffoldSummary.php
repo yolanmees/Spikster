@@ -58,8 +58,10 @@ class ModuleScaffoldSummary extends Command
                     }
                 }
 
-                if ($isValid && isset($decoded['package_name'])) {
-                    $slug = (string) $decoded['package_name'];
+                $packageName = $decoded['package_name'] ?? null;
+
+                if ($isValid && is_string($packageName)) {
+                    $slug = $packageName;
 
                     if ($slug !== Str::slug($slug)) {
                         $isValid = false;
