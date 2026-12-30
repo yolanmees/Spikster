@@ -38,7 +38,7 @@ class ModuleDeltaImportCheck extends Command
                 return self::FAILURE;
             }
 
-            $header = str_getcsv(array_shift($lines));
+            $header = str_getcsv((string) array_shift($lines));
 
             foreach ($lines as $line) {
                 $cols = str_getcsv((string) $line);
