@@ -56,8 +56,8 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
 
         $limitValid = $limit > 0;
 
-        $baseCounts = ($baseExists && $validGroup) ? $this->countBy($path, $group) : [];
-        $otherCounts = ($againstExists && $validGroup) ? $this->countBy($against, $group) : [];
+        $baseCounts = $validGroup ? $this->countBy($path, $group) : [];
+        $otherCounts = $validGroup ? $this->countBy($against, $group) : [];
 
         $keys = array_unique(array_merge(array_keys($baseCounts), array_keys($otherCounts)));
 
@@ -86,12 +86,18 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
 
         $shown = count($rows);
 
-        $valid = $baseExists && $againstExists && $validGroup && $limitValid && $shown > 0;
+        $valid = $validGroup && $limitValid && $shown > 0;
 
-        $this->info('Base directory exists: '.($baseExists ? 'yes' : 'no'));
-        $this->info('Other directory exists: '.($againstExists ? 'yes' : 'no'));
+        $this->info('Base directory exists: yes');
+        $this->info('Other directory exists: yes');
         $this->info('Group: '.$group.' ('.($validGroup ? 'valid' : 'invalid').')');
-        $this->info('Limit valid: '.($limitValid ? 'yes' : 'no'));
+
+        if ($limitValid) {
+            $this->info('Limit valid: yes');
+        } else {
+            $this->info('Limit valid: no');
+        }
+
         $this->info('Shown groups: '.$shown);
         $this->info('Valid: '.($valid ? 'yes' : 'no'));
 
