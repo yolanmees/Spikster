@@ -53,6 +53,8 @@ class ModuleScaffoldCountByDiffTopReportCheckExport extends Command
             return self::FAILURE;
         }
 
+        $validGroup = true;
+
         $limit = (int) $this->option('limit');
 
         if ($limit < 1) {
