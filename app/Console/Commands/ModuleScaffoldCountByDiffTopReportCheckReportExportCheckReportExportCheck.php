@@ -26,6 +26,8 @@ class ModuleScaffoldCountByDiffTopReportCheckReportExportCheckReportExportCheck 
 
     public function handle(): int
     {
+        // Validate inputs and report changed groups.
+        // Validate inputs and report changed groups.
         $path = (string) $this->option('path');
         $against = (string) $this->option('against');
 
