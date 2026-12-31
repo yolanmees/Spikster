@@ -47,16 +47,24 @@ class ModuleScaffoldCountByDiffTopReportCheckExport extends Command
             $group = 'category';
         }
 
-        $validGroup = in_array($group, self::ALLOWED, true);
+        if (! in_array($group, self::ALLOWED, true)) {
+            $this->error(sprintf('Unknown field "%s". Use %s.', $group, implode(', ', self::ALLOWED)));
+
+            return self::FAILURE;
+        }
+
+        $validGroup = true;
 
         $limit = (int) $this->option('limit');
 
         if ($limit < 1) {
-            $limit = 10;
+            $this->error('Limit must be greater than zero.');
+
+            return self::FAILURE;
         }
 
-        $baseCounts = $validGroup ? $this->countBy($path, $group) : [];
-        $otherCounts = $validGroup ? $this->countBy($against, $group) : [];
+        $baseCounts = $this->countBy($path, $group);
+        $otherCounts = $this->countBy($against, $group);
 
         $keys = array_unique(array_merge(array_keys($baseCounts), array_keys($otherCounts)));
 
@@ -85,7 +93,7 @@ class ModuleScaffoldCountByDiffTopReportCheckExport extends Command
 
         $shown = count($rows);
 
-        $valid = $validGroup && $shown > 0;
+        $valid = $shown > 0;
 
         $payload = [
             'group' => $group,
