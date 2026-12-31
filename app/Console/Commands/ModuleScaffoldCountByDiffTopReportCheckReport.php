@@ -29,16 +29,13 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
         $path = (string) $this->option('path');
         $against = (string) $this->option('against');
 
-        $baseExists = $path !== '' && File::isDirectory($path);
-        $againstExists = $against !== '' && File::isDirectory($against);
-
-        if (! $baseExists) {
+        if ($path === '' || ! File::isDirectory($path)) {
             $this->error('Base directory not found: '.$path);
 
             return self::FAILURE;
         }
 
-        if (! $againstExists) {
+        if ($against === '' || ! File::isDirectory($against)) {
             $this->error('Other directory not found: '.$against);
 
             return self::FAILURE;
@@ -50,19 +47,22 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
             $group = 'category';
         }
 
-        $validGroup = in_array($group, self::ALLOWED, true);
+        if (! in_array($group, self::ALLOWED, true)) {
+            $this->error(sprintf('Unknown field "%s". Use %s.', $group, implode(', ', self::ALLOWED)));
+
+            return self::FAILURE;
+        }
 
         $limit = (int) $this->option('limit');
 
-        $limitValid = $limit > 0;
+        if ($limit < 1) {
+            $this->error('Limit must be greater than zero.');
 
-        $baseCounts = [];
-        $otherCounts = [];
-
-        if ($validGroup) {
-            $baseCounts = $this->countBy($path, $group);
-            $otherCounts = $this->countBy($against, $group);
+            return self::FAILURE;
         }
+
+        $baseCounts = $this->countBy($path, $group);
+        $otherCounts = $this->countBy($against, $group);
 
         $keys = array_unique(array_merge(array_keys($baseCounts), array_keys($otherCounts)));
 
@@ -91,22 +91,12 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
 
         $shown = count($rows);
 
-        $valid = false;
+        $valid = $shown > 0;
 
-        if ($validGroup && $limitValid && $shown > 0) {
-            $valid = true;
-        }
-
-        $this->info('Base directory exists: yes');
-        $this->info('Other directory exists: yes');
-        $this->info('Group: '.$group.' ('.($validGroup ? 'valid' : 'invalid').')');
-
-        if ($limitValid) {
-            $this->info('Limit valid: yes');
-        } else {
-            $this->info('Limit valid: no');
-        }
-
+        $this->info('Base directory: '.$path);
+        $this->info('Other directory: '.$against);
+        $this->info('Group: '.$group);
+        $this->info('Limit: '.$limit);
         $this->info('Shown groups: '.$shown);
         $this->info('Valid: '.($valid ? 'yes' : 'no'));
 
