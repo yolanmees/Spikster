@@ -56,8 +56,13 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
 
         $limitValid = $limit > 0;
 
-        $baseCounts = $validGroup ? $this->countBy($path, $group) : [];
-        $otherCounts = $validGroup ? $this->countBy($against, $group) : [];
+        $baseCounts = [];
+        $otherCounts = [];
+
+        if ($validGroup) {
+            $baseCounts = $this->countBy($path, $group);
+            $otherCounts = $this->countBy($against, $group);
+        }
 
         $keys = array_unique(array_merge(array_keys($baseCounts), array_keys($otherCounts)));
 
@@ -86,7 +91,11 @@ class ModuleScaffoldCountByDiffTopReportCheckReport extends Command
 
         $shown = count($rows);
 
-        $valid = $validGroup && $limitValid && $shown > 0;
+        $valid = false;
+
+        if ($validGroup && $limitValid && $shown > 0) {
+            $valid = true;
+        }
 
         $this->info('Base directory exists: yes');
         $this->info('Other directory exists: yes');
