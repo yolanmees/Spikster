@@ -85,7 +85,7 @@ class ModuleScaffoldCountByDiffTopReportCheckExport extends Command
 
         $shown = count($rows);
 
-        $valid = $validGroup && $limit > 0 && $shown > 0;
+        $valid = $validGroup && $shown > 0;
 
         $payload = [
             'group' => $group,
