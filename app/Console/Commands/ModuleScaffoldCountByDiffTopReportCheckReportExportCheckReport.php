@@ -9,7 +9,7 @@ class ModuleScaffoldCountByDiffTopReportCheckReportExportCheckReport extends Com
 {
     protected $signature = 'module:scaffold-count-by-diff-top-report-check-report-export-check-report {--path= : Base directory} {--against= : Other directory} {--group=category : Group field} {--limit=10 : Maximum rows}';
 
-    protected $description = 'Report scaffold count-by diff top report check export result';
+    protected $description = 'Report scaffold count-by diff top report check export check result';
 
     private const ALLOWED = [
         'package_name',
