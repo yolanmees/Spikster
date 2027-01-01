@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class SecuritySnapshotRetention extends Command
 {
-    protected $signature = 'security:snapshot-retention {--keep=5 : Number of newest snapshots to keep} {--days= : Also consider snapshots older than this many days} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
+    protected $signature = 'security:snapshot-retention {--keep=5 : Number of newest snapshots to keep} {--days= : Also consider snapshots older than this many days} {--delete : Actually delete retained-out snapshots (default dry run)} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Show which security snapshots would be removed by retention (dry run, nothing deleted)';
 
@@ -86,6 +86,25 @@ class SecuritySnapshotRetention extends Command
             ['ID', 'Created At'],
             array_map(fn (array $row): array => [$row['id'], $row['created_at']], $toRemove)
         );
+
+        if ($this->option('delete')) {
+            $ids = array_column($toRemove, 'id');
+
+            /** @phpstan-ignore-next-line */
+            if (count($ids) === 0) {
+                $this->info('Nothing to delete.');
+
+                return self::SUCCESS;
+            }
+
+            $this->info('Will delete '.count($ids).' snapshot(s).');
+
+            SecuritySnapshot::query()->whereIn('id', $ids)->delete();
+
+            $this->info('Deleted '.count($ids).' snapshot(s).');
+
+            return self::SUCCESS;
+        }
 
         $this->info("Total snapshots: {$snapshots->count()}, to remove: ".count($toRemove));
 

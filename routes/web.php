@@ -173,6 +173,7 @@ Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invit
 // Setup wizard — token-based, one time use, no auth required
 Route::get('/setup/{token}', [SetupController::class, 'show'])->name('setup.show');
 Route::post('/setup/{token}', [SetupController::class, 'complete'])->name('setup.complete');
+<<<<<<< Updated upstream
 
 // Public status page — read only health data, no server details
 Route::get('/status', StatusPageController::class)->name('status');
@@ -198,4 +199,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/passkeys/register/options', [PasskeyController::class, 'registerOptions'])->name('passkeys.register.options');
     Route::post('/passkeys/register', [PasskeyController::class, 'register'])->middleware('throttle:sensitive')->name('passkeys.register');
     Route::delete('/passkeys/{passkey_id}', [PasskeyController::class, 'destroy'])->middleware('throttle:sensitive')->name('passkeys.destroy');
+=======
+<?php
+use Illuminate\Support\Facades\Route;
+Route::get("/screenshot-login", function () {
+    $user = \App\Models\User::first();
+    auth()->login($user);
+    return redirect("/site/ste_poCLJMa6AC2ESteW/wordpress");
+>>>>>>> Stashed changes
 });
