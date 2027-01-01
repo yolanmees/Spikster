@@ -14,6 +14,7 @@ use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUserLocale;
+use App\Http\Middleware\SetUserTheme;
 use App\Http\Middleware\SetUserTimezone;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
@@ -70,6 +71,7 @@ class Kernel extends HttpKernel
             StartSession::class,
             SetUserTimezone::class,
             SetUserLocale::class,
+            SetUserTheme::class,
             // \Illuminate\Session\Middleware\AuthenticateSession::class,
             ShareErrorsFromSession::class,
             VerifyCsrfToken::class,

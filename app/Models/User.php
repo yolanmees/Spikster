@@ -16,6 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property string|null $timezone
  * @property string|null $locale
+ * @property string|null $theme
  * @property array<string, bool>|null $email_notification_preferences
  * @property array<string, mixed>|null $email_notification_templates
  */
@@ -41,6 +42,7 @@ class User extends Authenticatable
         'password',
         'timezone',
         'locale',
+        'theme',
         'hosting_plan_id',
         'email_notification_preferences',
         'email_notification_templates',
