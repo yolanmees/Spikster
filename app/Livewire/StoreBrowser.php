@@ -22,6 +22,8 @@ class StoreBrowser extends Component
 
     public string $author = '';
 
+    public float $minRating = 0.0;
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -169,6 +171,12 @@ class StoreBrowser extends Component
         if ($this->author !== '' && $this->author !== 'all') {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return ($pkg['author_name'] ?? '') === $this->author;
+            }));
+        }
+
+        if ($this->minRating > 0) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return (float) ($pkg['rating'] ?? 0) >= $this->minRating;
             }));
         }
 

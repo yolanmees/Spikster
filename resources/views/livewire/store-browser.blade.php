@@ -14,6 +14,14 @@
                 <option value="{{ $author }}">{{ $author }}</option>
             @endforeach
         </select>
+        <select wire:model.live="minRating" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <option value="0">Any rating</option>
+            <option value="1">1+ stars</option>
+            <option value="2">2+ stars</option>
+            <option value="3">3+ stars</option>
+            <option value="4">4+ stars</option>
+            <option value="5">5 stars</option>
+        </select>
         <select wire:model.live="sortBy" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
             <option value="name_asc">Name A-Z</option>
             <option value="name_desc">Name Z-A</option>
