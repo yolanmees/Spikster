@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 
 class ManifestDiff extends Command
 {
-    protected $signature = 'manifest:diff {first : Path to first manifest} {second : Path to second manifest}';
+    protected $signature = 'manifest:diff {first : Path to first manifest} {second : Path to second manifest} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Show differences between two module manifests (read only, secrets masked)';
 
@@ -38,6 +38,7 @@ class ManifestDiff extends Command
         $secretKeys = ['key', 'token', 'secret', 'password', 'private_key', 'api_key'];
 
         $rows = [];
+        $diffs = [];
 
         foreach ($keys as $key) {
             if (! is_string($key)) {
@@ -60,11 +61,51 @@ class ManifestDiff extends Command
 
             if ($valueA !== $valueB) {
                 $rows[] = [$key, $valueA, $valueB];
+                $diffs[] = ['field' => $key, 'first' => $valueA, 'second' => $valueB];
             }
         }
 
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = ['diffs' => $diffs];
+
         if (empty($rows)) {
-            $this->info('Manifests are identical.');
+            if ($format === 'json') {
+                $this->line(json_encode($payload));
+            } elseif ($out !== '') {
+                if (is_dir($out)) {
+                    $this->error('Output path is a directory.');
+
+                    return self::FAILURE;
+                }
+
+                file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+                $this->info("Report written to {$out}");
+            } else {
+                $this->info('Manifests are identical.');
+            }
+
+            return self::SUCCESS;
+        }
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
 
             return self::SUCCESS;
         }
