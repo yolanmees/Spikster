@@ -3,9 +3,22 @@
 
     <p class="mb-2">Keep newest {{ $keep }} snapshots. Would remove {{ count($toRemove) }}.</p>
 
-    <ul>
+    <ul class="mb-4">
         @foreach ($toRemove as $snapshot)
             <li>#{{ $snapshot['id'] }} {{ $snapshot['created_at'] }}</li>
         @endforeach
     </ul>
+
+    <label class="flex items-center gap-2 mb-2">
+        <input type="checkbox" wire:model="confirm" />
+        <span>Confirm deletion</span>
+    </label>
+
+    <button type="button" wire:click="delete" class="px-3 py-1 rounded bg-red-600 text-white">
+        Delete listed snapshots
+    </button>
+
+    @if ($message)
+        <p class="mt-2">{{ $message }}</p>
+    @endif
 </div>
