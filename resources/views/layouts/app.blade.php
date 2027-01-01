@@ -53,6 +53,14 @@
     {{-- Desktop sidebar --}}
     @include('layouts.components.sidebar')
 
+    {{-- Site banner --}}
+    @php $siteBanner = app(\App\Services\SiteBannerService::class)->current(); @endphp
+    @if($siteBanner)
+        <div class="bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100 px-4 py-2 text-sm text-center">
+            {{ $siteBanner }}
+        </div>
+    @endif
+
     {{-- Main content wrapper --}}
     <div id="main-content" class="xl:pl-72 flex flex-col min-h-screen">
 
