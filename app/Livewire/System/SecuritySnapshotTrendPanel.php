@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Livewire\System;
+
+use App\Models\SecuritySnapshot;
+use Illuminate\Contracts\View\View;
+use Livewire\Component;
+
+class SecuritySnapshotTrendPanel extends Component
+{
+    /** @var array<int, array{older_id: int, newer_id: int, diffs: array<int, array{field: string, older: string, newer: string, diff: int|null}>}> */
+    public array $trends = [];
+
+    public function mount(): void
+    {
+        $snapshots = SecuritySnapshot::query()
+            ->orderByDesc('id')
+            ->get();
+
+        if ($snapshots->count() < 2) {
+            return;
+        }
+
+        for ($i = 0; $i < $snapshots->count() - 1; $i++) {
+            $older = $snapshots[$i + 1];
+            $newer = $snapshots[$i];
+
+            $olderPayload = $older->payload ?? [];
+            $newerPayload = $newer->payload ?? [];
+
+            $keys = array_values(array_unique(array_merge(array_keys($olderPayload), array_keys($newerPayload))));
+            sort($keys);
+
+            $diffs = [];
+
+            foreach ($keys as $key) {
+                if (! is_string($key)) {
+                    continue;
+                }
+
+                $oldValue = array_key_exists($key, $olderPayload) ? $olderPayload[$key] : null;
+                $newValue = array_key_exists($key, $newerPayload) ? $newerPayload[$key] : null;
+
+                if ($oldValue !== $newValue) {
+                    $diffs[] = [
+                        'field' => $key,
+                        'older' => $oldValue,
+                        'newer' => $newValue,
+                        'diff' => is_numeric($oldValue) && is_numeric($newValue) ? $newValue - $oldValue : null,
+                    ];
+                }
+            }
+
+            $this->trends[] = [
+                'older_id' => $older->id,
+                'newer_id' => $newer->id,
+                'diffs' => $diffs,
+            ];
+        }
+    }
+
+    public function render(): View
+    {
+        return view('livewire.system.security-snapshot-trend-panel');
+    }
+}
