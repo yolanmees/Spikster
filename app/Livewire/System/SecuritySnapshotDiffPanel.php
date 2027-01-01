@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Livewire\System;
+
+use App\Models\SecuritySnapshot;
+use Illuminate\Contracts\View\View;
+use Livewire\Component;
+
+class SecuritySnapshotDiffPanel extends Component
+{
+    /** @var array<int, array{field: string, older: string, newer: string}> */
+    public array $diffs = [];
+
+    public ?int $olderId = null;
+
+    public ?int $newerId = null;
+
+    public function mount(): void
+    {
+        $snapshots = SecuritySnapshot::query()
+            ->orderByDesc('id')
+            ->limit(2)
+            ->get();
+
+        if ($snapshots->count() < 2) {
+            return;
+        }
+
+        $older = $snapshots[1];
+        $newer = $snapshots[0];
+
+        $this->olderId = $older->id;
+        $this->newerId = $newer->id;
+
+        $olderPayload = $older->payload ?? [];
+        $newerPayload = $newer->payload ?? [];
+
+        $keys = array_values(array_unique(array_merge(array_keys($olderPayload), array_keys($newerPayload))));
+        sort($keys);
+
+        foreach ($keys as $key) {
+            if (! is_string($key)) {
+                continue;
+            }
+
+            $oldValue = array_key_exists($key, $olderPayload) ? (string) $olderPayload[$key] : '(missing)';
+            $newValue = array_key_exists($key, $newerPayload) ? (string) $newerPayload[$key] : '(missing)';
+
+            if ($oldValue !== $newValue) {
+                $this->diffs[] = [
+                    'field' => $key,
+                    'older' => $oldValue,
+                    'newer' => $newValue,
+                ];
+            }
+        }
+    }
+
+    public function render(): View
+    {
+        return view('livewire.system.security-snapshot-diff-panel');
+    }
+}
