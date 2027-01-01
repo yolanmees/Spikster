@@ -45,6 +45,8 @@
 
 <body class="bg-zinc-50 text-zinc-950 antialiased dark:bg-zinc-950 dark:text-zinc-100">
 
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-zinc-900 focus:rounded-lg focus:shadow">Skip to main content</a>
+
     {{-- Mobile sidebar overlay --}}
     @include('layouts.components.mobile-sidebar')
 
@@ -52,7 +54,7 @@
     @include('layouts.components.sidebar')
 
     {{-- Main content wrapper --}}
-    <div class="xl:pl-72 flex flex-col min-h-screen">
+    <div id="main-content" class="xl:pl-72 flex flex-col min-h-screen">
 
         {{-- Topbar --}}
         <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-zinc-200 bg-white/88 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/88 px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
@@ -284,7 +286,7 @@
                     >
                         Undo
                     </button>
-                    <button @click="dismiss(toast.id)" class="shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
+                    <button @click="dismiss(toast.id)" class="shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300" aria-label="Dismiss notification">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
                         </svg>
