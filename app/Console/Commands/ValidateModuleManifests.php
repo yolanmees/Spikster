@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 
 class ValidateModuleManifests extends Command
 {
-    protected $signature = 'module:validate-manifests {directory : Directory containing manifest JSON files}';
+    protected $signature = 'module:validate-manifests {directory : Directory containing manifest JSON files} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Validate all module manifests in a directory (read only)';
 
@@ -35,6 +35,7 @@ class ValidateModuleManifests extends Command
         $invalidCount = 0;
 
         $rows = [];
+        $report = [];
 
         foreach ($files as $file) {
             $contents = File::get($file);
@@ -43,6 +44,7 @@ class ValidateModuleManifests extends Command
             if (! is_array($manifest)) {
                 $invalidCount++;
                 $rows[] = [basename($file), 'invalid', 'Manifest must contain a JSON object.'];
+                $report[] = ['file' => basename($file), 'status' => 'invalid', 'errors' => ['Manifest must contain a JSON object.']];
 
                 continue;
             }
@@ -52,10 +54,42 @@ class ValidateModuleManifests extends Command
             if ($result['valid']) {
                 $validCount++;
                 $rows[] = [basename($file), 'valid', 'OK'];
+                $report[] = ['file' => basename($file), 'status' => 'valid', 'errors' => []];
             } else {
                 $invalidCount++;
                 $rows[] = [basename($file), 'invalid', implode('; ', $result['errors'])];
+                $report[] = ['file' => basename($file), 'status' => 'invalid', 'errors' => $result['errors']];
             }
+        }
+
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'total' => $total,
+            'valid' => $validCount,
+            'invalid' => $invalidCount,
+            'modules' => $report,
+        ];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return $invalidCount > 0 ? self::FAILURE : self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            return $invalidCount > 0 ? self::FAILURE : self::SUCCESS;
         }
 
         $this->table(['File', 'Status', 'Details'], $rows);
