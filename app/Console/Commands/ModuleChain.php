@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 
 class ModuleChain extends Command
 {
-    protected $signature = 'module:chain {--path= : Path to catalog file} {--sig= : Path to detached signature file}';
+    protected $signature = 'module:chain {--path= : Path to catalog file} {--sig= : Path to detached signature file} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Check the full chain for a catalog file';
 
@@ -71,6 +71,43 @@ class ModuleChain extends Command
             }
         } else {
             $signatureStatus = 'missing';
+        }
+
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'file_hash' => $hashStatus,
+            'checksum_sidecar' => $checksumStatus,
+            'detached_signature' => $signatureStatus,
+        ];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            if ($hashStatus !== 'ok' || $checksumStatus === 'failed' || $signatureStatus === 'failed') {
+                return self::FAILURE;
+            }
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            if ($hashStatus !== 'ok' || $checksumStatus === 'failed' || $signatureStatus === 'failed') {
+                return self::FAILURE;
+            }
+
+            return self::SUCCESS;
         }
 
         $this->table(
