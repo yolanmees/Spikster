@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ImageConversionController;
 use App\Http\Controllers\Api\LogManagerController;
 use App\Http\Controllers\Api\MigrationImportController;
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\Api\ModuleReviewController;
 use App\Http\Controllers\Api\NodeRuntimeController;
 use App\Http\Controllers\Api\PhpSettingsController;
 use App\Http\Controllers\Api\PythonRuntimeController;
@@ -106,6 +107,10 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     // Servers
     Route::get('/servers', [ServerController::class, 'index']);
+    Route::get('/module-reviews', [ModuleReviewController::class, 'index']);
+    Route::post('/module-reviews', [ModuleReviewController::class, 'store'])->middleware('idempotency')->middleware('throttle:sensitive');
+    Route::patch('/module-reviews/{review}', [ModuleReviewController::class, 'update'])->middleware('throttle:sensitive');
+    Route::delete('/module-reviews/{review}', [ModuleReviewController::class, 'destroy'])->middleware('throttle:sensitive');
     Route::post('/servers', [ServerController::class, 'create'])->middleware('idempotency')->middleware('throttle:sensitive');
     Route::get('/servers/panel', [ServerController::class, 'panel']);
     Route::patch('/servers/panel/domain', [ServerController::class, 'paneldomain']);
