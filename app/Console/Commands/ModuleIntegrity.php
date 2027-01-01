@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 
 class ModuleIntegrity extends Command
 {
-    protected $signature = 'module:integrity {--path= : Optional directory to hash}';
+    protected $signature = 'module:integrity {--path= : Optional directory to hash} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Print sha256 hashes for installed module files (read only)';
 
@@ -52,24 +52,59 @@ class ModuleIntegrity extends Command
             return self::SUCCESS;
         }
 
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $report = [];
+
         foreach ($targets as $target) {
-            $this->info('Module: '.$target['name']);
             $iterator = new \RecursiveIteratorIterator(
                 new \RecursiveDirectoryIterator($target['path'], \RecursiveDirectoryIterator::SKIP_DOTS)
             );
 
-            $rows = [];
+            $files = [];
 
             foreach ($iterator as $file) {
                 if ($file->isFile() && $file->isReadable()) {
-                    $rows[] = [
-                        str_replace($target['path'].'/', '', $file->getPathname()),
-                        hash_file('sha256', $file->getPathname()),
+                    $files[] = [
+                        'file' => str_replace($target['path'].'/', '', $file->getPathname()),
+                        'sha256' => hash_file('sha256', $file->getPathname()),
                     ];
                 }
             }
 
-            $this->table(['File', 'SHA256'], $rows);
+            $report[] = [
+                'module' => $target['name'],
+                'files' => $files,
+            ];
+
+            if ($format !== 'json' && $out === '') {
+                $this->info('Module: '.$target['name']);
+                $rows = array_map(fn (array $r): array => [$r['file'], $r['sha256']], $files);
+                $this->table(['File', 'SHA256'], $rows);
+            }
+        }
+
+        $payload = ['modules' => $report];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            return self::SUCCESS;
         }
 
         return self::SUCCESS;
