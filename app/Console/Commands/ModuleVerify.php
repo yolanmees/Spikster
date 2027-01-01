@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class ModuleVerify extends Command
 {
-    protected $signature = 'module:verify {package : Package name or slug}';
+    protected $signature = 'module:verify {package : Package name or slug} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Verify signature and checksum for an app store package';
 
@@ -43,6 +43,36 @@ class ModuleVerify extends Command
             $status = 'invalid';
         } elseif (is_string($checksum) && trim($checksum) !== '') {
             $status = 'valid';
+        }
+
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'package' => $entry->package_name ?: $entry->slug,
+            'signature' => is_array($signature) ? 'present' : (is_string($signature) ? $signature : 'absent'),
+            'checksum' => is_string($checksum) && trim($checksum) !== '' ? 'present' : 'absent',
+            'status' => $status,
+        ];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            return self::SUCCESS;
         }
 
         $this->table(
