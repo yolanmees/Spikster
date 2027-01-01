@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 
 class ConfigPreflight extends Command
 {
-    protected $signature = 'config:preflight';
+    protected $signature = 'config:preflight {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Check required config/env keys and PHP extensions (read only, no values shown)';
 
@@ -41,7 +41,9 @@ class ConfigPreflight extends Command
     {
         $missing = 0;
 
-        $rows = [];
+        $envReport = [];
+        $extReport = [];
+        $dirReport = [];
 
         foreach ($this->requiredEnv as $key) {
             $present = getenv($key) !== false && getenv($key) !== '';
@@ -50,13 +52,8 @@ class ConfigPreflight extends Command
                 $missing++;
             }
 
-            $rows[] = [$key, $present ? 'present' : 'missing'];
+            $envReport[] = ['name' => $key, 'status' => $present ? 'present' : 'missing'];
         }
-
-        $this->info('Environment keys:');
-        $this->table(['Key', 'Status'], $rows);
-
-        $extRows = [];
 
         foreach ($this->requiredExtensions as $ext) {
             $loaded = extension_loaded($ext);
@@ -65,13 +62,8 @@ class ConfigPreflight extends Command
                 $missing++;
             }
 
-            $extRows[] = [$ext, $loaded ? 'loaded' : 'missing'];
+            $extReport[] = ['name' => $ext, 'status' => $loaded ? 'loaded' : 'missing'];
         }
-
-        $this->info('PHP extensions:');
-        $this->table(['Extension', 'Status'], $extRows);
-
-        $dirRows = [];
 
         foreach ($this->requiredDirs as $dir) {
             $path = base_path($dir);
@@ -81,11 +73,47 @@ class ConfigPreflight extends Command
                 $missing++;
             }
 
-            $dirRows[] = [$dir, $writable ? 'writable' : 'not writable'];
+            $dirReport[] = ['name' => $dir, 'status' => $writable ? 'writable' : 'not writable'];
         }
 
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'missing' => $missing,
+            'env' => $envReport,
+            'extensions' => $extReport,
+            'directories' => $dirReport,
+        ];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return $missing > 0 ? self::FAILURE : self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            return $missing > 0 ? self::FAILURE : self::SUCCESS;
+        }
+
+        $this->info('Environment keys:');
+        $this->table(['Key', 'Status'], array_map(fn (array $r): array => [$r['name'], $r['status']], $envReport));
+
+        $this->info('PHP extensions:');
+        $this->table(['Extension', 'Status'], array_map(fn (array $r): array => [$r['name'], $r['status']], $extReport));
+
         $this->info('Directories:');
-        $this->table(['Directory', 'Status'], $dirRows);
+        $this->table(['Directory', 'Status'], array_map(fn (array $r): array => [$r['name'], $r['status']], $dirReport));
 
         if ($missing > 0) {
             $this->error("Preflight failed: {$missing} issue(s) found.");
