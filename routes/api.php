@@ -107,6 +107,11 @@ Route::middleware(['api.unified-auth'])->group(function () {
 
     // Servers
     Route::get('/servers', [ServerController::class, 'index']);
+    Route::get('/support-tickets', [SupportTicketController::class, 'index']);
+    Route::post('/support-tickets', [SupportTicketController::class, 'store'])->middleware('idempotency')->middleware('throttle:sensitive');
+    Route::get('/support-tickets/{ticket}', [SupportTicketController::class, 'show']);
+    Route::patch('/support-tickets/{ticket}', [SupportTicketController::class, 'update'])->middleware('throttle:sensitive');
+    Route::delete('/support-tickets/{ticket}', [SupportTicketController::class, 'destroy'])->middleware('throttle:sensitive');
     Route::get('/module-reviews', [ModuleReviewController::class, 'index']);
     Route::post('/module-reviews', [ModuleReviewController::class, 'store'])->middleware('idempotency')->middleware('throttle:sensitive');
     Route::patch('/module-reviews/{review}', [ModuleReviewController::class, 'update'])->middleware('throttle:sensitive');
