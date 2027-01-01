@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Services\ModuleManifestValidator;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SecuritySummaryPanel extends Component
 {
@@ -48,6 +49,23 @@ class SecuritySummaryPanel extends Component
         $checksums = new ModuleChecksumPanel;
         $checksums->mount();
         $this->checksums = count($checksums->modules);
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = [
+            'preflight_missing' => $this->preflightMissing,
+            'manifest_total' => $this->manifestTotal,
+            'manifest_invalid' => $this->manifestInvalid,
+            'integrity_modules' => $this->integrityModules,
+            'outdated_count' => $this->outdatedCount,
+            'verify_issues' => $this->verifyIssues,
+            'checksums' => $this->checksums,
+        ];
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'security-summary.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
