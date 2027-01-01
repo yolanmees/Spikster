@@ -66,6 +66,7 @@ use App\Http\Controllers\Site\MailSendBlockController;
 use App\Http\Controllers\Site\MailStatusController;
 use App\Http\Controllers\Site\SshKeyController;
 use App\Http\Controllers\SiteController;
+use App\Http\Middleware\EmergencyBlock;
 use App\Models\Server;
 use App\Models\Site;
 use App\Services\DomainService;
@@ -220,7 +221,7 @@ Route::middleware(['api.unified-auth'])->group(function () {
     Route::delete('/cron-executions/{execution}', [CronExecutionController::class, 'destroy']);
 
     // Curated app catalog
-    Route::get('/apps', [AppCatalogController::class, 'index']);
+    Route::get('/apps', [AppCatalogController::class, 'index'])->middleware(EmergencyBlock::class);
     Route::post('/apps/{key}/install', [AppCatalogController::class, 'install'])
         ->middleware('idempotency')->middleware('throttle:sensitive');
 
