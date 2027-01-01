@@ -228,13 +228,19 @@ class FileManagerController extends Controller
 
         $path = $this->validatePath($validated['pathName']);
 
+        $this->guardPath($path);
+
         return 'download_file_object/'.encrypt($path);
     }
 
     public function downloadObject(mixed $id): mixed
     {
         try {
-            response()->download(decrypt($id));
+            $decrypted = decrypt($id);
+
+            $this->guardPath($decrypted);
+
+            response()->download($decrypted);
 
             return response()->json(
                 [
@@ -393,6 +399,18 @@ class FileManagerController extends Controller
         }
 
         return '/';
+    }
+
+    /**
+     * Ensure a path stays within /home to prevent path traversal attacks.
+     */
+    private function guardPath(string $path): void
+    {
+        $real = realpath($path) ?: $path;
+
+        if ($real === '/home' || ! str_starts_with($real, '/home/')) {
+            abort(403, 'Access denied: path outside allowed directory.');
+        }
     }
 
     /**
