@@ -43,7 +43,10 @@ class ThemePreferences extends Component
 
     public function render(): View
     {
-        return view('livewire.settings.theme-preferences', [
+        /** @var view-string $view */
+        $view = 'livewire.settings.theme-preferences';
+
+        return view()->make($view, [
             'themes' => app(UserThemeService::class)->options(),
         ]);
     }
