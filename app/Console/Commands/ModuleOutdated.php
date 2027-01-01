@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class ModuleOutdated extends Command
 {
-    protected $signature = 'module:outdated';
+    protected $signature = 'module:outdated {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'List installed modules that are outdated compared to the catalog';
 
@@ -40,8 +40,50 @@ class ModuleOutdated extends Command
             }
         }
 
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'total' => count($outdated),
+            'outdated' => $outdated,
+        ];
+
         if (empty($outdated)) {
-            $this->info('All installed modules are up to date.');
+            if ($format === 'json') {
+                $this->line(json_encode($payload));
+            } elseif ($out !== '') {
+                if (is_dir($out)) {
+                    $this->error('Output path is a directory.');
+
+                    return self::FAILURE;
+                }
+
+                file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+                $this->info("Report written to {$out}");
+            } else {
+                $this->info('All installed modules are up to date.');
+            }
+
+            return self::SUCCESS;
+        }
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
 
             return self::SUCCESS;
         }
