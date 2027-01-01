@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class ModuleDetails extends Command
 {
-    protected $signature = 'module:details {package : Package name or slug}';
+    protected $signature = 'module:details {package : Package name or slug} {--format=table : Output format (table or json)} {--out= : Write JSON report to file}';
 
     protected $description = 'Show manifest details for an app store package';
 
@@ -22,6 +22,45 @@ class ModuleDetails extends Command
             $this->error('Package not found.');
 
             return self::FAILURE;
+        }
+
+        $format = (string) $this->option('format');
+        $out = (string) $this->option('out');
+
+        $payload = [
+            'name' => $package->display_name,
+            'slug' => $package->slug,
+            'package' => $package->package_name,
+            'version' => $package->version,
+            'author' => $package->author,
+            'license' => $package->license_type,
+            'category' => $package->category,
+            'rating' => $package->rating,
+            'downloads' => $package->downloads,
+            'verified' => $package->is_verified,
+            'active' => $package->is_active,
+            'description' => $package->description,
+            'compatibility' => $package->compatibility,
+        ];
+
+        if ($out !== '') {
+            if (is_dir($out)) {
+                $this->error('Output path is a directory.');
+
+                return self::FAILURE;
+            }
+
+            file_put_contents($out, json_encode($payload, JSON_PRETTY_PRINT));
+
+            $this->info("Report written to {$out}");
+
+            return self::SUCCESS;
+        }
+
+        if ($format === 'json') {
+            $this->line(json_encode($payload));
+
+            return self::SUCCESS;
         }
 
         $this->table(
