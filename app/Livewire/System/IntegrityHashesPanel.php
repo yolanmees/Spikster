@@ -13,6 +13,8 @@ class IntegrityHashesPanel extends Component
     /** @var array<int, array{module: string, files: array<int, array{file: string, sha256: string}>}> */
     public array $modules = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $installed = Module::query()
@@ -52,6 +54,21 @@ class IntegrityHashesPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->modules;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['module', 'file', 'sha256']);
+
+                foreach ($data as $module) {
+                    foreach ($module['files'] as $file) {
+                        fputcsv($handle, [$module['module'], $file['file'], $file['sha256']]);
+                    }
+                }
+
+                fclose($handle);
+            }, 'integrity-hashes.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
