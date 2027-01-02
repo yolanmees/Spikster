@@ -12,6 +12,8 @@ class SecuritySnapshotDiffPanel extends Component
     /** @var array<int, array{field: string, older: string, newer: string}> */
     public array $diffs = [];
 
+    public string $format = 'json';
+
     public ?int $olderId = null;
 
     public ?int $newerId = null;
@@ -64,6 +66,19 @@ class SecuritySnapshotDiffPanel extends Component
             'newer_id' => $this->newerId,
             'diffs' => $this->diffs,
         ];
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['field', 'older', 'newer']);
+
+                foreach ($data['diffs'] as $row) {
+                    fputcsv($handle, [$row['field'], $row['older'], $row['newer']]);
+                }
+
+                fclose($handle);
+            }, 'security-snapshot-diff.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
