@@ -26,6 +26,8 @@ class StoreBrowser extends Component
 
     public bool $verifiedOnly = false;
 
+    public bool $freeOnly = false;
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -185,6 +187,12 @@ class StoreBrowser extends Component
         if ($this->verifiedOnly) {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return (bool) ($pkg['verified'] ?? false);
+            }));
+        }
+
+        if ($this->freeOnly) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return (bool) ($pkg['is_free'] ?? false);
             }));
         }
 
