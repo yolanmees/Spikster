@@ -13,6 +13,8 @@ class OutdatedModulesPanel extends Component
     /** @var array<int, array{module: string, alias: string, installed: string, latest: string, status: string}> */
     public array $modules = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $installed = Module::query()
@@ -53,6 +55,19 @@ class OutdatedModulesPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->modules;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['module', 'alias', 'installed', 'latest', 'status']);
+
+                foreach ($data as $row) {
+                    fputcsv($handle, [$row['module'], $row['alias'], $row['installed'], $row['latest'], $row['status']]);
+                }
+
+                fclose($handle);
+            }, 'outdated-modules.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
