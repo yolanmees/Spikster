@@ -6,6 +6,7 @@ use App\Models\Module;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\File;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class IntegrityHashesPanel extends Component
 {
@@ -46,6 +47,15 @@ class IntegrityHashesPanel extends Component
                 'files' => $files,
             ];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = $this->modules;
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'integrity-hashes.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
