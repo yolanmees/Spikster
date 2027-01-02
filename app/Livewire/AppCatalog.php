@@ -11,7 +11,7 @@ use Livewire\Component;
 
 class AppCatalog extends Component
 {
-    /** @var list<array<string, string>> */
+    /** @var list<array<string, mixed>> */
     public array $apps = [];
 
     /** @var array<string, string> */
