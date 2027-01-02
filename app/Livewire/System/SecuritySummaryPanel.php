@@ -23,6 +23,8 @@ class SecuritySummaryPanel extends Component
 
     public int $checksums = 0;
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $preflight = new ConfigPreflightPanel;
@@ -62,6 +64,17 @@ class SecuritySummaryPanel extends Component
             'verify_issues' => $this->verifyIssues,
             'checksums' => $this->checksums,
         ];
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, array_keys($data));
+
+                fputcsv($handle, array_values($data));
+
+                fclose($handle);
+            }, 'security-summary.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
