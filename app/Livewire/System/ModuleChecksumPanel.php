@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Models\ModuleMarketplace;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ModuleChecksumPanel extends Component
 {
@@ -28,6 +29,15 @@ class ModuleChecksumPanel extends Component
                 'checksum' => is_string($checksum) && trim($checksum) !== '' ? trim($checksum) : '-',
             ];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = $this->modules;
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'module-checksums.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
