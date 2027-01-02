@@ -36,6 +36,8 @@ class StoreBrowser extends Component
 
     public string $tag = 'all';
 
+    public string $license = 'all';
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -227,6 +229,12 @@ class StoreBrowser extends Component
                 $tags = array_map('strtolower', (array) ($pkg['tags'] ?? []));
 
                 return in_array(strtolower($this->tag), $tags, true);
+            }));
+        }
+
+        if ($this->license !== '' && $this->license !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return strtolower((string) ($pkg['license'] ?? '')) === strtolower($this->license);
             }));
         }
 

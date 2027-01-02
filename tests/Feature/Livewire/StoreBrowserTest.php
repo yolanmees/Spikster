@@ -564,6 +564,43 @@ class StoreBrowserTest extends TestCase
             ->assertDontSee('Other App');
     }
 
+    public function test_license_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'mit-app', 'display_name' => 'MIT App', 'summary' => 'MIT', 'category' => 'Starter', 'version' => '1.0.0', 'license' => 'MIT'],
+                    ['key' => 'gpl-app', 'display_name' => 'GPL App', 'summary' => 'GPL', 'category' => 'Starter', 'version' => '1.0.0', 'license' => 'GPL'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('license', 'MIT')
+            ->assertSee('MIT App')
+            ->assertDontSee('GPL App');
+    }
+
+    public function test_license_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'mit-app', 'display_name' => 'MIT App', 'summary' => 'MIT', 'category' => 'Starter', 'version' => '1.0.0', 'license' => 'MIT', 'tags' => ['notes']],
+                    ['key' => 'gpl-app', 'display_name' => 'GPL App', 'summary' => 'GPL', 'category' => 'Starter', 'version' => '1.0.0', 'license' => 'GPL', 'tags' => ['notes']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('license', 'MIT')
+            ->set('search', 'notes')
+            ->assertSee('MIT App')
+            ->assertDontSee('GPL App');
+    }
+
     public function test_detail_shows_dependencies(): void
     {
         Http::fake([
