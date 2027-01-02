@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Models\ModuleMarketplace;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ModuleVerifyPanel extends Component
 {
@@ -40,6 +41,15 @@ class ModuleVerifyPanel extends Component
                 'status' => $status,
             ];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = $this->modules;
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'module-verify.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
