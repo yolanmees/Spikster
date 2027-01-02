@@ -38,11 +38,34 @@ class AppCatalogController extends Controller
      *     @OA\Response(response=401, description="Not authenticated")
      * )
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $apps = $this->catalog->apps();
+
+        $query = (string) $request->query('search', '');
+        $needle = strtolower(trim($query));
+
+        $suggestions = [];
+
+        if ($needle !== '' && mb_strlen($needle) >= 2) {
+            foreach ($apps as $app) {
+                $name = (string) $app['name'];
+                $key = (string) $app['key'];
+
+                if (str_contains(strtolower($name), $needle) || str_contains(strtolower($key), $needle)) {
+                    $suggestions[] = $name !== '' ? $name : $key;
+                }
+
+                if (count($suggestions) >= 10) {
+                    break;
+                }
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'apps' => $this->catalog->apps(),
+            'apps' => $apps,
+            'suggestions' => $suggestions,
         ]);
     }
 
