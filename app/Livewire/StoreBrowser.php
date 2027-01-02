@@ -30,6 +30,12 @@ class StoreBrowser extends Component
 
     public bool $openSourceOnly = false;
 
+    public bool $paidOnly = false;
+
+    public ?float $maxPrice = null;
+
+    public string $tag = 'all';
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -201,6 +207,26 @@ class StoreBrowser extends Component
         if ($this->openSourceOnly) {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return in_array(strtolower((string) ($pkg['license'] ?? '')), ['mit', 'gpl', 'apache-2.0', 'bsd', 'mpl', 'isc'], true);
+            }));
+        }
+
+        if ($this->paidOnly) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return ! (bool) ($pkg['is_free'] ?? false) && (float) ($pkg['price'] ?? 0) > 0;
+            }));
+        }
+
+        if ($this->maxPrice !== null && $this->maxPrice >= 0) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return (float) ($pkg['price'] ?? 0) <= $this->maxPrice;
+            }));
+        }
+
+        if ($this->tag !== '' && $this->tag !== 'all') {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                $tags = array_map('strtolower', (array) ($pkg['tags'] ?? []));
+
+                return in_array(strtolower($this->tag), $tags, true);
             }));
         }
 
