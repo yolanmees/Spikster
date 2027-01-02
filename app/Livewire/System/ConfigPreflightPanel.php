@@ -11,6 +11,8 @@ class ConfigPreflightPanel extends Component
     /** @var array<int, array{name: string, status: string}> */
     public array $env = [];
 
+    public string $format = 'json';
+
     /** @var array<int, array{name: string, status: string}> */
     public array $extensions = [];
 
@@ -85,6 +87,27 @@ class ConfigPreflightPanel extends Component
             'directories' => $this->directories,
             'missing' => $this->missing,
         ];
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['name', 'status', 'category']);
+
+                foreach ($data['env'] as $row) {
+                    fputcsv($handle, [$row['name'], $row['status'], 'env']);
+                }
+
+                foreach ($data['extensions'] as $row) {
+                    fputcsv($handle, [$row['name'], $row['status'], 'extension']);
+                }
+
+                foreach ($data['directories'] as $row) {
+                    fputcsv($handle, [$row['name'], $row['status'], 'directory']);
+                }
+
+                fclose($handle);
+            }, 'config-preflight.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
