@@ -12,6 +12,8 @@ class ModuleChecksumPanel extends Component
     /** @var array<int, array{package: string, algorithm: string, checksum: string}> */
     public array $modules = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $packages = ModuleMarketplace::query()
@@ -34,6 +36,19 @@ class ModuleChecksumPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->modules;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['package', 'algorithm', 'checksum']);
+
+                foreach ($data as $row) {
+                    fputcsv($handle, [$row['package'], $row['algorithm'], $row['checksum']]);
+                }
+
+                fclose($handle);
+            }, 'module-checksums.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
