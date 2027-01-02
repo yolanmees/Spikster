@@ -653,6 +653,43 @@ class StoreBrowserTest extends TestCase
             ->assertSeeInOrder(['Expensive App', 'Cheap App']);
     }
 
+    public function test_min_price_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('minPrice', 10)
+            ->assertSee('Expensive App')
+            ->assertDontSee('Cheap App');
+    }
+
+    public function test_min_price_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5, 'tags' => ['notes']],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25, 'tags' => ['notes']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('minPrice', 10)
+            ->set('search', 'notes')
+            ->assertSee('Expensive App')
+            ->assertDontSee('Cheap App');
+    }
+
     public function test_detail_shows_dependencies(): void
     {
         Http::fake([
