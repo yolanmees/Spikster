@@ -66,12 +66,27 @@ class SecuritySnapshotRetentionPanel extends Component
         $this->refresh();
     }
 
+    public string $format = 'json';
+
     public function export(): StreamedResponse
     {
         $data = [
             'keep' => $this->keep,
             'to_remove' => $this->toRemove,
         ];
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['id', 'created_at']);
+
+                foreach ($data['to_remove'] as $row) {
+                    fputcsv($handle, [$row['id'], $row['created_at']]);
+                }
+
+                fclose($handle);
+            }, 'security-snapshot-retention.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
