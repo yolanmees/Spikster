@@ -12,6 +12,8 @@ class ModuleChainPanel extends Component
     /** @var array<int, array{module: string, steps: array<int, array{step: string, status: string}>}> */
     public array $modules = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $directory = storage_path('app/module-manifests');
@@ -61,6 +63,21 @@ class ModuleChainPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->modules;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['module', 'step', 'status']);
+
+                foreach ($data as $module) {
+                    foreach ($module['steps'] as $step) {
+                        fputcsv($handle, [$module['module'], $step['step'], $step['status']]);
+                    }
+                }
+
+                fclose($handle);
+            }, 'module-chain.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
