@@ -12,6 +12,8 @@ class SecuritySnapshotTrendPanel extends Component
     /** @var array<int, array{older_id: int, newer_id: int, diffs: array<int, array{field: string, older: string, newer: string, diff: int|null}>}> */
     public array $trends = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $snapshots = SecuritySnapshot::query()
@@ -63,6 +65,28 @@ class SecuritySnapshotTrendPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->trends;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['older_id', 'newer_id', 'field', 'older', 'newer', 'diff']);
+
+                foreach ($data as $trend) {
+                    foreach ($trend['diffs'] as $diff) {
+                        fputcsv($handle, [
+                            $trend['older_id'],
+                            $trend['newer_id'],
+                            $diff['field'],
+                            $diff['older'],
+                            $diff['newer'],
+                            $diff['diff'],
+                        ]);
+                    }
+                }
+
+                fclose($handle);
+            }, 'security-snapshot-trend.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
