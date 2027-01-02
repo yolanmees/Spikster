@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Models\SecuritySnapshot;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SecuritySnapshotRetentionPanel extends Component
 {
@@ -63,6 +64,18 @@ class SecuritySnapshotRetentionPanel extends Component
         $this->confirm = false;
 
         $this->refresh();
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = [
+            'keep' => $this->keep,
+            'to_remove' => $this->toRemove,
+        ];
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'security-snapshot-retention.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
