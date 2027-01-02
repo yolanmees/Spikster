@@ -601,6 +601,58 @@ class StoreBrowserTest extends TestCase
             ->assertDontSee('GPL App');
     }
 
+    public function test_price_sort_desc(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'price_desc')
+            ->assertSeeInOrder(['Expensive App', 'Cheap App']);
+    }
+
+    public function test_price_sort_asc(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'price_asc')
+            ->assertSeeInOrder(['Cheap App', 'Expensive App']);
+    }
+
+    public function test_price_sort_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5, 'tags' => ['notes']],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25, 'tags' => ['notes']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('sortBy', 'price_desc')
+            ->set('search', 'notes')
+            ->assertSeeInOrder(['Expensive App', 'Cheap App']);
+    }
+
     public function test_detail_shows_dependencies(): void
     {
         Http::fake([
