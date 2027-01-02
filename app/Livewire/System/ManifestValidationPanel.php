@@ -6,6 +6,7 @@ use App\Services\ModuleManifestValidator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\File;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ManifestValidationPanel extends Component
 {
@@ -65,6 +66,20 @@ class ManifestValidationPanel extends Component
                 ];
             }
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = [
+            'total' => $this->total,
+            'valid' => $this->valid,
+            'invalid' => $this->invalid,
+            'results' => $this->results,
+        ];
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'manifest-validation.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
