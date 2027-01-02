@@ -12,6 +12,8 @@ class ModuleVerifyPanel extends Component
     /** @var array<int, array{package: string, signature: string, checksum: string, status: string}> */
     public array $modules = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $packages = ModuleMarketplace::query()
@@ -46,6 +48,19 @@ class ModuleVerifyPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->modules;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['package', 'signature', 'checksum', 'status']);
+
+                foreach ($data as $row) {
+                    fputcsv($handle, [$row['package'], $row['signature'], $row['checksum'], $row['status']]);
+                }
+
+                fclose($handle);
+            }, 'module-verify.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
