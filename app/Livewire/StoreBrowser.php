@@ -34,6 +34,8 @@ class StoreBrowser extends Component
 
     public ?float $maxPrice = null;
 
+    public ?float $minPrice = null;
+
     public string $tag = 'all';
 
     public string $license = 'all';
@@ -221,6 +223,12 @@ class StoreBrowser extends Component
         if ($this->maxPrice !== null && $this->maxPrice >= 0) {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return (float) ($pkg['price'] ?? 0) <= $this->maxPrice;
+            }));
+        }
+
+        if ($this->minPrice !== null && $this->minPrice >= 0) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return (float) ($pkg['price'] ?? 0) >= $this->minPrice;
             }));
         }
 
