@@ -453,6 +453,117 @@ class StoreBrowserTest extends TestCase
             ->assertDontSee('Static PHP');
     }
 
+    public function test_paid_only_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'free-app', 'display_name' => 'Free App', 'summary' => 'Free', 'category' => 'Starter', 'version' => '1.0.0', 'is_free' => true, 'price' => 0],
+                    ['key' => 'paid-app', 'display_name' => 'Paid App', 'summary' => 'Paid', 'category' => 'Starter', 'version' => '1.0.0', 'is_free' => false, 'price' => 19],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('paidOnly', true)
+            ->assertSee('Paid App')
+            ->assertDontSee('Free App');
+    }
+
+    public function test_paid_only_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'free-app', 'display_name' => 'Free App', 'summary' => 'Free', 'category' => 'Starter', 'version' => '1.0.0', 'is_free' => true, 'price' => 0, 'tags' => ['notes']],
+                    ['key' => 'paid-app', 'display_name' => 'Paid App', 'summary' => 'Paid', 'category' => 'Starter', 'version' => '1.0.0', 'is_free' => false, 'price' => 19, 'tags' => ['notes']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('paidOnly', true)
+            ->set('search', 'notes')
+            ->assertSee('Paid App')
+            ->assertDontSee('Free App');
+    }
+
+    public function test_max_price_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('maxPrice', 10)
+            ->assertSee('Cheap App')
+            ->assertDontSee('Expensive App');
+    }
+
+    public function test_max_price_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'cheap-app', 'display_name' => 'Cheap App', 'summary' => 'Cheap', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 5, 'tags' => ['notes']],
+                    ['key' => 'expensive-app', 'display_name' => 'Expensive App', 'summary' => 'Expensive', 'category' => 'Starter', 'version' => '1.0.0', 'price' => 25, 'tags' => ['notes']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('maxPrice', 10)
+            ->set('search', 'notes')
+            ->assertSee('Cheap App')
+            ->assertDontSee('Expensive App');
+    }
+
+    public function test_tag_filter(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'tagged-app', 'display_name' => 'Tagged App', 'summary' => 'Tagged', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['blog']],
+                    ['key' => 'other-app', 'display_name' => 'Other App', 'summary' => 'Other', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['starter']],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('tag', 'blog')
+            ->assertSee('Tagged App')
+            ->assertDontSee('Other App');
+    }
+
+    public function test_tag_combined_with_search(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'snapshot' => 12345,
+                'packages' => [
+                    ['key' => 'tagged-app', 'display_name' => 'Tagged App', 'summary' => 'Tagged', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['blog'], 'author_name' => 'Alice'],
+                    ['key' => 'other-app', 'display_name' => 'Other App', 'summary' => 'Other', 'category' => 'Starter', 'version' => '1.0.0', 'tags' => ['starter'], 'author_name' => 'Alice'],
+                ],
+            ], 200),
+        ]);
+
+        Livewire::test(StoreBrowser::class)
+            ->set('tag', 'blog')
+            ->set('search', 'Tagged')
+            ->assertSee('Tagged App')
+            ->assertDontSee('Other App');
+    }
+
     public function test_detail_shows_dependencies(): void
     {
         Http::fake([
