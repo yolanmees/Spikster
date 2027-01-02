@@ -20,6 +20,9 @@
                     <span class="block text-sm font-semibold text-zinc-900 dark:text-white">{{ $app['name'] }}</span>
                     <span class="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">{{ $app['description'] }}</span>
                     <span class="mt-2 block text-[0.65rem] uppercase tracking-wide text-purple-700 dark:text-purple-300">{{ $app['category'] }}</span>
+                    @if (($app['review_count'] ?? 0) > 0)
+                        <span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{{ $app['average_rating'] }} ({{ $app['review_count'] }} reviews)</span>
+                    @endif
                 </button>
             @endforeach
         </div>
