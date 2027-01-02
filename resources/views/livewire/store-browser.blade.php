@@ -22,6 +22,10 @@
             <option value="4">4+ stars</option>
             <option value="5">5 stars</option>
         </select>
+        <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" wire:model.live="verifiedOnly" />
+            Verified only
+        </label>
         <select wire:model.live="sortBy" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
             <option value="name_asc">Name A-Z</option>
             <option value="name_desc">Name Z-A</option>

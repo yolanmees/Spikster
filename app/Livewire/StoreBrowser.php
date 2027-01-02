@@ -24,6 +24,8 @@ class StoreBrowser extends Component
 
     public float $minRating = 0.0;
 
+    public bool $verifiedOnly = false;
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -177,6 +179,12 @@ class StoreBrowser extends Component
         if ($this->minRating > 0) {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return (float) ($pkg['rating'] ?? 0) >= $this->minRating;
+            }));
+        }
+
+        if ($this->verifiedOnly) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return (bool) ($pkg['verified'] ?? false);
             }));
         }
 
