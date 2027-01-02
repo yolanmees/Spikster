@@ -42,6 +42,9 @@
             Max price
             <input type="number" min="0" step="0.01" wire:model.live="maxPrice" class="h-9 w-24 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950" />
         </label>
+        <select wire:model.live="tag" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
+            <option value="all">All tags</option>
+        </select>
         <select wire:model.live="sortBy" class="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-purple-700 dark:border-zinc-800 dark:bg-zinc-950">
             <option value="name_asc">Name A-Z</option>
             <option value="name_desc">Name Z-A</option>
