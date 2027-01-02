@@ -1,6 +1,10 @@
 <div>
     <h2 class="text-lg font-semibold mb-4">Security Snapshot Trend</h2>
 
+    <button type="button" wire:click="export" class="mb-4 px-3 py-1 rounded bg-blue-600 text-white">
+        Download JSON
+    </button>
+
     @if (empty($trends))
         <p>Need at least two snapshots to show a trend.</p>
     @else

@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Models\SecuritySnapshot;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SecuritySnapshotTrendPanel extends Component
 {
@@ -57,6 +58,15 @@ class SecuritySnapshotTrendPanel extends Component
                 'diffs' => $diffs,
             ];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = $this->trends;
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'security-snapshot-trend.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
