@@ -540,7 +540,7 @@ class StoreBrowserTest extends TestCase
         ]);
 
         Livewire::test(StoreBrowser::class)
-                        ->set('tag', 'blog')
+            ->set('tag', 'blog')
             ->assertSee('Tagged App')
             ->assertDontSee('Other App');
     }
