@@ -27,6 +27,8 @@
             <option value="name_desc">Name Z-A</option>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
+            <option value="rating_desc">Rating high to low</option>
+            <option value="rating_asc">Rating low to high</option>
         </select>
     </div>
 

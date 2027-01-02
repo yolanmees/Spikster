@@ -191,6 +191,8 @@ class StoreBrowser extends Component
                 'name_desc' => strcasecmp($nameB, $nameA),
                 'newest' => strcmp($dateB, $dateA),
                 'oldest' => strcmp($dateA, $dateB),
+                'rating_desc' => (float) ($b['rating'] ?? 0) <=> (float) ($a['rating'] ?? 0),
+                'rating_asc' => (float) ($a['rating'] ?? 0) <=> (float) ($b['rating'] ?? 0),
                 default => strcasecmp($nameA, $nameB),
             };
         });
