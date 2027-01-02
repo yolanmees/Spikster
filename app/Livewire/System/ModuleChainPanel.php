@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\File;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ModuleChainPanel extends Component
 {
@@ -55,6 +56,15 @@ class ModuleChainPanel extends Component
                 ],
             ];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = $this->modules;
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'module-chain.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
