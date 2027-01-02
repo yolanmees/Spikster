@@ -12,6 +12,8 @@ class SecuritySnapshotsPanel extends Component
     /** @var array<int, array{id: int, created_at: string, payload: array<string, mixed>}> */
     public array $snapshots = [];
 
+    public string $format = 'json';
+
     public function mount(): void
     {
         $this->snapshots = SecuritySnapshot::query()
@@ -29,6 +31,19 @@ class SecuritySnapshotsPanel extends Component
     public function export(): StreamedResponse
     {
         $data = $this->snapshots;
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['id', 'created_at', 'fields']);
+
+                foreach ($data as $row) {
+                    fputcsv($handle, [$row['id'], $row['created_at'], count($row['payload'])]);
+                }
+
+                fclose($handle);
+            }, 'security-snapshots.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
