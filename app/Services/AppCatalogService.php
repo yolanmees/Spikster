@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ModuleReview;
 use App\Models\Server;
 use App\Models\Site;
 use InvalidArgumentException;
@@ -28,7 +29,7 @@ class AppCatalogService
     /**
      * Valid catalog entries as a list, ready for the API and the panel.
      *
-     * @return list<array{key: string, name: string, description: string, category: string, site_template: string, installer: string}>
+     * @return list<array{key: string, name: string, description: string, category: string, site_template: string, installer: string, average_rating: float|null, review_count: int}>
      */
     public function apps(): array
     {
@@ -64,6 +65,21 @@ class AppCatalogService
                 'installer' => $installer,
             ];
         }
+
+        // Aggregate review ratings per app key without N+1 queries.
+        $ratings = ModuleReview::query()
+            ->whereIn('module_name', array_keys($stored))
+            ->selectRaw('module_name, AVG(rating) as avg_rating, COUNT(*) as review_count')
+            ->groupBy('module_name')
+            ->get()
+            ->keyBy('module_name');
+
+        foreach ($result as &$entry) {
+            $review = $ratings->get($entry['key']);
+            $entry['average_rating'] = $review ? round((float) $review->getAttribute('avg_rating'), 2) : null;
+            $entry['review_count'] = $review ? (int) $review->getAttribute('review_count') : 0;
+        }
+        unset($entry);
 
         return $result;
     }
