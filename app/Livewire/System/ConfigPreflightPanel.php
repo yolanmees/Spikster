@@ -4,6 +4,7 @@ namespace App\Livewire\System;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ConfigPreflightPanel extends Component
 {
@@ -74,6 +75,20 @@ class ConfigPreflightPanel extends Component
 
             $this->directories[] = ['name' => $dir, 'status' => $writable ? 'writable' : 'not writable'];
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = [
+            'env' => $this->env,
+            'extensions' => $this->extensions,
+            'directories' => $this->directories,
+            'missing' => $this->missing,
+        ];
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'config-preflight.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
