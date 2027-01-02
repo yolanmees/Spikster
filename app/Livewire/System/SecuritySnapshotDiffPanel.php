@@ -5,6 +5,7 @@ namespace App\Livewire\System;
 use App\Models\SecuritySnapshot;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SecuritySnapshotDiffPanel extends Component
 {
@@ -54,6 +55,19 @@ class SecuritySnapshotDiffPanel extends Component
                 ];
             }
         }
+    }
+
+    public function export(): StreamedResponse
+    {
+        $data = [
+            'older_id' => $this->olderId,
+            'newer_id' => $this->newerId,
+            'diffs' => $this->diffs,
+        ];
+
+        return response()->streamDownload(function () use ($data): void {
+            echo json_encode($data, JSON_PRETTY_PRINT);
+        }, 'security-snapshot-diff.json', ['Content-Type' => 'application/json']);
     }
 
     public function render(): View
