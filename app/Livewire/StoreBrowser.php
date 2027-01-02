@@ -28,6 +28,8 @@ class StoreBrowser extends Component
 
     public bool $freeOnly = false;
 
+    public bool $openSourceOnly = false;
+
     public string $sortBy = 'name_asc';
 
     /** @var list<string> */
@@ -193,6 +195,12 @@ class StoreBrowser extends Component
         if ($this->freeOnly) {
             $packages = array_values(array_filter($packages, function (array $pkg): bool {
                 return (bool) ($pkg['is_free'] ?? false);
+            }));
+        }
+
+        if ($this->openSourceOnly) {
+            $packages = array_values(array_filter($packages, function (array $pkg): bool {
+                return in_array(strtolower((string) ($pkg['license'] ?? '')), ['mit', 'gpl', 'apache-2.0', 'bsd', 'mpl', 'isc'], true);
             }));
         }
 
