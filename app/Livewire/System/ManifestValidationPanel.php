@@ -13,6 +13,8 @@ class ManifestValidationPanel extends Component
     /** @var array<int, array{file: string, status: string, errors: array<int, string>}> */
     public array $results = [];
 
+    public string $format = 'json';
+
     public int $total = 0;
 
     public int $valid = 0;
@@ -76,6 +78,19 @@ class ManifestValidationPanel extends Component
             'invalid' => $this->invalid,
             'results' => $this->results,
         ];
+
+        if ($this->format === 'csv') {
+            return response()->streamDownload(function () use ($data): void {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, ['file', 'status', 'errors']);
+
+                foreach ($data['results'] as $row) {
+                    fputcsv($handle, [$row['file'], $row['status'], implode('; ', $row['errors'])]);
+                }
+
+                fclose($handle);
+            }, 'manifest-validation.csv', ['Content-Type' => 'text/csv']);
+        }
 
         return response()->streamDownload(function () use ($data): void {
             echo json_encode($data, JSON_PRETTY_PRINT);
